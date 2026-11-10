@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **84-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **88-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -62,7 +62,7 @@ UICandlestickChart.draw(
 
 The buffer contains drawing commands and hit regions. The host presents those commands, dispatches input, and updates selection. Native editing belongs to the main actor. Components that animate accept host-supplied time, reveal values, or snapshots; the host owns frame scheduling, reduced-motion settings, layout, theme, and accessibility integration.
 
-Shared behavior includes selection controls, reaction animations, sheets and drawers, tooltips, menus, lists, status indicators, scroll-linked navigation, data cards, ordered JSON trees, financial and statistical charts, guarded statecharts, process/network canvases, queued workflows, and phone/currency input state.
+Shared behavior includes selection controls, reaction animations, sheets and drawers, tooltips, menus, lists, status indicators, scroll-linked navigation, data cards, ordered JSON trees, financial and statistical charts, squarified treemaps, forecast bands, dual-axis combo charts, standalone sparklines and ticker tables, guarded statecharts, process/network canvases, queued workflows, and phone/currency input state.
 
 ## Run the checks
 
@@ -77,6 +77,6 @@ Package tests exercise public models, geometry, statistics, chart selection, mot
 
 ## Remaining work
 
-The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional calendar constraints and asynchronous form/selection flows; large or server-backed data-grid behavior; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity.
+The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional calendar constraints and asynchronous form/selection flows; large or server-backed data-grid behavior; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity. The reference library's wider variants, formatter/locale behavior, table/export features and chart annotations still require separate verification.
 
 Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source comments. A license file is not yet included with this package.
