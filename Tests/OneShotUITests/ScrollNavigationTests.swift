@@ -53,4 +53,17 @@ struct ScrollNavigationTests {
         #expect(animated.hits.filter { $0.accessibilityRole == .row }.allSatisfy { $0.accessibilityParentID=="nav" && $0.accessibilityLevel==0 })
         #expect(animated.commands.contains { if case .rounded(let rect,_,_)=$0 { return rect.x==24 && rect.y==50 }; return false })
     }
+    @Test func trailingSelectionUsesFurthestDocumentRowInsteadOfInputArrayEnd() {
+        let anchors:[UIScrollNavigationAnchor]=[.init(target:17,top:1500),.init(target:5,top:1500),.init(target:8,top:100),.init(target:3,top:100)]
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:900,topInset:80)?.target==8)
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:1600,atEnd:true)?.target==5)
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:1500)?.target==17)
+    }
+    @Test func longSectionsStayActiveUntilTheNextAnchorReachesHeader() {
+        let anchors:[UIScrollNavigationAnchor]=[.init(target:8,top:100),.init(target:17,top:500),.init(target:5,top:2500)]
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:1500,topInset:80)?.target==17)
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:2419,topInset:80)?.target==17)
+        #expect(UIScrollNavigation.activeSelection(groups,anchors:anchors,scroll:2420,topInset:80)?.target==5)
+    }
+
 }

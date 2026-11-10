@@ -51,7 +51,7 @@ public enum UIScrollNavigation {
         let destinations=Dictionary(groups.flatMap { group in group.items.map { ($0.target,UIScrollNavigationSelection(groupID:group.id,itemID:$0.id,target:$0.target)) } },uniquingKeysWith: { first,_ in first })
         let valid=anchors.filter { $0.top.isFinite && destinations[$0.target] != nil }
         guard let first=valid.min(by: { $0.top<$1.top }) else { return nil }
-        if atEnd,let last=valid.last { return destinations[last.target] }
+        if atEnd,let last=valid.enumerated().max(by:{ a,b in a.element.top==b.element.top ? a.offset<b.offset:a.element.top<b.element.top })?.element { return destinations[last.target] }
         let position=(scroll.isFinite ? scroll:0)+(topInset.isFinite ? topInset:0)
         var active=first
         for anchor in valid where anchor.top<=position && (active.top>position || anchor.top>active.top) { active=anchor }

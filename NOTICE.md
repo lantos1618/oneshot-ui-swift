@@ -4,6 +4,7 @@ OneShotUI for Swift was extracted from Sting as a standalone Swift package. It i
 
 The source comments identify these reference revisions:
 
+- **OneShot UI 0.13.0**, commit [83a885a0c3893547752ca8f33aea8c3add2ede92](https://github.com/lantos1618/oneshot-ui/tree/83a885a0c3893547752ca8f33aea8c3add2ede92): `UIAgentTransitMap` adapts `src/lib/aiagent.tsx` and the train in `src/examples/transit-sim.tsx`; `UITransitSimulation` adapts the six authored workflows in `src/examples/workflows.tsx`; `UITraceWaterfall` adapts `src/lib/trace.tsx`; and `UISubscriptionDiagram` adapts the subscription fixture in `src/showcase/DiagramsSection.tsx` and `src/lib/statechart.tsx`.
 - **OneShot UI 0.9.0**, commit [e264afeccfda37d0f828feabb68f981a0dc3839d](https://github.com/lantos1618/oneshot-ui/tree/e264afeccfda37d0f828feabb68f981a0dc3839d): chart implementations and data, statistical helpers, network/process canvases, and workflow behavior.
 - **OneShot UI 0.8.0**, commit [3c43bd454aab83e316a532934dde9af033497ab8](https://github.com/lantos1618/oneshot-ui/tree/3c43bd454aab83e316a532934dde9af033497ab8): the statechart reference identified in `UIStateMachine.swift`.
 
