@@ -1,0 +1,17 @@
+# Swift Package Manager and generated output
+.build/
+.swiftpm/
+dist/
+
+# Local editor and macOS state
+.DS_Store
+xcuserdata/
+*.xcuserstate
+
+# Local credentials and private scratch files
+.private/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
