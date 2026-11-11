@@ -99,3 +99,40 @@ Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source co
 Month/year fields now include native month and twelve-year grids, constrained keyboard navigation and signed-year serialization. Magnetic sliders provide point/zone capture, Option bypass, finite snap/bubble motion and rolling readouts. Signature pads retain normalized strokes, pressure/speed widths, Undo/Clear, validation motion and transparent PNG export through CoreGraphics/ImageIO. These components perform no file, clipboard or network side effects; their host owns input, presentation and export destinations.
 
 UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
+
+## Floating sheets on iOS
+
+`OneShotUIUIKit` adds `UIFloatingSheetView`, a non-modal container for a cached
+native or Metal surface. `UIFloatingSheetLayout` and `UIFloatingSheetMotion` live
+in the core product and can also drive another host.
+
+The default layout has a small 92-point composer pill, a half-height stop, and a
+full-height stop. It keeps a 12-point gap above the bottom safe area. The
+`accessoryView` stays immediately above the tray and fades before the half-height
+stop. Put stationary workspace controls in the parent view instead.
+
+```swift
+import OneShotUI
+import OneShotUIUIKit
+
+let sheet = UIFloatingSheetView()
+sheet.contentView.addSubview(editorSurface)
+sheet.configure(
+    layout: UIFloatingSheetLayout(safe: usableBounds),
+    width: usableBounds.width - 16,
+    detent: .minimized
+)
+sheet.setDetent(.expanded)
+```
+
+Populate `contentView` in its fixed expanded bounds. The host supplies background,
+border and grabber colors. While `isInteracting` is true, defer expensive content
+rebuilding; the container changes only the cached surface's transform, clipping
+bounds, header offset, and accessory opacity. Release motion uses an analytic
+spring sampled by a display link at the screen's supported refresh rate.
+`onSettled` synchronizes model state; `onSample` is an optional timing hook.
+Reduce Motion skips settling animation. Removing the view stops its display link.
+
+Context menus also accept `minimumRowHeight` and an optional `scrollOffset` in
+`UIMenuPanelLayout`. Defaults preserve desktop sizing; touch hosts can request
+44-point rows without duplicating menu drawing or selection semantics.

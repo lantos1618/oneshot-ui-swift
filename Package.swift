@@ -1,9 +1,11 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-var products:[Product]=[.library(name:"OneShotUI",targets:["OneShotUI"])]
+var products:[Product]=[.library(name:"OneShotUI",targets:["OneShotUI"]),
+    .library(name:"OneShotUIUIKit",targets:["OneShotUIUIKit"])]
 var targets:[Target]=[
     .target(name:"OneShotUI"),
+    .target(name:"OneShotUIUIKit",dependencies:["OneShotUI"]),
     .testTarget(name:"OneShotUITests",dependencies:["OneShotUI"])
 ]
 #if os(macOS)
