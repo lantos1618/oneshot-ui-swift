@@ -2,7 +2,7 @@
 
 OneShotUI for Swift was extracted from Sting as a standalone Swift package. It includes native adaptations of component behavior, chart geometry, statistical formulas, and example data from [lantos1618/oneshot-ui](https://github.com/lantos1618/oneshot-ui).
 
-The source comments identify these reference revisions. UISankeyChart adapts the two-column Sankey in src/lib/network.tsx and UIConfidenceField adapts ConfidenceField in src/lib/ai.tsx at OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92.
+The source comments identify these reference revisions. At OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92, UISankeyChart adapts src/lib/network.tsx, UIConfidenceField and UIThinkingSteps adapt src/lib/ai.tsx, UIHoldToConfirm adapts src/lib/feedback.tsx, and UIInstallCommand adapts src/lib/code.tsx.
 
 - **OneShot UI 0.13.0**, commit [83a885a0c3893547752ca8f33aea8c3add2ede92](https://github.com/lantos1618/oneshot-ui/tree/83a885a0c3893547752ca8f33aea8c3add2ede92): `UIAgentTransitMap` adapts `src/lib/aiagent.tsx` and the train in `src/examples/transit-sim.tsx`; `UITransitSimulation` adapts the six authored workflows in `src/examples/workflows.tsx`; `UITraceWaterfall` adapts `src/lib/trace.tsx`; and `UISubscriptionDiagram` adapts the subscription fixture in `src/showcase/DiagramsSection.tsx` and `src/lib/statechart.tsx`.
 - **OneShot UI 0.9.0**, commit [e264afeccfda37d0f828feabb68f981a0dc3839d](https://github.com/lantos1618/oneshot-ui/tree/e264afeccfda37d0f828feabb68f981a0dc3839d): chart implementations and data, statistical helpers, network/process canvases, and workflow behavior.
