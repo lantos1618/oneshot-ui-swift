@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
-    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row }
+    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option }
     public var rect: Rect
     public var action: Action
     public var value: String
@@ -22,6 +22,15 @@ public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
     /// accessibilityEnabled determines whether those actions are enabled.
     public var accessibilityOnly:Bool?
     public var acceptsInput:Bool { accessibilityOnly != true && accessibilityEnabled != false }
+    /// Logical relationships survive display-list transport. Native adapters
+    /// resolve these IDs without moving editor or accessibility focus.
+    public var accessibilityControlsID:String?
+    public var accessibilityActiveDescendantID:String?
+    public var accessibilityBusy:Bool?
+    /// Source positions are one-based, including virtual options not in view.
+    public var accessibilityPositionInSet:Int?
+    public var accessibilitySetSize:Int?
+    public var accessibilityMultiselectable:Bool?
     public var accessibilityExpanded:Bool?
     /// Pointer-only chrome can forward to an existing native accessibility control.
     public var accessibilityHidden:Bool?
