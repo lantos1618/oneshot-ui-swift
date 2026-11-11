@@ -76,6 +76,8 @@ UIThinkingSteps supports controlled statuses and visibility-paused autoplay with
 
 UIAgentPlan renders controlled step status and progress; its demo uses visibility-scoped logical deadlines. UIInlineEdit exposes controlled values, draft/IME handling, commit/cancel outcomes and saved feedback for a native editor host. UIImageCompare provides an aspect-fitted image comparison, bounded pointer/keyboard/slider input and a finite entrance animation.
 
+UICitation supplies numbered inline triggers, metadata previews, delayed hover/focus intent, pinning and dismissal. UIPermissionRequest captures an editable draft and separates approval from host-confirmed completion, with progress, decline, undo and stale-callback guards; the component performs no I/O. UIDiff prepares cached line differences, syntax runs, unified/split layouts and accessible text, with bounded LCS work, horizontal overflow and exact new-version copy feedback.
+
 From this repository's root:
 
 ```sh
