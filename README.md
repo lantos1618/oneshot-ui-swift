@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **112-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **115-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -99,3 +99,5 @@ Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source co
 Month/year fields now include native month and twelve-year grids, constrained keyboard navigation and signed-year serialization. Magnetic sliders provide point/zone capture, Option bypass, finite snap/bubble motion and rolling readouts. Signature pads retain normalized strokes, pressure/speed widths, Undo/Clear, validation motion and transparent PNG export through CoreGraphics/ImageIO. These components perform no file, clipboard or network side effects; their host owns input, presentation and export destinations.
 
 UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
+
+UIUpgradePrompt separates request-only consumer effects from its explicit local showcase preview, with quota feedback, offer transitions and bounded confetti. UICookieConsent exposes controlled decisions and custom category drafts without storage or tracker side effects. UIOfflineIndicator takes real connectivity as host data and emits retry intents without inventing request success; its logical deadlines and finite effects pause when unavailable.

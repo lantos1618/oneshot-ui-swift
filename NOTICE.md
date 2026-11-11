@@ -11,3 +11,5 @@ The source comments identify these reference revisions. At OneShot UI 0.13.0, co
 Individual files contain more specific reference paths and implementation notes. The Swift package does not require the original React or TypeScript runtime.
 
 No license text is included with this package. This notice records attribution and provenance; it does not assign a license or add a license grant.
+
+UIUpgradePrompt adapts the local upgrade showcase in src/showcase/FeedbackSection.tsx; UICookieConsent adapts src/blocks/cookie-consent.tsx; UIOfflineIndicator adapts src/lib/feedback.tsx. UIFeedbackMotion transcribes bounded spring samples from src/lib/helpers.tsx. These are native component models and rendering; no purchase, storage, tracker or network operation is performed by the ports.
