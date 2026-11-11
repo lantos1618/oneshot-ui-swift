@@ -9,6 +9,10 @@ import OneShotUIAppKit
 /// An independent native consumer: no Sting modules, accounts, storage or network.
 @main enum EditingCheck {
     @MainActor static func main() async throws {
+        guard CommandLine.arguments.contains("--allow-desktop") else {
+            FileHandle.standardError.write(Data("Desktop editing checks require an explicit user request and --allow-desktop. Run swift test --jobs 2 --no-parallel for headless validation.\n".utf8))
+            exit(2)
+        }
         _=NSApplication.shared
         let window=CheckWindow(contentRect:NSRect(x:0,y:0,width:420,height:140),styleMask:[.borderless],backing:.buffered,defer:false)
         window.isReleasedWhenClosed=false

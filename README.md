@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **109-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **112-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -83,11 +83,12 @@ UISourcesPanel links inline references to independently expandable source cards,
 From this repository's root:
 
 ```sh
-swift test --no-parallel
-swift run OneShotUIEditingCheck
+swift test --jobs 2 --no-parallel
 ```
 
-Package tests exercise public models, geometry, statistics, chart selection, motion, workflow behavior, and editing state. The editing executable opens its own temporary native window and exercises synthetic editing input. It requires a macOS desktop session. These commands do not run Sting's full gallery or production-app integration checks.
+The default tests are headless: they exercise public models, geometry, statistics, chart selection, motion, workflow behavior and editing state without opening windows, moving the cursor or changing focus. In Sting, `bash scripts/checks/check-ui-library.sh` also tests the catalog drawing code headlessly.
+
+The separate native editing executable requires an explicit interactive-testing request, preferably on an isolated test machine. It refuses before creating an application or window unless passed `--allow-desktop`. That flag alone is not authorization to run it on the user's Mac. OS focus and native IME integration are separate from the headless checks.
 
 ## Remaining work
 
@@ -96,3 +97,5 @@ The native port does not yet match every contract in the original library. Remai
 Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source comments. A license file is not yet included with this package.
 
 Month/year fields now include native month and twelve-year grids, constrained keyboard navigation and signed-year serialization. Magnetic sliders provide point/zone capture, Option bypass, finite snap/bubble motion and rolling readouts. Signature pads retain normalized strokes, pressure/speed widths, Undo/Clear, validation motion and transparent PNG export through CoreGraphics/ImageIO. These components perform no file, clipboard or network side effects; their host owns input, presentation and export destinations.
+
+UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
