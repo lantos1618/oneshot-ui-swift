@@ -74,6 +74,8 @@ UIConfidenceField flags values below a configurable confidence threshold. Hosts 
 
 UIThinkingSteps supports controlled statuses and visibility-paused autoplay with typed details, source chips, elapsed times, disclosure and replay. UIHoldToConfirm uses host pointer or keyboard down/up events and reports completion exactly once. UIInstallCommand prepares package-manager commands, exposes exact clipboard text and reports copy success or failure.
 
+UIAgentPlan renders controlled step status and progress; its demo uses visibility-scoped logical deadlines. UIInlineEdit exposes controlled values, draft/IME handling, commit/cancel outcomes and saved feedback for a native editor host. UIImageCompare provides an aspect-fitted image comparison, bounded pointer/keyboard/slider input and a finite entrance animation.
+
 From this repository's root:
 
 ```sh
