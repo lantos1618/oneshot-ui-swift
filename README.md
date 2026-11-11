@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **91-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **94-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -67,6 +67,8 @@ Shared behavior includes selection controls, reaction animations, sheets and dra
 The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a synthetic map/train with queues, approvals and six authored workflow fixtures; `UITraceWaterfall` for nested spans, annotations and replay; and `UISubscriptionDiagram` for a guarded subscription lifecycle with history. Hosts provide time, input, visibility and accessibility presentation. These models do not connect to an agent provider or ingest telemetry. Arbitrary workflow-machine definitions remain outside the fixed simulation fixtures.
 
 ## Run the checks
+
+The Sankey chart includes proportional cubic ribbons, source/destination inspection, precise ribbon hit testing, host-controlled reveal and selection, and one batched Metal strip per ribbon. Trace waterfall drawing can be limited to a host viewport when embedded in an outer scroll view.
 
 From this repository's root:
 

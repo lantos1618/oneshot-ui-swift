@@ -25,12 +25,18 @@ public enum UIHistogramChart {
         return number(value)
     }
     private static func domain(_ bins:[UIHistogramBin])->UIPlotDomain {
-        UIPlotDomain([0,max(1,Double(bins.map(\.count).max() ?? 0))],includeZero:true)
+        UIPlotDomain([0,max(1,Double(bins.lazy.map(\.count).max() ?? 0))],includeZero:true)
     }
-    private static func ticks(_ bins:[UIHistogramBin])->[Double] { domain(bins).ticks.filter { $0.rounded()==$0 } }
+    private static func axis(_ domain:UIPlotDomain)->[(value:Double,label:String)] {
+        domain.ticks.filter { $0.rounded()==$0 }.map { ($0,axisText($0)) }
+    }
     /// Bounds reserve room for integer count ticks and a sparse category axis.
     public static func plot(in rect:Rect,bins:[UIHistogramBin]=[])->Rect {
-        let labels=ticks(bins).map(axisText),left=min(60,max(30,Double(labels.map(\.count).max() ?? 1)*5.7+9))
+        plot(in:rect,axis:axis(domain(bins)))
+    }
+    private static func plot(in rect:Rect,axis:[(value:Double,label:String)])->Rect {
+        let labelLength=axis.lazy.map { $0.label.count }.max() ?? 1
+        let left=min(60,max(30,Double(labelLength)*5.7+9))
         return Rect(rect.x+min(left,max(0,rect.width)),rect.y+min(14,max(0,rect.height)),max(0,rect.width-left-8),max(0,rect.height-46))
     }
     /// Every bin owns its whole plot-height band, including space above the bar.
@@ -83,24 +89,24 @@ public enum UIHistogramChart {
         }
         return counts.indices.map { i in UIHistogramBin(number(boundaries[i])+"–"+number(boundaries[i+1]),lower:boundaries[i],upper:boundaries[i+1],count:counts[i]) }
     }
-    public static func example()->[UIHistogramBin] {
-        (0..<18).map { i in
-            let value=60*exp(-pow((Double(i)-8)/3.6,2))+Double((i%3)*2+2)
-            return UIHistogramBin("\(i*5)ms",lower:Double(i*5),upper:Double((i+1)*5),count:Int(value.rounded()))
-        }
+    private static let exampleBins=(0..<18).map { i in
+        let value=60*exp(-pow((Double(i)-8)/3.6,2))+Double((i%3)*2+2)
+        return UIHistogramBin("\(i*5)ms",lower:Double(i*5),upper:Double((i+1)*5),count:Int(value.rounded()))
     }
+    public static func example()->[UIHistogramBin] { exampleBins }
     public static func draw<L:ControlDrawing>(_ bins:[UIHistogramBin],id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,reveal:Double=1,color:Ink = .syntaxNumber,seriesLabel:String="Requests",into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
-        let chosen=selectedIndex.flatMap { bins.indices.contains($0) ? $0:nil },p=plot(in:rect,bins:bins),d=domain(bins)
+        let chosen=selectedIndex.flatMap { bins.indices.contains($0) ? $0:nil }
+        let d=domain(bins),axis=axis(d),p=plot(in:rect,axis:axis)
         var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(bins,selectedIndex:chosen,seriesLabel:seriesLabel),accessibilityRole:.group)
         group.accessibilityHelp="Arrow keys inspect bins. Home and End jump to the ends; Escape clears selection."
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard p.width>0,p.height>0 else { list.commands.append(.unclip); return }
-        for tick in ticks(bins) {
+        for (tick,label) in axis {
             let y=p.y+(1-d.fraction(tick))*p.height
             list.commands.append(.line(p.x,y,p.x+p.width,y,0.5,.line))
-            list.commands.append(.rightText(Rect(rect.x,y-6,max(0,p.x-rect.x-7),14),axisText(tick),9,.muted,false))
+            list.commands.append(.rightText(Rect(rect.x,y-6,max(0,p.x-rect.x-7),14),label,9,.muted,false))
         }
         if bins.isEmpty {
             list.commands.append(.centerText(Rect(p.x,p.y+p.height/2-8,p.width,18),"No samples",12,.muted,false))
@@ -116,7 +122,8 @@ public enum UIHistogramChart {
                 let x=hit.x+hit.width/2
                 list.commands.append(.line(x,p.y,x,p.y+p.height,1,.muted))
             }
-            list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibilityLabel:summary(bins,selectedIndex:i,seriesLabel:seriesLabel),accessibilityHidden:true))
+            // Pointer-only bands use the selected bin summary on the chart group.
+            list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibilityHidden:true))
         }
         let slot=p.width/Double(bins.count),labelWidth=min(p.width,max(slot,Double(bins.map { $0.label.count }.max() ?? 0)*6.6+10))
         for i in axisIndices(bins,width:p.width) {

@@ -53,6 +53,8 @@ public enum DrawCommand: Codable, Sendable {
     /// Centre-line ellipse bounds, start/end angles in radians, stroke width.
     case arc(Rect, Double, Double, Double, Ink)
     case triangle(Double, Double, Double, Double, Double, Double, Ink)
+    /// Alternating vertices on the two edges of a connected filled strip.
+    case triangleStrip([UIChartVertex], Ink)
     case image(Rect, String)
     case mediaPreview(Rect,String,MediaPreviewKind)
     case imagePreview(Rect,String,Bool)

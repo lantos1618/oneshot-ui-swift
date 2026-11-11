@@ -237,26 +237,38 @@ public struct UITraceWaterfall:Sendable {
         switch key { case .left,.up,.pageUp:next=max(0,position-1); case .right,.down,.pageDown:next=min(order.count-1,position+1); case .home:next=0; case .end:next=order.count-1; case .activate:next=position }
         selectedAnnotation=annotations[order[next]].id; selected=nil; return selectedAnnotation
     }
+    private static let rowHeight=40.0
+    private static let titleHeight=42.0
+    private static let axisHeight=34.0
+    private static let annotationHeight=32.0
+    private static func statsHeight(width:Double)->Double { width<660 ? 88:60 }
+
+    /// Height for an expanded trace hosted in an outer scroll view.
+    public func expandedHeight(width:Double)->Double {
+        let events=annotations.isEmpty ? 0:Self.annotationHeight
+        return Self.titleHeight+Self.statsHeight(width:width)+Self.axisHeight+events+Double(entries.count)*Self.rowHeight
+    }
+
     private func rows(progress:[String:Double])->[(Int,Double,Double)] {
         var result:[(Int,Double,Double)]=[],stack:[(end:Int,weight:Double,open:Double)]=[],y=0.0,i=0
         while i<entries.count {
             while let last=stack.last,last.end<=i { stack.removeLast() }
             let entry=entries[i],weight=stack.last.map{$0.weight*$0.open} ?? 1
-            if weight>0 { result.append((i,y,weight)); y += 40*weight }
+            if weight>0 { result.append((i,y,weight)); y += Self.rowHeight*weight }
             if entry.end>i+1 {
                 let value=progress[entry.span.id] ?? (closed.contains(entry.span.id) ? 0:1),open=value.isFinite ? min(1,max(0,value)):0
                 stack.append((entry.end,weight,open)); if open<=0 { i=entry.end; continue }
             }; i += 1
         }; return result
     }
-    public func contentHeight(progress:[String:Double]=[:])->Double { rows(progress:progress).last.map{$0.1+40*$0.2} ?? 0 }
+    public func contentHeight(progress:[String:Double]=[:])->Double { rows(progress:progress).last.map{$0.1+Self.rowHeight*$0.2} ?? 0 }
     public func layout(in rect:Rect,scroll:Double=0,horizontal:Double=0,progress:[String:Double]=[:])->Layout {
-        let width=max(0,rect.width),height=max(0,rect.height),titleHeight=min(42,height),statsHeight=min(width<660 ? 88.0:60,max(0,height-titleHeight)),axisHeight=min(34,max(0,height-titleHeight-statsHeight)),eventHeight=min(annotations.isEmpty ? 0.0:32,max(0,height-titleHeight-statsHeight-axisHeight)),gutter=min(width,max(0,width<640 ? min(168,width-60):width*0.38))
+        let width=max(0,rect.width),height=max(0,rect.height),titleHeight=min(Self.titleHeight,height),statsHeight=min(Self.statsHeight(width:width),max(0,height-titleHeight)),axisHeight=min(Self.axisHeight,max(0,height-titleHeight-statsHeight)),eventHeight=min(annotations.isEmpty ? 0:Self.annotationHeight,max(0,height-titleHeight-statsHeight-axisHeight)),gutter=min(width,max(0,width<640 ? min(168,width-60):width*0.38))
         let titleRect=Rect(rect.x,rect.y,width,titleHeight),statsRect=Rect(rect.x,rect.y+titleHeight,width,statsHeight),axisRect=Rect(rect.x,statsRect.y+statsRect.height,width,axisHeight),annotationRect=Rect(rect.x+gutter,axisRect.y+axisHeight,max(0,width-gutter),eventHeight),viewport=Rect(rect.x,annotationRect.y+eventHeight,width,max(0,height-titleHeight-statsHeight-axisHeight-eventHeight)),lane=Rect(rect.x+gutter,viewport.y,max(0,width-gutter),viewport.height),content=max(lane.width,560-gutter),horizontalMaximum=max(0,content-lane.width),hx=horizontal.isFinite ? min(horizontalMaximum,max(0,horizontal)):0
-        let all=rows(progress:progress),contentHeight=all.last.map{$0.1+40*$0.2} ?? 0,verticalMaximum=max(0,contentHeight-viewport.height),sy=scroll.isFinite ? min(verticalMaximum,max(0,scroll)):0
+        let all=rows(progress:progress),contentHeight=all.last.map{$0.1+Self.rowHeight*$0.2} ?? 0,verticalMaximum=max(0,contentHeight-viewport.height),sy=scroll.isFinite ? min(verticalMaximum,max(0,scroll)):0
         func x(_ time:Double)->Double { lane.x+time/total*content-hx }
         let rendered=all.map { i,y,opacity -> Row in
-            let box=Rect(rect.x,viewport.y+y-sy,width,40*opacity),span=entries[i].span,v=presentation(span),end=span.start+v.elapsed,barWidth=v.status == .waiting ? 0:max(2,x(end)-x(span.start)),bar=Rect(x(span.start),box.y+box.height/2-7*opacity,barWidth,14*opacity)
+            let box=Rect(rect.x,viewport.y+y-sy,width,Self.rowHeight*opacity),span=entries[i].span,v=presentation(span),end=span.start+v.elapsed,barWidth=v.status == .waiting ? 0:max(2,x(end)-x(span.start)),bar=Rect(x(span.start),box.y+box.height/2-7*opacity,barWidth,14*opacity)
             return Row(index:i,y:y,height:box.height,opacity:opacity,box:box,label:Rect(box.x,box.y,gutter,box.height),bar:bar,presentation:v)
         }
         let order=annotations.indices.sorted { annotations[$0].at==annotations[$1].at ? $0<$1:annotations[$0].at<annotations[$1].at }
@@ -296,29 +308,40 @@ public struct UITraceWaterfall:Sendable {
         return title+". "+outcomeLabel+". "+Self.seconds(s.duration)+", "+Self.money(s.cost)+", \(s.tokens) tokens, \(s.llmCalls) LLM calls, \(s.toolCalls) tool calls, \(s.errors) errors, \(s.cancelled) cancelled. "+detail
     }
 
-    public func draw<List:ControlDrawing>(id:String,in rect:Rect,at time:Double=0,scroll:Double=0,horizontal:Double=0,progress:[String:Double]=[:],focused:String?=nil,reducedMotion:Bool=false,into list:inout List) {
+    public func draw<List:ControlDrawing>(id:String,in rect:Rect,at time:Double=0,scroll:Double=0,horizontal:Double=0,progress:[String:Double]=[:],focused:String?=nil,reducedMotion:Bool=false,visibleIn hostViewport:Rect?=nil,into list:inout List) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
+        let visible=hostViewport.map{rect.clipped(to:$0)} ?? rect
+        guard visible.width>0,visible.height>0 else { return }
+        func isVisible(_ box:Rect)->Bool { box.y+box.height>visible.y && box.y<visible.y+visible.height }
         let geometry=layout(in:rect,scroll:scroll,horizontal:horizontal,progress:progress),viewport=geometry.rowsViewport,lane=geometry.laneViewport,stats=statistics,slowest=slowestToolID
+        let visibleLane=lane.clipped(to:visible)
+        let visibleRows=geometry.rows.filter{ $0.opacity>0 && $0.box.y+$0.height>viewport.y && $0.box.y<viewport.y+viewport.height && isVisible($0.box) }
         func x(_ value:Double)->Double { lane.x+value/total*geometry.contentWidth-geometry.horizontal }
         func tone(_ s:UITraceSpan,_ v:Presentation)->Ink { v.status == .failed ? .danger:(v.status == .cancelled ? .muted:(s.kind == .llm ? .accent:(s.kind == .tool ? .syntaxNumber:.muted))) }
-        list.commands.append(.clip(rect)); list.commands.append(.rounded(rect,8,.panel)); list.commands.append(.roundedStroke(rect.inset(0.5),8,1,.line))
-        let badgeWidth=min(184,max(68,rect.width*0.35)),titleWidth=max(0,rect.width-badgeWidth-24)
-        list.text(title,rect.x+12,rect.y+7,titleWidth,size:13)
-        list.text(subtitle,rect.x+12,rect.y+23,titleWidth,size:9,ink:.muted)
-        let badge=Rect(rect.x+rect.width-badgeWidth-8,rect.y+9,badgeWidth,24),outcomeInk:Ink=finished ? (stats.errors>0 || endOutcome == .failed ? .danger:(endOutcome == .cancelled ? .muted:.success)):.accent
-        list.commands.append(.rounded(badge,12,outcomeInk.opacity(0.12))); list.commands.append(.centerText(badge,outcomeLabel,10,outcomeInk,false))
-        let values=[("Duration",Self.seconds(stats.duration)),("Cost",Self.money(stats.cost)),("Tokens",String(stats.tokens)),("LLM calls",String(stats.llmCalls)),("Tool calls",String(stats.toolCalls)),("Errors",String(stats.errors)+(stats.cancelled>0 ? " · \(stats.cancelled) cancelled":""))],columns=rect.width<660 ? 3:6,cellWidth=rect.width/Double(columns),cellHeight=geometry.statsRect.height/Double(columns==3 ? 2:1)
-        for (i,pair) in values.enumerated() {
-            let cell=Rect(rect.x+Double(i%columns)*cellWidth,geometry.statsRect.y+Double(i/columns)*cellHeight,cellWidth,cellHeight)
-            list.commands.append(.clip(cell)); list.text(pair.0,cell.x+10,cell.y+5,max(0,cell.width-20),size:9,ink:.muted); list.text(pair.1,cell.x+10,cell.y+20,max(0,cell.width-20),size:14,ink:i==5 && stats.errors>0 ? .danger:.text); list.commands.append(.unclip)
-            list.commands.append(.line(cell.x,cell.y,cell.x+cell.width,cell.y,0.5,.line)); if i%columns>0 { list.commands.append(.line(cell.x,cell.y,cell.x,cell.y+cell.height,0.5,.line)) }
+        list.commands.append(.clip(visible)); list.commands.append(.rounded(rect,8,.panel)); list.commands.append(.roundedStroke(rect.inset(0.5),8,1,.line))
+        if isVisible(geometry.titleRect) {
+            let badgeWidth=min(184,max(68,rect.width*0.35)),titleWidth=max(0,rect.width-badgeWidth-24)
+            list.text(title,rect.x+12,rect.y+7,titleWidth,size:13)
+            list.text(subtitle,rect.x+12,rect.y+23,titleWidth,size:9,ink:.muted)
+            let badge=Rect(rect.x+rect.width-badgeWidth-8,rect.y+9,badgeWidth,24),outcomeInk:Ink=finished ? (stats.errors>0 || endOutcome == .failed ? .danger:(endOutcome == .cancelled ? .muted:.success)):.accent
+            list.commands.append(.rounded(badge,12,outcomeInk.opacity(0.12))); list.commands.append(.centerText(badge,outcomeLabel,10,outcomeInk,false))
         }
-        list.text("Span",rect.x+12,geometry.axisRect.y+9,max(0,geometry.labelWidth-24),size:10,ink:.muted)
-        list.commands.append(.clip(Rect(lane.x,geometry.axisRect.y,lane.width,geometry.axisRect.height)))
-        for tick in geometry.ticks { list.commands.append(.centerText(Rect(x(tick)-20,geometry.axisRect.y+9,40,16),Self.seconds(tick),9,.muted,false)) }; list.commands.append(.unclip)
+        if isVisible(geometry.statsRect) {
+            let values=[("Duration",Self.seconds(stats.duration)),("Cost",Self.money(stats.cost)),("Tokens",String(stats.tokens)),("LLM calls",String(stats.llmCalls)),("Tool calls",String(stats.toolCalls)),("Errors",String(stats.errors)+(stats.cancelled>0 ? " · \(stats.cancelled) cancelled":""))],columns=rect.width<660 ? 3:6,cellWidth=rect.width/Double(columns),cellHeight=geometry.statsRect.height/Double(columns==3 ? 2:1)
+            for (i,pair) in values.enumerated() {
+                let cell=Rect(rect.x+Double(i%columns)*cellWidth,geometry.statsRect.y+Double(i/columns)*cellHeight,cellWidth,cellHeight)
+                list.commands.append(.clip(cell)); list.text(pair.0,cell.x+10,cell.y+5,max(0,cell.width-20),size:9,ink:.muted); list.text(pair.1,cell.x+10,cell.y+20,max(0,cell.width-20),size:14,ink:i==5 && stats.errors>0 ? .danger:.text); list.commands.append(.unclip)
+                list.commands.append(.line(cell.x,cell.y,cell.x+cell.width,cell.y,0.5,.line)); if i%columns>0 { list.commands.append(.line(cell.x,cell.y,cell.x,cell.y+cell.height,0.5,.line)) }
+            }
+        }
+        if isVisible(geometry.axisRect) {
+            list.text("Span",rect.x+12,geometry.axisRect.y+9,max(0,geometry.labelWidth-24),size:10,ink:.muted)
+            list.commands.append(.clip(Rect(lane.x,geometry.axisRect.y,lane.width,geometry.axisRect.height)))
+            for tick in geometry.ticks { list.commands.append(.centerText(Rect(x(tick)-20,geometry.axisRect.y+9,40,16),Self.seconds(tick),9,.muted,false)) }; list.commands.append(.unclip)
+        }
         var group=ControlRegion<List.Action>(viewport,.choose,id+".rows",accessibilityLabel:summary,accessibilityRole:.group)
         group.accessibilityHelp="Up and Down inspect spans. Right expands or enters a group; Left collapses or goes to its parent. Home and End jump; Enter toggles a group. Escape clears inspection."
-        if viewport.width>0,viewport.height>0 { list.hits.append(group) }
+        if viewport.width>0,viewport.height>0,isVisible(viewport) { list.hits.append(group) }
         if entries.isEmpty { list.text("No spans",rect.x+12,viewport.y+12,max(0,viewport.width-24),size:11,ink:.muted) }
         if focused==id+".rows" { list.commands.append(.roundedStroke(viewport.inset(1),5,1.5,.accent)) }
         var chain=Set<String>(),parent=selected.flatMap{indices[$0]}
@@ -329,11 +352,13 @@ public struct UITraceWaterfall:Sendable {
         for row in geometry.rows {
             let entry=entries[row.index],span=entry.span
             if let parent=entry.parent,let owner=byIndex[parent],clock>=span.start {
+                let startY=owner.box.y+owner.height/2+7,endY=row.box.y+row.height/2
+                guard max(startY,endY)>=visibleLane.y,min(startY,endY)<=visibleLane.y+visibleLane.height else { continue }
                 let px=x(span.start)-6,ink:Ink=chain.contains(span.id) ? .accent:.muted.opacity(0.45)
-                list.commands.append(.line(px,owner.box.y+owner.height/2+7,px,row.box.y+row.height/2,1,ink)); list.commands.append(.line(px,row.box.y+row.height/2,px+6,row.box.y+row.height/2,1,ink))
+                list.commands.append(.line(px,startY,px,endY,1,ink)); list.commands.append(.line(px,endY,px+6,endY,1,ink))
             }
         }
-        for row in geometry.rows where row.box.y+row.height>viewport.y && row.box.y<viewport.y+viewport.height && row.opacity>0 {
+        for row in visibleRows {
             let span=entries[row.index].span,v=row.presentation,ink=tone(span,v),opacity=row.opacity*(v.status == .cancelled ? 0.45:1),bar=row.bar
             list.commands.append(.clip(Rect(lane.x,row.box.y,lane.width,row.height)))
             if selected==span.id { list.fill(Rect(lane.x,row.box.y,lane.width,row.height),.selected.opacity(0.45*row.opacity)) }
@@ -355,7 +380,7 @@ public struct UITraceWaterfall:Sendable {
         if geometry.playheadX>=lane.x,geometry.playheadX<=lane.x+lane.width { list.commands.append(.line(geometry.playheadX,lane.y,geometry.playheadX,lane.y+lane.height,1.5,.accent.opacity(0.8))) }
         list.commands.append(.unclip)
         list.commands.append(.clip(Rect(rect.x,viewport.y,geometry.labelWidth,viewport.height)))
-        for row in geometry.rows where row.box.y+row.height>viewport.y && row.box.y<viewport.y+viewport.height && row.opacity>0 {
+        for row in visibleRows {
             let entry=entries[row.index],span=entry.span,group=entry.end>row.index+1,indent=min(Double(entry.depth)*(rect.width<640 ? 12:22),max(0,geometry.labelWidth-92)),left=rect.x+9+indent,ink=tone(span,row.presentation)
             list.commands.append(.clip(row.label)); if selected==span.id { list.fill(row.label,.selected.opacity(0.65*row.opacity)) } else if entry.depth==0 { list.fill(row.label,.raised.opacity(0.55*row.opacity)) }
             if entry.depth>0 { for depth in 0..<min(entry.depth,8) { let gx=rect.x+17+Double(depth)*(rect.width<640 ? 12:22); if gx<left { list.commands.append(.line(gx,row.box.y,gx,row.box.y+row.height,1,.line.opacity(row.opacity))) } } }
@@ -376,22 +401,30 @@ public struct UITraceWaterfall:Sendable {
         }
         list.commands.append(.unclip)
         if !annotations.isEmpty,geometry.annotationRect.height>0 {
-            list.text("Events",rect.x+12,geometry.annotationRect.y+9,max(0,geometry.labelWidth-24),size:10,ink:.muted)
-            var events=ControlRegion<List.Action>(geometry.annotationRect,.choose,id+".events",accessibilityLabel:selectedAnnotation.flatMap { aid in annotations.first(where:{$0.id==aid}).map{$0.label+" at "+Self.seconds($0.at)+". "+$0.detail} } ?? "Trace events, \(annotations.count) annotations",accessibilityRole:.group)
-            events.accessibilityHelp="Arrow keys inspect annotations; Home and End jump to the ends; Escape clears inspection."; list.hits.append(events)
-            list.commands.append(.clip(geometry.annotationRect))
-            for event in geometry.events where event.rect.width>0 && event.rect.height>0 {
-                let a=annotations[event.index],selected=selectedAnnotation==a.id,opacity=selected || clock>=a.at ? 1.0:0.55
-                if event.flag { list.commands.append(.rounded(event.rect,4,a.ink.opacity(selected ? 0.3:0.13))); list.text(a.label,event.rect.x+6,event.rect.y+5,max(0,event.rect.width-12),size:10,ink:.text.opacity(opacity)); list.fill(Rect(event.flipped ? event.rect.x+event.rect.width-2:event.rect.x,event.rect.y,2,event.rect.height),a.ink.opacity(opacity)) }
-                else { list.commands.append(.ellipse(Rect(event.x-3,geometry.annotationRect.y+geometry.annotationRect.height-10,6,6),a.ink.opacity(opacity))) }
-                list.hits.append(ControlRegion(event.rect,.choose,id+".event."+a.id,accessibilityHidden:true))
-            }; list.commands.append(.unclip)
-            list.commands.append(.clip(lane))
-            for event in geometry.events {
-                let a=annotations[event.index],chosen=selectedAnnotation==a.id,opacity=chosen ? 1.0:(clock>=a.at ? 0.7:0.3)
-                for y in stride(from:lane.y,to:lane.y+lane.height,by:7) { list.commands.append(.line(event.x,y,event.x,min(y+(chosen ? 7:4),lane.y+lane.height),chosen ? 1.5:1,a.ink.opacity(opacity))) }
-            }; list.commands.append(.unclip)
-            if focused==id+".events" { list.commands.append(.roundedStroke(geometry.annotationRect.inset(1),4,1.5,.accent)) }
+            if isVisible(geometry.annotationRect) {
+                list.text("Events",rect.x+12,geometry.annotationRect.y+9,max(0,geometry.labelWidth-24),size:10,ink:.muted)
+                var events=ControlRegion<List.Action>(geometry.annotationRect,.choose,id+".events",accessibilityLabel:selectedAnnotation.flatMap { aid in annotations.first(where:{$0.id==aid}).map{$0.label+" at "+Self.seconds($0.at)+". "+$0.detail} } ?? "Trace events, \(annotations.count) annotations",accessibilityRole:.group)
+                events.accessibilityHelp="Arrow keys inspect annotations; Home and End jump to the ends; Escape clears inspection."; list.hits.append(events)
+                list.commands.append(.clip(geometry.annotationRect))
+                for event in geometry.events where event.rect.width>0 && event.rect.height>0 {
+                    let a=annotations[event.index],selected=selectedAnnotation==a.id,opacity=selected || clock>=a.at ? 1.0:0.55
+                    if event.flag { list.commands.append(.rounded(event.rect,4,a.ink.opacity(selected ? 0.3:0.13))); list.text(a.label,event.rect.x+6,event.rect.y+5,max(0,event.rect.width-12),size:10,ink:.text.opacity(opacity)); list.fill(Rect(event.flipped ? event.rect.x+event.rect.width-2:event.rect.x,event.rect.y,2,event.rect.height),a.ink.opacity(opacity)) }
+                    else { list.commands.append(.ellipse(Rect(event.x-3,geometry.annotationRect.y+geometry.annotationRect.height-10,6,6),a.ink.opacity(opacity))) }
+                    list.hits.append(ControlRegion(event.rect,.choose,id+".event."+a.id,accessibilityHidden:true))
+                }; list.commands.append(.unclip)
+                if focused==id+".events" { list.commands.append(.roundedStroke(geometry.annotationRect.inset(1),4,1.5,.accent)) }
+            }
+            if visibleLane.height>0,visibleLane.width>0 {
+                list.commands.append(.clip(lane))
+                let firstDash=lane.y+floor((visibleLane.y-lane.y)/7)*7
+                for event in geometry.events where event.x>=visibleLane.x-1 && event.x<=visibleLane.x+visibleLane.width+1 {
+                    let a=annotations[event.index],chosen=selectedAnnotation==a.id,opacity=chosen ? 1.0:(clock>=a.at ? 0.7:0.3)
+                    for y in stride(from:firstDash,to:visibleLane.y+visibleLane.height,by:7) {
+                        list.commands.append(.line(event.x,y,event.x,min(y+(chosen ? 7:4),lane.y+lane.height),chosen ? 1.5:1,a.ink.opacity(opacity)))
+                    }
+                }
+                list.commands.append(.unclip)
+            }
         }
         if geometry.verticalMaximum>0,viewport.height>0 {
             let h=max(24,viewport.height*viewport.height/geometry.contentHeight),y=viewport.y+(viewport.height-h)*geometry.scroll/geometry.verticalMaximum

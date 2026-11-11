@@ -253,10 +253,10 @@ public enum UIAgentTransitMap {
             if let fraction=mark.approvalFraction {
                 circle(point,radius:17,fill:.panel,stroke:.warning.opacity(0.25),width:4)
                 list.commands.append(.arc(box(point.x-17,point.y-17,34,34),-Double.pi/2,-Double.pi/2+2*Double.pi*fraction,4*scale,.warning))
-                if mark.waitingCount>1 { let badge=UIStatePoint(point.x+16,point.y-16); circle(badge,radius:9,fill:.warning); text(String(mark.waitingCount),at:.init(badge.x,badge.y+4),size:11/fontScale,anchor:.middle,ink:.panel) }
+                if mark.waitingCount>1 { let badge=UIStatePoint(point.x+16,point.y-16); circle(badge,radius:9,fill:.warning); text(String(mark.waitingCount),at:badge,size:11/fontScale,anchor:.middle,ink:.panel) }
             } else {
                 circle(point,radius:mark.running>0 ? 15:13,fill:.panel,stroke:ink.opacity(opacity(mark.line)),width:mark.running>0 ? 4.5:3)
-                text(mark.errors>0 ? "!":String(mark.visits),at:.init(point.x,point.y+4),size:11/fontScale,anchor:.middle,ink:mark.errors>0 ? .danger:.text)
+                text(mark.errors>0 ? "!":String(mark.visits),at:point,size:11/fontScale,anchor:.middle,ink:mark.errors>0 ? .danger:.text)
             }
         }
         for token in overlay.tokens {
@@ -267,9 +267,9 @@ public enum UIAgentTransitMap {
                 for start in stride(from:0.0,to:circumference,by:5.5) { list.commands.append(.arc(box(point.x-ring,point.y-ring,ring*2,ring*2),start/ring,min(start+3,circumference)/ring,1.5*scale,.muted)) }
             }
             circle(point,radius:radius,fill:color.opacity(opacity(token.line)),stroke:.panel.opacity(opacity(token.line)),width:2.5)
-            text(String(token.number),at:.init(point.x,point.y+3.6),size:10/fontScale,anchor:.middle,ink:Ink(1,1,1).opacity(opacity(token.line)))
+            text(String(token.number),at:point,size:10/fontScale,anchor:.middle,ink:Ink(1,1,1).opacity(opacity(token.line)))
         }
-        if let event=overlay.eventLabel { text(event,at:.init(loopCenter.x,loopCenter.y+5),size:11/fontScale,anchor:.middle,ink:.text) }
+        if let event=overlay.eventLabel { text(event,at:loopCenter,size:11/fontScale,anchor:.middle,ink:.text) }
         for station in stations { text(station.id,at:.init(station.point.x+station.labelOffset.x,station.point.y+station.labelOffset.y),size:13,anchor:station.anchor,ink:station.id=="Index" ? .text:.muted) }
         for hub in hubs { text(hub.id,at:.init(hub.point.x+hub.labelOffset.x,hub.point.y+hub.labelOffset.y),size:15,anchor:hub.anchor,ink:.text) }
         // Source queueTags: beside the head of the line-up, on the side away from its label.
@@ -278,7 +278,7 @@ public enum UIAgentTransitMap {
             let nx = -sin(position.angle),ny=cos(position.angle),label=stations.first{$0.id==mark.station},side=(label.map{nx*$0.labelOffset.x+ny*$0.labelOffset.y>0} ?? false) ? -1.0:1
             let center=UIStatePoint(position.x+nx*side*24,position.y+ny*side*24),w=(26+Double(String(mark.queuedCount).count)*8)*fontScale,h=22*fontScale,r=box(center.x-w/2,center.y-h/2,w,h)
             list.commands.append(.rounded(r,11*fontScale*scale,.panel)); list.commands.append(.roundedStroke(r,11*fontScale*scale,1.5*scale,.warning))
-            text("+\(mark.queuedCount)",at:.init(center.x,center.y+5*fontScale),size:13,anchor:.middle,ink:.text)
+            text("+\(mark.queuedCount)",at:center,size:13,anchor:.middle,ink:.text)
         }
         let stops=stations.map{($0.id,$0.point)}+hubs.map{($0.id,$0.point)}
         for (name,point) in stops {

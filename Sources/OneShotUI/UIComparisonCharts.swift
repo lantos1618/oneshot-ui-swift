@@ -21,7 +21,7 @@ private enum ComparisonChart {
         list.text(detail,box.x+8,box.y+23,box.width-16,size:10,ink:.muted)
     }
 }
-public struct UIChartVertex:Sendable,Equatable {
+public struct UIChartVertex:Codable,Sendable,Equatable {
     public let x,y:Double
     public init(_ x:Double,_ y:Double) { self.x=x; self.y=y }
 }

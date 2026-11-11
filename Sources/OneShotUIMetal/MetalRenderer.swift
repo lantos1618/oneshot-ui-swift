@@ -257,6 +257,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
                 arc(rect,start:start,end:end,width:thickness,ink:ink,encoder:encoder)
             case .triangle(let x,let y,let a,let b,let u,let v,let ink):
                 triangle(x,y,a,b,u,v,ink:ink,encoder:encoder)
+            case .triangleStrip(let points,let ink):
+                triangleStrip(points,ink:ink,encoder:encoder)
             case .line(let x1,let y1,let x2,let y2,let thickness,let ink):
                 stroke(x1,y1,x2,y2,width:thickness,ink:ink,encoder:encoder)
             case .text(let rect,let text,let size,let color,let mono), .rightText(let rect,let text,let size,let color,let mono):
@@ -335,6 +337,22 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         let vertices=[Vertex(position:SIMD2(Float(x),Float(y)),uv:.zero,color:c),Vertex(position:SIMD2(Float(a),Float(b)),uv:.zero,color:c),Vertex(position:SIMD2(Float(u),Float(v)),uv:.zero,color:c)]
         encoder.setVertexBytes(vertices,length:vertices.count*MemoryLayout<Vertex>.stride,index:0)
         encoder.setFragmentTexture(white,index:0); encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
+    }
+    private func triangleStrip(_ points:[UIChartVertex],ink:Ink,encoder:any MTLRenderCommandEncoder) {
+        let limit=Double(Float.greatestFiniteMagnitude)
+        guard points.count>=3,points.allSatisfy({ $0.x.isFinite && $0.y.isFinite && abs($0.x)<=limit && abs($0.y)<=limit }) else { return }
+        let color=resolved(ink)
+        let rgba=SIMD4<Float>(Float(color.r*color.a),Float(color.g*color.a),Float(color.b*color.a),Float(color.a))
+        let vertices=points.map { Vertex(position:SIMD2(Float($0.x),Float($0.y)),uv:.zero,color:rgba) }
+        let length=vertices.count*MemoryLayout<Vertex>.stride
+        if length<=4096 {
+            encoder.setVertexBytes(vertices,length:length,index:0)
+        } else {
+            guard let buffer=device.makeBuffer(bytes:vertices,length:length,options:.storageModeShared) else { return }
+            encoder.setVertexBuffer(buffer,offset:0,index:0)
+        }
+        encoder.setFragmentTexture(white,index:0)
+        encoder.drawPrimitives(type:.triangleStrip,vertexStart:0,vertexCount:vertices.count)
     }
     private func arc(_ rect:Rect,start:Double,end:Double,width:Double,ink:Ink,encoder:any MTLRenderCommandEncoder) {
         guard [rect.x,rect.y,rect.width,rect.height,start,end,width].allSatisfy(\.isFinite),rect.width>0,rect.height>0,width>0,end>start else { return }

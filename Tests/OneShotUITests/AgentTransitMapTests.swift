@@ -75,7 +75,7 @@ struct AgentTransitMapTests {
     }
     @Test func sourceZonesAndLayersDrawNativeCommandsWithOneAccessibleGroup() {
         let overlay=UIAgentTransitMap.Overlay(tokens:[.init(id:"job1",number:1,line:"research",distance:375,queued:true)],
-            marks:[.init(line:"approvals",station:"Human",visits:3,waitingCount:2,approvalFraction:0.6),.init(line:"research",station:"Analyst",queuedCount:4)],heat:[.init(segmentID:"research:1",level:2)])
+            marks:[.init(line:"approvals",station:"Human",visits:3,waitingCount:2,approvalFraction:0.6),.init(line:"research",station:"Analyst",visits:7,queuedCount:4)],heat:[.init(segmentID:"research:1",level:2)])
         let rect=Rect(0,0,1000,UIAgentTransitMap.height(width:1000))
         var list=DrawingList<ControlAction>(width:rect.width,height:rect.height)
         UIAgentTransitMap.draw(overlay,id:"agent.transit",in:rect,clock:1,selectedStation:"Human",focused:true,into:&list)
@@ -87,6 +87,12 @@ struct AgentTransitMapTests {
         #expect(list.commands.contains{if case .fill(let r,_)=$0{return r==Rect(40,30,520,210)};return false})
         #expect(list.commands.contains{if case .text(_,let text,_,_,_)=$0{return text=="+4"};if case .centerText(_,let text,_,_,_)=$0{return text=="+4"};return false})
         #expect(list.commands.contains{if case .arc(let r,_,_,let width,_)=$0{return r==Rect(623,43,34,34) && width==4};return false})
+        for number in ["7","1"] {
+            #expect(list.commands.contains {
+                guard case .centerText(let bounds,let value,_,_,_)=$0, value==number else { return false }
+                return abs(bounds.x+bounds.width/2-445)<0.001 && abs(bounds.y+bounds.height/2-300)<0.001
+            })
+        }
     }
     @Test func clippedNarrowMapAndReducedMotionRemainFinite() {
         let overlay=UIAgentTransitMap.Overlay(tokens:[.init(id:"bad",number:2,line:"unknown",distance:.infinity),.init(id:"ok",number:3,line:"index",distance:.nan,small:true)],marks:[.init(line:"memory",station:"Recall",waiting:true)])
