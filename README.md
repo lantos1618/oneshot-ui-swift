@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **94-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **95-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -69,6 +69,8 @@ The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a sy
 ## Run the checks
 
 The Sankey chart includes proportional cubic ribbons, source/destination inspection, precise ribbon hit testing, host-controlled reveal and selection, and one batched Metal strip per ribbon. Trace waterfall drawing can be limited to a host viewport when embedded in an outer scroll view.
+
+UIConfidenceField flags values below a configurable confidence threshold. Hosts present its correction options and receive the selected value from resolve(_:). Confirmed fields render their corrected value and checkmark.
 
 From this repository's root:
 
