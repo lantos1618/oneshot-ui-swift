@@ -6,11 +6,14 @@ public enum UIFloatingSheetDetent: Int, CaseIterable, Sendable { case minimized,
 public struct UIFloatingSheetLayout: Sendable, Equatable {
     public let safe: Rect
     public let bottomGap: Double
+    public let bottomSafeArea: Double
+    public var bottomEdge: Double { safe.y + safe.height + bottomSafeArea - bottomGap }
     public let minimizedHeight, compactHeight, expandedHeight: Double
-    public init(safe: Rect, textScale: Double = 1, minimizedHeight: Double = 92, bottomGap: Double = 12) {
+    public init(safe: Rect, textScale: Double = 1, minimizedHeight: Double = 92, bottomGap: Double = 12, bottomSafeArea: Double = 0) {
         self.safe = safe
+        self.bottomSafeArea = bottomSafeArea.isFinite ? max(0, bottomSafeArea) : 0
         self.bottomGap = min(max(0, bottomGap), max(0, safe.height))
-        let available = max(0, safe.height - self.bottomGap - 8)
+        let available = max(0, safe.height + self.bottomSafeArea - self.bottomGap - 8)
         self.minimizedHeight = min(available, max(44, minimizedHeight))
         compactHeight = max(self.minimizedHeight, min(available, safe.height * 0.5))
         expandedHeight = available
@@ -18,7 +21,7 @@ public struct UIFloatingSheetLayout: Sendable, Equatable {
     public func height(for detent: UIFloatingSheetDetent) -> Double {
         switch detent { case .minimized: minimizedHeight; case .compact: compactHeight; case .expanded: expandedHeight }
     }
-    public func top(for detent: UIFloatingSheetDetent) -> Double { safe.y + safe.height - bottomGap - height(for: detent) }
+    public func top(for detent: UIFloatingSheetDetent) -> Double { bottomEdge - height(for: detent) }
     public func constrainedTop(_ value: Double) -> Double {
         guard value.isFinite else { return top(for: .compact) }
         return min(top(for: .minimized), max(top(for: .expanded), value))
@@ -35,7 +38,7 @@ public struct UIFloatingSheetLayout: Sendable, Equatable {
     }
     /// Compress the header in the minimized pill without scaling the editor text.
     public func contentOffset(at top: Double) -> Double {
-        let height = safe.y + safe.height - bottomGap - constrainedTop(top)
+        let height = bottomEdge - constrainedTop(top)
         return -20 * min(1, max(0, (112 - height) / max(1, 112 - minimizedHeight)))
     }
 }

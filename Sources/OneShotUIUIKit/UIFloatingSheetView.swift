@@ -89,7 +89,7 @@ public final class UIFloatingSheetView: UIView, UIGestureRecognizerDelegate {
         guard let geometry, let motion else { return }
         let top = geometry.constrainedTop(motion.position)
         transform = CGAffineTransform(translationX: 0, y: top-geometry.top(for: .expanded))
-        let height = geometry.safe.y + geometry.safe.height - geometry.bottomGap - top
+        let height = geometry.bottomEdge - top
         surfaceView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: height)
         accessoryView.frame = CGRect(x: bounds.width-48, y: -60, width: 44, height: 44)
         accessoryView.alpha = geometry.accessoryOpacity(at: top)

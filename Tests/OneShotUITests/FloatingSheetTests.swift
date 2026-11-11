@@ -12,6 +12,14 @@ struct FloatingSheetTests {
         #expect(layout.accessoryOpacity(at:layout.top(for:.expanded)) == 0)
         #expect(layout.contentOffset(at:layout.top(for:.minimized)) == -20)
     }
+    @Test func bottomInsetIsConsumedOnceAndFullOpeningStaysBelowTheTopInset() {
+        let sheet=UIFloatingSheetLayout(safe:Rect(0,62,440,860),bottomSafeArea:34)
+        #expect(sheet.bottomEdge == 944)
+        #expect(sheet.top(for:.minimized)+sheet.minimizedHeight == 944)
+        #expect(sheet.top(for:.expanded) == 70)
+        let keyboard=UIFloatingSheetLayout(safe:Rect(0,62,440,544),bottomSafeArea:0)
+        #expect(keyboard.bottomEdge == 594)
+    }
     @Test func directDragDoesNotLagOrRequireARenderer() {
         var motion=UIFloatingSheetMotion(layout:layout)
         motion.begin(at:0)
