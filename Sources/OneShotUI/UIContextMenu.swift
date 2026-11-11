@@ -106,6 +106,7 @@ public struct UIMenuPanelLayout:Sendable {
 public enum UIContextMenu {
     public static func draw<List:ControlDrawing>(_ items:[UIMenuItem],selected:Int,layout:UIMenuPanelLayout,id:String="menu",expandedIndex:Int?=nil,into list:inout List) {
         let r=layout.rect
+        list.commands.append(.backdrop(r,10,1))
         list.commands.append(.rounded(r,10,.panel))
         list.commands.append(.roundedStroke(r.inset(0.5),10,1,.line))
         list.commands.append(.clip(r.inset(3)))

@@ -635,6 +635,7 @@ public struct UIPermissionRequest:Sendable {
 
     private static func faded(_ command:DrawCommand,by alpha:Double)->DrawCommand {
         switch command {
+        case let .backdrop(r,radius,opacity):return .backdrop(r,radius,opacity*alpha)
         case let .fill(r,c):return .fill(r,c.opacity(alpha))
         case let .ellipse(r,c):return .ellipse(r,c.opacity(alpha))
         case let .rounded(r,radius,c):return .rounded(r,radius,c.opacity(alpha))

@@ -40,6 +40,9 @@ public struct StyledTextRun:Codable,Sendable,Equatable {
     public init(_ text:String,_ ink:Ink,style:TextStyle?=nil) { self.text=text; self.ink=ink; self.style=style }
 }
 public enum DrawCommand: Codable, Sendable {
+    /// Blur the scene already drawn behind this rounded region. Hosts opt into
+    /// the effect through the renderer's material policy; zero opacity is inert.
+    case backdrop(Rect, Double, Double)
     case fill(Rect, Ink)
     case ellipse(Rect, Ink)
     case rounded(Rect, Double, Ink)

@@ -92,6 +92,7 @@ public enum UIHoverCard {
     public static func draw<List:ControlDrawing>(_ profile:UIHoverProfile,id:String,layout:UIFloatingLayout,opacity:Double=1,interactive:Bool=true,focused:String?=nil,into list:inout List) {
         guard opacity>0.001 else { return }
         let r=layout.presented(opacity:opacity)
+        list.commands.append(.backdrop(r,12,opacity))
         list.commands.append(.rounded(r,12,.panel.opacity(opacity)))
         list.commands.append(.roundedStroke(r.inset(0.5),12,1,.line.opacity(opacity)))
         list.commands.append(.ellipse(Rect(r.x+14,r.y+14,36,36),.selected.opacity(opacity)))

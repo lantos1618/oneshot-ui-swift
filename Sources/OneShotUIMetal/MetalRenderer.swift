@@ -4,6 +4,7 @@ import UIKit
 import AppKit
 #endif
 import MetalKit
+import MetalPerformanceShaders
 import CoreText
 import OneShotUI
 
@@ -17,6 +18,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     private let pipeline: any MTLRenderPipelineState
     private let glowPipeline: any MTLRenderPipelineState
     private let roundedPipeline:any MTLRenderPipelineState
+    private let backdropPipeline:any MTLRenderPipelineState
+    private let copyPipeline:any MTLRenderPipelineState
     private let white: any MTLTexture
     private struct CachedText {
         let texture:any MTLTexture
@@ -26,6 +29,34 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     private var textCache: [String: CachedText] = [:]
     private var textCacheFrame:UInt64=0
     public private(set) var textRasterizationCount=0
+    /// Zero preserves the direct-rendering path. The host owns material policy.
+    public var backdropBlurRadius:Double=0 {
+        didSet {
+            if !backdropBlurRadius.isFinite || backdropBlurRadius<=0 {
+                releaseBackdropTextures();backdropKernels.removeAll()
+            }
+        }
+    }
+    public let supportsBackdropBlur:Bool
+    /// Successful backdrop composites in the most recent encode.
+    public private(set) var backdropPassCount=0
+    /// Cumulative scene and crop texture allocations; cached pixels are never reused.
+    public private(set) var backdropTextureAllocationCount=0
+    /// Payload bytes retained by this renderer's scene/crop caches. Submitted
+    /// command buffers may retain evicted textures until their GPU work ends.
+    public var backdropCachedTextureBytes:Int {
+        (backdropScene.map{$0.width*$0.height*4} ?? 0)+backdropCrops.values.reduce(0){$0+$1.bytes}
+    }
+    private struct BackdropTextureKey:Hashable { let width,height:Int }
+    private struct BackdropCrop {
+        let original,blurred:any MTLTexture
+        var used:UInt64
+        var bytes:Int { original.width*original.height*4+blurred.width*blurred.height*4 }
+    }
+    private var backdropScene:(any MTLTexture)?
+    private var backdropCrops:[BackdropTextureKey:BackdropCrop]=[:]
+    private var backdropKernels:[Float:MPSImageGaussianBlur]=[:]
+    private var backdropUse:UInt64=0
     private var preparedPixels:[String:ImagePreviewPixels]=[:]
     private var preparedTextures:[String:any MTLTexture]=[:]
     private var imageCache: [String: any MTLTexture] = [:]
@@ -34,6 +65,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         let pipeline:any MTLRenderPipelineState
         let glowPipeline:any MTLRenderPipelineState
         let roundedPipeline:any MTLRenderPipelineState
+        let backdropPipeline:any MTLRenderPipelineState
+        let copyPipeline:any MTLRenderPipelineState
         let white:any MTLTexture
     }
     // Immutable GPU resources belong to a device, not to a window. Text and
@@ -49,9 +82,11 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     public init(device:any MTLDevice,resolveInk:@escaping @MainActor (Ink)->Ink = { $0 }) throws {
         self.resolveInk=resolveInk
         self.device=device
+        supportsBackdropBlur=MPSSupportsMTLDevice(device)
         if let shared=Self.resourcesByDevice[device.registryID] {
             queue=shared.queue; pipeline=shared.pipeline; glowPipeline=shared.glowPipeline
             roundedPipeline=shared.roundedPipeline; white=shared.white
+            backdropPipeline=shared.backdropPipeline; copyPipeline=shared.copyPipeline
             super.init()
             return
         }
@@ -97,6 +132,23 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             constexpr sampler s(mag_filter::linear,min_filter::linear,address::clamp_to_edge);
             return tex.sample(s,in.uv)*in.color*clipCoverage(in.point,clips,clipCount);
         }
+        // Replace premultiplied scene RGBA, rather than accumulating it with
+        // source-over blending. Physical fragment centers map 1:1 to the crop.
+        fragment float4 fragment_backdrop(O in [[stage_in]], texture2d<float> original [[texture(0)]],
+                                         texture2d<float> blurred [[texture(1)]],
+                                         constant float4 &rect [[buffer(0)]], constant float4 &style [[buffer(3)]],
+                                         constant float4 &crop [[buffer(4)]], constant float4 *clips [[buffer(1)]],
+                                         constant uint &clipCount [[buffer(2)]]) {
+            constexpr sampler s(filter::nearest,address::clamp_to_edge);
+            float2 uv=(in.position.xy-crop.xy)/crop.zw;
+            float d=roundedDistance(in.point,rect,style.x), aa=max(fwidth(d),0.35);
+            float coverage=(1.0-smoothstep(-aa*0.5,aa*0.5,d))*clipCoverage(in.point,clips,clipCount);
+            return mix(original.sample(s,uv),blurred.sample(s,uv),coverage*style.y);
+        }
+        fragment float4 fragment_copy(O in [[stage_in]], texture2d<float> tex [[texture(0)]]) {
+            constexpr sampler s(filter::nearest,address::clamp_to_edge);
+            return tex.sample(s,in.uv);
+        }
         // Blur the transparent image's alpha, never a geometric badge behind it.
         fragment float4 fragment_glow(O in [[stage_in]], texture2d<float> tex [[texture(0)]],
                                       constant float4 &blurSettings [[buffer(0)]],
@@ -129,6 +181,11 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         glowPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
         descriptor.fragmentFunction=library.makeFunction(name:"fragment_rounded")
         roundedPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
+        descriptor.colorAttachments[0].isBlendingEnabled=false
+        descriptor.fragmentFunction=library.makeFunction(name:"fragment_backdrop")
+        backdropPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
+        descriptor.fragmentFunction=library.makeFunction(name:"fragment_copy")
+        copyPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
         let td=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:1,height:1,mipmapped:false)
         guard let white=device.makeTexture(descriptor:td) else { throw RenderError.unavailable }
         self.white=white
@@ -136,7 +193,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         white.replace(region:MTLRegionMake2D(0,0,1,1),mipmapLevel:0,withBytes:&pixel,bytesPerRow:4)
         super.init()
         Self.resourcesByDevice[device.registryID]=SharedResources(queue:queue,pipeline:pipeline,
-            glowPipeline:glowPipeline,roundedPipeline:roundedPipeline,white:white)
+            glowPipeline:glowPipeline,roundedPipeline:roundedPipeline,
+            backdropPipeline:backdropPipeline,copyPipeline:copyPipeline,white:white)
     }
     public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
     public func draw(in view: MTKView) {
@@ -203,14 +261,76 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         guard let provider=CGDataProvider(data:Data(bytes) as CFData),let image=CGImage(width:width,height:height,bitsPerComponent:8,bitsPerPixel:32,bytesPerRow:width*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGBitmapInfo(rawValue:CGImageAlphaInfo.premultipliedFirst.rawValue|CGBitmapInfo.byteOrder32Little.rawValue),provider:provider,decode:nil,shouldInterpolate:false,intent:.defaultIntent) else { throw RenderError.unavailable }
         return image
     }
+    private func makeBackdropTexture(width:Int,height:Int,usage:MTLTextureUsage)->(any MTLTexture)? {
+        let descriptor=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.bgra8Unorm,width:width,height:height,mipmapped:false)
+        descriptor.storageMode = .private;descriptor.usage=usage
+        guard let texture=device.makeTexture(descriptor:descriptor) else { return nil }
+        backdropTextureAllocationCount+=1;return texture
+    }
+    private func sceneTexture(width:Int,height:Int)->(any MTLTexture)? {
+        if let texture=backdropScene,texture.width==width,texture.height==height { return texture }
+        guard let texture=makeBackdropTexture(width:width,height:height,usage:[.renderTarget,.shaderRead]) else { return nil }
+        backdropScene=texture;return texture
+    }
+    private func releaseBackdropTextures() {
+        backdropScene=nil;backdropCrops.removeAll()
+    }
+    private func cropTextures(width:Int,height:Int)->BackdropCrop? {
+        let key=BackdropTextureKey(width:width,height:height);backdropUse &+= 1
+        if var cached=backdropCrops[key] { cached.used=backdropUse;backdropCrops[key]=cached;return cached }
+        let budget=32*1024*1024,required=width*height*8
+        // Bound both entry count and payload bytes before allocating. One
+        // current oversized crop is allowed, with every other crop evicted.
+        while !backdropCrops.isEmpty && (backdropCrops.count>=4 || backdropCrops.values.reduce(0,{$0+$1.bytes})+required>budget) {
+            guard let oldest=backdropCrops.min(by:{$0.value.used<$1.value.used})?.key else { break }
+            backdropCrops.removeValue(forKey:oldest)
+        }
+        guard let original=makeBackdropTexture(width:width,height:height,usage:.shaderRead),
+              let blurred=makeBackdropTexture(width:width,height:height,usage:[.shaderRead,.shaderWrite]) else { return nil }
+        // Bounded per-surface allocation cache. Command buffers retain resources
+        // evicted while earlier frames are still running on the shared queue.
+        let crop=BackdropCrop(original:original,blurred:blurred,used:backdropUse);backdropCrops[key]=crop;return crop
+    }
+    private func blurKernel(sigma:Float)->MPSImageGaussianBlur {
+        if let kernel=backdropKernels[sigma] { return kernel }
+        let kernel=MPSImageGaussianBlur(device:device,sigma:sigma);kernel.edgeMode = .clamp
+        if backdropKernels.count>=8,let key=backdropKernels.keys.first { backdropKernels.removeValue(forKey:key) }
+        backdropKernels[sigma]=kernel;return kernel
+    }
     private func encode(descriptor:MTLRenderPassDescriptor,command:any MTLCommandBuffer,logicalSize:CGSize,pixelSize:CGSize)->Bool {
-        guard let encoder=command.makeRenderCommandEncoder(descriptor:descriptor) else { return false }
+        backdropPassCount=0
+        guard logicalSize.width.isFinite,logicalSize.height.isFinite,logicalSize.width>0,logicalSize.height>0,
+              pixelSize.width.isFinite,pixelSize.height.isFinite,pixelSize.width>=1,pixelSize.height>=1,
+              pixelSize.width<=16384,pixelSize.height<=16384 else { releaseBackdropTextures();return false }
+        let pixelWidth=Int(pixelSize.width),pixelHeight=Int(pixelSize.height)
+        let viewport=Rect(0,0,Double(logicalSize.width),Double(logicalSize.height))
+        var markerClips=DisplayClipStack(viewport:viewport)
+        // A framebuffer-only drawable never becomes a sampled texture. Frames
+        // without an enabled, visible marker retain the original single pass.
+        let needsScene=supportsBackdropBlur && backdropBlurRadius.isFinite && backdropBlurRadius>0 && descriptor.colorAttachments[0].loadAction != .load && commands.contains { draw in
+            markerClips.consume(draw)
+            if case .backdrop(let rect,let radius,let opacity)=draw {
+                guard let plan=UIBackdropLayout(rect:rect,cornerRadius:radius,opacity:opacity,blurRadius:backdropBlurRadius,
+                    logicalWidth:Double(logicalSize.width),logicalHeight:Double(logicalSize.height),pixelWidth:pixelWidth,pixelHeight:pixelHeight,clip:markerClips.current) else { return false }
+                return [plan.rect.x,plan.rect.y,plan.rect.width,plan.rect.height,plan.cornerRadius].allSatisfy({Float($0).isFinite})
+            }
+            return false
+        }
+        if !needsScene { releaseBackdropTextures() }
+        let scene=needsScene ? sceneTexture(width:pixelWidth,height:pixelHeight):nil
+        if scene==nil { releaseBackdropTextures() }
+        let renderPass:MTLRenderPassDescriptor
+        if let scene {
+            renderPass=MTLRenderPassDescriptor();renderPass.colorAttachments[0].texture=scene
+            renderPass.colorAttachments[0].loadAction=descriptor.colorAttachments[0].loadAction
+            renderPass.colorAttachments[0].clearColor=descriptor.colorAttachments[0].clearColor
+            renderPass.colorAttachments[0].storeAction = .store
+        } else { renderPass=descriptor }
+        guard var encoder=command.makeRenderCommandEncoder(descriptor:renderPass) else { return false }
         textCacheFrame &+= 1
-        encoder.setRenderPipelineState(pipeline)
         var size=SIMD2<Float>(Float(logicalSize.width),Float(logicalSize.height))
-        encoder.setVertexBytes(&size,length:MemoryLayout<SIMD2<Float>>.stride,index:1)
-        let scale=pixelSize.width/logicalSize.width
-        let verticalScale=pixelSize.height/logicalSize.height
+        let scale=Double(pixelWidth)/Double(logicalSize.width)
+        let verticalScale=Double(pixelHeight)/Double(logicalSize.height)
         func textQuad(x:Double,y:Double,ink:Ink,texture:any MTLTexture) {
             // Core Text has already antialiased these pixels. Fractional quad
             // origins filter them a second time; preserve a 1:1 texel mapping,
@@ -236,10 +356,29 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             updateRoundedClips()
         }
         func scissor(_ rect: Rect) {
-            let pixels=PixelScissor(rect:rect,scale:scale,pixelWidth:Int(pixelSize.width),pixelHeight:Int(pixelSize.height))
-            encoder.setScissorRect(MTLScissorRect(x:pixels.x,y:pixels.y,width:pixels.width,height:pixels.height))
+            guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite) else {
+                encoder.setScissorRect(MTLScissorRect(x:0,y:0,width:0,height:0));return
+            }
+            func edge(_ value:Double,_ scale:Double,_ limit:Int,up:Bool)->Int {
+                let value=min(Double(limit),max(0,value*scale));return Int(up ? ceil(value):floor(value))
+            }
+            let x=edge(rect.x,scale,pixelWidth,up:false),y=edge(rect.y,verticalScale,pixelHeight,up:false)
+            let right=edge(rect.x+max(0,rect.width),scale,pixelWidth,up:true),bottom=edge(rect.y+max(0,rect.height),verticalScale,pixelHeight,up:true)
+            encoder.setScissorRect(MTLScissorRect(x:x,y:y,width:rect.width>0 ? max(0,right-x):0,height:rect.height>0 ? max(0,bottom-y):0))
         }
-        updateRoundedClips(); scissor(clips[0])
+        func restoreState() {
+            encoder.setRenderPipelineState(pipeline)
+            encoder.setVertexBytes(&size,length:MemoryLayout<SIMD2<Float>>.stride,index:1)
+            updateRoundedClips();scissor(clips.last!)
+        }
+        func resumeSceneEncoding()->Bool {
+            guard let scene else { return false }
+            let pass=MTLRenderPassDescriptor();pass.colorAttachments[0].texture=scene
+            pass.colorAttachments[0].loadAction = .load;pass.colorAttachments[0].storeAction = .store
+            guard let resumed=command.makeRenderCommandEncoder(descriptor:pass) else { return false }
+            encoder=resumed;restoreState();return true
+        }
+        restoreState()
         for draw in commands {
             switch draw {
             case .clip(let rect):pushClip(rect,radius:nil); scissor(clips.last!)
@@ -247,6 +386,34 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             case .unclip:
                 if clips.count>1 { clips.removeLast(); roundedClips.removeLast(); updateRoundedClips() }
                 scissor(clips.last!)
+            case .backdrop(let rect,let radius,let opacity):
+                guard let scene,let plan=UIBackdropLayout(rect:rect,cornerRadius:radius,opacity:opacity,blurRadius:backdropBlurRadius,
+                    logicalWidth:Double(logicalSize.width),logicalHeight:Double(logicalSize.height),pixelWidth:pixelWidth,pixelHeight:pixelHeight,clip:clips.last!),
+                    [plan.rect.x,plan.rect.y,plan.rect.width,plan.rect.height,plan.cornerRadius].allSatisfy({Float($0).isFinite}),
+                    let crop=cropTextures(width:plan.cropWidth,height:plan.cropHeight) else { continue }
+                encoder.endEncoding()
+                guard let blit=command.makeBlitCommandEncoder() else {
+                    guard resumeSceneEncoding() else { return false };continue
+                }
+                // Copy the entire bucket every frame, including the halo. A
+                // later popup snapshots the scene after earlier composites.
+                blit.copy(from:scene,sourceSlice:0,sourceLevel:0,
+                          sourceOrigin:MTLOrigin(x:plan.cropX,y:plan.cropY,z:0),
+                          sourceSize:MTLSize(width:plan.cropWidth,height:plan.cropHeight,depth:1),
+                          to:crop.original,destinationSlice:0,destinationLevel:0,destinationOrigin:MTLOrigin(x:0,y:0,z:0))
+                blit.endEncoding()
+                blurKernel(sigma:Float(plan.sigma)).encode(commandBuffer:command,sourceTexture:crop.original,destinationTexture:crop.blurred)
+                guard resumeSceneEncoding() else { return false }
+                var bounds=SIMD4<Float>(Float(rect.x),Float(rect.y),Float(rect.width),Float(rect.height))
+                var style=SIMD4<Float>(Float(plan.cornerRadius),Float(plan.opacity),0,0)
+                var cropBounds=SIMD4<Float>(Float(plan.cropX),Float(plan.cropY),Float(plan.cropWidth),Float(plan.cropHeight))
+                encoder.setRenderPipelineState(backdropPipeline)
+                encoder.setFragmentBytes(&bounds,length:MemoryLayout<SIMD4<Float>>.stride,index:0)
+                encoder.setFragmentBytes(&style,length:MemoryLayout<SIMD4<Float>>.stride,index:3)
+                encoder.setFragmentBytes(&cropBounds,length:MemoryLayout<SIMD4<Float>>.stride,index:4)
+                encoder.setFragmentTexture(crop.blurred,index:1)
+                rawQuad(rect.clipped(to:clips.last!),texture:crop.original,encoder:encoder)
+                encoder.setRenderPipelineState(pipeline);backdropPassCount+=1
             case .fill(let rect,let color): quad(rect,ink:color,texture:white,encoder:encoder)
             case .ellipse(let rect,let color): ellipse(rect,ink:color,encoder:encoder)
             case .rounded(let rect,let radius,let color):
@@ -325,6 +492,13 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             }
         }
         encoder.endEncoding()
+        if let scene {
+            guard let output=command.makeRenderCommandEncoder(descriptor:descriptor) else { return false }
+            output.setRenderPipelineState(copyPipeline)
+            output.setVertexBytes(&size,length:MemoryLayout<SIMD2<Float>>.stride,index:1)
+            output.setScissorRect(MTLScissorRect(x:0,y:0,width:pixelWidth,height:pixelHeight))
+            rawQuad(viewport,texture:scene,encoder:output);output.endEncoding()
+        }
         trimTextCache()
         return true
     }
@@ -384,6 +558,20 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         let vertices=[a,b,d,b,e,d]
         encoder.setVertexBytes(vertices,length:MemoryLayout<Vertex>.stride*vertices.count,index:0)
         encoder.setFragmentTexture(white,index:0); encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6)
+    }
+    /// Material composites and the final scene resolve already contain resolved
+    /// premultiplied pixels. They must bypass host colour/tint resolution.
+    private func rawQuad(_ rect:Rect,texture:any MTLTexture,encoder:any MTLRenderCommandEncoder) {
+        guard rect.width>0,rect.height>0 else { return }
+        let x=Float(rect.x),y=Float(rect.y),w=Float(rect.width),h=Float(rect.height),white=SIMD4<Float>(repeating:1)
+        let vertices=[Vertex(position:SIMD2(x,y),uv:SIMD2(0,0),color:white),
+                      Vertex(position:SIMD2(x+w,y),uv:SIMD2(1,0),color:white),
+                      Vertex(position:SIMD2(x,y+h),uv:SIMD2(0,1),color:white),
+                      Vertex(position:SIMD2(x+w,y),uv:SIMD2(1,0),color:white),
+                      Vertex(position:SIMD2(x+w,y+h),uv:SIMD2(1,1),color:white),
+                      Vertex(position:SIMD2(x,y+h),uv:SIMD2(0,1),color:white)]
+        encoder.setVertexBytes(vertices,length:MemoryLayout<Vertex>.stride*vertices.count,index:0)
+        encoder.setFragmentTexture(texture,index:0);encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6)
     }
     private func quad(_ r: Rect, ink: Ink, texture: any MTLTexture, encoder: any MTLRenderCommandEncoder, rotation:Double=0) {
         guard r.width>0,r.height>0 else { return }

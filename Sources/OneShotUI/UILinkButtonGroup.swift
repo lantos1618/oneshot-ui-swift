@@ -90,6 +90,7 @@ public struct UILinkButtonGroup:Sendable {
         let center=UIChartVertex(panel.rect.x+panel.rect.width/2,panel.rect.y),scale=0.97+0.03*alpha
         func rect(_ r:Rect)->Rect { Rect(center.x+(r.x-center.x)*scale,center.y+(r.y-center.y)*scale,r.width*scale,r.height*scale) }
         for command in menuList.commands { switch command {
+        case .backdrop(let r,let radius,let opacity):list.commands.append(.backdrop(rect(r),radius*scale,opacity*alpha))
         case .rounded(let r,let radius,let ink):list.commands.append(.rounded(rect(r),radius*scale,ink.opacity(alpha)))
         case .roundedStroke(let r,let radius,let stroke,let ink):list.commands.append(.roundedStroke(rect(r),radius*scale,stroke*scale,ink.opacity(alpha)))
         case .clip(let r):list.commands.append(.clip(rect(r)))

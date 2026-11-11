@@ -8,6 +8,7 @@ public enum UIFeedbackDrawing {
         for command in source.commands {
             let next:DrawCommand
             switch command {
+            case .backdrop(let a,let radius,let alpha):next = .backdrop(r(a),radius*scale,alpha*opacity)
             case .fill(let a,let c):next = .fill(r(a),ink(c))
             case .rounded(let a,let radius,let c):next = .rounded(r(a),radius*scale,ink(c))
             case .roundedStroke(let a,let radius,let w,let c):next = .roundedStroke(r(a),radius*scale,w*scale,ink(c))
@@ -66,7 +67,7 @@ public extension UICookieConsent {
     func draw<L:ControlDrawing>(id:String,in bounds:Rect,focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard mounted,let g=geometry(in:bounds),g.panel.width>0,g.panel.height>0 else { return };let first=list.hits.count
         var panel=DrawingList<L.Action>(width:bounds.width,height:bounds.height)
-        panel.commands.append(.rounded(g.panel,8,.raised));panel.commands.append(.roundedStroke(g.panel.inset(0.5),8,1,.line));panel.commands.append(.clipRounded(g.panel,8))
+        panel.commands.append(.backdrop(g.panel,8,1));panel.commands.append(.rounded(g.panel,8,.raised));panel.commands.append(.roundedStroke(g.panel.inset(0.5),8,1,.line));panel.commands.append(.clipRounded(g.panel,8))
         var group=ControlRegion<L.Action>(g.panel,.choose,id+".dialog",accessibilityLabel:"Cookie consent",accessibilityRole:.group);group.accessibilityHelp="Nonmodal consent dialog. Reject all is as available as Accept all. Essential cookies are required.";panel.hits.append(group)
         UIFeedbackText.draw(g.titleLines,in:g.titleRect,size:13,pitch:19,bold:true,into:&panel);UIFeedbackText.draw(g.descriptionLines,in:g.descriptionRect,size:12,pitch:17,ink:.muted,into:&panel)
         if categoryProgress>0 {

@@ -46,6 +46,7 @@ private enum ListDrawing {
     static func append<List:ControlDrawing>(_ row:DrawingList<List.Action>,opacity:Double,interactive:Bool,into list:inout List) {
         for command in row.commands {
             switch command {
+            case .backdrop(let r,let radius,let alpha):list.commands.append(.backdrop(r,radius,alpha*opacity))
             case .rounded(let r,let radius,let ink):list.commands.append(.rounded(r,radius,ink.opacity(opacity)))
             case .roundedStroke(let r,let radius,let width,let ink):list.commands.append(.roundedStroke(r,radius,width,ink.opacity(opacity)))
             case .text(let r,let text,let size,let ink,let mono):list.commands.append(.text(r,text,size,ink.opacity(opacity),mono))
