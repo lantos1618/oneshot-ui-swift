@@ -85,8 +85,9 @@ public struct UIMenuState:Sendable {
 public struct UIMenuPanelLayout:Sendable {
     public let rect:Rect
     public let rows:[Rect]
-    public init(items:[UIMenuItem],selected:Int,at point:Rect,viewport:Rect,width:Double=236,submenu:Bool=false,rightToLeft:Bool=false) {
-        let area=viewport.inset(8),w=min(width,area.width),total=items.reduce(8) { $0+$1.height },h=min(total,area.height)
+    public init(items:[UIMenuItem],selected:Int,at point:Rect,viewport:Rect,width:Double=236,submenu:Bool=false,rightToLeft:Bool=false,minimumRowHeight:Double=32) {
+        let rowHeight: (UIMenuItem) -> Double = { item in item.navigable ? max(item.height,minimumRowHeight) : item.height }
+        let area=viewport.inset(8),w=min(width,area.width),total=items.reduce(8) { $0+rowHeight($1) },h=min(total,area.height)
         var x=point.x,y=point.y
         if submenu {
             let right=point.x+point.width+4,left=point.x-w-4
@@ -96,10 +97,10 @@ public struct UIMenuPanelLayout:Sendable {
         } else if rightToLeft || x+w>area.x+area.width { x -= w }
         x=min(max(area.x,x),area.x+area.width-w); y=min(max(area.y,y),area.y+area.height-h)
         rect=Rect(x,y,w,h)
-        let selectedBottom=items.prefix(max(0,selected+1)).reduce(4) { $0+$1.height }
+        let selectedBottom=items.prefix(max(0,selected+1)).reduce(4) { $0+rowHeight($1) }
         let offset=max(0,min(total-h,selectedBottom+4-h))
         var top=y+4-offset
-        rows=items.map { item in defer { top += item.height }; return Rect(x+4,top,w-8,item.height) }
+        rows=items.map { item in defer { top += rowHeight(item) }; return Rect(x+4,top,w-8,rowHeight(item)) }
     }
 }
 public enum UIContextMenu {
@@ -114,15 +115,16 @@ public enum UIContextMenu {
             if case .separator=item.kind { list.commands.append(.line(box.x+8,box.y+4,box.x+box.width-8,box.y+4,1,.line)); continue }
             if case .label=item.kind { list.text(item.title,box.x+8,box.y+5,box.width-16,size:11,ink:.muted); continue }
             if index==selected { list.commands.append(.rounded(box.inset(1),6,.selected)) }
+            let centerOffset=(box.height-32)/2
             let ink:Ink=item.enabled ? (item.danger ? .danger:.text):.muted.opacity(0.5)
             if item.checked==true {
-                if case .radio=item.kind { list.commands.append(.ellipse(Rect(box.x+10,box.y+13,6,6),ink)) }
-                else { list.commands.append(.icon(Rect(box.x+6,box.y+9,14,14),.check,ink)) }
+                if case .radio=item.kind { list.commands.append(.ellipse(Rect(box.x+10,box.y+centerOffset+13,6,6),ink)) }
+                else { list.commands.append(.icon(Rect(box.x+6,box.y+centerOffset+9,14,14),.check,ink)) }
             }
             let trailing=item.children.isEmpty ? (item.shortcut==nil ? 8:68):24
-            list.text(item.title,box.x+28,box.y+7,max(0,box.width-28-Double(trailing)),size:12,ink:ink)
-            if let shortcut=item.shortcut { list.commands.append(.rightText(Rect(box.x+box.width-64,box.y+8,56,20),shortcut,11,.muted,true)) }
-            if !item.children.isEmpty { list.commands.append(.icon(Rect(box.x+box.width-20,box.y+10,12,12),.chevronRight,.muted)) }
+            list.text(item.title,box.x+28,box.y+centerOffset+7,max(0,box.width-28-Double(trailing)),size:12,ink:ink)
+            if let shortcut=item.shortcut { list.commands.append(.rightText(Rect(box.x+box.width-64,box.y+centerOffset+8,56,20),shortcut,11,.muted,true)) }
+            if !item.children.isEmpty { list.commands.append(.icon(Rect(box.x+box.width-20,box.y+centerOffset+10,12,12),.chevronRight,.muted)) }
             if item.navigable,box.y>=r.y+3,box.y+box.height<=r.y+r.height-3 {
                 var hit=ControlRegion<List.Action>(box,.choose,id+".\(index)",accessibilityLabel:item.title,accessibilityRole:.menuItem,accessibilityChecked:item.checked)
                 hit.accessibilityExpanded=item.children.isEmpty ? nil:index==expandedIndex; list.hits.append(hit)

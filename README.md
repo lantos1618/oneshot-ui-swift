@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **115-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **118-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -101,3 +101,9 @@ Month/year fields now include native month and twelve-year grids, constrained ke
 UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
 
 UIUpgradePrompt separates request-only consumer effects from its explicit local showcase preview, with quota feedback, offer transitions and bounded confetti. UICookieConsent exposes controlled decisions and custom category drafts without storage or tracker side effects. UIOfflineIndicator takes real connectivity as host data and emits retry intents without inventing request success; its logical deadlines and finite effects pause when unavailable.
+
+UITabNavigation adds horizontal or vertical roving focus, automatic or manual activation, selected-tab reveal and bounded indicator/panel effects. UITabPanels owns active-only, lazy or kept-mounted panel values, including per-panel force mounting. The reusable UITab, UITabStripLayout and generic UITabs.draw renderer now live in this standalone package; scroll-only layouts omit the workspace chooser. Default drawing intents use choose to select, reset to close and toggle to open the chooser, with explicit host action overrides available. Sting retains its production tab action defaults through a thin drawing adapter.
+
+UIToolbar shares one keyboard stop across buttons, toggles, groups and links; arrows move focus without changing toolbar selection. Standalone UIToggleGroup provides radio or independent pressed-button behavior. UILinkButton and UILinkButtonGroup preserve destinations, router requests, modified/middle activation and deferred link menus without opening a browser or writing a clipboard. Their host owns actual navigation, focus, URL handling and clipboard effects.
+
+Hosts must filter pointer and ordinary keyboard navigation through ControlRegion.acceptsInput. Keep raw hit records for accessibility, including toolbar/radio-group containers and disabled controls. accessibilityOnly removes a record from pointer and Tab routing; enabled offscreen controls can still receive accessibility actions, while accessibilityEnabled governs whether those actions are allowed. UICompositeNavigation.collapsing builds a separate keyboard collection with one stop per composite; do not substitute that collection for the native accessibility tree. New link URL, pressed-toggle and container roles supply transport metadata; native accessibility adapters remain host-owned.
