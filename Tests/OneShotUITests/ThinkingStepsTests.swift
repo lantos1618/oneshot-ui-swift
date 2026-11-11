@@ -1,5 +1,9 @@
 import Testing
 import OneShotUI
+import Foundation
+#if canImport(CoreText)
+import CoreText
+#endif
 
 struct ThinkingStepsTests {
     private var fixture:[UIThinkingStep] {
@@ -138,5 +142,59 @@ struct ThinkingStepsTests {
             return nil
         }.joined()
         #expect(details.contains("👩🏽‍💻 café") && !details.contains("fin"))
+    }
+
+    @Test func nearWrapSourceLabelsScaleTextIconAndPaddingWithoutClipping() {
+        #if canImport(CoreText)
+        func textWidth(_ text:String,size:Double,mono:Bool=false)->Double {
+            CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed([StyledTextRun(text,.text)],size:size,mono:mono)),nil,nil,nil)
+        }
+        let prefix="WWWW MMMM revenue",label=prefix+" comparison evidence notes and source material for the next review"
+        // The prefix is within a fraction of a point of the wrapping boundary.
+        let cases=[(textWidth(prefix,size:11)+44+26+0.25,label),(180.0,label),(294.0,label),(700.0,"Revenue comparison notes")]
+        for (width,label) in cases {
+            var model=UIThinkingSteps(steps:[.init("Probe",sources:[label],duration:2)],autoPlay:true)
+            model.prepare(width:width); model.replay(at:0)
+            var previousLines:[String]?
+            for (time,scale) in [(0.22,0.85),(0.33,0.925),(0.44,1.0)] {
+                model.advance(at:time)
+                let height=model.expandedHeight(width:width)
+                var drawing=DrawingList<ControlAction>(width:width,height:height)
+                model.draw(id:"scaled",in:Rect(0,0,width,height),into:&drawing)
+                let noteIndex=drawing.commands.firstIndex { if case .icon(_, .note, _)=$0 { return true }; return false }!
+                guard case .icon(let icon, .note, _)=drawing.commands[noteIndex],
+                      case .roundedStroke(let chip, _, let stroke, _)=drawing.commands[noteIndex-1] else { Issue.record("Source chip must retain its icon and entrance border"); continue }
+                let lines=drawing.commands.dropFirst(noteIndex+1).compactMap { command -> (Rect,String,Double,Bool)? in
+                    if case .text(let bounds,let text,let size,_,let mono)=command { return (bounds,text,size,mono) }
+                    return nil
+                }
+                if width==700 { #expect(lines.count==1) } else { #expect(lines.count>1) }
+                #expect(abs(stroke-scale)<1e-8 && abs(icon.width-10*scale)<1e-8 && abs(icon.height-10*scale)<1e-8)
+                #expect(abs(icon.x-chip.x-7*scale)<1e-8 && abs(icon.y-chip.y-6*scale)<1e-8)
+                let fits=lines.allSatisfy { bounds,text,size,mono in
+                    abs(size-11*scale)<1e-8 && !mono && textWidth(text,size:size,mono:mono)<=bounds.width+0.01 &&
+                    bounds.x>=chip.x && bounds.y>=chip.y && bounds.x+bounds.width<=chip.x+chip.width+0.01 && bounds.y+bounds.height<=chip.y+chip.height+0.01
+                }
+                let measurements=lines.map { bounds,text,size,mono in
+                    "\(String(reflecting:text)): font=\(size), glyphs=\(textWidth(text,size:size,mono:mono)), bounds=\(bounds.width)"
+                }.joined(separator:"; ")
+                #expect(fits, "width=\(width), scale=\(scale): \(measurements)")
+                if width==700 {
+                    let natural=ceil(max(textWidth(label,size:11),textWidth(label,size:9.35)/0.85))+26
+                    #expect(abs(chip.width-natural*scale)<1e-8)
+                }
+                for (index,line) in lines.enumerated() {
+                    #expect(abs(line.0.x-chip.x-22*scale)<1e-8)
+                    #expect(abs(line.0.y-chip.y-(4+Double(index)*14)*scale)<1e-8)
+                    #expect(abs(chip.x+chip.width-line.0.x-line.0.width-4*scale)<1e-8)
+                }
+                let rendered=lines.map{$0.1}
+                let normalized=rendered.joined(separator:" ").split(whereSeparator:{$0.isWhitespace}).joined(separator:" ")
+                #expect(normalized==label)
+                if let previousLines { #expect(rendered==previousLines) }
+                previousLines=rendered
+            }
+        }
+        #endif
     }
 }

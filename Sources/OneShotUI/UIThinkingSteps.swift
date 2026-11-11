@@ -1,4 +1,5 @@
 import Foundation
+import CoreText
 
 public enum UIThinkingStatus:String,Sendable {
     case pending,active,done,failed
@@ -46,6 +47,8 @@ public struct UIThinkingSteps:Sendable {
     private let ends:[Double]
     private var preparedWidth:Double?
     private var prepared:[PreparedStep]=[]
+    private static let chipTextInset=26.0 // 22 leading (including icon), 4 trailing
+    private static let chipEntranceScale=0.85
 
     private struct Chip:Sendable {
         let index:Int
@@ -207,6 +210,15 @@ public struct UIThinkingSteps:Sendable {
         preparedWidth==width ? prepared:measure(width:width)
     }
 
+    private static func chipNaturalWidth(_ text:String)->Double {
+        let runs=[StyledTextRun(text,.muted)]
+        func width(size:Double)->Double {
+            CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed(runs,size:size,mono:false)),nil,nil,nil)
+        }
+        let normalizedEntrance=width(size:11*chipEntranceScale)/chipEntranceScale
+        return ceil(max(width(size:11),normalizedEntrance))+chipTextInset
+    }
+
     private func measure(width:Double)->[PreparedStep] {
         let contentWidth=max(1,width-(autoPlay ? 44:54))
         return steps.enumerated().map { index,step in
@@ -214,8 +226,14 @@ public struct UIThinkingSteps:Sendable {
             let lines=detail.isEmpty ? []:TextTypography.chunks(detail,width:contentWidth,size:12,mono:false)
             var chips:[Chip]=[],x=0.0,y=0.0,rowHeight=0.0
             for (sourceIndex,source) in step.sources.enumerated() {
-                let chipWidth=min(contentWidth,UIBadge.width(source,size:.small)+16)
-                let chipLines=TextTypography.chunks(source,width:max(1,chipWidth-26),size:11,mono:false).map(\.text)
+                let chipWidth=min(contentWidth,Self.chipNaturalWidth(source))
+                let textWidth=max(1,chipWidth-Self.chipTextInset),smallScale=Self.chipEntranceScale
+                // The system font's optical sizing is not a linear transform:
+                // smaller point sizes can have wider glyphs after normalization.
+                // Prepare stable breaks against both actual entrance and settled
+                // faces, then retain those breaks throughout the uniform pop.
+                let entranceLines=TextTypography.chunks(source,width:textWidth*smallScale,size:11*smallScale,mono:false)
+                let chipLines=entranceLines.flatMap { TextTypography.chunks($0.text,width:textWidth,size:11,mono:false).map(\.text) }
                 let chipHeight=max(22,Double(chipLines.count)*14+8)
                 if x>0,x+chipWidth>contentWidth {
                     x=0
@@ -377,14 +395,15 @@ public struct UIThinkingSteps:Sendable {
         let sourceY=origin.y+Double(prepared.lines.count)*17+6
         for chip in prepared.chips where chip.index<sourceCount {
             let alpha=chip.index==sourceCount-1 ? sourceProgress:1
-            let scale=0.85+0.15*alpha
+            let scale=Self.chipEntranceScale+(1-Self.chipEntranceScale)*alpha
             let base=Rect(origin.x+chip.rect.x,sourceY+chip.rect.y,chip.rect.width,chip.rect.height)
             guard base.y+base.height>viewport.y,base.y<viewport.y+viewport.height else { continue }
             let box=Rect(base.x+(base.width-base.width*scale)/2,base.y+(base.height-base.height*scale)/2,base.width*scale,base.height*scale)
-            list.commands.append(.roundedStroke(box,box.height/2,1,.line.opacity(alpha)))
-            list.commands.append(.icon(Rect(box.x+7,box.y+6,10,10),.note,.muted.opacity(alpha)))
+            list.commands.append(.roundedStroke(box,box.height/2,scale,.line.opacity(alpha)))
+            list.commands.append(.icon(Rect(box.x+7*scale,box.y+6*scale,10*scale,10*scale),.note,.muted.opacity(alpha)))
             for (index,line) in chip.lines.enumerated() {
-                list.text(line,box.x+22,box.y+4+Double(index)*14,max(0,box.width-27),size:11,ink:.muted.opacity(alpha))
+                list.text(line,box.x+22*scale,box.y+(4+Double(index)*14)*scale,
+                          max(0,(chip.rect.width-Self.chipTextInset)*scale),size:11*scale,ink:.muted.opacity(alpha))
             }
             if viewport.contains(base) {
                 list.hits.append(ControlRegion(base,.choose,step.sources[chip.index],accessibilityLabel:"Source, "+step.sources[chip.index],accessibilityRole:.staticText))

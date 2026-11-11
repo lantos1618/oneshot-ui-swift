@@ -151,7 +151,8 @@ public struct UICitation:Sendable {
 
     private func measure(width:Double)->([String],[String]) {
         let available=max(1,width-24)
-        let title=TextTypography.chunks(source.title,width:available,size:13,mono:false).map(\.text)
+        let title=TextTypography.chunks(runs:[StyledTextRun(source.title,.text,style:TextStyle(bold:true))],
+                                        width:available,size:13,mono:false).map(\.text)
         let snippet=source.snippet.flatMap { $0.isEmpty ? nil:$0 }
             .map { TextTypography.chunks($0,width:available,size:12,mono:false).map(\.text) } ?? []
         return (title,snippet)

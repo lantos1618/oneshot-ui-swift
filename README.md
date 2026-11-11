@@ -78,6 +78,8 @@ UIAgentPlan renders controlled step status and progress; its demo uses visibilit
 
 UICitation supplies numbered inline triggers, metadata previews, delayed hover/focus intent, pinning and dismissal. UIPermissionRequest captures an editable draft and separates approval from host-confirmed completion, with progress, decline, undo and stale-callback guards; the component performs no I/O. UIDiff prepares cached line differences, syntax runs, unified/split layouts and accessible text, with bounded LCS work, horizontal overflow and exact new-version copy feedback.
 
+UISourcesPanel links inline references to independently expandable source cards, with cached bidirectional glyph layout and host-requested nearest scrolling. UIMotionPlayground exposes the authored spring/ease controls, full bounce range, presets and finite caller-clocked previews. UICarousel supports wrapping arrows/dots, horizontal snapping, keyboard navigation, controlled native content and visibility-aware finite motion; it does not autoplay.
+
 From this repository's root:
 
 ```sh
