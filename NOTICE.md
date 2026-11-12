@@ -86,3 +86,6 @@ The local address fixture, native arbitrary measured mega panels, and canvas ver
 ## Terminal, model comparison and compact audio
 
 The native ports derive from OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`: `src/lib/code.tsx` (Terminal), `src/lib/ai.tsx` (ModelComparison), `src/lib/media.tsx` (createAudioTrack, MiniAudioPlayer and VoiceNote), and the corresponding Code/AI/Media showcase sections. Sting's offline PCM and RMS fixture generator follows `src/examples/media.tsx`; no TypeScript or browser runtime is added to this Swift package. Native fonts, caller clocks/effects, deterministic terminal gallery timing, palette mappings and platform playback ownership are explicit adaptations.
+
+
+Batch22 layout compositions adapt the pinned v0.13.0 SplitPane, virtual TreeView, Accordion parts and their LayoutSection/DataSection fixtures into native Swift models and drawing. Source magnet, helper, feedback, primitives and theme dependencies are recorded in the Sting checkout's batch22 source proof. The reference is data for a native translation; no React/TypeScript runtime is included.

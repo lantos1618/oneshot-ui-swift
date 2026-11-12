@@ -471,6 +471,8 @@ public struct UIAgentRunView:Sendable {
         target.accessibilityRole=source.accessibilityRole.flatMap{ControlRegion<Action>.AccessibilityRole(rawValue:$0.rawValue)}
         target.accessibilityParentID=source.accessibilityParentID;target.accessibilityLevel=source.accessibilityLevel;target.accessibilityHelp=source.accessibilityHelp
         target.accessibilityValue=source.accessibilityValue;target.accessibilityMinimum=source.accessibilityMinimum;target.accessibilityMaximum=source.accessibilityMaximum
+        target.accessibilityOrientation=source.accessibilityOrientation.flatMap{ControlRegion<Action>.AccessibilityOrientation(rawValue:$0.rawValue)}
+        target.accessibilityValueDescription=source.accessibilityValueDescription;target.accessibilityKeyShortcuts=source.accessibilityKeyShortcuts
         target.accessibilityPressed=source.accessibilityPressed;target.accessibilityURL=source.accessibilityURL;target.accessibilityEnabled=source.accessibilityEnabled;target.accessibilityOnly=source.accessibilityOnly
         target.accessibilityControlsID=source.accessibilityControlsID;target.accessibilityActiveDescendantID=source.accessibilityActiveDescendantID;target.accessibilityBusy=source.accessibilityBusy;target.accessibilityModal=source.accessibilityModal
         target.accessibilityPositionInSet=source.accessibilityPositionInSet;target.accessibilitySetSize=source.accessibilitySetSize;target.accessibilityMultiselectable=source.accessibilityMultiselectable;target.accessibilityExpanded=source.accessibilityExpanded
