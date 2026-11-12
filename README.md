@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **168-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **171-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -328,3 +328,13 @@ Mega-menu chrome and panel raster revisions use sorted command encoding, so inde
 `UIOverlayParts.Root<Content>` supplies composable triggers, semantic title/description/header/footer/close/action parts and caller-owned content. Dialog, Sheet, AlertDialog, Popover, Tooltip and HoverCard keep controlled ownership, event veto, placement, nested admission, focus requests with genuine acknowledgment, scroll/reveal and disposal. Per-kind source motion retains continuous poses during interrupted entry/exit; scrims have their own timing. The catalog's 700ms archive provider is explicitly local. Native text clients, actual window focus, IME, VoiceOver, OS input and provider I/O remain host responsibilities.
 
 The native catalog has 168 examples; source fixture coverage is scoped and does not establish every browser/platform/locale variant. The full catalog application still lives in Sting.
+
+## Native editors and caller-defined workflow machines
+
+`UIMentionsInput` and `UIMentionsDocument` preserve authenticated mention/command runs, UTF16 selections, list queries, typed sends and lifecycle generations. `UIMentionsLayout` and finite motion drive CPU/Metal chips; `NativeMentionsInput` supplies real AppKit attachments, IME, selection, plain foreign input and undo. Hosts own actual focus and provider callbacks.
+
+`UIWorkflowMachinesGraph`, `UIWorkflowMachinesEngine` and `UIWorkflowMachinesState` accept ordered caller definitions, guards, fork/join, capacity queues, HITL, emissions, metering and graph replacement. Cached source layout, reversible bounded presentation motion, source queue/log, finite clocks, clipped panning and COW view ownership replace the earlier fixed-fixture limitation.
+
+`UIRichTextEditor` and `UIRichTextNativeEditor` add genuine native WYSIWYG formatting, selection bubble/link, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked save intents. The rich-text port remains partial: its flat edited block model does not preserve arbitrary nested list/quote/heading hierarchy. Default sanitized input is retained, but subsequent editing can flatten nested structures.
+
+The native catalog has 171 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.

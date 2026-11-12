@@ -93,3 +93,5 @@ Batch22 layout compositions adapt the pinned v0.13.0 SplitPane, virtual TreeView
 Batch23 translates pinned OneShot UI v0.13.0 FormSubmissionDemo/ProfileForm and shared form registration/draft/save-bar contracts into Swift. Native platform input and presentation are adapted to AppKit/Metal. Basic DataGrid uses the previously ported shared engine and exact authored fixture. Reference commit83a885a0c3893547752ca8f33aea8c3add2ede92; upstream attribution and licensing above remain in force.
 
 Batch24 ports CollapsibleSidebar, MobileTabBar and composable overlay contracts from OneShot UI v0.13.0 reference commit83a885a0c3893547752ca8f33aea8c3add2ede92, including their authored navigation/overlay fixtures and finite source motion. Native platform focus/editing stays in the host. Upstream attribution and licensing above remain in force.
+
+Batch25 ports editor.tsx, statechart.tsx and authored editor/workflow examples from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit text clients. Rich text nested edited HTML hierarchy remains partial. Upstream attribution and licensing above remain in force.
