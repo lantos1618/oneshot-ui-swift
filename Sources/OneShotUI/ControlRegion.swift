@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
-    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton }
+    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton,dialog,alertDialog }
     public var rect: Rect
     public var action: Action
     public var value: String
@@ -27,6 +27,9 @@ public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
     public var accessibilityControlsID:String?
     public var accessibilityActiveDescendantID:String?
     public var accessibilityBusy:Bool?
+    /// Dialog containment metadata. The host owns focus trapping and input
+    /// blocking; a nonmodal tour must not acquire either merely from its role.
+    public var accessibilityModal:Bool?
     /// Source positions are one-based, including virtual options not in view.
     public var accessibilityPositionInSet:Int?
     public var accessibilitySetSize:Int?

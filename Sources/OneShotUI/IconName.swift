@@ -42,5 +42,6 @@ public enum IconName:String,Codable,CaseIterable,Sendable {
     case database,card,cloud,webhook,stream,warehouse
     case edit,branch,tag,stash
     case phone,person,chevronLeft
+    case sun,moon,keyboard,sliders,panel,monitor
 
 }

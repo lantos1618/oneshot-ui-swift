@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **131-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **135-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -145,3 +145,13 @@ The Gantt intro uses clipped native glyphs rather than browser text stretching, 
 The gallery uses local sample data and seeded simulations. Its comment replies and inbox search/composer use the existing native text adapter, with independent GPU fallbacks for clipped editors. Native focus, marked text, Undo, VoiceOver and overlay hit behavior are compiled and source-reviewed; runtime verification remains manual or isolated-machine work. Relative-time wording and Foundation timezone formatting are native adaptations.
 
 `UIRollingNumber.drawFormatted(...interpolation:...)` accepts an already-eased sample; the existing progress overload retains its previous curve. The notification badge uses the pinned 600ms source curve and retains fractional digit positions when interrupted.
+
+## Overlays and command search
+
+`UICommandPalette` owns grouped AND search across labels, keywords and hints, nested pages, query restoration, injected recents, cancellable debounced loaders and virtualized result rows. The host supplies native search input and services typed loader effects. A chosen action stays deferred until the host restores its real responder and acknowledges the supplied token with `didRestoreFocus`; `exitComplete` is a separate visual lifecycle event. Routine preparation reuses unchanged row geometry and text measurements.
+
+`UIAsyncAlertDialog` separates a synchronous confirm from a pending request. The least destructive Cancel action receives initial focus; pending confirms disable both actions and Escape. Outside clicks shake the panel. Typed request generations reject stale completions, failures retain the dialog and announce an error, and the host owns actual work. No destructive operation is implemented by the SDK.
+
+`UIOnboardingTour` receives named target rectangles and highlights them inside an owned region. Its tooltip is nonmodal: Next, Skip, Done, arrow keys outside editable fields and Escape emit state/focus effects. The host supplies target geometry, layout changes and focus; the model never samples the OS pointer.
+
+All three use injected clocks, finite motion, Reduce Motion and semantic materials. Dialog roles, modal state, busy state and parent relationships survive drawing transport; the host remains responsible for native responder containment, editor occlusion and accessibility. The catalog dogfoods the shared palette for Browse and Cmd+K with its current native destinations and theme commands. Native focus, IME and VoiceOver runtime checks are separate from model and offscreen validation.
