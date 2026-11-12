@@ -182,7 +182,8 @@ struct UICodeTabsTests {
         let revision=model.preparationRevision,bounds=Rect(0,0,700,model.preferredHeight)
         var a=DrawingList<ControlAction>(width:700,height:bounds.height),b=DrawingList<ControlAction>(width:700,height:bounds.height)
         model.draw(id:"code.tabs",in:bounds,into:&a);model.draw(id:"code.tabs",in:bounds,into:&b)
-        #expect(try JSONEncoder().encode(a.commands)==JSONEncoder().encode(b.commands))
+        let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
+        #expect(try encoder.encode(a.commands)==encoder.encode(b.commands))
         #expect(model.preparationRevision==revision)
         #expect(a.hits.filter{$0.accessibilityRole == .tab && $0.accessibilityChecked==true}.map(\.accessibilityLabel)==["Response"])
         let modelID=model.tabID("Response",id:"code.tabs")

@@ -81,3 +81,8 @@ The local address fixture, native arbitrary measured mega panels, and canvas ver
 ## Tabbed code and inline date compositions
 
 `UICodeTabs` and its syntax/fixtures derive from `src/lib/code.tsx`, `src/lib/feedback.tsx` and `src/showcase/CodeSection.tsx`; `UIInlineDatePicker` derives from `src/lib/pickers.tsx` and `src/showcase/DataSection.tsx` at OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`. These files are reference data; this package adds no React/TypeScript runtime. Native state, effects, monotonic clocks, typography and platform adapters are explicit adaptations, not browser pixel or OS-interaction equivalence claims.
+
+
+## Terminal, model comparison and compact audio
+
+The native ports derive from OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`: `src/lib/code.tsx` (Terminal), `src/lib/ai.tsx` (ModelComparison), `src/lib/media.tsx` (createAudioTrack, MiniAudioPlayer and VoiceNote), and the corresponding Code/AI/Media showcase sections. Sting's offline PCM and RMS fixture generator follows `src/examples/media.tsx`; no TypeScript or browser runtime is added to this Swift package. Native fonts, caller clocks/effects, deterministic terminal gallery timing, palette mappings and platform playback ownership are explicit adaptations.
