@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
-    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option }
+    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton }
     public var rect: Rect
     public var action: Action
     public var value: String

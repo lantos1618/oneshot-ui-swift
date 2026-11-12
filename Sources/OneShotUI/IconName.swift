@@ -38,5 +38,6 @@ public enum IconName:String,Codable,CaseIterable,Sendable {
     case rocket
     case pin,pinFilled,openInPane
     case code,image,stackedPanes,copy
+    case calendar,clock,globe
 
 }
