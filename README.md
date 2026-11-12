@@ -279,3 +279,12 @@ The 100 MiB synthetic specimen is a generation-guarded local CPU job; installati
 Sting owns catalog mounts 151/152/153, shared card heights, native editor/preview adapters and host effects outside this package. Final headless evidence: `dist/component-batch-19/verification/validation.json`. The repository commit containing these files identifies the published revision. Presence does not certify complete browser/variant or native OS parity.
 
 The native Solutions menu stacks categories when its three 150-point columns cannot fit. Canvas badges use the same monospaced metrics as their drawing. The gallery keeps reply sampling deterministic; callers can inject random samples for the source skipped-word rhythm.
+
+
+## Tabbed code and inline dates
+
+`UICodeTabs` composes the pinned code-header tabs and highlighted, numbered code rows. It includes the four exact showcase examples (JavaScript, Python, cURL and Response), controlled or default selection, keyboard navigation, cached syntax/metrics, horizontal strip/code scrolling and interrupted height motion. Hosts inject monotonic time, honor focus intents only after actual responder acceptance, and acknowledge exact clipboard requests by generation. Copy feedback starts on successful or failed completion; no clipboard, timer or OS access occurs in the model. The source CodeTabs has no wrap or expand controls.
+
+`UIInlineDatePicker` composes `UITypedDateField` and `UIDateCalendar` for single or ranged dates, typed-month jumps, range dragging, inclusive day counts, clear, constraints and retained calendar state across mode changes. The source itself uses en-GB day/month/year fields and ASCII digits, despite its showcase caption mentioning locale order/digits. Native text adapters own real IME, validation, undo and focus. `UIDateCalendar.prepare(...fillWidth:true)` is an additive layout option; existing calendar callers keep their measured width. Native focus, IME, VoiceOver and physical drag/wheel behavior require manual or isolated-machine runtime checks.
+
+The independent Swift package contains these reusable components; the Sting checkout owns catalog cards 154 and 155 and the native gallery host. Reference: OneShot UI 0.13.0, commit `83a885a0c3893547752ca8f33aea8c3add2ede92`.

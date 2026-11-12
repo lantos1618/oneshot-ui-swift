@@ -11,13 +11,13 @@ public extension UIDateCalendar {
     struct Layout:Sendable {public let bounds,previous,next:Rect;public let panels:[Panel];public let joined:Bool}
     private static let dayMetrics:[[Double]]=[(13.0,false),(13.0,true),(14.0,false),(14.0,true)].map{size,bold in (1...31).map{number in CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed([StyledTextRun(String(number),.text,style:bold ? TextStyle(bold:true):nil)],size:size)),nil,nil,nil)}}
     private static func captionWidth(_ title:String)->Double {ceil(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed([StyledTextRun(title,.text,style:TextStyle(bold:true))],size:13)),nil,nil,nil))+33}
-    mutating func prepare(width:Double,coarse:Bool=false,stacked:Bool=false) {
+    mutating func prepare(width:Double,coarse:Bool=false,stacked:Bool=false,fillWidth:Bool=false) {
         guard width.isFinite,width>=0 else{return}
-        guard prepared==nil || preparedWidth != width || preparedCoarse != coarse || preparedStacked != stacked || preparedRevision != revision else{return}
+        guard prepared==nil || preparedWidth != width || preparedCoarse != coarse || preparedStacked != stacked || preparedFillWidth != fillWidth || preparedRevision != revision else{return}
         let metrics=Dictionary(uniqueKeysWithValues:(prepared?.panels ?? []).map{($0.title,$0.titleWidth)})
-        preparedWidth=width;preparedCoarse=coarse;preparedStacked=stacked;preparedRevision=revision
+        preparedWidth=width;preparedCoarse=coarse;preparedStacked=stacked;preparedFillWidth=fillWidth;preparedRevision=revision
         let n=numberOfMonths,header=coarse ? 36.0:28,cellHeight=coarse ? 40.0:32,ideal=coarse ? 280.0:252,panelHeight=header+8+24+6*cellHeight+12
-        let panelWidth=n==1 ? min(width,ideal):(stacked ? width:min(ideal,max(0,(width-Double(n-1)*20)/Double(n)))),totalWidth=stacked ? panelWidth:Double(n)*panelWidth+Double(n-1)*20,totalHeight=stacked ? Double(n)*panelHeight+Double(n-1)*16:panelHeight
+        let panelWidth=n==1 ? (fillWidth ? width:min(width,ideal)):(stacked ? width:min(ideal,max(0,(width-Double(n-1)*20)/Double(n)))),totalWidth=stacked ? panelWidth:Double(n)*panelWidth+Double(n-1)*20,totalHeight=stacked ? Double(n)*panelHeight+Double(n-1)*16:panelHeight
         var panels:[Panel]=[]
         for index in 0..<n {
             guard let m=month.addingMonths(index) else{continue};let x=stacked ? 0:Double(index)*(panelWidth+20),y=stacked ? Double(index)*(panelHeight+16):0,title=Self.caption(m),captionWidth=metrics[title] ?? Self.captionWidth(title),caption=Rect(x+(panelWidth-min(panelWidth,captionWidth))/2,y,min(panelWidth,captionWidth),header),weekdayY=y+header+8,gridY=weekdayY+26,cellWidth=panelWidth/7

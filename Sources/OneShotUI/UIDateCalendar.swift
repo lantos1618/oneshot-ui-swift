@@ -18,7 +18,7 @@ public struct UIDateCalendar:Sendable {
     public private(set) var controlFocus:Control?
     var unavailable:(@Sendable(UICalendarDate)->Bool)?
     var effects:[Effect]=[],hoveredDay:UICalendarDate?,anchor:UICalendarDate?,quickPanel=0,direction=0
-    var slide=UIFeedbackValue(1),outgoing:Layout?,outgoingAt:Double?,popAt:Double?,prepared:Layout?,preparedWidth = -1.0,preparedCoarse=false,preparedStacked=false,preparedRevision = -1
+    var slide=UIFeedbackValue(1),outgoing:Layout?,outgoingAt:Double?,popAt:Double?,prepared:Layout?,preparedWidth = -1.0,preparedCoarse=false,preparedStacked=false,preparedFillWidth=false,preparedRevision = -1
     private struct Drag:Sendable { var end:Int,anchor:UICalendarDate?,moved=false }
     private struct Hold:Sendable { let day:UICalendarDate,x,y,deadline:Double }
     private var drag:Drag?,hold:Hold?,justDragged=false
@@ -72,6 +72,13 @@ public struct UIDateCalendar:Sendable {
         guard accepts(now) else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);constrain(minimum:minimum,maximum:maximum,isDateUnavailable:isDateUnavailable)
         if let numberOfMonths {self.numberOfMonths=min(3,max(1,numberOfMonths));month=Self.firstMonth(month,count:self.numberOfMonths)}
         if quick != nil {quick!.constrain(minimum:UIYearMonth(year:(minimum ?? .minimum).year,month:(minimum ?? .minimum).month),maximum:UIYearMonth(year:(maximum ?? .maximum).year,month:(maximum ?? .maximum).month))}
+    }
+    /// Switch the rendered single/range selection without remounting the grid.
+    /// Inline compositions preserve the browsed month, quick view and day focus.
+    public mutating func setSelection(selected:UICalendarDate?=nil,range:Range?=nil,at now:Double) {
+        guard accepts(now) else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion)
+        guard self.selected != selected || self.range != range else{return}
+        self.selected=selected;self.range=range;revision+=1
     }
     public mutating func synchronize(selected:UICalendarDate?,at now:Double) {
         guard accepts(now) else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);guard self.selected != selected else{return};self.selected=selected;revision+=1
