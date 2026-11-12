@@ -73,7 +73,11 @@ public enum UIControls {
                 list.commands.append(.centerText(Rect(rect.x+32,rect.y, max(0,rect.width-44-shortcutWidth),rect.height),title,fontSize,foreground,false))
             }
         } else {
-            list.commands.append(.centerText(Rect(rect.x+12,rect.y,max(0,rect.width-24-shortcutWidth),rect.height),title,fontSize,foreground,false))
+            // Small text and symbol buttons need a readable label box: fixed
+            // twelve-point insets consumed the entire24–36pt control width.
+            // Keep normal button padding while yielding space for compact ones.
+            let textInset=min(12,max(0,(rect.width-32)/2))
+            list.commands.append(.centerText(Rect(rect.x+textInset,rect.y,max(0,rect.width-2*textInset-shortcutWidth),rect.height),title,fontSize,foreground,false))
         }
         if let shortcut { list.commands.append(.centerText(Rect(rect.x+rect.width-12-shortcutWidth,rect.y,shortcutWidth,rect.height),shortcut,10,solid ? foreground:.muted,true)) }
         if !disabled,!loading,let action {

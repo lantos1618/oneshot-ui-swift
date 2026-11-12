@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **148-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **151-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -15,7 +15,7 @@ Swift **6.2**. The package declares **macOS 14+** and **iOS 17+**.
 | `OneShotUIAppKit` | Native formatted text editing, hover deadlines, context-menu windows, and window-close observation | macOS |
 | `OneShotUIEditingCheck` | Executable consumer of the public editing API | macOS desktop session |
 
-The core is separated from AppKit and accepts generic drawing buffers. Some typography and measurement use CoreText; Linux support and iOS renderer/editor adapters are not included.
+The core is separated from AppKit and accepts generic drawing buffers. Some typography and measurement use CoreText. A complete iOS renderer/editor adapter stack and Linux support are not included.
 
 ## Install with Swift Package Manager
 
@@ -92,7 +92,7 @@ The separate native editing executable requires an explicit interactive-testing 
 
 ## Remaining work
 
-The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional full-form date/time variants and asynchronous selection flows; large or server-backed data-grid behavior; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity. The reference library's wider variants, formatter/locale behavior, table/export features and chart annotations still require separate verification.
+The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional full-form date/time variants and asynchronous selection flows; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity. The reference library's wider variants, formatter/locale behavior, table/export features and chart annotations still require separate verification.
 
 Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source comments. A license file is not yet included with this package.
 
@@ -251,7 +251,18 @@ Default photo limits are **15 MiB**, **40 million pixels** and **16,384 per axis
 
 Prepare immutable pixels outside drawing, call `MetalRenderer.prepareImage(_:key:)`, then check **`hasPreparedImage(_:)`** before acknowledging readiness to a model. `retainPreparedImages(in:)` can evict unused textures, so a host must restore residency from retained pixels before drawing a returning key. Never reuse an immutable key for a different chosen photo. Existing layer limits remain 16 cached textures/64 MiB, 4,096 physical pixels per axis and depth 8; those bounds do not promise an unbounded image cache or total driver-memory cap.
 
-Sting owns the exact source fixtures and native adapters outside this package: 16 initial gallery items plus batches of eight up to 40, local 350 ms save completion, the four original Media cards gated by image readiness and 900 ms after once-20%-visible, and city artwork seed 44/palette 2 for Avatar upload. Its worker actor prepares/cache-bounds CPU artwork once per recipe; its native host uploads immutable pixels, opens a genuine single-image sheet only for a Choose effect, validates headers, retains one accepted full original and optionally encodes PNG away from drawing. The worker cache and host pixel store each bound retained artwork to 64 entries/64 MiB; selected originals, returned Data and GPU/in-flight references have separate lifetimes. The gallery is now **148 cards**: Masonry gallery 145, Media cards 146 and Avatar upload 147. These fixtures/adapters perform no network upload or provider request.
+Sting owns the exact source fixtures and native adapters outside this package: 16 initial gallery items plus batches of eight up to 40, local 350 ms save completion, the four original Media cards gated by image readiness and 900 ms after once-20%-visible, and city artwork seed 44/palette 2 for Avatar upload. Its worker actor prepares/cache-bounds CPU artwork once per recipe; its native host uploads immutable pixels, opens a genuine single-image sheet only for a Choose effect, validates headers, retains one accepted full original and optionally encodes PNG away from drawing. The worker cache and host pixel store each bound retained artwork to 64 entries/64 MiB; selected originals, returned Data and GPU/in-flight references have separate lifetimes. At batch 17, the gallery contained **148 cards**: Masonry gallery 145, Media cards 146 and Avatar upload 147. These fixtures/adapters perform no network upload or provider request.
 
 Batch 17 uses OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`. The focused manifest has **17 pinned blobs**, including `src/lib/icons.tsx`; see [NOTICE.md](NOTICE.md). Sting records evidence in [dist/component-batch-17/verification](https://github.com/lambda-run/sting-swift/tree/main/dist/component-batch-17/verification) as it is produced. This section does not assert final tests, image review or publication completion. Native focus, IME, VoiceOver, file sheets and physical input remain manual or isolated-machine checks; headless/offscreen checks do not establish full browser-pixel parity.
 
+
+
+## Data grids and binary inspection
+
+`UIDataGrid` owns keyed rows/columns, controlled proposals and acknowledgments, recursive AND/OR filtering, text grammar, smart-case rg search, grouped totals, include/exclude selection, edits, column ordering/pinning/visibility, CSV requests and generation-keyed deletion Undo. `UIDataGridView`, `UIDataGridLayout` and `UIDataGridDrawing` prepare visible cells, scroll geometry, Bricks/Text/Blocks, keyboard/pointer interactions and native field descriptors. `UIDataGridServer` is a local injected-clock fake provider with Pages/Infinite modes, captured failures, Retry and stale-generation rejection. Its substring query semantics differ from loaded-cell rg highlighting. `UIDataGridFixtures` supplies the seeded 36/12,000/50,000-row data; large specimens mount lazily and warm scrolling retains query/prefix/cell caches.
+
+Inject `Options.searchClock` or fixture/server `searchClock` to enforce the 120 ms search pass. Queries/cell prefixes are bounded to 200/500 UTF-16 units. Native ICU regex and collation differ from JavaScript RegExp/Intl, and a synchronous individual match cannot be interrupted. CSV requests use BOM/CRLF and formula escaping; hosts acknowledge actual save results. Each deletion's Undo generation restores its own rows while retaining later edits and new rows.
+
+`UIBinaryBuffer`, `UIBinaryAlgorithms`, `UIBinaryHexEditor`, `UIByteMap`, `UIEntropyMap` and `UIBinaryView` provide immutable original bytes, sparse overwrite patches, nibble/ASCII editing, Undo/Redo/Revert, wildcard/text search, addresses, copy formats, endian inspection,70-bit LEB128/zigzag and Hilbert/entropy views. Original-data maps/entropy remain independent of patches; inspection/search/copy use effective edited bytes. Compact layouts use Map/Entropy/Hex tabs. `UIBinaryScrollbar` supplies physical thumb geometry/drawing/hits; `UIBinaryHexEditor.scrollbars`, `isDraggingScrollbar` and `scrollPhysical(to:at:)` connect it to the existing pointer host. The scaled physical scrollbar preserves byte-exact logical wheel/key scrolling beyond 8,000,000 px.
+
+The 100 MiB synthetic specimen is a generation-guarded local CPU job; installation checks ownership. No file is opened or executed. Models use caller time and effects; native text/IME, focus, capture, clipboard writes, context menus and CSV panels belong to the host. Batch 18 maps gallery cards 148/149/150 (151 total). Final headless evidence: `dist/component-batch-18/verification/validation.json`. The repository commit containing these files identifies the published revision. Routine package/catalog checks and optional offscreen rendering create no application/window or desktop input. Native responder/IME/OS interaction and full browser/variant parity remain separate limits.
