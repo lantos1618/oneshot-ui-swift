@@ -65,7 +65,12 @@ public enum UIRollingNumber {
         drawFormatted(String(value),from:String(previous),progress:progress,in:rect,into:&list)
     }
     public static func drawFormatted<List:ControlDrawing>(_ text:String,from previous:String,progress:Double,fontSize:Double=13,in rect:Rect,into list:inout List) {
-        let target=Array(text),old=Array(previous),width=fontSize*8.5/13,p=UIReactionMotion.easeOut(progress)
+        drawFormatted(text,from:previous,interpolation:UIReactionMotion.easeOut(progress),fontSize:fontSize,in:rect,into:&list)
+    }
+    /// Render a host-prepared easing sample without applying another curve.
+    /// The progress overload retains its existing reaction easing for callers.
+    public static func drawFormatted<List:ControlDrawing>(_ text:String,from previous:String,interpolation:Double,fontSize:Double=13,in rect:Rect,into list:inout List) {
+        let target=Array(text),old=Array(previous),width=fontSize*8.5/13,p=min(1,max(0,interpolation.isFinite ? interpolation:1))
         list.commands.append(.clip(rect))
         for (index,char) in target.enumerated() {
             let column=target.count-index,oldIndex=old.count-column,x=rect.x+Double(index)*width

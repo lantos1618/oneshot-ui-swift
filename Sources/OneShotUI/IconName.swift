@@ -41,5 +41,6 @@ public enum IconName:String,Codable,CaseIterable,Sendable {
     case calendar,clock,globe
     case database,card,cloud,webhook,stream,warehouse
     case edit,branch,tag,stash
+    case phone,person,chevronLeft
 
 }

@@ -429,27 +429,29 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             case .line(let x1,let y1,let x2,let y2,let thickness,let ink):
                 stroke(x1,y1,x2,y2,width:thickness,ink:ink,encoder:encoder)
             case .text(let rect,let text,let size,let color,let mono), .rightText(let rect,let text,let size,let color,let mono):
-                guard !text.isEmpty, let texture=textTexture(text,size:size,mono:mono,scale:scale,maxWidth:rect.width) else { continue }
+                guard !text.isEmpty, let prepared=plainTextTexture(text,size:size,mono:mono,scale:scale,maxWidth:rect.width,ink:color) else { continue }
+                let texture=prepared.texture
                 let saved=clips.last!; let x=max(saved.x,rect.x), y=max(saved.y,rect.y)
                 let clip=Rect(x,y,max(0,min(saved.x+saved.width,rect.x+rect.width)-x),max(0,min(saved.y+saved.height,rect.y+rect.height)-y))
                 scissor(clip)
                 let rightAligned:Bool
                 if case .rightText = draw { rightAligned=true } else { rightAligned=false }
                 let textX=rightAligned ? rect.x+rect.width-Double(texture.width)/scale:rect.x
-                textQuad(x:textX,y:rect.y,ink:color,texture:texture)
+                textQuad(x:textX,y:rect.y,ink:prepared.ink,texture:texture)
                 scissor(saved)
             case .wordmark(let rect,let value,let ink):
                 if let texture=textTexture(runs:[StyledTextRun(value,Ink(1,1,1))],size:24,mono:false,scale:scale,maxWidth:rect.width,fontName:"HelveticaNeue-Medium",tracking:0.2) {
                     textQuad(x:rect.x,y:rect.y,ink:ink,texture:texture)
                 }
             case .centerText(let rect,let value,let size,let ink,let mono):
-                if let texture=textTexture(value,size:size,mono:mono,scale:scale,maxWidth:rect.width) {
+                if let prepared=plainTextTexture(value,size:size,mono:mono,scale:scale,maxWidth:rect.width,ink:ink) {
+                    let texture=prepared.texture
                     let width=Double(texture.width)/scale
                     // Text textures include spare descent space. Centre the font's
                     // actual line metrics, rather than that padded bitmap.
                     let font=TextTypography.font(size:size,mono:mono)
                     let lineHeight=CTFontGetAscent(font)+CTFontGetDescent(font)
-                    textQuad(x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-lineHeight)/2-2,ink:ink,texture:texture)
+                    textQuad(x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-lineHeight)/2-2,ink:prepared.ink,texture:texture)
                 }
             case .styledText(let rect,let runs,let size,let mono):
                 guard rect.width>0,!runs.isEmpty,let texture=textTexture(runs:runs,size:size,mono:mono,scale:scale) else { continue }
@@ -616,6 +618,24 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setVertexBytes(vertices,length:MemoryLayout<Vertex>.stride*vertices.count,index:0)
         encoder.setFragmentTexture(white,index:0); encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
     }
+    private func plainTextTexture(_ text:String,size:Double,mono:Bool,scale:Double,maxWidth:Double,ink:Ink)->(texture:any MTLTexture,ink:Ink)? {
+        // A white glyph mask can be tinted cheaply for ordinary text, but
+        // multiplying an intrinsic-color emoji texture by black destroys its
+        // color. Bake the resolved text RGB into emoji-containing runs instead,
+        // then apply only opacity to the whole texture. Alpha remains outside
+        // the cache key so fades never rasterize a new texture on every frame.
+        let containsColorGlyph=text.unicodeScalars.contains {
+            $0.properties.isEmojiPresentation || $0.value==0xFE0F || $0.value==0x20E3
+        }
+        guard containsColorGlyph else {
+            guard let texture=textTexture(text,size:size,mono:mono,scale:scale,maxWidth:maxWidth) else {return nil}
+            return (texture,ink)
+        }
+        let color=resolved(ink)
+        let run=StyledTextRun(text,Ink(color.r,color.g,color.b,1))
+        guard let texture=textTexture(runs:[run],size:size,mono:mono,scale:scale,maxWidth:maxWidth) else {return nil}
+        return (texture,Ink(1,1,1,color.a))
+    }
     private func textTexture(_ text: String, size: Double, mono: Bool, scale: Double,maxWidth:Double) -> (any MTLTexture)? {
         textTexture(runs:[StyledTextRun(text,Ink(1,1,1))],size:size,mono:mono,scale:scale,maxWidth:maxWidth)
     }
@@ -705,7 +725,7 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         let key="icon|\(id)|\(size)|\(scale)"
         if let texture=cachedText(key) { return texture }
         let names:[IconName:String]=[.workspace:"square.stack.3d.up",.project:"folder.badge.gearshape",.machine:"laptopcomputer",.folder:"folder",.agent:"cpu",.conversation:"bubble.left.and.bubble.right",.message:"text.bubble",.process:"terminal",.artifact:"doc",.note:"doc.text",.send:"arrow.up",.stop:"stop.fill",.play:"play.fill",.pause:"pause.fill",.add:"plus",.close:"xmark",.chevronDown:"chevron.down",.chevronRight:"chevron.right",.chart:"chart.bar",.shield:"checkmark.shield",.hand:"hand.raised",.check:"checkmark",.microphone:"mic",.search:"magnifyingglass",.settings:"gearshape",.bell:"bell",.refresh:"arrow.counterclockwise"]
-        let extra:[IconName:String]=[.star:"star.fill",.heart:"heart",.heartFilled:"heart.fill",.information:"info.circle",.warning:"exclamationmark.triangle",.arrowDown:"arrow.down",.eye:"eye",.eyeSlash:"eye.slash",.pin:"pin",.pinFilled:"pin.fill",.openInPane:"rectangle.split.2x1",.code:"chevron.left.forwardslash.chevron.right",.image:"photo",.stackedPanes:"rectangle.split.1x2",.copy:"doc.on.doc",.calendar:"calendar",.clock:"clock",.globe:"globe",.database:"cylinder.split.1x2",.card:"creditcard",.cloud:"cloud",.webhook:"arrow.triangle.branch",.stream:"waveform",.warehouse:"building.2",.edit:"pencil",.branch:"arrow.triangle.branch",.tag:"tag",.stash:"archivebox"]
+        let extra:[IconName:String]=[.star:"star.fill",.heart:"heart",.heartFilled:"heart.fill",.information:"info.circle",.warning:"exclamationmark.triangle",.arrowDown:"arrow.down",.eye:"eye",.eyeSlash:"eye.slash",.pin:"pin",.pinFilled:"pin.fill",.openInPane:"rectangle.split.2x1",.code:"chevron.left.forwardslash.chevron.right",.image:"photo",.stackedPanes:"rectangle.split.1x2",.copy:"doc.on.doc",.calendar:"calendar",.clock:"clock",.globe:"globe",.database:"cylinder.split.1x2",.card:"creditcard",.cloud:"cloud",.webhook:"arrow.triangle.branch",.stream:"waveform",.warehouse:"building.2",.edit:"pencil",.branch:"arrow.triangle.branch",.tag:"tag",.stash:"archivebox",.phone:"phone",.person:"person",.chevronLeft:"chevron.left"]
         let symbol=names[id] ?? extra[id] ?? "square"
         let pixels=max(1,Int(ceil(size*scale)))
         guard let context=CGContext(data:nil,width:pixels,height:pixels,bitsPerComponent:8,bytesPerRow:pixels*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue),let data=context.data else { return nil }
