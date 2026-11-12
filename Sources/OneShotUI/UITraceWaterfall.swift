@@ -83,7 +83,9 @@ public struct UITraceWaterfall:Sendable {
     /// costs or token counts, and an explicit end before a recorded span ends.
     /// Multiple roots are supported and retain declaration order within parents.
     public init(spans:[UITraceSpan],total requested:Double?=nil,annotations:[UITraceAnnotation]=[],title:String="Trace",subtitle:String="",live:Bool=false,outcome:Outcome = .complete) throws {
-        guard spans.count<=5_000,annotations.count<=1_000 else { throw UITraceError.capacity }
+        // A full AgentRun has 5000 spans and 2000 events. Its trace adapter may
+        // add one synthetic root without dropping recorded spans or annotations.
+        guard spans.count<=5_001,annotations.count<=2_000 else { throw UITraceError.capacity }
         var source:[String:Int]=[:],childSource:[Int:[Int]]=[:],roots:[Int]=[],latest=0.0
         for (i,span) in spans.enumerated() {
             guard !span.id.isEmpty,span.start.isFinite,span.duration.isFinite,span.start>=0,span.duration>0,(span.start+span.duration).isFinite,span.start+span.duration<=1e12,span.cost.isFinite,span.cost>=0,span.tokens>=0 else { throw UITraceError.invalidSpan(span.id) }

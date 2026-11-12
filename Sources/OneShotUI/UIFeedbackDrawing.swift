@@ -12,6 +12,10 @@ public enum UIFeedbackDrawing {
             case .fill(let a,let c):next = .fill(r(a),ink(c))
             case .linearGradient(let a,let from,let to,let stops):
                 next = .linearGradient(r(a),from,to,stops.map{UIGradientStop($0.location,ink($0.ink))})
+            case .radialGradient(let a,let from,let fromRadius,let to,let toRadius,let stops):
+                next = .radialGradient(r(a),from,fromRadius,to,toRadius,stops.map{UIGradientStop($0.location,ink($0.ink))})
+            case .marks(let marks,let shape,let c):
+                next = .marks(marks.map{let a=p($0.x,$0.y);return UIBatchMark(a.x,a.y,$0.size*scale,opacity:$0.opacity)},shape,ink(c))
             case .rounded(let a,let radius,let c):next = .rounded(r(a),radius*scale,ink(c))
             case .roundedStroke(let a,let radius,let w,let c):next = .roundedStroke(r(a),radius*scale,w*scale,ink(c))
             case .ellipse(let a,let c):next = .ellipse(r(a),ink(c))

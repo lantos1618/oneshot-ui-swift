@@ -17,6 +17,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     private let queue: any MTLCommandQueue
     private let pipeline: any MTLRenderPipelineState
     private let glowPipeline: any MTLRenderPipelineState
+    private let circlePipeline:any MTLRenderPipelineState
+    private let radialPipeline:any MTLRenderPipelineState
     private let roundedPipeline:any MTLRenderPipelineState
     private let backdropPipeline:any MTLRenderPipelineState
     private let copyPipeline:any MTLRenderPipelineState
@@ -64,6 +66,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         let queue:any MTLCommandQueue
         let pipeline:any MTLRenderPipelineState
         let glowPipeline:any MTLRenderPipelineState
+        let circlePipeline:any MTLRenderPipelineState
+        let radialPipeline:any MTLRenderPipelineState
         let roundedPipeline:any MTLRenderPipelineState
         let backdropPipeline:any MTLRenderPipelineState
         let copyPipeline:any MTLRenderPipelineState
@@ -86,6 +90,7 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         if let shared=Self.resourcesByDevice[device.registryID] {
             queue=shared.queue; pipeline=shared.pipeline; glowPipeline=shared.glowPipeline
             roundedPipeline=shared.roundedPipeline; white=shared.white
+            circlePipeline=shared.circlePipeline; radialPipeline=shared.radialPipeline
             backdropPipeline=shared.backdropPipeline; copyPipeline=shared.copyPipeline
             super.init()
             return
@@ -131,6 +136,67 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
                                       constant float4 *clips [[buffer(1)]], constant uint &clipCount [[buffer(2)]]) {
             constexpr sampler s(mag_filter::linear,min_filter::linear,address::clamp_to_edge);
             return tex.sample(s,in.uv)*in.color*clipCoverage(in.point,clips,clipCount);
+        }
+        fragment float4 fragment_circle(O in [[stage_in]], constant float4 *clips [[buffer(1)]], constant uint &clipCount [[buffer(2)]]) {
+            float d=length((in.uv-0.5)*2.0)-1.0;
+            float aa=max(fwidth(d),0.00001);
+            return in.color*(1.0-smoothstep(-aa*0.5,aa*0.5,d))*clipCoverage(in.point,clips,clipCount);
+        }
+        struct GradientStop { float4 position; float4 color; };
+        bool radialProgress(float2 point,float4 geometry,thread float &result) {
+            float2 delta=geometry.xy;float radius=geometry.z,dr=geometry.w;
+            if (all(delta==float2(0.0)) && dr==0.0) return false;
+            float scale=max(max(max(abs(point.x),abs(point.y)),max(abs(delta.x),abs(delta.y))),max(abs(radius),abs(dr)));
+            if (!(scale>0.0) || !isfinite(scale)) return false;
+            float2 p=point/scale,d=delta/scale;float r=radius/scale,rd=dr/scale;
+            float distance=dot(d,d),change=rd*rd,a=distance-change,b=-2.0*(dot(p,d)+r*rd),c=dot(p,p)-r*r;
+            float aTolerance=0.0000001*max(distance,change),bTolerance=0.0000002*(abs(p.x*d.x)+abs(p.y*d.y)+abs(r*rd));
+            if (abs(a)<=aTolerance) {
+                if (abs(b)<=bTolerance) return false;
+                result=-c/b;return isfinite(result) && r+result*rd>=0.0;
+            }
+            float discriminant=b*b-4.0*a*c;
+            if (!(discriminant>=0.0)) return false;
+            float root=sqrt(discriminant),q=-0.5*(b+(b<0.0 ? -root:root));
+            float first=q==0.0 ? -b/(2.0*a):q/a,second=q==0.0 ? first:c/q;
+            bool firstOK=isfinite(first) && r+first*rd>=0.0,secondOK=isfinite(second) && r+second*rd>=0.0;
+            if (!firstOK && !secondOK) return false;
+            result=firstOK && secondOK ? max(first,second):(firstOK ? first:second);return true;
+        }
+        float2 radialLocation(float value) {
+            if (value==0.0) return float2(0.0,-2048.0);
+            int exponent=0;float significand=frexp(value,exponent);
+            return float2(significand*2.0,float(exponent-1));
+        }
+        bool radialLocationLE(float2 a,float2 b) {
+            if (a.x==0.0 || b.x==0.0) return a.x<=b.x;
+            if ((a.x<0.0)!=(b.x<0.0)) return a.x<b.x;
+            if (a.y!=b.y) return a.x>0.0 ? a.y<b.y:a.y>b.y;
+            return a.x<=b.x;
+        }
+        float radialFraction(float2 value,float2 lower,float2 upper) {
+            // Normalize this interval only; distant stops do not affect it.
+            float exponent=max(value.y,max(lower.y,upper.y));
+            float x=ldexp(value.x,int(value.y-exponent)),a=ldexp(lower.x,int(lower.y-exponent)),b=ldexp(upper.x,int(upper.y-exponent));
+            float length=b-a;return length>0.0 ? clamp((x-a)/length,0.0,1.0):1.0;
+        }
+        fragment float4 fragment_radial(O in [[stage_in]],constant float4 &geometry [[buffer(0)]],
+                                        constant float4 *clips [[buffer(1)]],constant uint &clipCount [[buffer(2)]],
+                                        const device GradientStop *stops [[buffer(3)]],constant uint &stopCount [[buffer(4)]]) {
+            float t=0.0;if (stopCount==0 || !radialProgress(in.uv,geometry,t)) return float4(0.0);
+            float2 location=radialLocation(t);
+            uint low=0,high=stopCount;
+            // Upper bound chooses the last stop at an exact hard-duplicate location.
+            while (low<high) { uint mid=low+(high-low)/2;if (radialLocationLE(stops[mid].position.xy,location)) low=mid+1;else high=mid; }
+            float4 color;
+            if (low==0) color=stops[0].color;
+            else if (low==stopCount) color=stops[stopCount-1].color;
+            else {
+                GradientStop a=stops[low-1],b=stops[low];
+                float fraction=radialFraction(location,a.position.xy,b.position.xy);
+                color=mix(a.color,b.color,fraction);
+            }
+            return color*clipCoverage(in.point,clips,clipCount);
         }
         // Replace premultiplied scene RGBA, rather than accumulating it with
         // source-over blending. Physical fragment centers map 1:1 to the crop.
@@ -181,6 +247,10 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         glowPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
         descriptor.fragmentFunction=library.makeFunction(name:"fragment_rounded")
         roundedPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
+        descriptor.fragmentFunction=library.makeFunction(name:"fragment_circle")
+        circlePipeline=try device.makeRenderPipelineState(descriptor:descriptor)
+        descriptor.fragmentFunction=library.makeFunction(name:"fragment_radial")
+        radialPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
         descriptor.colorAttachments[0].isBlendingEnabled=false
         descriptor.fragmentFunction=library.makeFunction(name:"fragment_backdrop")
         backdropPipeline=try device.makeRenderPipelineState(descriptor:descriptor)
@@ -193,7 +263,7 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         white.replace(region:MTLRegionMake2D(0,0,1,1),mipmapLevel:0,withBytes:&pixel,bytesPerRow:4)
         super.init()
         Self.resourcesByDevice[device.registryID]=SharedResources(queue:queue,pipeline:pipeline,
-            glowPipeline:glowPipeline,roundedPipeline:roundedPipeline,
+            glowPipeline:glowPipeline,circlePipeline:circlePipeline,radialPipeline:radialPipeline,roundedPipeline:roundedPipeline,
             backdropPipeline:backdropPipeline,copyPipeline:copyPipeline,white:white)
     }
     public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
@@ -417,6 +487,10 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             case .fill(let rect,let color): quad(rect,ink:color,texture:white,encoder:encoder)
             case .linearGradient(let rect,let from,let to,let stops):
                 linearGradient(rect,from:from,to:to,stops:stops,clip:clips.last!,encoder:encoder)
+            case .radialGradient(let rect,let from,let r0,let to,let r1,let stops):
+                radialGradient(rect,from:from,fromRadius:r0,to:to,toRadius:r1,stops:stops,clip:clips.last!,encoder:encoder)
+            case .marks(let marks,let shape,let color):
+                batchMarks(marks,shape:shape,ink:color,clip:clips.last!,encoder:encoder)
             case .ellipse(let rect,let color): ellipse(rect,ink:color,encoder:encoder)
             case .rounded(let rect,let radius,let color):
                 rounded(rect,radius:radius,ink:color,encoder:encoder)
@@ -526,6 +600,51 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             encoder.setVertexBytes(vertices,length:vertices.count*MemoryLayout<Vertex>.stride,index:0)
             encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
         }
+    }
+    private func batchMarks(_ marks:[UIBatchMark],shape:UIBatchMark.Shape,ink:Ink,clip:Rect,encoder:any MTLRenderCommandEncoder) {
+        let mesh=UIBatchDrawing.vertices(marks,ink:ink,clip:clip,resolveInk:{self.resolved($0)})
+        guard !mesh.isEmpty,mesh.count<=Int.max/MemoryLayout<Vertex>.stride else { return }
+        var vertices:[Vertex]=[];vertices.reserveCapacity(mesh.count)
+        for item in mesh {
+            guard Float(item.position.x).isFinite,Float(item.position.y).isFinite else { return }
+            let c=item.ink
+            vertices.append(Vertex(position:SIMD2(Float(item.position.x),Float(item.position.y)),uv:SIMD2(Float(item.uv.x),Float(item.uv.y)),color:SIMD4(Float(c.r),Float(c.g),Float(c.b),Float(c.a))))
+        }
+        let length=vertices.count*MemoryLayout<Vertex>.stride
+        if length<=4096 { encoder.setVertexBytes(vertices,length:length,index:0) }
+        else { guard let buffer=device.makeBuffer(bytes:vertices,length:length,options:.storageModeShared) else { return };encoder.setVertexBuffer(buffer,offset:0,index:0) }
+        encoder.setRenderPipelineState(shape == .circle ? circlePipeline:pipeline)
+        encoder.setFragmentTexture(white,index:0)
+        encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
+        encoder.setRenderPipelineState(pipeline)
+    }
+    private struct RadialStop { var position:SIMD4<Float>;var color:SIMD4<Float> }
+    private func radialGradient(_ rect:Rect,from:UIChartVertex,fromRadius:Double,to:UIChartVertex,toRadius:Double,stops:[UIGradientStop],clip:Rect,encoder:any MTLRenderCommandEncoder) {
+        guard let geometry=UIRadialGradient.Geometry(in:rect,from:from,fromRadius:fromRadius,to:to,toRadius:toRadius),
+              let values=UIRadialGradient.resolvedStops(stops,resolveInk:{self.resolved($0)}),values.count<=Int(UInt32.max),
+              values.count<=Int.max/MemoryLayout<RadialStop>.stride else { return }
+        let visible=rect.clipped(to:clip)
+        guard UIBatchDrawing.valid(visible) else { return }
+        let corners=[UIChartVertex(visible.x,visible.y),.init(visible.x+visible.width,visible.y),.init(visible.x+visible.width,visible.y+visible.height),.init(visible.x,visible.y+visible.height)]
+        var vertices:[Vertex]=[];vertices.reserveCapacity(6)
+        for i in [0,1,2,0,2,3] {
+            let p=corners[i];guard let uv=geometry.coordinate(p),[p.x,p.y,uv.x,uv.y].allSatisfy({Float($0).isFinite}) else { return }
+            vertices.append(Vertex(position:SIMD2(Float(p.x),Float(p.y)),uv:SIMD2(Float(uv.x),Float(uv.y)),color:SIMD4(repeating:1)))
+        }
+        let gpuStops=values.map{stop -> RadialStop in
+            let c=stop.ink,location=UIRadialGradient.StopLocation(stop.location)!
+            return RadialStop(position:SIMD4(location.significand,Float(location.exponent),0,0),color:SIMD4(Float(c.r),Float(c.g),Float(c.b),Float(c.a)))
+        }
+        guard let buffer=device.makeBuffer(bytes:gpuStops,length:gpuStops.count*MemoryLayout<RadialStop>.stride,options:.storageModeShared) else { return }
+        var cone=SIMD4<Float>(Float(geometry.delta.x),Float(geometry.delta.y),Float(geometry.radius),Float(geometry.radiusDelta))
+        var count=UInt32(values.count)
+        encoder.setRenderPipelineState(radialPipeline)
+        encoder.setVertexBytes(vertices,length:vertices.count*MemoryLayout<Vertex>.stride,index:0)
+        encoder.setFragmentBytes(&cone,length:MemoryLayout<SIMD4<Float>>.stride,index:0)
+        encoder.setFragmentBuffer(buffer,offset:0,index:3)
+        encoder.setFragmentBytes(&count,length:MemoryLayout<UInt32>.stride,index:4)
+        encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
+        encoder.setRenderPipelineState(pipeline)
     }
     private func triangle(_ x:Double,_ y:Double,_ a:Double,_ b:Double,_ u:Double,_ v:Double,ink:Ink,encoder:any MTLRenderCommandEncoder) {
         guard [x,y,a,b,u,v].allSatisfy({$0.isFinite && abs($0)<=Double(Float.greatestFiniteMagnitude)}) else { return }

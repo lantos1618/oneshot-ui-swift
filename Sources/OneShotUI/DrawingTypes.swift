@@ -53,6 +53,10 @@ public enum DrawCommand: Codable, Sendable {
     /// Endpoints are normalized to the rectangle and may extend outside 0...1
     /// for CSS magic-corner angles. Stops interpolate in premultiplied RGBA.
     case linearGradient(Rect, UIChartVertex, UIChartVertex, [UIGradientStop])
+    /// Centers are normalized per rect axis; radii use min(rect.width, rect.height).
+    case radialGradient(Rect, UIChartVertex, Double, UIChartVertex, Double, [UIGradientStop])
+    /// One batch, one draw; positions are centers, sizes are full side/diameter.
+    case marks([UIBatchMark], UIBatchMark.Shape, Ink)
     case ellipse(Rect, Ink)
     case rounded(Rect, Double, Ink)
     case roundedStroke(Rect, Double, Double, Ink)

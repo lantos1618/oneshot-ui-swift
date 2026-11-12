@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **139-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **142-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -157,3 +157,46 @@ The gallery uses local sample data and seeded simulations. Its comment replies a
 All three use injected clocks, finite motion, Reduce Motion and semantic materials. Dialog roles, modal state, busy state and parent relationships survive drawing transport; the host remains responsible for native responder containment, editor occlusion and accessibility. The catalog dogfoods the shared palette for Browse and Cmd+K with its current native destinations and theme commands. Native focus, IME and VoiceOver runtime checks are separate from model and offscreen validation.
 
 UIPricingTable, UICheckout, UIProfileCard and UIOnboardingChecklist translate the source page blocks with typed local effects and caller-owned clocks. Pricing includes monthly/yearly plans and animated prices; checkout owns cart, validation, promo/payment request generations and completion without processing a payment. Profile supplies follow state and mounted tab content; checklist supplies controlled task proposals, progress metadata and completion effects. Hosts own genuine editors, provider operations, toast presentation and persistence. UIAnimatedNumber supplies right-keyed digit transitions, visibility/Reduce Motion settlement and cached typography; linear-gradient drawing resolves host theme colors before premultiplied interpolation. Native focus, IME and VoiceOver remain manual or isolated-machine checks.
+
+## World map, globe and agent runs (batch 15)
+
+`UIWorldMap` accepts country metrics, metric formats, hubs, display names and an optional `WorldData`. Its default `UIGeographyData.world` retains all 175 source country paths and raw ISO values. `Country.id` is the authored value, including empty or duplicate IDs; `Country.interactionID` is the separate unique identity used by controls, hits and tooltips. Custom duplicate IDs preserve every country and use deterministic name-based interaction identities. Cached M/L/Z contours and nonzero-winding meshes preserve concavity, islands and holes. Source metric switches, five choropleth bands, mirrored ranked rows and en-GB compact labels use prepared geometry and text.
+
+```swift
+var map = UIWorldMap(
+    data: ["United Kingdom": ["users": 88]],
+    metrics: [.init("users", "Users", format: .compact(multiplier: 1300, suffix: " users"))]
+)
+map.prepare(width: 600, viewportWidth: 1000)
+map.advance(at: 0, visible: true, reducedMotion: true) // A static initial pose.
+let frame = Rect(20, 20, 600, map.contentSize.height)
+var mapDrawing = DrawingList<ControlAction>(width: 1000, height: 800)
+map.draw(in: frame, into: &mapDrawing)
+// Paint after the host's containing card clips have ended.
+map.drawTooltip(in: frame, viewport: Rect(0, 0, 1000, 800), into: &mapDrawing)
+```
+
+For pointer input, test `hubIndex(at:in:)` before `countryID(at:in:)`, then forward the resulting `.hub` or `.country` control to `hover(_:point:touch:at:)`. `countryID` returns the interaction identity, not the raw ISO value. Country/hub accessibility records remain available separately from the single exact-geometry pointer surface; AX-only semantic IDs can still receive enabled accessibility actions. The host owns native accessibility and ordinary pointer/keyboard filtering.
+
+`UIGlobe(hubs:routes:land:height:)` accepts custom land or the bundled 2,237 longitude/latitude samples. It caches land/hub vectors and 49-point lifted great-circle routes, preserving the source projection and visibility clipping. `prepare(width:viewportWidth:coarse:)`, `advance(at:visible:reducedMotion:inView:)` and read-only `draw` follow the map's host-clocked lifecycle. Use `beginDrag`, `drag` and `endDrag` for pointer release, cancellation and lost capture; drain `takeEffects()` for typed capture/focus requests. Touch hosts should claim horizontal intent before starting a drag so vertical gestures can scroll their page. Auto-rotation, inertia, route heads and pulses use injected time and visibility; the SDK owns no display link or OS input.
+
+The shared `DrawCommand.marks` batches `UIBatchMark` squares or circles with a common themed ink and per-mark opacity. Mark positions are centers and size is the full side/diameter; globe land uses the source square glyphs and alpha buckets. `DrawCommand.radialGradient` implements the source two-circle radial geometry, with normalized centers and radii relative to the rectangle's smaller dimension. The globe supplies a circular clip around its shaded disc. These drawing commands use the same host color resolution and clip transport as the other components.
+
+`UIAgentRun` supplies typed spans, events, tokens, costs, status and timestamp values. Its adapters accept `UIAgentRunJSON`: `UIAgentRunAdapters.fromOtel`, `fromAISDKResult`, `fromAISDKUIStream` and `fromLangGraphEvents`. Incremental AI SDK/LangGraph mappers, `UIAgentRunStreamParser` (UTF-8 NDJSON/SSE), `UIAgentRunStreamState` and `UIAgentRunReducer` let a host feed typed updates and handle generation-keyed stream/poll effects. The core retains at most 5,000 spans and 2,000 events. The `UITraceWaterfall` bridge permits 5,001 spans including its synthetic run root.
+
+```swift
+let recorded = UIAgentRunFixtures.run(.otel) // Also .aiSDK and .langgraph.
+var runView = UIAgentRunView(run: recorded, mode: .waterfall)
+let runFrame = Rect(0, 0, 900,
+    UIAgentRunView.recommendedHeight(run: recorded, mode: .waterfall, width: 900))
+runView.prepare(in: runFrame, viewport: Rect(0, 0, 900, 800),
+                at: 0, visible: true, reducedMotion: true)
+var runDrawing = DrawingList<ControlAction>(width: 900, height: 800)
+runView.draw(into: &runDrawing)
+```
+
+The same `UIAgentRunView` supports `.waterfall`, `.transit` and `.lanes`, shared selection, details, keyboard navigation and nested scroll remainders. `UIAgentRunReplay(source:speed:rebase:nowMs:)` emits updates through `advance(nowMs:)`; `nextDeadlineMs` remains a logical arrival deadline when visual animation is offscreen or reduced. Run data and replay use milliseconds; map/globe/view frame clocks use monotonic seconds. The recorded catalog demonstrates 2× replay. Hosts schedule these arrivals independently of `isAnimating`, and use `isAnimating`, `nextDeadline` and `preferredFrameInterval` where provided for visual scheduling.
+
+Bundled geography and `UIAgentRunFixtures` are embedded data decoded by Swift, with no JavaScript/TypeScript runtime, SwiftPM resource bundle, filesystem dependency or network provider. The recorded OpenTelemetry, AI SDK and LangGraph payloads and illustrative pricing are examples, not telemetry collection or current provider quotes. These map/globe/run models emit typed host intents; they do not open connections, run tools, collect telemetry, create windows or post input. Sting owns the exact Map/Globe/Live agent run controls and gallery cards 139–141 outside this package.
+
+Sting records batch-15 headless tests, offscreen image review and publication evidence under `dist/component-batch-15/verification`; the APIs and provenance above describe implementation scope. Native focus, IME, VoiceOver and physical/OS input remain manual or isolated-machine checks. Complete reference variants, arbitrary React composition and browser pixel equivalence are not claimed.
