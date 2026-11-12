@@ -8,6 +8,9 @@ public enum UIFeedbackDrawing {
         for command in source.commands {
             let next:DrawCommand
             switch command {
+            case .layer(let layer):
+                let alpha=opacity.isFinite ? min(1,max(0,opacity)):1
+                next = .layer(UIDrawingLayer(id:layer.id,revision:layer.revision,width:layer.width,height:layer.height,in:r(layer.destination),rotation:layer.rotation,opacity:layer.opacity*alpha,commands:layer.commands))
             case .backdrop(let a,let radius,let alpha):next = .backdrop(r(a),radius*scale,alpha*opacity)
             case .fill(let a,let c):next = .fill(r(a),ink(c))
             case .linearGradient(let a,let from,let to,let stops):

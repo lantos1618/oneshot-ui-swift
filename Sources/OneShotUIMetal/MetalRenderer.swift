@@ -62,6 +62,34 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     private var preparedPixels:[String:ImagePreviewPixels]=[:]
     private var preparedTextures:[String:any MTLTexture]=[:]
     private var imageCache: [String: any MTLTexture] = [:]
+    private struct CachedDrawingLayer {
+        let texture:any MTLTexture,bytes:Int
+        var used:UInt64
+    }
+    private final class DrawingLayerStorage {
+        var entries:[UIDrawingLayer.CacheKey:CachedDrawingLayer]=[:]
+        var pins:[UIDrawingLayer.CacheKey:any MTLTexture]=[:]
+        var reservations:[UIDrawingLayer.CacheKey:Int]=[:],rendering=Set<UIDrawingLayer.CacheKey>()
+        var reservedBytes=0,use:UInt64=0,palette:[UInt64]=[]
+        var renders=0,allocations=0,rejections=0,textRasterizations=0
+        var cachedBytes:Int {entries.values.reduce(0){$0+$1.bytes}}
+        func beginFrame() {pins.removeAll(keepingCapacity:true);reservations.removeAll(keepingCapacity:true);rendering.removeAll(keepingCapacity:true);reservedBytes=0}
+        func endFrame() {pins.removeAll(keepingCapacity:true);reservations.removeAll(keepingCapacity:true);rendering.removeAll(keepingCapacity:true);reservedBytes=0}
+    }
+    private var drawingLayers=DrawingLayerStorage()
+    private var drawingLayerDepth=0
+    private var preparedImageGeneration:UInt64=0,preparedImageGenerations:[String:UInt64]=[:]
+    /// Cumulative successful local prepasses / target allocations. Warm layers
+    /// perform neither a child encode nor text rasterization.
+    public var drawingLayerRenderCount:Int {drawingLayers.renders}
+    public var drawingLayerAllocationCount:Int {drawingLayers.allocations}
+    public var drawingLayerTextRasterizationCount:Int {drawingLayers.textRasterizations}
+    public var drawingLayerRejectedCount:Int {drawingLayers.rejections}
+    public var drawingLayerCachedTextureBytes:Int {drawingLayers.cachedBytes}
+    public var drawingLayerCachedTextureCount:Int {drawingLayers.entries.count}
+    /// Evicted textures may remain retained by submitted Metal work.
+    public func releaseDrawingLayerTextures() {drawingLayers.entries.removeAll();drawingLayers.endFrame()}
+
     private struct SharedResources {
         let queue:any MTLCommandQueue
         let pipeline:any MTLRenderPipelineState
@@ -374,6 +402,22 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
               pixelSize.width<=16384,pixelSize.height<=16384 else { releaseBackdropTextures();return false }
         let pixelWidth=Int(pixelSize.width),pixelHeight=Int(pixelSize.height)
         let viewport=Rect(0,0,Double(logicalSize.width),Double(logicalSize.height))
+        if drawingLayerDepth==0 {
+            drawingLayers.beginFrame()
+            guard let inspection=UIDrawingLayer.inspect(commands) else {drawingLayers.rejections+=1;return false}
+            if inspection.layerCount>0 {
+                guard let palette=UIDrawingLayer.paletteFingerprint(resolveInk:{self.resolved($0)}) else {drawingLayers.rejections+=1;return false}
+                drawingLayers.palette=palette
+            }
+        }
+        defer {if drawingLayerDepth==0 {drawingLayers.endFrame()}}
+        // All child encoders end before the parent encoder starts. The same
+        // command buffer orders private target writes before sampled quads.
+        let preparedLayers=prepareDrawingLayers(command:command,viewport:viewport,scaleX:Double(pixelWidth)/Double(logicalSize.width),scaleY:Double(pixelHeight)/Double(logicalSize.height))
+        // An outer target is reusable only if every visible nested surface was
+        // prepared. Root frames may still draw their other independent layers.
+        guard preparedLayers || drawingLayerDepth==0 else {return false}
+        var composedLayers=true
         var markerClips=DisplayClipStack(viewport:viewport)
         // A framebuffer-only drawable never becomes a sampled texture. Frames
         // without an enabled, visible marker retain the original single pass.
@@ -484,6 +528,13 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
                 encoder.setFragmentTexture(crop.blurred,index:1)
                 rawQuad(rect.clipped(to:clips.last!),texture:crop.original,encoder:encoder)
                 encoder.setRenderPipelineState(pipeline);backdropPassCount+=1
+            case .layer(let layer):
+                guard let plan=layer.rasterPlan(scaleX:scale,scaleY:verticalScale) else {composedLayers=false;continue}
+                guard plan.isVisible(in:clips.last!) else {continue}
+                guard let key=drawingLayerKey(layer,plan:plan),let texture=drawingLayers.pins[key] else {composedLayers=false;continue}
+                // Local colors/alpha were resolved in the prepass. Composite
+                // premultiplied group alpha exactly once, without theme tint.
+                rawQuad(layer.destination,texture:texture,encoder:encoder,rotation:layer.rotation,opacity:plan.opacity)
             case .fill(let rect,let color): quad(rect,ink:color,texture:white,encoder:encoder)
             case .linearGradient(let rect,let from,let to,let stops):
                 linearGradient(rect,from:from,to:to,stops:stops,clip:clips.last!,encoder:encoder)
@@ -578,7 +629,76 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             rawQuad(viewport,texture:scene,encoder:output);output.endEncoding()
         }
         trimTextCache()
-        return true
+        return composedLayers || drawingLayerDepth==0
+    }
+    private func drawingLayerKey(_ layer:UIDrawingLayer,plan:UIDrawingLayer.RasterPlan)->UIDrawingLayer.CacheKey? {
+        guard let inspection=UIDrawingLayer.inspect(layer.commands,startingDepth:drawingLayerDepth+1) else{return nil}
+        let stamps=inspection.preparedImageKeys.map{UIDrawingLayer.PreparedImageStamp($0,generation:preparedImageGenerations[$0] ?? 0)}
+        let blur=backdropBlurRadius.isFinite ? min(40,max(0,backdropBlurRadius)):0
+        return .init(layer:layer,plan:plan,palette:drawingLayers.palette,preparedImages:stamps,materialPolicy:[blur.bitPattern,supportsBackdropBlur ? 1:0])
+    }
+    private func reserveDrawingLayer(_ key:UIDrawingLayer.CacheKey,bytes:Int)->Bool {
+        if drawingLayers.reservations[key] != nil {return true}
+        guard drawingLayers.reservations.count<UIDrawingLayer.Limits.maximumPreparedLayersPerFrame,bytes<=UIDrawingLayer.Limits.maximumCachedBytes-drawingLayers.reservedBytes else {return false}
+        drawingLayers.reservations[key]=bytes;drawingLayers.reservedBytes+=bytes;return true
+    }
+    /// Prepare existing frame hits before any misses can change the LRU. A
+    /// visible warm target remains pinned for this frame, including admission;
+    /// excess misses are transient rather than evicting the next frame's hits.
+    @discardableResult private func prepareDrawingLayers(command:any MTLCommandBuffer,viewport:Rect,scaleX:Double,scaleY:Double)->Bool {
+        var clips=DisplayClipStack(viewport:viewport),complete=true
+        var visible:[(UIDrawingLayer,UIDrawingLayer.RasterPlan,UIDrawingLayer.CacheKey)]=[]
+        for draw in commands {
+            clips.consume(draw)
+            guard case .layer(let layer)=draw else {continue}
+            guard let plan=layer.rasterPlan(scaleX:scaleX,scaleY:scaleY) else {drawingLayers.rejections+=1;complete=false;continue}
+            guard plan.isVisible(in:clips.current) else {continue}
+            guard drawingLayerDepth<UIDrawingLayer.Limits.maximumDepth,let key=drawingLayerKey(layer,plan:plan) else {drawingLayers.rejections+=1;complete=false;continue}
+            visible.append((layer,plan,key))
+        }
+        // Reserve and pin every existing hit first. Cold surfaces cannot evict
+        // a visible cached sibling which occurs later in command order.
+        for (_,plan,key) in visible {
+            guard drawingLayers.pins[key]==nil,var cached=drawingLayers.entries[key] else {continue}
+            guard !drawingLayers.rendering.contains(key),reserveDrawingLayer(key,bytes:plan.bytes) else {drawingLayers.rejections+=1;complete=false;continue}
+            drawingLayers.use &+= 1;cached.used=drawingLayers.use
+            drawingLayers.entries[key]=cached;drawingLayers.pins[key]=cached.texture
+        }
+        for (layer,plan,key) in visible {
+            if drawingLayers.pins[key] != nil {continue}
+            guard !drawingLayers.rendering.contains(key),reserveDrawingLayer(key,bytes:plan.bytes) else {drawingLayers.rejections+=1;complete=false;continue}
+            drawingLayers.use &+= 1
+            // A nested prepass may have populated this key in the meantime.
+            if var cached=drawingLayers.entries[key] {
+                cached.used=drawingLayers.use;drawingLayers.entries[key]=cached;drawingLayers.pins[key]=cached.texture;continue
+            }
+            drawingLayers.rendering.insert(key)
+            let descriptor=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.bgra8Unorm,width:plan.pixelWidth,height:plan.pixelHeight,mipmapped:false)
+            descriptor.storageMode = .private;descriptor.usage=[.renderTarget,.shaderRead]
+            guard let texture=device.makeTexture(descriptor:descriptor) else {drawingLayers.rendering.remove(key);drawingLayers.reservedBytes-=drawingLayers.reservations.removeValue(forKey:key) ?? 0;drawingLayers.rejections+=1;complete=false;continue}
+            drawingLayers.allocations+=1
+            let child:MetalRenderer
+            do {child=try MetalRenderer(device:device,resolveInk:resolveInk)}catch {drawingLayers.rendering.remove(key);drawingLayers.reservedBytes-=drawingLayers.reservations.removeValue(forKey:key) ?? 0;drawingLayers.rejections+=1;complete=false;continue}
+            child.drawingLayers=drawingLayers;child.drawingLayerDepth=drawingLayerDepth+1;child.commands=layer.commands
+            child.preparedTextures=preparedTextures;child.preparedPixels=preparedPixels;child.preparedImageGenerations=preparedImageGenerations;child.preparedImageGeneration=preparedImageGeneration;child.imageCache=imageCache
+            child.backdropBlurRadius=backdropBlurRadius
+            let pass=MTLRenderPassDescriptor();pass.colorAttachments[0].texture=texture;pass.colorAttachments[0].loadAction = .clear;pass.colorAttachments[0].storeAction = .store;pass.colorAttachments[0].clearColor=MTLClearColorMake(0,0,0,0)
+            let rendered=child.encode(descriptor:pass,command:command,logicalSize:CGSize(width:layer.width,height:layer.height),pixelSize:CGSize(width:plan.pixelWidth,height:plan.pixelHeight))
+            drawingLayers.textRasterizations+=child.textRasterizationCount;drawingLayers.rendering.remove(key)
+            guard rendered else {drawingLayers.reservedBytes-=drawingLayers.reservations.removeValue(forKey:key) ?? 0;drawingLayers.rejections+=1;complete=false;continue}
+            // Never evict a target already required by this frame. If all cache
+            // slots/bytes are protected, sample this successful target directly
+            // from its frame pin without admitting it to the bounded LRU.
+            while drawingLayers.entries.count>=UIDrawingLayer.Limits.maximumCacheEntries || drawingLayers.cachedBytes>UIDrawingLayer.Limits.maximumCachedBytes-plan.bytes {
+                guard let oldest=drawingLayers.entries.filter({drawingLayers.pins[$0.key]==nil}).min(by:{$0.value.used<$1.value.used})?.key else {break}
+                drawingLayers.entries.removeValue(forKey:oldest)
+            }
+            if drawingLayers.entries.count<UIDrawingLayer.Limits.maximumCacheEntries,drawingLayers.cachedBytes<=UIDrawingLayer.Limits.maximumCachedBytes-plan.bytes {
+                drawingLayers.entries[key]=CachedDrawingLayer(texture:texture,bytes:plan.bytes,used:drawingLayers.use)
+            }
+            drawingLayers.pins[key]=texture;drawingLayers.renders+=1
+        }
+        return complete
     }
     private func resolved(_ ink:Ink)->Ink {
         resolveInk(ink)
@@ -702,15 +822,10 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     }
     /// Material composites and the final scene resolve already contain resolved
     /// premultiplied pixels. They must bypass host colour/tint resolution.
-    private func rawQuad(_ rect:Rect,texture:any MTLTexture,encoder:any MTLRenderCommandEncoder) {
+    private func rawQuad(_ rect:Rect,texture:any MTLTexture,encoder:any MTLRenderCommandEncoder,rotation:Double=0,opacity:Double=1) {
         guard rect.width>0,rect.height>0 else { return }
-        let x=Float(rect.x),y=Float(rect.y),w=Float(rect.width),h=Float(rect.height),white=SIMD4<Float>(repeating:1)
-        let vertices=[Vertex(position:SIMD2(x,y),uv:SIMD2(0,0),color:white),
-                      Vertex(position:SIMD2(x+w,y),uv:SIMD2(1,0),color:white),
-                      Vertex(position:SIMD2(x,y+h),uv:SIMD2(0,1),color:white),
-                      Vertex(position:SIMD2(x+w,y),uv:SIMD2(1,0),color:white),
-                      Vertex(position:SIMD2(x+w,y+h),uv:SIMD2(1,1),color:white),
-                      Vertex(position:SIMD2(x,y+h),uv:SIMD2(0,1),color:white)]
+        let points=UIDrawingLayer.corners(in:rect,rotation:rotation),color=SIMD4<Float>(repeating:Float(opacity)),uv:[SIMD2<Float>]=[.init(0,0),.init(1,0),.init(0,1),.init(1,0),.init(1,1),.init(0,1)]
+        let vertices=points.enumerated().map{index,p in Vertex(position:SIMD2(Float(p.x),Float(p.y)),uv:uv[index],color:color)}
         encoder.setVertexBytes(vertices,length:MemoryLayout<Vertex>.stride*vertices.count,index:0)
         encoder.setFragmentTexture(texture,index:0);encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6)
     }
@@ -837,14 +952,17 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             if let address=buffer.baseAddress { texture.replace(region:MTLRegionMake2D(0,0,pixels.width,pixels.height),mipmapLevel:0,withBytes:address,bytesPerRow:pixels.width*4) }
         }
         preparedTextures[key]=texture; preparedPixels[key]=pixels
+        preparedImageGeneration &+= 1;if preparedImageGeneration==0 {preparedImageGeneration=1};preparedImageGenerations[key]=preparedImageGeneration
     }
     public func copyPreparedImages(from source:MetalRenderer) {
         for (key,pixels) in source.preparedPixels { prepareImage(pixels,key:key) }
     }
     public func retainPreparedImages(in commands:[DrawCommand]) {
-        let keys=Set(commands.compactMap { command -> String? in if case .preparedImage(_,let key,_)=command { return key }; return nil })
+        guard let inspection=UIDrawingLayer.inspect(commands) else {return}
+        let keys=Set(inspection.preparedImageKeys)
         preparedTextures=preparedTextures.filter { keys.contains($0.key) }
         preparedPixels=preparedPixels.filter { keys.contains($0.key) }
+        preparedImageGenerations=preparedImageGenerations.filter { keys.contains($0.key) }
     }
     private func imageTexture(_ path: String) -> (any MTLTexture)? {
         if let cached=imageCache[path] { return cached }

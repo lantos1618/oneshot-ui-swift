@@ -49,6 +49,8 @@ public enum DrawCommand: Codable, Sendable {
     /// Blur the scene already drawn behind this rounded region. Hosts opt into
     /// the effect through the renderer's material policy; zero opacity is inert.
     case backdrop(Rect, Double, Double)
+    /// Cached local commands; destination transform and group alpha are composited once.
+    case layer(UIDrawingLayer)
     case fill(Rect, Ink)
     /// Endpoints are normalized to the rectangle and may extend outside 0...1
     /// for CSS magic-corner angles. Stops interpolate in premultiplied RGBA.
