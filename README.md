@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **121-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **127-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -129,3 +129,11 @@ UICalendarDate provides proleptic Gregorian day arithmetic for years 1…9999. U
 UIDateSegments, UITypedDateField and UITypedTimeField supply segmented date/time editing, stepping, paste parsing, partial drafts, validation feedback and 12/24-hour clocks. OneShotUIAppKit.NativeDateSegments supplies real NSTextView editors with marked-text handling and native edit transactions. Native focus, IME, Undo and VoiceOver runtime behavior require separate manual or isolated-machine verification; package tests exercise the models and compile the adapter headlessly.
 
 UIZonedDateTime composes those fields with the calendar and compact UITimeZonePicker, retaining wall time when the zone changes and emitting ISO values with offsets. UIZonedClock handles offset paste, explicit DST gap/fold resolution and IANA timezone conversion. Foundation supplies timezone data and abbreviations, which may differ from browser Intl. The authored fixture uses en-GB labels and Monday week starts; configurable locales and the separate full-form TimeZonePicker are not included in this batch.
+
+## Gantt, data flow and graphs as rows
+
+`UIGantt` supplies dependency-aware move/resize, magnets, critical/baseline/link/workload overlays, phase collapse, keyboard editing and injected-clock motion. `UIDataFlow` supplies seeded, bounded streaming particles, pause/speed/trace interaction and visibility-aware logical clocks. Neither component owns a timer or performs I/O. Call prepare with the actual owner visibility; draw consumes prepared geometry.
+
+`UILaneLayout` and `UILaneGraph` provide reusable packed graph lanes, variable row heights, bounded viewport rows, keyboard navigation and scroll anchoring. `UIGitGraph` and `UIGitGraphView` add history filters, search, compare, details loading and callback intents; `UIChatBranches`, `UIAstGraph` and the authored agent/dependency examples use the same lane engine. The gallery mounts five variants: Git, Chat, AST, Agent run and Dependencies. Large Git/chat fixtures are lazy. Providers and copy actions emit typed requests; host callbacks acknowledge results. No Git subprocess, network or clipboard operation is executed by these models.
+
+The Gantt intro uses clipped native glyphs rather than browser text stretching, and lane elbows use sampled portable lines. Native focus, IME, undo, VoiceOver and menu behavior require separate manual or isolated-machine verification. Headless model/layout/draw checks and private-texture PNGs do not establish full browser or variant parity.
