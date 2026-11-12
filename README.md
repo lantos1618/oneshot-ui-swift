@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **165-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **168-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -318,3 +318,13 @@ These components translate OneShot UI 0.13.0 at `83a885a0c3893547752ca8f33aea8c3
 The native catalog now exposes Form submission, Form with unsaved changes and the basic `UIDataGridFixtures.basic()` example as cards 162–164. The existing reusable grid engine supplies sorting, filtering, grouping, selection, native editing and export intents. Native editors, providers, frame scheduling and real IME/VoiceOver validation remain host responsibilities. Scoped example coverage does not establish every browser/platform variant.
 
 Mega-menu chrome and panel raster revisions use sorted command encoding, so independently prepared equivalent content retains identical GPU cache identity.
+
+## Composed navigation and overlays
+
+`UICollapsibleSidebar` owns controlled/default selection and collapse, responsive icon rails, narrow-frame overlay navigation, source width/label/page motion, moving selection, count badges, and delayed animated tooltips. Hosts supply arbitrary page content through the drawing closure and acknowledge real focus separately. A visible sidebar can handle the bracket hotkey while preserving editable/IME input.
+
+`UIMobileTabBar` is independent of device previews: arbitrary items, controlled/default value, optional raised action, safe-area geometry, current-page accessibility, indicator/icon/badge/action motion and caller-clocked reduced-motion settlement. Its action emits an intent; the gallery displays the authored local toast without creating a post.
+
+`UIOverlayParts.Root<Content>` supplies composable triggers, semantic title/description/header/footer/close/action parts and caller-owned content. Dialog, Sheet, AlertDialog, Popover, Tooltip and HoverCard keep controlled ownership, event veto, placement, nested admission, focus requests with genuine acknowledgment, scroll/reveal and disposal. Per-kind source motion retains continuous poses during interrupted entry/exit; scrims have their own timing. The catalog's 700ms archive provider is explicitly local. Native text clients, actual window focus, IME, VoiceOver, OS input and provider I/O remain host responsibilities.
+
+The native catalog has 168 examples; source fixture coverage is scoped and does not establish every browser/platform/locale variant. The full catalog application still lives in Sting.
