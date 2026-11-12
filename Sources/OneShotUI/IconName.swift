@@ -36,7 +36,7 @@ public enum IconName:String,Codable,CaseIterable,Sendable {
     case eye,eyeSlash
     case star,heart,heartFilled,confetti
     case rocket
-    case pin,pinFilled,openInPane
+    case pin,pinFilled,openInPane,mapPin
     case code,image,stackedPanes,copy
     case calendar,clock,globe
     case database,card,cloud,webhook,stream,warehouse

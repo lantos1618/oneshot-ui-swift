@@ -76,7 +76,14 @@ public struct UIByteMap:Sendable {
     mutating func refreshReadout() {let key="\(metricRevision).\(shownOffset ?? -1)";guard key != readoutKey else{return};readoutKey=key;guard let offset=shownOffset,let d=cellOf(offset) else{readoutText="Hover or tap a cell";bitsText="";return};let section=UIBinaryAlgorithms.section(at:offset,in:sections);readoutText="0x"+UIBinaryAlgorithms.hex(offset);if let s=section,let address=s.virtualAddress {let v=address.addingReportingOverflow(UInt64(max(0,offset-s.offset)));if !v.overflow {readoutText += " → 0x"+String(v.partialValue,radix:16).uppercased()}};if let section {readoutText += " · "+section.name};bitsText=String(format:"%.2f bits",bits(atCell:d))}
     public mutating func takeEffects()->[Effect] {defer{effects=[]};return effects}
     public func draw<L:ControlDrawing>(id:String,focused:String?=nil,hovered:String?=nil,into list:inout L) {guard let g=layout else{return}
-        if modeControls {let w=min(g.bounds.width,296)/4;for (i,m) in Mode.allCases.enumerated() {UIControls.button(m.label,in:Rect(g.bounds.x+Double(i)*w,g.bounds.y,w,30),variant:m==mode ? .secondary:.ghost,state:.normal,action:.choose,value:id+".mode."+m.rawValue,into:&list)}}
+        if modeControls {
+            let w=min(g.bounds.width,296)/4
+            for (i,m) in Mode.allCases.enumerated() {
+                let rect=Rect(g.bounds.x+Double(i)*w,g.bounds.y,w,30)
+                UIControls.button("",in:rect,variant:m==mode ? .secondary:.ghost,state:.normal,action:.choose,value:id+".mode."+m.rawValue,accessibilityLabel:m.label,into:&list)
+                list.commands.append(.centerText(Rect(rect.x+4,rect.y,max(0,rect.width-8),rect.height),m.label,12,.text,false))
+            }
+        }
         list.commands.append(.rounded(g.canvas,6,palette.card));list.commands.append(.clipRounded(g.canvas,6))
         if let layer=baseLayer {list.commands.append(.layer(.init(id:layer.id,revision:layer.revision,width:layer.width,height:layer.height,in:g.canvas,commands:layer.commands)))}else{var base=DrawingList<L.Action>(width:g.canvas.width,height:g.canvas.height);base.commands=baseCommands;UIFeedbackDrawing.append(base,dx:g.canvas.x,dy:g.canvas.y,interactive:false,clip:g.canvas,into:&list)}
         if let dim=dimLayer {list.commands.append(.layer(.init(id:dim.id,revision:dim.revision,width:dim.width,height:dim.height,in:g.canvas,commands:dim.commands)))}
