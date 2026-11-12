@@ -943,6 +943,9 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             textCache.removeValue(forKey:key); bytes -= entry.bytes
         }
     }
+    /// Hosts acknowledge image readiness only after a texture exists. Retained
+    /// pixels may be prepared again after an offscreen owner is evicted.
+    public func hasPreparedImage(_ key:String)->Bool {preparedTextures[key] != nil}
     public func prepareImage(_ pixels:ImagePreviewPixels,key:String) {
         guard preparedTextures[key]==nil,pixels.width>0,pixels.height>0,pixels.width<=2048,pixels.height<=2048,
               pixels.bytes.count==pixels.width*pixels.height*4 else { return }
