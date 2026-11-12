@@ -10,10 +10,11 @@ public extension UIMegaMenu {
         if let current,!items.indices.contains(current) || items[current].panel==nil {self.current=nil;shown=nil;closeAt=nil;dropAt=nil;pendingEntry=nil;pendingFocus=nil;outgoing=nil;alphaTarget=0;alphaDuration=0}
         if let outgoing,!items.indices.contains(outgoing.index) {self.outgoing=nil}
         let seen=rect.clipped(to:viewport);visible=available && seen.width>0 && seen.height>0
+        let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
         if preparedChromeGeneration != chromeGeneration {
             for (key,commands) in [("brand",brand?.commands ?? []),("actions",actions?.commands ?? []),("underlay",underlay)] {
                 var fingerprint=UIContentFingerprint("mega.native.chrome."+key)
-                if let data=try? JSONEncoder().encode(commands) {fingerprint.append(data)}
+                if let data=try? encoder.encode(commands) {fingerprint.append(data)}
                 chromeRevisions[key]=fingerprint.value
             }
             preparedChromeGeneration=chromeGeneration
@@ -45,7 +46,7 @@ public extension UIMegaMenu {
                 // Content identity includes payload bytes, not a revision counter
                 // that can restart on another mounted component with the same ID.
                 var fingerprint=UIContentFingerprint("mega.native.panel");fingerprint.append(item.id);fingerprint.append(panel.revision);fingerprint.append(width.bitPattern);fingerprint.append(viewport.width.bitPattern);fingerprint.append(coarse ? 1:0)
-                if let data=try? JSONEncoder().encode(proposed.commands) {fingerprint.append(data)}
+                if let data=try? encoder.encode(proposed.commands) {fingerprint.append(data)}
                 contentRevisions[index]=fingerprint.value;metricRevision+=1
             }
         }

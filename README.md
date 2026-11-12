@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **154-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **165-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -308,3 +308,13 @@ The independent Swift package contains these reusable components; the Sting chec
 `UIComposableAccordion<Panel>` supports caller-owned interactive panel values, controlled/default single or multiple selection, collapsible and disabled triggers, retained mounts and clipped panel input. Height, opacity and chevron clocks follow the pinned source's independent timings; open content size changes animate. Cached viewport-visible layer tiles preserve group opacity for wide or tall panels without a whole-panel raster allocation. Native hosts acknowledge actual focus and clear an invalidated panel focus.
 
 These components translate OneShot UI 0.13.0 at `83a885a0c3893547752ca8f33aea8c3add2ede92`. Sting owns catalog cards159–161 and native event adapters; the package contains the reusable models and drawing. Headless model/layout and private-texture checks do not certify native VoiceOver, focus, physical input or every browser variant.
+
+## Form submission and unsaved drafts
+
+`UIForm` registers ordered native field values, including repeated names, tracks required/custom validity, emits first-invalid focus/reveal intents, and produces ordered `Entry` records for submission. Registration preserves the latest defaults for Reset. The host supplies actual values and native focus acknowledgments; the model performs no network request.
+
+`UIFormDraft<Value>` captures a save request's value snapshot and acknowledges it by generation/token. Edits made while that snapshot is saving remain dirty after acknowledgment. Reset and disposal reject stale work. `UIProfileDraft` provides the authored profile fixture and validation; `UIUnsavedChangesBar` supplies finite caller-clocked entry/exit, message fade, validation shake and reduced-motion settlement. The gallery's 800ms save is an explicit local demonstration, not remote persistence.
+
+The native catalog now exposes Form submission, Form with unsaved changes and the basic `UIDataGridFixtures.basic()` example as cards 162–164. The existing reusable grid engine supplies sorting, filtering, grouping, selection, native editing and export intents. Native editors, providers, frame scheduling and real IME/VoiceOver validation remain host responsibilities. Scoped example coverage does not establish every browser/platform variant.
+
+Mega-menu chrome and panel raster revisions use sorted command encoding, so independently prepared equivalent content retains identical GPU cache identity.

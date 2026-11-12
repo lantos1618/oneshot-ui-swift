@@ -198,6 +198,52 @@ struct MegaMenuTests {
         value.items[0].panel?.revision=8;value.prepare(in:Rect(0,0,600,420),viewport:Rect(0,0,600,700),at:1,reducedMotion:true)
         #expect(counter.count==2)
     }
+    private func independentlyDecodedCommands(reversed:Bool,text:String="Same payload")throws->[DrawCommand] {
+        // These objects have deliberately different key order and fresh storage,
+        // while their decoded drawing payloads have identical semantics.
+        let source=reversed ?
+            #"[{"text":{"_4":false,"_3":{"role":"text","a":1,"b":0.98,"g":0.98,"r":0.98},"_2":13,"_1":"PAYLOAD","_0":{"height":20,"width":80,"y":0,"x":0}}}]"#:
+            #"[{"text":{"_0":{"x":0,"y":0,"width":80,"height":20},"_1":"PAYLOAD","_2":13,"_3":{"r":0.98,"g":0.98,"b":0.98,"a":1,"role":"text"},"_4":false}}]"#
+        return try JSONDecoder().decode([DrawCommand].self,from:Data(source.replacingOccurrences(of:"PAYLOAD",with:text).utf8))
+    }
+    private func retainedPayloadMenu(reversed:Bool,changedSlot:Int?=nil)throws->UIMegaMenu {
+        let payloads=try (0..<4).map{try independentlyDecodedCommands(reversed:reversed,text:changedSlot==$0 ? "Changed payload":"Same payload")}
+        let panelCommands=payloads[3]
+        var value=UIMegaMenu(items:[.init(id:"custom",label:"Custom",panel:.init(revision:7,preferredWidth:300,measure:{width,_,_ in .init(width:width,height:100,commands:panelCommands)}))],id:"mega.stable")
+        value.brand = .init(width:80,commands:payloads[0]);value.actions = .init(width:80,commands:payloads[1]);value.underlay=payloads[2]
+        value.prepare(in:Rect(20,30,900,420),viewport:Rect(0,0,940,1000),at:0,reducedMotion:true);value.open(0,at:0)
+        return value
+    }
+    private func retainedLayers(_ value:UIMegaMenu)->[String:UIDrawingLayer] {
+        var list=buffer(value);value.draw(into:&list)
+        return Dictionary(uniqueKeysWithValues:list.commands.compactMap{command->(String,UIDrawingLayer)? in if case .layer(let layer)=command{return(layer.id,layer)};return nil})
+    }
+    @Test func independentSameOwnerPreparationsKeepStableChromeAndPanelCacheIdentity()throws {
+        let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
+        let original=retainedLayers(try retainedPayloadMenu(reversed:false)),expectedIDs=Set(["mega.stable.brand","mega.stable.actions","mega.stable.underlay","mega.stable.panel.content.custom"])
+        #expect(Set(original.keys)==expectedIDs)
+        for pass in 0..<24 {
+            let independent=retainedLayers(try retainedPayloadMenu(reversed:pass%2==0))
+            #expect(Set(independent.keys)==expectedIDs)
+            for id in expectedIDs {
+                let first=try #require(original[id]),second=try #require(independent[id])
+                #expect(try encoder.encode(first.commands)==encoder.encode(second.commands))
+                #expect(first.revision==second.revision)
+                let a=try #require(first.rasterPlan(scaleX:1,scaleY:1)),b=try #require(second.rasterPlan(scaleX:1,scaleY:1))
+                #expect(UIDrawingLayer.CacheKey(layer:first,plan:a,palette:[1])==UIDrawingLayer.CacheKey(layer:second,plan:b,palette:[1]))
+            }
+        }
+    }
+    @Test func changedPayloadInvalidatesOnlyItsRetainedSlotEvenWhenProviderRevisionRestarts()throws {
+        let original=retainedLayers(try retainedPayloadMenu(reversed:false)),slots=["mega.stable.brand","mega.stable.actions","mega.stable.underlay","mega.stable.panel.content.custom"]
+        for changedSlot in slots.indices {
+            let independent=retainedLayers(try retainedPayloadMenu(reversed:true,changedSlot:changedSlot))
+            for slot in slots.indices {
+                let first=try #require(original[slots[slot]]),second=try #require(independent[slots[slot]])
+                #expect((first.revision != second.revision)==(slot==changedSlot))
+            }
+        }
+    }
     @Test func panelMorphHasRealIntermediateGeometryAndStopsAfterTheSourceDurations() {
         var value=menu(reduced:false);value.open(0,at:0);value.advance(at:0.5,visible:true);let initial=value.panelRect
         value.open(1,at:1);let target=value.panelTarget

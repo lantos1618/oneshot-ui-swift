@@ -89,3 +89,5 @@ The native ports derive from OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33
 
 
 Batch22 layout compositions adapt the pinned v0.13.0 SplitPane, virtual TreeView, Accordion parts and their LayoutSection/DataSection fixtures into native Swift models and drawing. Source magnet, helper, feedback, primitives and theme dependencies are recorded in the Sting checkout's batch22 source proof. The reference is data for a native translation; no React/TypeScript runtime is included.
+
+Batch23 translates pinned OneShot UI v0.13.0 FormSubmissionDemo/ProfileForm and shared form registration/draft/save-bar contracts into Swift. Native platform input and presentation are adapted to AppKit/Metal. Basic DataGrid uses the previously ported shared engine and exact authored fixture. Reference commit83a885a0c3893547752ca8f33aea8c3add2ede92; upstream attribution and licensing above remain in force.
