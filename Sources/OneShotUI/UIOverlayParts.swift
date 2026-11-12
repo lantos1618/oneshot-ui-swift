@@ -301,7 +301,12 @@ public extension UIOverlayParts {
             if kind.modal {list.commands.append(.fill(viewport,Ink(0,0,0,0.4*backdropOpacity)));if open {list.hits.append(ControlRegion(viewport,.choose,id+".outside",accessibilityHidden:true))}}
             var commands:[DrawCommand]=[]
             let local=Rect(0,0,panel.width,panel.height),tip=kind == .tooltip
-            commands.append(.backdrop(local,kind == .sheet ? 0:12,1));commands.append(.rounded(local,kind == .sheet ? 0:12,tip ? .text:.panel));if !tip {commands.append(.roundedStroke(local.inset(0.5),12,1,.line))}
+            // A backdrop samples the already-composed parent scene. Keeping it
+            // inside the cached panel would sample that transparent texture.
+            let destination=presentedPanel
+            let materialRadius=kind == .sheet ? 0:12*min(destination.width/panel.width,destination.height/panel.height)
+            list.commands.append(.backdrop(destination,materialRadius,opacity))
+            commands.append(.rounded(local,kind == .sheet ? 0:12,tip ? .text:.panel));if !tip {commands.append(.roundedStroke(local.inset(0.5),12,1,.line))}
             let contentCommands=drawing.commands.filter {command in
                 if case .text(let rect,_,_,_,_)=command {return !nativeTextRects.contains(where:{$0.contains(rect)})};return true
             }
@@ -310,7 +315,6 @@ public extension UIOverlayParts {
             commands.append(.unclip)
             let c=content.composition
             if c.arrow,!kind.modal {commands += Self.arrowCommands(in:local,side:resolvedSide,align:c.align,tip:tip)}
-            let destination=presentedPanel
             list.commands.append(.layer(UIDrawingLayer(id:id,revision:UInt64(lastTime.bitPattern),width:panel.width,height:panel.height,in:destination,opacity:opacity,commands:commands)))
             guard open else{return}
             var shield=ControlRegion<L.Action>(presentedPanel,.choose,id+".panel",accessibilityLabel:c.ariaLabel ?? c.title,accessibilityRole:kind == .tooltip || kind == .hoverCard ? .staticText:(kind == .alertDialog ? .alertDialog:.dialog));shield.accessibilityModal=kind.modal;shield.accessibilityBusy=busy;shield.accessibilityHelp=c.description;shield.keyboardID=nil;list.hits.append(shield)

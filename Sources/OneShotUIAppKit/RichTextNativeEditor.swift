@@ -46,16 +46,18 @@ private extension NSAttributedString.Key {
     public override func drawBackground(in rect:NSRect) {
         super.drawBackground(in:rect)
         guard let storage=textStorage,let manager=layoutManager,let container=textContainer else{return}
-        let text=storage.string as NSString;var at=0,ordered=0
+        let text=storage.string as NSString;var at=0,counters:[String:Int]=[:],items:Set<String>=[]
         while at<text.length {
-            let paragraph=text.paragraphRange(for:NSRange(location:at,length:0)),kind=storage.attribute(.richTextBlock,at:at,effectiveRange:nil) as? String
+            let paragraph=text.paragraphRange(for:NSRange(location:at,length:0)),attrs=storage.attributes(at:at,effectiveRange:nil)
+            let block=UIRichTextAttributedDocument.block(from:attrs) ?? .init()
             let glyphs=manager.glyphRange(forCharacterRange:paragraph,actualCharacterRange:nil),bounds=manager.boundingRect(forGlyphRange:glyphs,in:container).offsetBy(dx:textContainerOrigin.x,dy:textContainerOrigin.y)
-            if kind=="blockquote" {quoteBackground.setFill();NSBezierPath(roundedRect:NSRect(x:4,y:bounds.minY-5,width:max(0,self.bounds.width-8),height:bounds.height+10),xRadius:6,yRadius:6).fill()}
-            if kind=="unorderedListItem" || kind=="orderedListItem" {
-                ordered=kind=="orderedListItem" ? ordered+1:0
-                let marker=kind=="orderedListItem" ? "\(ordered).":"•"
-                (marker as NSString).draw(at:NSPoint(x:textContainerOrigin.x+2,y:bounds.minY),withAttributes:[.font:NSFont.systemFont(ofSize:14),.foregroundColor:textColor ?? NSColor.labelColor])
-            } else {ordered=0};at=paragraph.location+paragraph.length
+            if block.isQuoted {quoteBackground.setFill();NSBezierPath(roundedRect:NSRect(x:4,y:bounds.minY-5,width:max(0,self.bounds.width-8),height:bounds.height+10),xRadius:6,yRadius:6).fill()}
+            if let list=block.containers.last(where:{$0.kind == .ul || $0.kind == .ol}),let item=block.containers.last(where:{$0.kind == .li}),items.insert(item.id).inserted {
+                counters[list.id,default:0]+=1
+                let marker=list.kind == .ol ? "\(counters[list.id,default:0]).":"•"
+                let indent=Double(max(0,block.listDepth-1))*20+(block.isQuoted ? 12:0)
+                (marker as NSString).draw(at:NSPoint(x:textContainerOrigin.x+2+indent,y:bounds.minY),withAttributes:[.font:NSFont.systemFont(ofSize:14),.foregroundColor:textColor ?? NSColor.labelColor])
+            };at=paragraph.location+paragraph.length
         }
     }
     public override func performKeyEquivalent(with event:NSEvent)->Bool {
@@ -132,17 +134,23 @@ private extension NSAttributedString.Key {
         textView.foreign={ [weak self] text,html,range,drop in self?.insertForeign(plainText:text,html:html,range:range,isDrop:drop) ?? false }
         synchronize(model:model)
     }
-    private func font(_ marks:UIRichTextMarks,kind:UIRichTextBlock.Kind)->NSFont {
-        let size=kind == .h2 ? 22.0:(kind == .h3 ? 16.0:(marks.code ? 12.0:14.0))
+    private func font(_ marks:UIRichTextMarks,block:UIRichTextBlock)->NSFont {
+        let kind=block.paragraphStyle,size=kind == .h2 ? 22.0:(kind == .h3 ? 16.0:(marks.code ? 12.0:14.0))
         let base=marks.code ? NSFont.monospacedSystemFont(ofSize:size,weight:marks.bold ? .bold:.regular):NSFont.systemFont(ofSize:size,weight:marks.bold || kind == .h2 || kind == .h3 ? .semibold:.regular)
-        return marks.italic || kind == .blockquote ? NSFontManager.shared.convert(base,toHaveTrait:.italicFontMask):base
+        return marks.italic || block.isQuoted ? NSFontManager.shared.convert(base,toHaveTrait:.italicFontMask):base
     }
-    private func attributes(_ marks:UIRichTextMarks,kind:UIRichTextBlock.Kind)->[NSAttributedString.Key:Any] {
-        let paragraph=NSMutableParagraphStyle(),size=kind == .h2 ? 22.0:(kind == .h3 ? 16.0:14.0)
+    private func attributes(_ marks:UIRichTextMarks,block:UIRichTextBlock)->[NSAttributedString.Key:Any] {
+        let kind=block.paragraphStyle,paragraph=NSMutableParagraphStyle(),size=kind == .h2 ? 22.0:(kind == .h3 ? 16.0:14.0)
         paragraph.minimumLineHeight=ceil(size*1.7);paragraph.maximumLineHeight=ceil(size*1.7);paragraph.paragraphSpacing=kind == .h2 ? 8:(kind == .h3 ? 6:10)
-        if kind == .unorderedListItem || kind == .orderedListItem {paragraph.headIndent=20;paragraph.firstLineHeadIndent=20;paragraph.textLists=[NSTextList(markerFormat:kind == .unorderedListItem ? .disc:.decimal,options:0)]}
-        if kind == .blockquote {paragraph.headIndent=12;paragraph.firstLineHeadIndent=12;paragraph.tailIndent = -12;paragraph.paragraphSpacingBefore=8;paragraph.paragraphSpacing=18}
-        var result:[NSAttributedString.Key:Any]=[.font:font(marks,kind:kind),.foregroundColor:kind == .blockquote ? colors.muted:colors.text,.paragraphStyle:paragraph,.richTextBlock:kind.rawValue,.richTextCode:marks.code,.richTextBold:marks.bold,.richTextItalic:marks.italic,.richTextUnderline:marks.underline]
+        let indent=Double(block.listDepth)*20+(block.isQuoted ? 12:0)
+        paragraph.headIndent=indent;paragraph.firstLineHeadIndent=indent
+        paragraph.textLists=block.containers.compactMap {value in
+            guard value.kind == .ul || value.kind == .ol else{return nil}
+            return NSTextList(markerFormat:value.kind == .ul ? .disc:.decimal,options:0)
+        }
+        if block.isQuoted {paragraph.tailIndent = -12;paragraph.paragraphSpacingBefore=8;paragraph.paragraphSpacing=18}
+        var result=UIRichTextAttributedDocument.attributes(for:block,marks:marks)
+        result.merge([.font:font(marks,block:block),.foregroundColor:block.isQuoted ? colors.muted:colors.text,.paragraphStyle:paragraph,.richTextBlock:kind.rawValue,.richTextCode:marks.code,.richTextBold:marks.bold,.richTextItalic:marks.italic,.richTextUnderline:marks.underline]) {_,new in new}
         if marks.underline {result[.underlineStyle]=NSUnderlineStyle.single.rawValue};if marks.strike {result[.strikethroughStyle]=NSUnderlineStyle.single.rawValue}
         if marks.code {result[.backgroundColor]=colors.codeBackground}
         if let href=UIRichTextHTML.safeHref(marks.href) {result[.link]=href;result[.foregroundColor]=colors.accent;result[.underlineStyle]=NSUnderlineStyle.single.rawValue}
@@ -152,9 +160,9 @@ private extension NSAttributedString.Key {
         let result=NSMutableAttributedString(string:"")
         for (index,block) in document.blocks.enumerated() {
             let start=result.length
-            for run in block.runs {result.append(NSAttributedString(string:run.text,attributes:attributes(run.marks,kind:block.kind)))}
-            if index<document.blocks.count-1 {result.append(NSAttributedString(string:"\n",attributes:attributes(block.runs.last?.marks ?? .init(),kind:block.kind)))}
-            if block.kind == .unorderedListItem || block.kind == .orderedListItem,index<document.blocks.count-1,document.blocks[index+1].kind==block.kind,result.length>start,
+            for run in block.runs {result.append(NSAttributedString(string:run.text,attributes:attributes(run.marks,block:block)))}
+            if index<document.blocks.count-1 {result.append(NSAttributedString(string:"\n",attributes:attributes(block.runs.last?.marks ?? .init(),block:block)))}
+            if let list=block.containers.last(where:{$0.kind == .ul || $0.kind == .ol}),index<document.blocks.count-1,document.blocks[index+1].containers.contains(list),result.length>start,
                let paragraph=result.attribute(.paragraphStyle,at:start,effectiveRange:nil) as? NSParagraphStyle,let next=paragraph.mutableCopy() as? NSMutableParagraphStyle {next.paragraphSpacing=0;result.addAttribute(.paragraphStyle,value:next,range:NSRange(location:start,length:result.length-start))}
         }
         return result
@@ -176,21 +184,11 @@ private extension NSAttributedString.Key {
     public func focus() {guard !view.isHidden else{return};_ = textView.window?.makeFirstResponder(textView);if !isComposing {textView.setSelectedRange(model.savedSelection.clamped(in:textView.string).nsRange)}}
     public func remove() {publish(edit:true);model.unmount();textView.delegate=nil;textView.focusChange=nil;textView.compositionChange=nil;view.removeFromSuperview()}
     public func snapshot()->Snapshot {
-        let storage=textView.textStorage ?? NSTextStorage(),text=storage.string as NSString;var blocks:[UIRichTextBlock]=[],offset=0
-        for line in storage.string.components(separatedBy:"\n") {
-            let length=line.utf16.count,attrs=offset<storage.length ? storage.attributes(at:offset,effectiveRange:nil):textView.typingAttributes
-            let kind=UIRichTextBlock.Kind(rawValue:attrs[.richTextBlock] as? String ?? "paragraph") ?? .paragraph
-            var runs:[UIRichTextRun]=[]
-            if length>0 {storage.enumerateAttributes(in:NSRange(location:offset,length:min(length,max(0,text.length-offset)))) {values,range,_ in
-                let font=values[.font] as? NSFont,traits=font.map{NSFontManager.shared.traits(of:$0)} ?? []
-                let marks=UIRichTextMarks(bold:values[.richTextBold] as? Bool ?? (traits.contains(.boldFontMask) && kind != .h2 && kind != .h3),italic:values[.richTextItalic] as? Bool ?? (traits.contains(.italicFontMask) && kind != .blockquote),underline:values[.richTextUnderline] as? Bool ?? ((values[.underlineStyle] as? Int ?? 0)>0 && values[.link]==nil),strike:(values[.strikethroughStyle] as? Int ?? 0)>0,code:values[.richTextCode] as? Bool ?? false,href:(values[.link] as? String) ?? (values[.link] as? URL)?.absoluteString)
-                runs.append(.init(text.substring(with:range),marks:marks))
-            }}
-            blocks.append(.init(kind,runs:runs));offset+=length+1
-        }
+        let storage=textView.textStorage ?? NSTextStorage()
+        let document=UIRichTextAttributedDocument.document(from:storage,typingAttributes:textView.typingAttributes)
         let typing=textView.typingAttributes,typingFont=typing[.font] as? NSFont,typingTraits=typingFont.map{NSFontManager.shared.traits(of:$0)} ?? [],typingKind=typing[.richTextBlock] as? String
         let typingMarks=UIRichTextMarks(bold:typing[.richTextBold] as? Bool ?? (typingTraits.contains(.boldFontMask) && typingKind != "h2" && typingKind != "h3"),italic:typing[.richTextItalic] as? Bool ?? (typingTraits.contains(.italicFontMask) && typingKind != "blockquote"),underline:typing[.richTextUnderline] as? Bool ?? ((typing[.underlineStyle] as? Int ?? 0)>0 && typing[.link]==nil),strike:(typing[.strikethroughStyle] as? Int ?? 0)>0,code:typing[.richTextCode] as? Bool ?? false,href:typing[.link] as? String)
-        return .init(document:.init(blocks:blocks),selection:UIRichTextRange(textView.selectedRange().location,textView.selectedRange().length).clamped(in:storage.string),isComposing:isComposing,typingMarks:typingMarks,linkDraft:model.linkDraft,selectionRect:selectionRect())
+        return .init(document:document,selection:UIRichTextRange(textView.selectedRange().location,textView.selectedRange().length).clamped(in:storage.string),isComposing:isComposing,typingMarks:typingMarks,linkDraft:model.linkDraft,selectionRect:selectionRect())
     }
     /// Pure text layout coordinates; this never converts through a screen rect.
     public func selectionRect()->Rect {
@@ -203,7 +201,7 @@ private extension NSAttributedString.Key {
         let x=range.location>=textView.string.utf16.count ? manager.boundingRect(forGlyphRange:NSRange(location:glyph,length:1),in:container).maxX:line.minX+point.x
         return Rect(origin.x+x,origin.y+line.minY,1,max(24,line.height))
     }
-    private func updateTypingAttributes() {let ranges=model.document.blockRanges(),index=ranges.lastIndex(where:{$0.location<=model.selection.location}) ?? 0;textView.typingAttributes=attributes(model.typingMarks,kind:model.document.blocks[index].kind)}
+    private func updateTypingAttributes() {let ranges=model.document.blockRanges(),index=ranges.lastIndex(where:{$0.location<=model.selection.location}) ?? 0;textView.typingAttributes=attributes(model.typingMarks,block:model.document.blocks[index])}
     private func capture() {let current=snapshot();model.acceptNative(document:current.document,selection:current.selection,composing:current.isComposing,typingMarks:current.typingMarks,at:now())}
     private func publish(edit:Bool) {guard !quiet else{return};capture();textView.placeholder=model.document.isEmpty ? model.placeholder:"";textView.needsDisplay=true;let current=snapshot();if edit {changed?(current)} else {selectionChanged?(current)}}
     private func applyModelEdit(_ edit:(inout UIRichTextEditor,Double)->Bool)->Bool {

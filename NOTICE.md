@@ -95,3 +95,5 @@ Batch23 translates pinned OneShot UI v0.13.0 FormSubmissionDemo/ProfileForm and 
 Batch24 ports CollapsibleSidebar, MobileTabBar and composable overlay contracts from OneShot UI v0.13.0 reference commit83a885a0c3893547752ca8f33aea8c3add2ede92, including their authored navigation/overlay fixtures and finite source motion. Native platform focus/editing stays in the host. Upstream attribution and licensing above remain in force.
 
 Batch25 ports editor.tsx, statechart.tsx and authored editor/workflow examples from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit text clients. Rich text nested edited HTML hierarchy remains partial. Upstream attribution and licensing above remain in force.
+
+Batch26 ports SettingsPage and ShortcutSheet from OneShot UI v0.13.0 at 83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift and extends supported nested rich-text editing. Upstream attribution above remains in force.

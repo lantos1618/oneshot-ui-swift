@@ -153,3 +153,101 @@ import OneShotUI
         #expect(small.tools.allSatisfy{$0.rect.x>=0 && $0.rect.x+$0.rect.width<=200})
     }
 }
+
+@Suite("Rich text nested structure") struct RichTextStructureTests {
+    private let source="<blockquote><h2>Plan</h2><ul><li>Outer<ul><li>Inner</li></ul></li></ul></blockquote>"
+    @Test func nestedParagraphAndContainerDimensionsSurviveInlineMutation() {
+        var document=UIRichTextDocument(html:source)
+        #expect(document.blocks.map(\.text)==["Plan","Outer","Inner"])
+        #expect(document.blocks.map(\.paragraphStyle)==[.h2,.paragraph,.paragraph])
+        #expect(document.blocks.map(\.listDepth)==[0,1,2])
+        let allQuoted=document.blocks.allSatisfy(\.isQuoted);#expect(allQuoted)
+        let paths=document.blocks.map(\.containers)
+        document.transformMarks(in:.init(5,5)){$0.bold=true}
+        #expect(document.blocks.map(\.containers)==paths)
+        #expect(document.html=="<blockquote><h2>Plan</h2><ul><li><b>Outer</b><ul><li>Inner</li></ul></li></ul></blockquote>")
+    }
+    @Test func attributedCharacterEditRetainsNestedListsQuotesAndHeading() {
+        let document=UIRichTextDocument(html:source),storage=NSMutableAttributedString(attributedString:UIRichTextAttributedDocument.attributed(document))
+        let start=(storage.string as NSString).range(of:"Inner").location
+        storage.insert(NSAttributedString(string:"New ",attributes:storage.attributes(at:start,effectiveRange:nil)),at:start)
+        let decoded=UIRichTextAttributedDocument.document(from:storage)
+        #expect(decoded.html==source.replacingOccurrences(of:"Inner",with:"New Inner"))
+        #expect(decoded.blocks.map(\.containers)==document.blocks.map(\.containers))
+        #expect(decoded.blocks[0].paragraphStyle == .h2 && decoded.blocks[0].isQuoted)
+        storage.deleteCharacters(in:NSRange(location:start,length:4))
+        let restored=UIRichTextAttributedDocument.document(from:storage)
+        #expect(restored.html==source)
+    }
+    @Test func attributedBridgeRetainsMarksAndFinalEmptyParagraphMetadata() {
+        var document=UIRichTextDocument(html:"<blockquote><ol><li><h3><b><i><u><s><code><a href='/docs'>A😀</a></code></s></u></i></b></h3></li><li></li></ol></blockquote>")
+        document.transformMarks(in:.init(0,3)){$0.bold=true}
+        let last=document.blocks.last!,typing=UIRichTextAttributedDocument.attributes(for:last,marks:.init())
+        let decoded=UIRichTextAttributedDocument.document(from:UIRichTextAttributedDocument.attributed(document),typingAttributes:typing)
+        #expect(decoded.blocks==document.blocks)
+        #expect(decoded.html==document.html)
+        #expect(decoded.marks(at:0).href=="/docs" && decoded.marks(at:0).code)
+    }
+    @Test func headingAndListCommandsRetainTheOtherStructuralDimensions() {
+        var model=UIRichTextEditor(defaultValue:source);model.select(.init(11,5))
+        let heading=model.perform(.h3,at:0)
+        #expect(heading && model.active.contains(.h3) && model.active.contains(.blockquote) && model.active.contains(.insertUnorderedList))
+        #expect(model.document.html==source.replacingOccurrences(of:"Inner",with:"<h3>Inner</h3>"))
+        model.select(.init(5,5));let ordered=model.perform(.insertOrderedList,at:1)
+        #expect(ordered)
+        #expect(model.document.blocks[1].listKind == .orderedListItem && model.document.blocks[2].listKind == .unorderedListItem)
+        #expect(model.document.html=="<blockquote><h2>Plan</h2><ol><li>Outer<ul><li><h3>Inner</h3></li></ul></li></ol></blockquote>")
+        let undone=model.undoEdit(at:2)
+        #expect(undone && model.document.html==source.replacingOccurrences(of:"Inner",with:"<h3>Inner</h3>"))
+    }
+    @Test func returnContinuesNestedListAndEmptyReturnOutdentsOneLevel() {
+        var model=UIRichTextEditor(defaultValue:source);model.select(.init(16))
+        let split=model.insertParagraph(at:0)
+        #expect(split && model.document.blocks.map(\.listDepth)==[0,1,2,2])
+        #expect(model.document.html==source.replacingOccurrences(of:"Inner</li>",with:"Inner</li><li></li>"))
+        let outdent=model.insertParagraph(at:1)
+        #expect(outdent && model.document.blocks.map(\.listDepth)==[0,1,2,1])
+        #expect(model.document.html=="<blockquote><h2>Plan</h2><ul><li>Outer<ul><li>Inner</li></ul></li><li></li></ul></blockquote>")
+        let exit=model.insertParagraph(at:2)
+        #expect(exit && model.document.blocks.last?.isQuoted==true && model.document.blocks.last?.listDepth==0)
+        #expect(model.document.html=="<blockquote><h2>Plan</h2><ul><li>Outer<ul><li>Inner</li></ul></li></ul><p></p></blockquote>")
+    }
+    @Test func returnBeforeChildSubtreeKeepsChildrenWithTheirParent() {
+        var model=UIRichTextEditor(defaultValue:source);model.select(.init(10))
+        let split=model.insertParagraph(at:0)
+        #expect(split && model.document.blocks.map(\.text)==["Plan","Outer","Inner",""] && model.selection == .init(17))
+        #expect(model.document.html=="<blockquote><h2>Plan</h2><ul><li>Outer<ul><li>Inner</li></ul></li><li></li></ul></blockquote>")
+    }
+    @Test func splittingInsideParentReparentsChildSubtreeWithoutDuplicatingItems() {
+        var model=UIRichTextEditor(defaultValue:source);model.select(.init(7))
+        let split=model.insertParagraph(at:0)
+        #expect(split && model.document.blocks.map(\.text)==["Plan","Ou","ter","Inner"])
+        #expect(model.document.html=="<blockquote><h2>Plan</h2><ul><li>Ou</li><li>ter<ul><li>Inner</li></ul></li></ul></blockquote>")
+    }
+    @Test func paragraphCommandInsideNestedListRetainsBothContainers() {
+        var model=UIRichTextEditor(defaultValue:source);model.select(.init(11,5))
+        let heading=model.perform(.h3,at:0),paragraph=model.perform(.p,at:1)
+        #expect(heading && paragraph)
+        #expect(model.document.html==source.replacingOccurrences(of:"Inner",with:"<p>Inner</p>"))
+        #expect(model.document.blocks[2].listDepth==2 && model.document.blocks[2].isQuoted)
+    }
+    @Test func deletingAcrossNestedListAndQuoteBoundaryUsesFirstParagraphStructure() {
+        let input=source+"<p>Tail</p>",expected="<blockquote><h2>Plan</h2><ul><li>Ouil</li></ul></blockquote>"
+        var document=UIRichTextDocument(html:input)
+        let caret=document.replace(.init(7,12),with:.plain(""))
+        #expect(document.html==expected && caret == .init(7))
+        let storage=NSMutableAttributedString(attributedString:UIRichTextAttributedDocument.attributed(UIRichTextDocument(html:input)))
+        storage.deleteCharacters(in:NSRange(location:7,length:12))
+        let decoded=UIRichTextAttributedDocument.document(from:storage)
+        #expect(decoded.html==expected)
+        #expect(UIRichTextDocument(html:decoded.html).plainText==decoded.plainText)
+    }
+    @Test func adjacentListsKeepTheirIdentityAndIndependentNumbering() {
+        let source="<ol><li>A<ol><li>Nested</li></ol></li><li>B</li></ol><ol><li>C</li></ol>"
+        let original=UIRichTextDocument(html:source),roundtrip=UIRichTextAttributedDocument.document(from:UIRichTextAttributedDocument.attributed(original))
+        #expect(roundtrip.html==source)
+        let prepared=UIRichTextEditorDrawing.prepare(roundtrip,width:500)
+        #expect(prepared.markers.map{$0.0}==["1.","1.","2.","1."])
+        #expect(prepared.markers[1].1.x>prepared.markers[0].1.x)
+    }
+}

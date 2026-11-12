@@ -2,26 +2,29 @@ import Foundation
 import CoreText
 
 public enum UIRichTextEditorDrawing {
-    public struct Line:Sendable {public let runs:[UIRichTextRun],rect:Rect,size:Double,offset:Int,kind:UIRichTextBlock.Kind}
+    public struct Line:Sendable {public let runs:[UIRichTextRun],rect:Rect,size:Double,offset:Int,kind:UIRichTextBlock.Kind,quoted:Bool}
     public struct Prepared:Sendable {public let lines:[Line],quotes:[Rect],markers:[(String,Rect)],height:Double}
-    private static func styled(_ runs:[UIRichTextRun],block:UIRichTextBlock.Kind)->[StyledTextRun] {runs.map{run in
-        .init(run.text,run.marks.href == nil ? (block == .blockquote ? .muted:.text):.accent,style:.init(bold:run.marks.bold || block == .h2 || block == .h3,italic:run.marks.italic || block == .blockquote,code:run.marks.code,link:run.marks.href))
+    private static func styled(_ runs:[UIRichTextRun],block:UIRichTextBlock.Kind,quoted:Bool=false)->[StyledTextRun] {runs.map{run in
+        .init(run.text,run.marks.href == nil ? (quoted || block == .blockquote ? .muted:.text):.accent,style:.init(bold:run.marks.bold || block == .h2 || block == .h3,italic:run.marks.italic || quoted || block == .blockquote,code:run.marks.code,link:run.marks.href))
     }}
     private static func advance(_ runs:[UIRichTextRun],size:Double)->Double {let line=CTLineCreateWithAttributedString(TextTypography.attributed(styled(runs,block:.paragraph),size:size));return CTLineGetTypographicBounds(line,nil,nil,nil)}
     public static func prepare(_ document:UIRichTextDocument,width:Double,coarse:Bool=false)->Prepared {
         guard width.isFinite,width>0,width<=16384 else{return .init(lines:[],quotes:[],markers:[],height:200)}
-        var y=16.0,offset=0,ordered=0,lines:[Line]=[],quotes:[Rect]=[],markers:[(String,Rect)]=[]
+        var y=16.0,offset=0,counters:[String:Int]=[:],items:Set<String>=[],lines:[Line]=[],quotes:[Rect]=[],markers:[(String,Rect)]=[]
         for (blockIndex,block) in document.blocks.enumerated() {
-            let list=block.kind == .unorderedListItem || block.kind == .orderedListItem,quote=block.kind == .blockquote
-            let size=block.kind == .h2 ? 22.0:(block.kind == .h3 || coarse ? 16.0:14.0),lineHeight=ceil(size*1.7)
-            let indent=list ? 20.0:(quote ? 12.0:0),x=16+indent,available=max(1,width-32-indent-(quote ? 12:0))
-            if block.kind == .h3 {y+=12};let startY=y;if quote {y+=8}
-            if list {ordered=block.kind == .orderedListItem ? ordered+1:0;markers.append((block.kind == .orderedListItem ? "\(ordered).":"•",Rect(16,y,18,lineHeight)))} else {ordered=0}
-            let chunks=TextTypography.chunks(runs:styled(block.runs,block:block.kind),width:available,size:size,mono:block.kind == .pre)
-            for chunk in chunks {let runs=UIRichTextDocument.slice(block.runs,.init(chunk.start,chunk.text.utf16.count));lines.append(.init(runs:runs,rect:Rect(x,y,available,lineHeight),size:size,offset:offset+chunk.start,kind:block.kind));y+=lineHeight}
+            let list=block.listKind != nil,quote=block.isQuoted,kind=block.paragraphStyle
+            let size=kind == .h2 ? 22.0:(kind == .h3 || coarse ? 16.0:14.0),lineHeight=ceil(size*1.7)
+            let indent=Double(block.listDepth)*20+(quote ? 12.0:0),x=16+indent,available=max(1,width-32-indent-(quote ? 12:0))
+            if kind == .h3 {y+=12};let startY=y;if quote {y+=8}
+            if let container=block.containers.last(where:{$0.kind == .ul || $0.kind == .ol}),let item=block.containers.last(where:{$0.kind == .li}),items.insert(item.id).inserted {
+                counters[container.id,default:0]+=1
+                markers.append((container.kind == .ol ? "\(counters[container.id,default:0]).":"•",Rect(16+max(0,indent-20),y,18,lineHeight)))
+            }
+            let chunks=TextTypography.chunks(runs:styled(block.runs,block:kind,quoted:quote),width:available,size:size,mono:kind == .pre)
+            for chunk in chunks {let runs=UIRichTextDocument.slice(block.runs,.init(chunk.start,chunk.text.utf16.count));lines.append(.init(runs:runs,rect:Rect(x,y,available,lineHeight),size:size,offset:offset+chunk.start,kind:kind,quoted:quote));y+=lineHeight}
             if quote {y+=8;quotes.append(Rect(16,startY,width-32,y-startY))}
-            let continuesList=list && document.blocks.indices.contains(blockIndex+1) && document.blocks[blockIndex+1].kind==block.kind
-            y+=continuesList ? 0:(block.kind == .h2 ? 8:(block.kind == .h3 ? 6:10));offset+=block.text.utf16.count+1
+            let continuesList=list && document.blocks.indices.contains(blockIndex+1) && document.blocks[blockIndex+1].containers.contains(where: {container in block.containers.contains(container) && (container.kind == .ul || container.kind == .ol)})
+            y+=continuesList ? 0:(kind == .h2 ? 8:(kind == .h3 ? 6:10));offset+=block.text.utf16.count+1
         }
         return .init(lines:lines,quotes:quotes,markers:markers,height:max(200,y+6))
     }
@@ -54,7 +57,7 @@ public enum UIRichTextEditorDrawing {
             for (marker,rect) in prepared.markers {list.text(marker,body.x+rect.x,body.y+rect.y,rect.width,size:14)}
             for line in prepared.lines {
                 let rect=Rect(body.x+line.rect.x,body.y+line.rect.y,line.rect.width,line.rect.height)
-                list.commands.append(.styledText(rect,styled(line.runs,block:line.kind),line.size,line.kind == .pre))
+                list.commands.append(.styledText(rect,styled(line.runs,block:line.kind,quoted:line.quoted),line.size,line.kind == .pre))
                 var x=rect.x
                 for run in line.runs {let width=advance([run],size:line.size)
                     if run.marks.underline || run.marks.href != nil {list.commands.append(.line(x,rect.y+line.size*1.15,x+width,rect.y+line.size*1.15,1,run.marks.href==nil ? .text:.accent))}

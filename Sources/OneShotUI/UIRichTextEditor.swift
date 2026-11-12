@@ -38,7 +38,10 @@ public struct UIRichTextEditor:Sendable {
         var result:Set<Command>=[]
         for (enabled,command) in [(marks.bold,Command.bold),(marks.italic,.italic),(marks.underline,.underline),(marks.strike,.strikeThrough),(marks.code,.code),(marks.href != nil,.link)] where enabled {result.insert(command)}
         let ranges=document.blockRanges(),index=ranges.lastIndex(where:{$0.location<=selection.location}) ?? 0
-        switch document.blocks[index].kind {case .paragraph,.pre:result.insert(.p);case .h2:result.insert(.h2);case .h3:result.insert(.h3);case .unorderedListItem:result.insert(.insertUnorderedList);case .orderedListItem:result.insert(.insertOrderedList);case .blockquote:result.insert(.blockquote)}
+        let block=document.blocks[index]
+        if block.isQuoted {result.insert(.blockquote)}
+        if let list=block.listKind {result.insert(list == .unorderedListItem ? .insertUnorderedList:.insertOrderedList)}
+        switch block.paragraphStyle {case .h2:result.insert(.h2);case .h3:result.insert(.h3);default:if !block.isQuoted,block.listKind==nil {result.insert(.p)}}
         return result
     }
     public mutating func select(_ value:UIRichTextRange,composing:Bool=false) {selection=value.clamped(in:document.plainText);savedSelection=selection;isComposing=composing;typingMarks=document.marks(at:selection.location)}
@@ -74,7 +77,7 @@ public struct UIRichTextEditor:Sendable {
         checkpoint()
         let block:UIRichTextBlock.Kind?
         switch command {case .h2:block = .h2;case .h3:block = .h3;case .p:block = .paragraph;case .insertUnorderedList:block = .unorderedListItem;case .insertOrderedList:block = .orderedListItem;case .blockquote:block = .blockquote;default:block=nil}
-        if let block {document.transformBlocks(in:selection){$0=on && command != .p ? .paragraph:block}}
+        if let block {document.format(block,in:selection,toggleOff:on && command != .p)}
         else {
             func update(_ marks:inout UIRichTextMarks) {switch command {case .bold:marks.bold = !on;case .italic:marks.italic = !on;case .underline:marks.underline = !on;case .strikeThrough:marks.strike = !on;case .code:marks = .init(code:!on);default:break}}
             if selection.length==0,command == .code {select(codeRange())}
@@ -110,12 +113,20 @@ public struct UIRichTextEditor:Sendable {
         guard !isComposing,time.isFinite else{return false}
         let ranges=document.blockRanges(),index=ranges.lastIndex(where:{$0.location<=selection.location}) ?? 0,block=document.blocks[index],range=ranges[index]
         checkpoint()
-        let listed=block.kind == .unorderedListItem || block.kind == .orderedListItem
-        if (listed || block.kind == .blockquote),block.text.isEmpty {document.transformBlocks(in:selection){$0 = .paragraph};typingMarks = .init()}
-        else if block.kind == .pre {selection=document.replace(selection,with:.plain("\u{2028}",marks:typingMarks))}
+        let listed=block.listKind != nil
+        if (listed || block.isQuoted),block.text.isEmpty {
+            document.transformStructure(in:selection) {value in
+                if let i=value.containers.lastIndex(where:{$0.kind == .ul || $0.kind == .ol}) {
+                    value.containers.removeSubrange(i...)
+                    if let parent=value.containers.lastIndex(where:{$0.kind == .li}) {value.containers[parent].id=UUID().uuidString}
+                } else if let i=value.containers.lastIndex(where:{$0.kind == .blockquote}) {value.containers.remove(at:i)}
+                value.paragraphStyle = .paragraph;value.wrapsParagraph=value.listKind==nil
+            };typingMarks = .init()
+        } else if block.paragraphStyle == .pre {selection=document.replace(selection,with:.plain("\u{2028}",marks:typingMarks))}
         else {
-            let next:UIRichTextBlock.Kind=(listed || block.kind == .blockquote || selection.location+selection.length<range.location+range.length) ? block.kind:.paragraph
-            selection=document.replace(selection,with:.plain("\n",marks:typingMarks));document.transformBlocks(in:selection){$0=next}
+            let atEnd=selection.location+selection.length>=range.location+range.length
+            selection=document.replace(selection,with:.plain("\n",marks:typingMarks))
+            if atEnd {document.transformStructure(in:selection){$0.paragraphStyle = .paragraph;$0.wrapsParagraph=block.wrapsParagraph || $0.containers.isEmpty}}
         }
         savedSelection=selection;changed(at:time);return true
     }
@@ -132,7 +143,7 @@ public struct UIRichTextEditor:Sendable {
         guard let command:Command=["#":.h2,"##":.h3,"-":.insertUnorderedList,"*":.insertUnorderedList,"1.":.insertOrderedList,">":.blockquote][prefix] else{return false}
         checkpoint();selection=document.replace(.init(range.location,selection.location-range.location),with:.plain(""));savedSelection=selection
         let kind:UIRichTextBlock.Kind=command == .h2 ? .h2:(command == .h3 ? .h3:(command == .blockquote ? .blockquote:(command == .insertOrderedList ? .orderedListItem:.unorderedListItem)))
-        document.transformBlocks(in:selection){$0=kind};changed(at:time);return true
+        document.format(kind,in:selection);changed(at:time);return true
     }
     @discardableResult public mutating func undoEdit(at time:Double,redo isRedo:Bool=false)->Bool {
         guard !isComposing else{return false};let current=Undo(document:document,selection:selection,marks:typingMarks)

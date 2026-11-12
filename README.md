@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **171-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **173-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -335,6 +335,10 @@ The native catalog has 168 examples; source fixture coverage is scoped and does 
 
 `UIWorkflowMachinesGraph`, `UIWorkflowMachinesEngine` and `UIWorkflowMachinesState` accept ordered caller definitions, guards, fork/join, capacity queues, HITL, emissions, metering and graph replacement. Cached source layout, reversible bounded presentation motion, source queue/log, finite clocks, clipped panning and COW view ownership replace the earlier fixed-fixture limitation.
 
-`UIRichTextEditor` and `UIRichTextNativeEditor` add genuine native WYSIWYG formatting, selection bubble/link, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked save intents. The rich-text port remains partial: its flat edited block model does not preserve arbitrary nested list/quote/heading hierarchy. Default sanitized input is retained, but subsequent editing can flatten nested structures.
+`UIRichTextEditor` and `UIRichTextNativeEditor` add genuine native WYSIWYG formatting, selection bubble/link, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked save intents. Paragraph style and stable quote/list/item ancestry now survive supported native attributed edits and formatting. Foundation-only storage conversion tests nested edits and Return/outdent. Native focus, IME and Undo runtime still require manual or isolated-machine checks.
 
-The native catalog has 171 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.
+The native catalog has 173 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.
+
+## Settings and keyboard shortcuts
+
+`UISettingsPage` provides typed settings sections and rows, per-row save sequences, text debounce, failure rollback, and caller prop reconciliation. Its layout/drawing/motion helpers implement responsive roving navigation and finite directional entry. Hosts own actual persistence and theme changes. `UIShortcutSheet` and `UIShortcutSheetDialog` provide inline grouped keycaps and a controlled modal using shared `UIOverlayParts` presence, keyboard handling, and focus effects. Displayed bindings never execute implicitly.
