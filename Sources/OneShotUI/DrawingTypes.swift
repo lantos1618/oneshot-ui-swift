@@ -39,11 +39,20 @@ public struct StyledTextRun:Codable,Sendable,Equatable {
     public var style:TextStyle?
     public init(_ text:String,_ ink:Ink,style:TextStyle?=nil) { self.text=text; self.ink=ink; self.style=style }
 }
+/// A normalized position on a linear gradient. Duplicate locations form hard stops.
+public struct UIGradientStop:Codable,Sendable,Equatable {
+    public var location:Double,ink:Ink
+    public init(_ location:Double,_ ink:Ink) { self.location=location;self.ink=ink }
+    public init(location:Double,ink:Ink) { self.init(location,ink) }
+}
 public enum DrawCommand: Codable, Sendable {
     /// Blur the scene already drawn behind this rounded region. Hosts opt into
     /// the effect through the renderer's material policy; zero opacity is inert.
     case backdrop(Rect, Double, Double)
     case fill(Rect, Ink)
+    /// Endpoints are normalized to the rectangle and may extend outside 0...1
+    /// for CSS magic-corner angles. Stops interpolate in premultiplied RGBA.
+    case linearGradient(Rect, UIChartVertex, UIChartVertex, [UIGradientStop])
     case ellipse(Rect, Ink)
     case rounded(Rect, Double, Ink)
     case roundedStroke(Rect, Double, Double, Ink)

@@ -415,6 +415,8 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
                 rawQuad(rect.clipped(to:clips.last!),texture:crop.original,encoder:encoder)
                 encoder.setRenderPipelineState(pipeline);backdropPassCount+=1
             case .fill(let rect,let color): quad(rect,ink:color,texture:white,encoder:encoder)
+            case .linearGradient(let rect,let from,let to,let stops):
+                linearGradient(rect,from:from,to:to,stops:stops,clip:clips.last!,encoder:encoder)
             case .ellipse(let rect,let color): ellipse(rect,ink:color,encoder:encoder)
             case .rounded(let rect,let radius,let color):
                 rounded(rect,radius:radius,ink:color,encoder:encoder)
@@ -506,6 +508,24 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     }
     private func resolved(_ ink:Ink)->Ink {
         resolveInk(ink)
+    }
+    private func linearGradient(_ rect:Rect,from:UIChartVertex,to:UIChartVertex,stops:[UIGradientStop],clip:Rect,encoder:any MTLRenderCommandEncoder) {
+        let mesh=UILinearGradient.mesh(in:rect,from:from,to:to,stops:stops,clip:clip,resolveInk:{self.resolved($0)})
+        guard !mesh.isEmpty,mesh.allSatisfy({Float($0.position.x).isFinite && Float($0.position.y).isFinite}) else { return }
+        encoder.setFragmentTexture(white,index:0)
+        // Vertex is 32 bytes: 126 triangle vertices = 4032 bytes, below Metal's
+        // 4096-byte setVertexBytes limit. Chunk only at triangle boundaries.
+        var vertices:[Vertex]=[];vertices.reserveCapacity(126)
+        for offset in stride(from:0,to:mesh.count,by:126) {
+            vertices.removeAll(keepingCapacity:true)
+            for item in mesh[offset..<min(mesh.count,offset+126)] {
+                let color=item.ink
+                vertices.append(Vertex(position:SIMD2(Float(item.position.x),Float(item.position.y)),uv:.zero,
+                    color:SIMD4(Float(color.r),Float(color.g),Float(color.b),Float(color.a))))
+            }
+            encoder.setVertexBytes(vertices,length:vertices.count*MemoryLayout<Vertex>.stride,index:0)
+            encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:vertices.count)
+        }
     }
     private func triangle(_ x:Double,_ y:Double,_ a:Double,_ b:Double,_ u:Double,_ v:Double,ink:Ink,encoder:any MTLRenderCommandEncoder) {
         guard [x,y,a,b,u,v].allSatisfy({$0.isFinite && abs($0)<=Double(Float.greatestFiniteMagnitude)}) else { return }

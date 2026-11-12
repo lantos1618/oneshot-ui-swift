@@ -90,14 +90,14 @@ public enum UIRollingNumber {
 /// The reference's 120-piece, 1.8-second burst, sampled at 60 Hz independently of display refresh.
 public enum UIConfetti {
     public static let duration=1.8
-    public static func draw<List:ControlDrawing>(x:Double,y:Double,began:Double?,at time:Double,seed:UInt64=1,viewport:Rect,reduceMotion:Bool=false,into list:inout List) {
+    public static func draw<List:ControlDrawing>(x:Double,y:Double,began:Double?,at time:Double,seed:UInt64=1,viewport:Rect,reduceMotion:Bool=false,count:Int=120,into list:inout List) {
         guard !reduceMotion,let began,time.isFinite,began.isFinite,time>=began,time-began<duration else { return }
         let age=time-began,frames=Int(age*60),alpha=1-age/duration
         var random=seed
         func next()->Double { random=random &* 6364136223846793005 &+ 1442695040888963407; return Double(random>>11)/Double(UInt64.max>>11) }
         let colors:[Ink]=[.accent,.syntaxString,.syntaxNumber,.danger,.warning]
         list.commands.append(.clip(viewport))
-        for _ in 0..<120 {
+        for _ in 0..<max(0,count) {
             let angle=next()*Double.pi*2,speed=4+next()*9
             var px=x,py=y,vx=cos(angle)*speed,vy=sin(angle)*speed-6
             var rotation=next()*Double.pi

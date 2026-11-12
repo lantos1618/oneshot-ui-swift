@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **135-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **139-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -155,3 +155,5 @@ The gallery uses local sample data and seeded simulations. Its comment replies a
 `UIOnboardingTour` receives named target rectangles and highlights them inside an owned region. Its tooltip is nonmodal: Next, Skip, Done, arrow keys outside editable fields and Escape emit state/focus effects. The host supplies target geometry, layout changes and focus; the model never samples the OS pointer.
 
 All three use injected clocks, finite motion, Reduce Motion and semantic materials. Dialog roles, modal state, busy state and parent relationships survive drawing transport; the host remains responsible for native responder containment, editor occlusion and accessibility. The catalog dogfoods the shared palette for Browse and Cmd+K with its current native destinations and theme commands. Native focus, IME and VoiceOver runtime checks are separate from model and offscreen validation.
+
+UIPricingTable, UICheckout, UIProfileCard and UIOnboardingChecklist translate the source page blocks with typed local effects and caller-owned clocks. Pricing includes monthly/yearly plans and animated prices; checkout owns cart, validation, promo/payment request generations and completion without processing a payment. Profile supplies follow state and mounted tab content; checklist supplies controlled task proposals, progress metadata and completion effects. Hosts own genuine editors, provider operations, toast presentation and persistence. UIAnimatedNumber supplies right-keyed digit transitions, visibility/Reduce Motion settlement and cached typography; linear-gradient drawing resolves host theme colors before premultiplied interpolation. Native focus, IME and VoiceOver remain manual or isolated-machine checks.

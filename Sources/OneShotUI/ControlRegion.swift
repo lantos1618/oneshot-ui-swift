@@ -1,7 +1,7 @@
 import Foundation
 
 public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
-    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton,dialog,alertDialog }
+    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton,dialog,alertDialog,progressbar }
     public var rect: Rect
     public var action: Action
     public var value: String
@@ -12,6 +12,10 @@ public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
     public var accessibilityHelp:String?
     public var accessibilityRole:AccessibilityRole?
     public var accessibilityChecked:Bool?
+    /// Read-only numeric progress. Optional fields preserve legacy transport.
+    public var accessibilityValue:Double?
+    public var accessibilityMinimum:Double?
+    public var accessibilityMaximum:Double?
     /// A pressed toggle button differs from a checked checkbox or radio item.
     public var accessibilityPressed:Bool?
     /// The actual link destination, independent of its action dispatch payload.
@@ -21,7 +25,7 @@ public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
     /// keyboard stop. Offscreen controls may still accept accessibility actions;
     /// accessibilityEnabled determines whether those actions are enabled.
     public var accessibilityOnly:Bool?
-    public var acceptsInput:Bool { accessibilityOnly != true && accessibilityEnabled != false }
+    public var acceptsInput:Bool { accessibilityRole != .progressbar && accessibilityOnly != true && accessibilityEnabled != false }
     /// Logical relationships survive display-list transport. Native adapters
     /// resolve these IDs without moving editor or accessibility focus.
     public var accessibilityControlsID:String?
