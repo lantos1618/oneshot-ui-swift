@@ -109,3 +109,5 @@ Batch30 extracts the independent timeline.tsx views from pinned OneShot UI v0.13
 Batch31 extracts Sting’s native offline math layout into the reusable OneShotUI package.
 
 Batch32 extracts Sting’s native appearance values, inline markup, source rendering and selectable-text models into the shared package.
+
+Batch33 implements native finite timeline active-ring and journal-background transitions from the pinned OneShot UI v0.13 timeline reference.

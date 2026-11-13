@@ -370,3 +370,7 @@ On CoreText platforms, `MathTypesetting` lays out offline TeX expressions and ap
 `UIAppearanceValues` owns palettes, glass material values and saved appearance fields; applications can keep their own strict settings validation. `DrawCommand.resolvingColors(with:)` bakes a `UIColorTheme` into immutable commands and layers. `UIInlineMarkdown`, `UIInlineMathMarkup` and `UILinkTarget` retain inline styles, exact formula delimiters and the existing link policy.
 
 `UISourceTextRenderer` draws into any `UISelectableDrawing`, including `UISelectableDrawingList<Action>`, with the caller’s action vocabulary. `UISelectableLine`, `UISelectableDocument` and `UITextSelection` preserve logical UTF-16 offsets, tabs and streaming selection reconciliation. Applications retain resource projection, window handling and input dispatch.
+
+## Timeline selection feedback
+
+Call `UISwimlanes.advance`, `UITagJournal.advance`, `UIStateRibbon.prepare`, or `UIChartWithJournal.advance` before drawing to sample finite 150ms selection feedback. `isAnimating` and `nextDeadline` let hosts stop idle frames. Pass visibility and reduced-motion settings; mounting, hiding and reentry settle immediately. Rings and journal backgrounds preserve semantic colors, input regions and immediate accessibility state.

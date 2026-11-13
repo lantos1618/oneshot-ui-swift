@@ -24,6 +24,9 @@ public struct UISwimlanes:Sendable {
     public private(set) var start,end:Double
     public private(set) var scroll=0.0
     public private(set) var focusedID:String?
+    public private(set) var highlightMotion=UITimelineHighlightMotion()
+    public var isAnimating:Bool {highlightMotion.isAnimating}
+    public var nextDeadline:Double? {highlightMotion.nextDeadline}
     public init(tags:[UITimeTag],kinds:[UITimeTagKind]=[],start:Double,end:Double,options:Options = .init()) { self.tags=tags;self.kinds=kinds;let range=UITimelineSupport.range(start,end);self.start=range.0;self.end=range.1;self.options=options }
     public mutating func prepare(in rect:Rect) {
         guard rect.width.isFinite,rect.height.isFinite,rect.width>=0,rect.height>=0 else{return}
@@ -36,6 +39,15 @@ public struct UISwimlanes:Sendable {
         else {local=makeLayout(in:Rect(0,0,rect.width,rect.height))}
         func moved(_ r:Rect)->Rect {Rect(rect.x+r.x,rect.y+r.y,r.width,r.height)}
         return .init(lanes:local.lanes,plot:moved(local.plot),viewport:moved(local.viewport),axis:moved(local.axis),contentHeight:local.contentHeight,maxScroll:local.maxScroll)
+    }
+    private func activeMark(_ activeID:String?,in layout:Layout)->String? {
+        guard let activeID else {return nil}
+        return layout.lanes.lazy.flatMap(\.marks).first{$0.tags.contains{$0.id==activeID}}?.id
+    }
+    public mutating func advance(in rect:Rect,link:UITimelineLink,at now:Double,visible:Bool=true,reducedMotion:Bool=false) {
+        guard now.isFinite,highlightMotion.lastTime.map({now >= $0}) ?? true else {return}
+        prepare(in:rect)
+        highlightMotion.advance(activeID:activeMark(link.activeID,in:layout(in:rect)),at:now,visible:visible && UITimelineSupport.valid(rect),reducedMotion:reducedMotion)
     }
     private func makeLayout(in rect:Rect)->Layout {
         let range=UITimelineSupport.range(start,end),sorted=UITimelineSupport.sorted(tags),resolved=UITimelineSupport.kinds(kinds,tags:sorted)
@@ -73,7 +85,7 @@ public struct UISwimlanes:Sendable {
         focusedID=tag.id;return link.select(tag.id,enabled:options.selection)
     }
     public func draw<L:ControlDrawing>(id:String,in rect:Rect,link:UITimelineLink,focused:String?=nil,coarse:Bool=false,into list:inout L) {
-        guard UITimelineSupport.valid(rect) else { return };let g=layout(in:rect),offset=min(g.maxScroll,max(0,scroll))
+        guard UITimelineSupport.valid(rect) else { return };let g=layout(in:rect),offset=min(g.maxScroll,max(0,scroll)),activeMarkID=activeMark(link.activeID,in:g)
         UITimelineSupport.group(id,label:options.label+". \(tags.count) tags from "+UITimelineSupport.time(start)+" to "+UITimelineSupport.time(end),active:link.activeID,in:g.viewport,focused:focused,into:&list)
         list.commands.append(.clip(g.viewport));let ticks=UITimelineSupport.ticks(start:start,end:end,width:g.plot.width)
         for (i,lane) in g.lanes.enumerated() {
@@ -90,7 +102,8 @@ public struct UISwimlanes:Sendable {
                 if m.tags[0].end != nil { box=Rect(x,y+6,m.width,10);list.commands.append(.rounded(box,5,lane.kind.ink.opacity(lit ? 0.85:0.6))) }
                 else if m.tags.count>1 { box=Rect(x-m.width/2,y+3,m.width,16);list.commands.append(.rounded(box,8,.panel));list.commands.append(.roundedStroke(box,8,1.5,lane.kind.ink));list.commands.append(.centerText(box,"\(m.tags.count)",10,.text,false)) }
                 else { box=Rect(x-5,y+6,10,10);list.commands.append(.ellipse(box,lane.kind.ink)) }
-                if lit { list.commands.append(.roundedStroke(box.inset(-2),5,2,lane.kind.ink)) }
+                let highlight=highlightMotion.progress(for:m.id,activeID:activeMarkID)
+                if highlight>0 { list.commands.append(.roundedStroke(box.inset(-2),5,2,lane.kind.ink.opacity(highlight))) }
                 UITimelineSupport.hit(m.tags,id:m.tags.count>1 ? id+".inspect":id,in:box,clip:g.viewport,coarse:coarse,active:link.activeID,into:&list)
             }
         };list.commands.append(.unclip)

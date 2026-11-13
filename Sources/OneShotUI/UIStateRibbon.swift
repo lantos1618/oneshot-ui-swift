@@ -22,9 +22,10 @@ public struct UIStateRibbon:Sendable {
     public private(set) var preparationCount:UInt64=0,lastTime=0.0
     public private(set) var start,end:Double
     public private(set) var motion=UITagGlyphMotion(),visible=false,reducedMotion=false
+    public private(set) var highlightMotion=UITimelineHighlightMotion()
     public private(set) var focusedID:String?
-    public var isAnimating:Bool { visible && !reducedMotion && motion.isAnimating }
-    public var nextDeadline:Double? { nil }
+    public var isAnimating:Bool { visible && !reducedMotion && (motion.isAnimating || highlightMotion.isAnimating) }
+    public var nextDeadline:Double? { highlightMotion.nextDeadline }
     public init(states:[UITimeTag],pins:[UITimeTag]=[],bars:[UITimeTag]=[],kinds:[UITimeTagKind]=[],start:Double,end:Double,options:Options = .init()) { self.states=states;self.pins=pins;self.bars=bars;self.kinds=kinds;let r=UITimelineSupport.range(start,end);self.start=r.0;self.end=r.1;self.options=options }
     public var resolvedKinds:[UITimeTagKind] { prepared?.kinds ?? UITimelineSupport.kinds(kinds,tags:UITimelineSupport.sorted(states+pins+bars)) }
     public func totals()->[Total] {
@@ -62,6 +63,8 @@ public struct UIStateRibbon:Sendable {
         var targets:[String:UITagGlyphMotion.Frame]=[:]
         for (row,marks) in g.pins.enumerated() { for m in marks { let active=m.tags.contains{$0.id==link.activeID};targets[m.id] = .init(x:m.x,y:g.pinHeight-size/2-4-Double(row)*(size+6),scale:active ? 1.12:1,halo:active ? 1:0) } }
         motion.prepare(targets,at:now,snap:!visible || reducedMotion)
+        let active=g.states.first{$0.tags.contains{$0.id==link.activeID}}?.id
+        highlightMotion.advance(activeID:active,at:now,visible:visible,reducedMotion:reducedMotion)
     }
     public mutating func focus(_ id:String,link:inout UITimelineLink) {guard (states+pins+bars).contains(where:{$0.id==id}) else{return};focusedID=id;link.activate(id,via:.focus);link.guardHover()}
     @discardableResult public mutating func key(_ key:UITimelineLink.Key,width:Double,link:inout UITimelineLink)->UITimelineLink.Effect { let g=layout(width:width);let effect=link.navigate(key,rows:[g.pins.flatMap{$0}.sorted{$0.from<$1.from},g.states,g.bars],selectable:options.selection,from:focusedID);if key != .escape {focusedID=link.activeID};return effect }
@@ -71,6 +74,7 @@ public struct UIStateRibbon:Sendable {
     }
     public func draw<L:ControlDrawing>(id:String,in rect:Rect,link:UITimelineLink,focused:String?=nil,coarse:Bool=false,into list:inout L) {
         guard UITimelineSupport.valid(rect) else { return };let g=layout(width:rect.width),resolved=resolvedKinds,size=options.size == .compact ? 14.0:18.0
+        let activeState=g.states.first{$0.tags.contains{$0.id==link.activeID}}?.id
         UITimelineSupport.group(id,label:options.label,active:link.activeID,in:rect,focused:focused,into:&list);list.commands.append(.clip(rect))
         for (row,marks) in g.pins.enumerated() { for m in marks {
             let frame=motion.offset(m.id),scale=frame?.scale ?? 1,x=rect.x+m.x+(frame?.x ?? 0),y=rect.y+g.pinHeight-size/2-4-Double(row)*(size+6)+(frame?.y ?? 0),box=Rect(x-size*scale/2,y-size*scale/2,size*scale,size*scale)
@@ -80,7 +84,8 @@ public struct UIStateRibbon:Sendable {
         for m in g.states {
             let dominant=m.tags.max{($0.end ?? m.to)-$0.at<($1.end ?? m.to)-$1.at}!,ink=UITimelineSupport.kind(dominant,resolved).ink,box=Rect(rect.x+m.x,rect.y+g.pinHeight,m.width,g.stripHeight)
             list.commands.append(.fill(box,ink));if m.mixed { list.commands.append(.clip(box));var x=box.x-box.height;while x<box.x+box.width { list.commands.append(.line(x,box.y+box.height,x+box.height,box.y,3,.panel.opacity(0.35)));x+=6 };list.commands.append(.unclip) }
-            if m.tags.contains(where:{$0.id==link.activeID}) { list.commands.append(.roundedStroke(box.inset(1),2,2,.text)) }
+            let highlight=highlightMotion.progress(for:m.id,activeID:activeState)
+            if highlight>0 { list.commands.append(.roundedStroke(box.inset(1),2,2,.text.opacity(highlight))) }
             UITimelineSupport.hit(m.tags,id:m.tags.count>1 ? id+".inspect":id,in:box,clip:rect,coarse:coarse,active:link.activeID,into:&list)
         }
         for m in g.bars { let box=Rect(rect.x+m.x,rect.y+g.pinHeight+g.stripHeight+6,m.width,g.barHeight);list.commands.append(.rounded(box,3,UITimelineSupport.kind(m.tags[0],resolved).ink));UITimelineSupport.hit(m.tags,id:id,in:box,clip:rect,coarse:coarse,active:link.activeID,into:&list) }

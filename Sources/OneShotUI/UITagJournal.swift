@@ -19,6 +19,9 @@ public struct UITagJournal:Sendable {
     private var cachedRows:[Row]?,cachedTags:[UITimeTag]?,cachedKinds:[UITimeTagKind]?
     public private(set) var rowPreparationCount:UInt64=0
     public private(set) var scroll=0.0,focusedID:String?
+    public private(set) var highlightMotion=UITimelineHighlightMotion()
+    public var isAnimating:Bool {highlightMotion.isAnimating}
+    public var nextDeadline:Double? {highlightMotion.nextDeadline}
     private var observedActive:String?,hasObserved=false
     public init(tags:[UITimeTag],kinds:[UITimeTagKind]=[],options:Options = .init()) { self.tags=tags;self.kinds=kinds;self.options=options }
     /// Prepare once after data/grouping/coarse changes. Scrolling, linkage and
@@ -27,6 +30,9 @@ public struct UITagJournal:Sendable {
         if cachedTags==nil {cachedTags=UITimelineSupport.sorted(tags)}
         if cachedKinds==nil {cachedKinds=UITimelineSupport.kinds(kinds,tags:tags)}
         if cachedRows==nil {cachedRows=makeRows();rowPreparationCount &+= 1}
+    }
+    public mutating func advance(link:UITimelineLink,at now:Double,visible:Bool=true,reducedMotion:Bool=false) {
+        highlightMotion.advance(activeID:link.activeID,at:now,visible:visible,reducedMotion:reducedMotion)
     }
     private var sortedTags:[UITimeTag] {cachedTags ?? UITimelineSupport.sorted(tags)}
     public func rows()->[Row] {cachedRows ?? makeRows()}
@@ -70,8 +76,9 @@ public struct UITagJournal:Sendable {
         for i in g.visibleIndices {
             let row=g.rows[i],y=rect.y+row.y-offset
             guard let t=row.tag else { list.text(UITimelineSupport.time(row.hour!),rect.x+8,y+8,max(0,rect.width-16),size:11,ink:.muted);continue }
-            let r=Rect(rect.x,y,rect.width,row.height),lit=t.id==link.activeID,buttonCount=(options.edit ? 1:0)+(options.delete ? 1:0),buttonWidth=options.coarse ? 44.0:28.0,actionsWidth=Double(buttonCount)*buttonWidth,contentWidth=max(0,r.width-actionsWidth)
-            if lit { list.commands.append(.rounded(r,6,.raised)) }
+            let r=Rect(rect.x,y,rect.width,row.height),buttonCount=(options.edit ? 1:0)+(options.delete ? 1:0),buttonWidth=options.coarse ? 44.0:28.0,actionsWidth=Double(buttonCount)*buttonWidth,contentWidth=max(0,r.width-actionsWidth)
+            let highlight=highlightMotion.progress(for:t.id,activeID:link.activeID)
+            if highlight>0 { list.commands.append(.rounded(r,6,.raised.opacity(highlight))) }
             list.text(UITimelineSupport.time(t.at),r.x+6,y+9,min(66,max(0,contentWidth-12)),size:11,ink:.muted)
             UITimelineSupport.glyph(t,kinds:resolved,in:Rect(r.x+70,y+9,18,18),into:&list)
             list.text(t.label+(t.end.map{" · "+UITimelineSupport.duration($0-t.at)} ?? ""),r.x+94,y+2,max(0,contentWidth-100),size:11);list.text(t.detail,r.x+94,y+18,max(0,contentWidth-100),size:10,ink:.muted)
