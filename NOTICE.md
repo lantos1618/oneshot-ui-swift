@@ -105,3 +105,5 @@ Batch28 completes message presentation and AttachmentChip presence contracts fro
 Batch29 extends native typed Gregorian fields with Foundation-resolved numeric locale presentation; source reference date editing and attribution above remain in force.
 
 Batch30 extracts the independent timeline.tsx views from pinned OneShot UI v0.13.0 into native Swift; attribution above remains in force.
+
+Batch31 extracts Sting’s native offline math layout into the reusable OneShotUI package.

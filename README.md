@@ -360,3 +360,7 @@ Gallery providers and tool approvals are local fixtures, not external service op
 ## Independent timeline views
 
 `UISwimlanes`, `UIStateRibbon`, `UITagJournal` and `UIChartWithJournal` accept arbitrary tags, kinds and ranges. `UITimelineLink` shares active annotation state without moving focus. Call lanes.prepare(in:), journal.prepare()/synchronize and ribbon.prepare before drawing; cached arrays survive scrolling and linkage updates. Hosts own actions, data mutation, frame clocks and wheel remainder propagation. ChartWithJournal accepts a native chart drawing callback and stacks below640px.
+
+## Shared native math layout
+
+On CoreText platforms, `MathTypesetting` lays out offline TeX expressions and appends shared draw commands to any `ControlDrawing` buffer. `ascent`, `descent`, `width` and `height` let a host align inline formulas with text; height includes six points of vertical padding. Fractions, scripts, roots, boxes and common matrix/aligned environments preserve the native Sting layout. Unsupported syntax retains its literal source. Hosts retain ownership of Markdown delimiters, wrapping, selection and copy actions.
