@@ -7,7 +7,7 @@ extension UIDateSegments {
     public struct EditorPresentation:Sendable {
         public let segment:Segment,id:String,frame:Rect,fontSize:Double,text:String,placeholder:String,selection:NSRange,label:String,minimum:Int,maximum:Int,value:Int?,valueText:String,disabled:Bool,readOnly:Bool,required:Bool,invalid:Bool
     }
-    private var metricSignature:String {shown.map{$0.rawValue+":"+(displayText($0).isEmpty ? "empty":"filled")}.joined(separator:"|")}
+    private var metricSignature:String {shown.map{$0.rawValue+":"+($0 == .dayPeriod ? "period":displayText($0).isEmpty ? "empty":"filled")}.joined(separator:"|")}
     mutating func refreshMetricsIfNeeded() {guard let p=prepared,p.signature != metricSignature else{return};prepare(width:p.width,coarse:p.coarse,icon:p.icon,suffix:p.suffix,trailingWidth:p.trailingWidth)}
     /// Measurement occurs only when width/configuration/coarse/font/placeholder state changes.
     public mutating func prepare(width:Double,coarse:Bool=false,icon:IconName?=nil,suffix:String?=nil,trailingWidth:Double=0) {
@@ -15,7 +15,10 @@ extension UIDateSegments {
         if let p=prepared,p.width==width,p.coarse==coarse,p.icon==icon,p.suffix==suffix,p.trailingWidth==trailingWidth,p.signature==signature {return}
         var widths:[Segment:Double]=[:],literalWidths:[String:Double]=[:]
         let digitWidth=configuration.presentation.digits.map{UIFeedbackText.width($0,size:font)}.max() ?? 0
-        for t in shown {let text=displayText(t).isEmpty ? placeholder(t):(t == .dayPeriod ? "am":displayText(t)),numericWidth=t == .dayPeriod ? 0:digitWidth*Double(t == .year ? 4:2);widths[t]=max(24,max(UIFeedbackText.width(text,size:font),numericWidth)+4)}
+        for t in shown {
+            if t == .dayPeriod {widths[t]=max(24,(configuration.presentation.dayPeriods+[placeholder(t)]).map{UIFeedbackText.width($0,size:font)}.max()!+4)}
+            else {let text=displayText(t).isEmpty ? placeholder(t):displayText(t),numericWidth=digitWidth*Double(t == .year ? 4:2);widths[t]=max(24,max(UIFeedbackText.width(text,size:font),numericWidth)+4)}
+        }
         for (_,s) in template() where !s.isEmpty {literalWidths[s]=UIFeedbackText.width(s,size:font)}
         let suffixWidth=suffix.map{UIFeedbackText.width($0,size:12)} ?? 0,available=max(0,width-20-(icon == nil ? 0:23)-(suffix == nil ? 0:suffixWidth+8)-max(0,trailingWidth))
         let total=template().reduce(0.0){sum,part in sum+(part.0.flatMap{widths[$0]} ?? literalWidths[part.1] ?? 0)}

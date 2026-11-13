@@ -111,3 +111,5 @@ Batch31 extracts Sting’s native offline math layout into the reusable OneShotU
 Batch32 extracts Sting’s native appearance values, inline markup, source rendering and selectable-text models into the shared package.
 
 Batch33 implements native finite timeline active-ring and journal-background transitions from the pinned OneShot UI v0.13 timeline reference.
+
+Batch 34 extends the native date/time presentations with locale AM/PM symbols, canonical paste/input and stable marker measurements. Calendar/interaction reference remains OneShot UI v0.13.0 commit 83a885a0c3893547752ca8f33aea8c3add2ede92; locale symbols come from the platform Foundation data.

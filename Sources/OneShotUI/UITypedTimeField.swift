@@ -23,7 +23,7 @@ public struct UITypedTimeField:Sendable {
     }
     private static func read(_ text:String,configuration c:UIDateSegments.Configuration)->UIDateSegments.Values {timeParts(text).map{UIDateSegments.values(from:$0,hourCycle:c.hourCycle)} ?? .init()}
     private static func seconds(_ text:String?)->Int? {guard let text,let w=timeParts(text) else{return nil};return w.hour*3600+w.minute*60+w.second}
-    private func caption(_ seconds:Int)->String {let h=seconds/3600,m=seconds%3600/60;if segments.configuration.hourCycle==12 {return "\(h%12==0 ? 12:h%12):"+String(format:"%02d",m)+(h>=12 ? "pm":"am")};return String(format:"%02d:%02d",h,m)}
+    private func caption(_ seconds:Int)->String {let h=seconds/3600,m=seconds%3600/60,p=segments.configuration.presentation;if segments.configuration.hourCycle==12 {return p.display("\(h%12==0 ? 12:h%12):"+String(format:"%02d",m))+p.dayPeriods[h>=12 ? 1:0]};return p.display(String(format:"%02d:%02d",h,m))}
     public var constraintMessage:String? {guard let v=Self.seconds(value) else{return nil};if let minimum=Self.seconds(minimum),v<minimum {return "Choose \(caption(minimum)) or later"};if let maximum=Self.seconds(maximum),v>maximum {return "Choose \(caption(maximum)) or earlier"};return nil}
     public var validationMessage:String? {constraintMessage ?? segments.validationMessage ?? (segments.required && value.isEmpty ? "Please fill out this field.":nil)}
     public var serializedValue:String {value}

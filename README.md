@@ -374,3 +374,9 @@ On CoreText platforms, `MathTypesetting` lays out offline TeX expressions and ap
 ## Timeline selection feedback
 
 Call `UISwimlanes.advance`, `UITagJournal.advance`, `UIStateRibbon.prepare`, or `UIChartWithJournal.advance` before drawing to sample finite 150ms selection feedback. `isAnimating` and `nextDeadline` let hosts stop idle frames. Pass visibility and reduced-motion settings; mounting, hiding and reentry settle immediately. Rings and journal backgrounds preserve semantic colors, input regions and immediate accessibility state.
+
+### Localized 12-hour markers
+
+`UIDateSegmentsPresentation(localeIdentifier:)` resolves locale AM/PM symbols alongside numeric date order and digits. Pass the presentation to `UITypedTimeField` or `UIZonedDateTime`. Full committed symbols and unambiguous prefixes work in the period segment; shared prefixes remain drafts until distinguished. Complete paste prefers the longest canonical symbol over overlapping symbols and English aliases. Values remain canonical 0/1 and ASCII ISO time strings. The source presentation still uses `am` / `pm`; older Codable payloads decode with those defaults.
+
+Both period widths are measured once, so changing between them does not shift editor geometry. Calendar language, translated validation/field labels, locale-specific time ordering and full RTL layout are not provided by this change.

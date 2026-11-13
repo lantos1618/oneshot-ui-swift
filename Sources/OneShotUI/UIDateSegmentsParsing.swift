@@ -21,8 +21,9 @@ public extension UIDateSegments {
         let model=Self(configuration:c,seed:.init(year:2000,month:1,day:1));var v=Values(),i=0
         for t in model.shown where t != .dayPeriod {if i<tokens.count,let n=Int(tokens[i]) {v[t]=t == .year && tokens[i].count<=2 ? 2000+n:n};i+=1}
         if c.hourCycle==12,let h=v.hour {
-            let lower=text.lowercased(),pm=lower.contains("pm") || lower.range(of:"\\bp\\.?\\s?m\\b",options:.regularExpression) != nil,am=lower.contains("am") || lower.range(of:"\\ba\\.?\\s?m\\b",options:.regularExpression) != nil
-            if h>12 {v.hour=h-12;v.dayPeriod=1} else if h==0 {v.hour=12;v.dayPeriod=0} else {v.dayPeriod=pm ? 1:am ? 0:h==12 ? 1:0}
+            let periods=c.presentation.pastedDayPeriods(in:text)
+            guard periods.count<=1 else{return nil}
+            if h>12 {v.hour=h-12;v.dayPeriod=1} else if h==0 {v.hour=12;v.dayPeriod=0} else {v.dayPeriod=periods.first ?? (h==12 ? 1:0)}
         }
         for t in model.shown {if let n=v[t],!range(t,values:v,configuration:c).contains(n) {return nil}}
         return v

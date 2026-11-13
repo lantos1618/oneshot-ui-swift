@@ -40,15 +40,15 @@ public struct UIZonedDateTime:Sendable {
     }
     private var derivedKey:DerivedKey?,configurationRevision=0,cachedInstant:Date?,cachedParts:UIZonedParts?,cachedMinimum:Date?,cachedMaximum:Date?,cachedRangeMessage:String?
     public private(set) var derivationRevision=0
-    public init(value:String?=nil,controlled:Bool=false,timeZone:String="UTC",timeZoneControlled:Bool=false,granularity:Granularity = .minute,hourCycle:Int=24,picker:Bool=true,timeZonePicker:Bool=true,numberOfMonths:Int=1,minimum:String?=nil,maximum:String?=nil,isDateUnavailable:(@Sendable(UICalendarDate)->Bool)?=nil,submitTimeZone:Bool=false,showTimeZone:Bool=true,today:UICalendarDate,referenceInstant:Date) {
+    public init(value:String?=nil,controlled:Bool=false,timeZone:String="UTC",timeZoneControlled:Bool=false,granularity:Granularity = .minute,hourCycle:Int=24,picker:Bool=true,timeZonePicker:Bool=true,numberOfMonths:Int=1,minimum:String?=nil,maximum:String?=nil,isDateUnavailable:(@Sendable(UICalendarDate)->Bool)?=nil,submitTimeZone:Bool=false,showTimeZone:Bool=true,today:UICalendarDate,referenceInstant:Date,presentation:UIDateSegmentsPresentation = .source) {
         let initialValue=value.flatMap{$0.isEmpty ? nil:$0},timeZone=UIZonedClock.effectiveTimeZone(timeZone)
         self.value=initialValue;defaultValue=initialValue;self.controlled=controlled;self.timeZone=timeZone;defaultTimeZone=timeZone;self.timeZoneControlled=timeZoneControlled
         self.granularity=granularity;self.hourCycle=hourCycle==12 ? 12:24;self.numberOfMonths=min(3,max(1,numberOfMonths));hasPicker=picker;hasTimeZonePicker=picker && timeZonePicker;self.submitTimeZone=submitTimeZone;self.showTimeZone=showTimeZone
         self.minimum=minimum;self.maximum=maximum;unavailable=isDateUnavailable;self.referenceInstant=referenceInstant.timeIntervalSince1970.isFinite ? referenceInstant:Date(timeIntervalSince1970:0)
         let seed=UIDateSegments.Wall(year:today.year,month:today.month,day:today.day),wall=UIZonedClock.instant(value,timeZone:timeZone).flatMap{UIZonedClock.zonedParts(at:$0,timeZone:timeZone)}?.segmentWall
         let vals=wall.map{UIDateSegments.values(from:$0,hourCycle:hourCycle)} ?? .init()
-        segments=UIDateSegments(configuration:.init(showDate:true,granularity:granularity,hourCycle:hourCycle),values:vals,seed:seed)
-        timeSegments=UIDateSegments(configuration:.init(showDate:false,granularity:granularity,hourCycle:hourCycle),values:vals,seed:seed)
+        segments=UIDateSegments(configuration:.init(showDate:true,granularity:granularity,hourCycle:hourCycle,presentation:presentation),values:vals,seed:seed)
+        timeSegments=UIDateSegments(configuration:.init(showDate:false,granularity:granularity,hourCycle:hourCycle,presentation:presentation),values:vals,seed:seed)
         let lo=UIZonedClock.instant(minimum,timeZone:timeZone).flatMap{UIZonedClock.zonedParts(at:$0,timeZone:timeZone)?.date},hi=UIZonedClock.instant(maximum,timeZone:timeZone).flatMap{UIZonedClock.zonedParts(at:$0,timeZone:timeZone)?.date}
         calendar=UIDateCalendar(selected:wall?.date,today:today,minimum:lo,maximum:hi,isDateUnavailable:isDateUnavailable,numberOfMonths:numberOfMonths,autoFocus:true)
         zonePicker=UITimeZonePicker(value:timeZone,controlled:true,at:self.referenceInstant)
@@ -84,8 +84,8 @@ public struct UIZonedDateTime:Sendable {
         guard let p=UIZonedClock.zonedParts(at:date,timeZone:timeZone) else{return "date"}
         let months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
         var text="\(p.day) \(months[p.month-1]) \(p.year)"
-        if granularity != .day {text+=String(format:hourCycle==12 ? ", %d:%02d %@":", %02d:%02d%@",hourCycle==12 ? (p.hour%12==0 ? 12:p.hour%12):p.hour,p.minute,hourCycle==12 ? (p.hour>=12 ? "pm":"am"):"")}
-        return text
+        if granularity != .day {text+=String(format:hourCycle==12 ? ", %d:%02d %@":", %02d:%02d%@",hourCycle==12 ? (p.hour%12==0 ? 12:p.hour%12):p.hour,p.minute,hourCycle==12 ? segments.configuration.presentation.dayPeriods[p.hour>=12 ? 1:0]:"")}
+        return segments.configuration.presentation.display(text)
     }
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     private mutating func reflect(_ iso:String?,at now:Double,clearBuffer:Bool=true) {
@@ -130,7 +130,8 @@ public struct UIZonedDateTime:Sendable {
         guard granularity != self.granularity || normalizedCycle != self.hourCycle else{return}
         self.granularity=granularity;self.hourCycle=normalizedCycle;pendingEcho=nil;refreshDerived()
         let vals=instant.flatMap{UIZonedClock.zonedParts(at:$0,timeZone:timeZone)}.map{UIDateSegments.values(from:$0.segmentWall,hourCycle:self.hourCycle)} ?? .init()
-        segments.setConfiguration(.init(showDate:true,granularity:granularity,hourCycle:self.hourCycle),values:vals,at:now);timeSegments.setConfiguration(.init(showDate:false,granularity:granularity,hourCycle:self.hourCycle),values:vals,at:now)
+        let presentation=segments.configuration.presentation
+        segments.setConfiguration(.init(showDate:true,granularity:granularity,hourCycle:self.hourCycle,presentation:presentation),values:vals,at:now);timeSegments.setConfiguration(.init(showDate:false,granularity:granularity,hourCycle:self.hourCycle,presentation:presentation),values:vals,at:now)
     }
     /// These closures accept the shared native adapter's semantic operation.
     /// Forward only returned .edit/.focus effects to the genuine segment editor.
