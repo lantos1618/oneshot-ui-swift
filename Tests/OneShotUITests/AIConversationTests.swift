@@ -16,8 +16,11 @@ import OneShotUI
         UIPromptInputDrawing.draw(prompt,layout:layout,into:&list)
         #expect(list.commands.contains{if case .preparedImage(_,"native-preview",_)=$0{return true};return false})
         let draft=prompt.takeDraft(busy:false)
-        #expect(draft?.files.first?.id=="image" && prompt.previewKeys.isEmpty)
+        #expect(draft?.files.first?.id=="image" && prompt.files.isEmpty)
+        #expect(prompt.previewKeys["image"]=="native-preview")
         prompt.setAttachmentPreview(id:"image",key:"late")
+        #expect(prompt.previewKeys["image"]=="native-preview")
+        prompt.advance(at:0.151)
         #expect(prompt.previewKeys.isEmpty)
     }
 }

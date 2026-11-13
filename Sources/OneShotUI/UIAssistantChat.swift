@@ -51,7 +51,9 @@ public struct UIAssistantChat:Sendable {
     }
     public struct Presentation:Sendable {public let opacity,y,partOpacity,partY,followUpOpacity:Double}
     public func presentation(_ id:Int)->Presentation{let entry=entered[id].map{UIFeedbackCurve.spring.value((motionTime-$0)/0.4)} ?? 1,part=partEntered[id].map{UIFeedbackCurve.spring.value((motionTime-$0)/0.35)} ?? 1,follow=partEntered[id].map{UIFeedbackCurve.easeInOut.value((motionTime-$0-0.2)/0.3)} ?? 1;return .init(opacity:min(1,max(0,entry)),y:10*(1-entry),partOpacity:min(1,max(0,part)),partY:6*(1-part),followUpOpacity:follow)}
-    public var typingDots:[Double]{(0..<3).map{i in guard !reducedMotion else{return 0.6};let p=max(0,motionTime-Double(i)*0.12).truncatingRemainder(dividingBy:0.7)/0.7;return 0.4+0.6*(1-cos(p*2*Double.pi))/2}}
+    /// Visible elapsed time for shared typing-dot drawing; hidden time does not accumulate.
+    public var typingTime:Double {motionTime}
+    public var typingDots:[Double] {UITypingDots.samples(at:typingTime,reducedMotion:reducedMotion).map(\.opacity)}
     public mutating func takeEffects()->[Effect]{defer{effects=[]};return effects}
     public mutating func unmount(at now:Double){guard accepts(now) else{return};lastTime=now;if let pendingCopy{effects.append(.cancelCopy(pendingCopy.generation))};pendingCopy=nil;pendingCopyTurn=nil;deadline=nil;copyDeadline=nil;motionEnds=[];visible=false;disposed=true}
 }
