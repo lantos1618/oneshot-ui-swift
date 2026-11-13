@@ -356,3 +356,7 @@ Gallery providers and tool approvals are local fixtures, not external service op
 ## Numeric Gregorian date presentation
 
 `UIDateSegmentsPresentation(localeIdentifier:)` resolves date order, literal separators and decimal digits once. Pass it to typed date/time fields or segment configuration; internal values and serialized ISO dates/time stay canonical. Unicode decimal insertion, paste and full native undo/committed-text reconciliation share one engine. Existing defaults remain day/month/year with Latin digits. This numeric Gregorian presentation does not imply translated labels/validation, alternate calendar systems or RTL navigation.
+
+## Independent timeline views
+
+`UISwimlanes`, `UIStateRibbon`, `UITagJournal` and `UIChartWithJournal` accept arbitrary tags, kinds and ranges. `UITimelineLink` shares active annotation state without moving focus. Call lanes.prepare(in:), journal.prepare()/synchronize and ribbon.prepare before drawing; cached arrays survive scrolling and linkage updates. Hosts own actions, data mutation, frame clocks and wheel remainder propagation. ChartWithJournal accepts a native chart drawing callback and stacks below640px.

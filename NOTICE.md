@@ -103,3 +103,5 @@ Batch27 ports AISection, aichat, aistream and VoiceInput from OneShot UI v0.13.0
 Batch28 completes message presentation and AttachmentChip presence contracts from pinned OneShot UI v0.13.0, including helpers spring samples and locale decimal byte formatting. Attribution above remains in force.
 
 Batch29 extends native typed Gregorian fields with Foundation-resolved numeric locale presentation; source reference date editing and attribution above remain in force.
+
+Batch30 extracts the independent timeline.tsx views from pinned OneShot UI v0.13.0 into native Swift; attribution above remains in force.

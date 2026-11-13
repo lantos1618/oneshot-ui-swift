@@ -20,7 +20,7 @@ public enum UITimeTags {
     public struct Layout:Sendable { public var style:Style,points:[Point],spans:[UITimeTag],bins:[Bin],rows:Int,hidden:Int }
     public struct Mark:Sendable { public var tags:[UITimeTag],from,to,x,width:Double,mixed=false; public var id:String { tags[0].id } }
     public static let steps:[Double]=[1,2,5,10,15,20,30,60,120,180,360,720,1440]
-    public static func x(_ time:Double,start:Double,end:Double,width:Double)->Double { (time-start)/max(1,end-start)*max(0,width) }
+    public static func x(_ time:Double,start:Double,end:Double,width:Double)->Double { (time-start)/max(0.001,end-start)*max(0,width) }
     public static func chipWidth(_ count:Int)->Double { Double(String(count).count+1)*6.5+10 }
     private static func stacked(_ points:[Point],rows:Int,need:Double)->(points:[Point],hidden:Int,rows:Int) {
         var out=points,last=Array(repeating:-Double.infinity,count:rows),hosts=Array<Int?>(repeating:nil,count:rows),hidden=0,used=0
@@ -63,7 +63,7 @@ public enum UITimeTags {
         for from in groups.keys.sorted() {
             let group=groups[from]!,order=kindOrder[from]!,kinds=order.sorted { group[$0]!.count==group[$1]!.count ? order.firstIndex(of:$0)!<order.firstIndex(of:$1)!:group[$0]!.count>group[$1]!.count }
             let keep=kinds.count>rows ? Array(kinds.prefix(rows-1)):kinds,rest=Array(kinds.dropFirst(keep.count))
-            func append(_ kind:String,_ ids:[String],_ row:Int) { for id in ids { byID[id]=bins.count }; bins.append(Bin(from:from,to:from+step,kind:kind,ids:ids,x:x(from+step/2,start:start,end:end,width:width),width:step/max(1,end-start)*width,row:row)) }
+            func append(_ kind:String,_ ids:[String],_ row:Int) { for id in ids { byID[id]=bins.count }; bins.append(Bin(from:from,to:from+step,kind:kind,ids:ids,x:x(from+step/2,start:start,end:end,width:width),width:step/max(0.001,end-start)*width,row:row)) }
             for (r,k) in keep.enumerated() { append(k,group[k]!,r) }; if !rest.isEmpty { append("*",rest.flatMap{group[$0]!},keep.count) }
         }
         return result(.rollup,points.map{var p=$0;p.bin=byID[p.tag.id];return p},(bins.map(\.row).max().map{$0+1}) ?? 0,0,bins)
@@ -80,12 +80,12 @@ public enum UITimeTags {
     }
     public static func ribbon(_ states:[UITimeTag],start:Double,end:Double,width:Double,minPx:Double=4)->[Mark] {
         let sorted=states.sorted{$0.at<$1.at}
-        let raw=sorted.enumerated().compactMap { i,t->Mark? in let from=max(start,t.at),to=min(end,t.end ?? (i+1<sorted.count ? sorted[i+1].at:end)); guard to>from else { return nil };return Mark(tags:[t],from:from,to:to,x:x(from,start:start,end:end,width:width),width:(to-from)/max(1,end-start)*width) }
+        let raw=sorted.enumerated().compactMap { i,t->Mark? in let from=max(start,t.at),to=min(end,t.end ?? (i+1<sorted.count ? sorted[i+1].at:end)); guard to>from else { return nil };return Mark(tags:[t],from:from,to:to,x:x(from,start:start,end:end,width:width),width:(to-from)/max(0.001,end-start)*width) }
         var out:[Mark]=[],i=0
         while i<raw.count {
             if width<=0 || raw[i].width>=minPx { out.append(raw[i]); i+=1;continue }
             var j=i;while j+1<raw.count && raw[j+1].width<minPx { j+=1 }
-            let run=Array(raw[i...j]),from=run[0].from,to=run.last!.to,tw=(to-from)/max(1,end-start)*width,w=max(minPx,tw)
+            let run=Array(raw[i...j]),from=run[0].from,to=run.last!.to,tw=(to-from)/max(0.001,end-start)*width,w=max(minPx,tw)
             out.append(Mark(tags:run.flatMap(\.tags),from:from,to:to,x:min(max(0,run[0].x+tw/2-w/2),max(0,width-w)),width:w,mixed:run.count>1)); i=j+1
         }; return out
     }
