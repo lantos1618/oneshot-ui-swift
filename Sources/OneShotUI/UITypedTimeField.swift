@@ -7,12 +7,12 @@ public struct UITypedTimeField:Sendable {
     public private(set) var segments:UIDateSegments,value:String,defaultValue:String
     public var minimum:String?,maximum:String?
     private var externalInvalid=false
-    public init(value:String,defaultValue:String="",seed:UICalendarDate,hourCycle:Int=24,granularity:UIDateSegments.Granularity = .minute,minimum:String?=nil,maximum:String?=nil) {
+    public init(value:String,defaultValue:String="",seed:UICalendarDate,hourCycle:Int=24,granularity:UIDateSegments.Granularity = .minute,minimum:String?=nil,maximum:String?=nil,presentation:UIDateSegmentsPresentation = .source) {
         self.value=value;self.defaultValue=defaultValue;self.minimum=minimum;self.maximum=maximum
-        let c=UIDateSegments.Configuration(showDate:false,granularity:granularity == .day ? .minute:granularity,hourCycle:hourCycle)
+        let c=UIDateSegments.Configuration(showDate:false,granularity:granularity == .day ? .minute:granularity,hourCycle:hourCycle,presentation:presentation)
         segments = .init(configuration:c,values:Self.read(value,configuration:c),seed:.init(year:seed.year,month:seed.month,day:seed.day))
     }
-    public init(defaultValue:String="",seed:UICalendarDate,hourCycle:Int=24,granularity:UIDateSegments.Granularity = .minute,minimum:String?=nil,maximum:String?=nil) {self.init(value:defaultValue,defaultValue:defaultValue,seed:seed,hourCycle:hourCycle,granularity:granularity,minimum:minimum,maximum:maximum)}
+    public init(defaultValue:String="",seed:UICalendarDate,hourCycle:Int=24,granularity:UIDateSegments.Granularity = .minute,minimum:String?=nil,maximum:String?=nil,presentation:UIDateSegmentsPresentation = .source) {self.init(value:defaultValue,defaultValue:defaultValue,seed:seed,hourCycle:hourCycle,granularity:granularity,minimum:minimum,maximum:maximum,presentation:presentation)}
     /// Controlled value conversion is deliberately narrower than paste.
     private static func timeParts(_ text:String)->UIDateSegments.Wall? {
         let pattern="^\\s*T?(\\d{1,2}):(\\d{2})(?::(\\d{2})(?:[.,]\\d+)?)?\\s*$"
@@ -29,7 +29,7 @@ public struct UITypedTimeField:Sendable {
     public var serializedValue:String {value}
     private mutating func updateInvalid(at now:Double) {segments.configure(disabled:segments.disabled,readOnly:segments.readOnly,required:segments.required,invalid:externalInvalid || (segments.focused==nil && constraintMessage != nil),at:now)}
     public mutating func configure(disabled:Bool=false,readOnly:Bool=false,required:Bool=false,invalid:Bool=false,at now:Double) {guard segments.accepts(now) else{return};externalInvalid=invalid;segments.configure(disabled:disabled,readOnly:readOnly,required:required,invalid:invalid,at:now);updateInvalid(at:now)}
-    public mutating func setClock(hourCycle:Int,granularity:UIDateSegments.Granularity?=nil,at now:Double) {guard segments.accepts(now) else{return};let c=UIDateSegments.Configuration(showDate:false,granularity:granularity ?? segments.configuration.granularity,hourCycle:hourCycle);guard c != segments.configuration else{return};segments.setConfiguration(c,values:Self.read(value,configuration:c),at:now);updateInvalid(at:now)}
+    public mutating func setClock(hourCycle:Int,granularity:UIDateSegments.Granularity?=nil,at now:Double) {guard segments.accepts(now) else{return};let c=UIDateSegments.Configuration(showDate:false,granularity:granularity ?? segments.configuration.granularity,hourCycle:hourCycle,presentation:segments.configuration.presentation);guard c != segments.configuration else{return};segments.setConfiguration(c,values:Self.read(value,configuration:c),at:now);updateInvalid(at:now)}
     public mutating func edit(at now:Double,_ action:(inout UIDateSegments)->UIDateSegments.Event)->[Effect] {guard segments.accepts(now) else{return []};let e=action(&segments);var effects:[Effect]=[];for effect in e.effects {if case let .change(_,wall)=effect {let next=wall.map{String(format:segments.configuration.granularity == .second ? "%02d:%02d:%02d":"%02d:%02d",$0.hour,$0.minute,$0.second)} ?? "";if next != value {value=next;effects.append(.change(next))}} else {effects.append(.segment(effect))}};updateInvalid(at:segments.lastTime);return effects}
     public mutating func synchronize(_ text:String,at now:Double,force:Bool=false) {guard segments.accepts(now) else{return};if force || text != value {value=text;segments.synchronize(Self.read(text,configuration:segments.configuration),at:now)};updateInvalid(at:now)}
     public mutating func reset(at now:Double) {synchronize(defaultValue,at:now,force:true)}

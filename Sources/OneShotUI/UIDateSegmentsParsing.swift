@@ -4,7 +4,8 @@ public extension UIDateSegments {
     /// ISO dates, ISO wall times, or source-ordered dd/mm/yyyy / hh:mm[:ss] tokens.
     /// Offset interpretation belongs to the zoned owner via paste(parser:).
     static func parse(_ text:String,configuration c:Configuration)->Values? {
-        let text=text.trimmingCharacters(in:.whitespacesAndNewlines)
+        let text=UIDateSegmentsPresentation.normalized(text).trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !text.unicodeScalars.contains(where:{$0.properties.numericType != nil && $0.properties.numericType != .decimal}) else{return nil}
         func captures(_ pattern:String)->[String?]? {guard let re=try? NSRegularExpression(pattern:pattern,options:.caseInsensitive),let m=re.firstMatch(in:text,range:NSRange(text.startIndex...,in:text)) else{return nil};return (1..<m.numberOfRanges).map{Range(m.range(at:$0),in:text).map{String(text[$0])}}}
         let iso="^\\s*(\\d{4,})-(\\d{1,2})-(\\d{1,2})(?:[T\\s](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:[.,]\\d+)?)?)?\\s*(Z|[+-]\\d{2}(?::?\\d{2})?)?(?:\\[[^\\]]*\\])?\\s*$"
         if let m=captures(iso),let y=Int(m[0] ?? ""),let mo=Int(m[1] ?? ""),let d=Int(m[2] ?? ""),UICalendarDate(year:y,month:mo,day:d) != nil {

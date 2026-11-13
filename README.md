@@ -352,3 +352,7 @@ Gallery providers and tool approvals are local fixtures, not external service op
 ## Message presentation and attachment presence
 
 `UIChatMessage.Header` and the drawing avatar callback configure native assistant names and avatar content. `UIConversation` keeps per-message header metrics in its virtualized measurement cache. `UIAttachmentChip`/`UIAttachmentChipDrawing` share prepared preview, name, decimal byte size, remove and upload-progress presentation between draft and sent files. `UIAttachmentPresence` provides finite host-clocked entry/exit/progress, and `UIPromptInput` retains outgoing presentation without resubmitting removed files. Hosts pass visibility and Reduce Motion and own native files/URLs.
+
+## Numeric Gregorian date presentation
+
+`UIDateSegmentsPresentation(localeIdentifier:)` resolves date order, literal separators and decimal digits once. Pass it to typed date/time fields or segment configuration; internal values and serialized ISO dates/time stay canonical. Unicode decimal insertion, paste and full native undo/committed-text reconciliation share one engine. Existing defaults remain day/month/year with Latin digits. This numeric Gregorian presentation does not imply translated labels/validation, alternate calendar systems or RTL navigation.

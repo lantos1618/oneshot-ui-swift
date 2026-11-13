@@ -14,15 +14,16 @@ extension UIDateSegments {
         let width=max(0,width.isFinite ? width:0),font=coarse ? 16.0:13.0,signature=metricSignature
         if let p=prepared,p.width==width,p.coarse==coarse,p.icon==icon,p.suffix==suffix,p.trailingWidth==trailingWidth,p.signature==signature {return}
         var widths:[Segment:Double]=[:],literalWidths:[String:Double]=[:]
-        for t in shown {let text=displayText(t).isEmpty ? placeholder(t):(t == .year ? "0000":t == .dayPeriod ? "am":"00");widths[t]=max(24,UIFeedbackText.width(text,size:font)+4)}
-        for s in ["/",", ",":"," "] {literalWidths[s]=UIFeedbackText.width(s,size:font)}
+        let digitWidth=configuration.presentation.digits.map{UIFeedbackText.width($0,size:font)}.max() ?? 0
+        for t in shown {let text=displayText(t).isEmpty ? placeholder(t):(t == .dayPeriod ? "am":displayText(t)),numericWidth=t == .dayPeriod ? 0:digitWidth*Double(t == .year ? 4:2);widths[t]=max(24,max(UIFeedbackText.width(text,size:font),numericWidth)+4)}
+        for (_,s) in template() where !s.isEmpty {literalWidths[s]=UIFeedbackText.width(s,size:font)}
         let suffixWidth=suffix.map{UIFeedbackText.width($0,size:12)} ?? 0,available=max(0,width-20-(icon == nil ? 0:23)-(suffix == nil ? 0:suffixWidth+8)-max(0,trailingWidth))
-        var total=widths.values.reduce(0,+);if configuration.showDate {total+=2*(literalWidths["/"] ?? 0)};if let g=configuration.granularity,g != .day {if configuration.showDate {total+=literalWidths[", "] ?? 0};if g != .hour {total+=literalWidths[":"] ?? 0};if g == .second {total+=literalWidths[":"] ?? 0};if configuration.hourCycle==12 {total+=literalWidths[" "] ?? 0}}
+        let total=template().reduce(0.0){sum,part in sum+(part.0.flatMap{widths[$0]} ?? literalWidths[part.1] ?? 0)}
         prepared = .init(width:width,font:font,height:coarse ? 40:36,contentWidth:available,totalWidth:total,trailingWidth:max(0,trailingWidth),coarse:coarse,icon:icon,suffix:suffix,widths:widths,literalWidths:literalWidths,signature:signature);layoutRevision+=1;scrollOffset=min(max(0,total-available),max(0,scrollOffset));revealFocused()
     }
     public var height:Double {prepared?.height ?? 36}
     public var fontSize:Double {prepared?.font ?? 13}
-    private func template()->[(Segment?,String)] {var a:[(Segment?,String)]=[];if configuration.showDate {a=[(.day,""),(nil,"/"),(.month,""),(nil,"/"),(.year,"")]};if let g=configuration.granularity,g != .day {if configuration.showDate {a.append((nil,", "))};a.append((.hour,""));if g != .hour {a += [(nil,":"),(.minute,"")]};if g == .second {a += [(nil,":"),(.second,"")]};if configuration.hourCycle==12 {a += [(nil," "),(.dayPeriod,"")]}};return a}
+    private func template()->[(Segment?,String)] {var a:[(Segment?,String)]=[];if configuration.showDate {a=configuration.presentation.dateParts.map{switch $0 {case .segment(let segment):(segment,"");case .literal(let text):(nil,text)}}};if let g=configuration.granularity,g != .day {if configuration.showDate {a.append((nil,", "))};a.append((.hour,""));if g != .hour {a += [(nil,":"),(.minute,"")]};if g == .second {a += [(nil,":"),(.second,"")]};if configuration.hourCycle==12 {a += [(nil," "),(.dayPeriod,"")]}};return a}
     mutating func revealFocused() {guard let p=prepared,let focused else{return};var x=0.0;for (t,s) in template() {let w=t.flatMap{p.widths[$0]} ?? p.literalWidths[s] ?? 0;if t==focused {if x<scrollOffset {scrollOffset=x};if x+w>scrollOffset+p.contentWidth {scrollOffset=x+w-p.contentWidth};scrollOffset=min(max(0,p.totalWidth-p.contentWidth),max(0,scrollOffset));return};x+=w}}
     public mutating func scroll(by delta:Double)->Bool {guard delta.isFinite,let p=prepared else{return false};let n=min(max(0,p.totalWidth-p.contentWidth),max(0,scrollOffset+delta));guard n != scrollOffset else{return false};scrollOffset=n;return true}
     public func geometry(in rect:Rect)->Layout? {guard let p=prepared else{return nil};let dx=shakeOffset,x=rect.x+12+dx+(p.icon == nil ? 0:23),content=Rect(x,rect.y+(rect.height-24)/2,p.contentWidth,24);var cursor=x-scrollOffset,segments:[Segment:Rect]=[:],literals:[Literal]=[]

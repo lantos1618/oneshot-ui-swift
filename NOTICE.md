@@ -101,3 +101,5 @@ Batch26 ports SettingsPage and ShortcutSheet from OneShot UI v0.13.0 at 83a885a0
 Batch27 ports AISection, aichat, aistream and VoiceInput from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit input. Upstream attribution above remains in force.
 
 Batch28 completes message presentation and AttachmentChip presence contracts from pinned OneShot UI v0.13.0, including helpers spring samples and locale decimal byte formatting. Attribution above remains in force.
+
+Batch29 extends native typed Gregorian fields with Foundation-resolved numeric locale presentation; source reference date editing and attribution above remain in force.

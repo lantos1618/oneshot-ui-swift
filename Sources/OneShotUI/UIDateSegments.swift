@@ -16,8 +16,10 @@ public struct UIDateSegments:Sendable {
         public var date:UICalendarDate? {UICalendarDate(year:year,month:month,day:day)}
     }
     public struct Configuration:Sendable,Equatable,Codable {
-        public var showDate:Bool,granularity:Granularity?,hourCycle:Int
-        public init(showDate:Bool,granularity:Granularity?=nil,hourCycle:Int=24) {self.showDate=showDate;self.granularity=granularity;self.hourCycle=hourCycle==12 ? 12:24}
+        public var showDate:Bool,granularity:Granularity?,hourCycle:Int,presentation:UIDateSegmentsPresentation
+        public init(showDate:Bool,granularity:Granularity?=nil,hourCycle:Int=24,presentation:UIDateSegmentsPresentation = .source) {self.showDate=showDate;self.granularity=granularity;self.hourCycle=hourCycle==12 ? 12:24;self.presentation=presentation}
+        private enum CodingKeys:String,CodingKey {case showDate,granularity,hourCycle,presentation}
+        public init(from decoder:Decoder)throws {let c=try decoder.container(keyedBy:CodingKeys.self);self.init(showDate:try c.decode(Bool.self,forKey:.showDate),granularity:try c.decodeIfPresent(Granularity.self,forKey:.granularity),hourCycle:try c.decodeIfPresent(Int.self,forKey:.hourCycle) ?? 24,presentation:try c.decodeIfPresent(UIDateSegmentsPresentation.self,forKey:.presentation) ?? .source)}
     }
     public enum Key:Sendable {case left,right,up,down,pageUp,pageDown,home,end,backspace,delete}
     public enum Effect:Sendable {case focus(Segment,selectAll:Bool),edit(Segment,UIFormattedEdit),change(Values,wall:Wall?)}
@@ -30,7 +32,7 @@ public struct UIDateSegments:Sendable {
     public internal(set) var layoutRevision=0
     var prepared:Prepared?
     public init(configuration:Configuration,values:Values = .init(),seed:Wall) {self.configuration=configuration;self.values=values;self.seed=seed}
-    public var shown:[Segment] {var s:[Segment]=configuration.showDate ? [.day,.month,.year]:[];if let g=configuration.granularity,g != .day {s.append(.hour);if g != .hour {s.append(.minute)};if g == .second {s.append(.second)};if configuration.hourCycle==12 {s.append(.dayPeriod)}};return s}
+    public var shown:[Segment] {var s:[Segment]=configuration.showDate ? configuration.presentation.dateOrder:[];if let g=configuration.granularity,g != .day {s.append(.hour);if g != .hour {s.append(.minute)};if g == .second {s.append(.second)};if configuration.hourCycle==12 {s.append(.dayPeriod)}};return s}
     public var locked:Bool {disabled || readOnly}
     public var isAnimating:Bool {shakeAt != nil}
     public var nextDeadline:Double? {nil}
@@ -44,7 +46,7 @@ public struct UIDateSegments:Sendable {
     static func range(_ t:Segment,values v:Values,configuration c:Configuration)->ClosedRange<Int> {switch t {case .year:return 1...9999;case .month:return 1...12;case .day:let dim=UICalendarDate.daysInMonth(year:v.year ?? 2024,month:v.month ?? 1);return 1...(v.month == nil ? 31:max(1,dim));case .hour:return c.hourCycle==12 ? 1...12:0...23;case .dayPeriod:return 0...1;case .minute,.second:return 0...59}}
     public func placeholder(_ t:Segment)->String {switch t {case .year:return "yyyy";case .month:return "mm";case .day:return "dd";case .hour:return "––";case .minute:return "––";case .second:return "––";case .dayPeriod:return "––"}}
     public func label(for t:Segment)->String {switch t {case .year:return "Year";case .month:return "Month";case .day:return "Day";case .hour:return "Hour";case .minute:return "Minute";case .second:return "Second";case .dayPeriod:return "Am/pm"}}
-    public func displayText(_ t:Segment)->String {if t == .dayPeriod {return values[t].map{$0==0 ? "am":"pm"} ?? ""};if let b=buffer,b.segment==t,values[t]==((Int(b.text) ?? 0)>=range(for:t).lowerBound ? Int(b.text):nil) {return b.text};guard let v=values[t] else{return ""};return String(format:t == .year ? "%04d":"%02d",v)}
+    public func displayText(_ t:Segment)->String {if t == .dayPeriod {return values[t].map{$0==0 ? "am":"pm"} ?? ""};if let b=buffer,b.segment==t,values[t]==((Int(b.text) ?? 0)>=range(for:t).lowerBound ? Int(b.text):nil) {return configuration.presentation.display(b.text)};guard let v=values[t] else{return ""};return configuration.presentation.display(String(format:t == .year ? "%04d":"%02d",v))}
     public static func values(from w:Wall,hourCycle:Int)->Values {.init(year:w.year,month:w.month,day:w.day,hour:hourCycle==12 ? (w.hour%12==0 ? 12:w.hour%12):w.hour,minute:w.minute,second:w.second,dayPeriod:w.hour>=12 ? 1:0)}
     public static func wall(from v:Values,configuration c:Configuration)->Wall? {
         let probe=Self(configuration:c,values:v,seed:.init(year:2000,month:1,day:1));guard !probe.shown.contains(where:{v[$0]==nil}) else{return nil}
@@ -72,13 +74,13 @@ public struct UIDateSegments:Sendable {
         var next=values,nav:Event?;var wrote=false
         func period(_ c:Character)->Int? {c.lowercased()=="a" ? 0:(c.lowercased()=="p" ? 1:nil)}
         if t == .dayPeriod {if let n=period(c) {buffer=nil;next.dayPeriod=n;wrote=true;nav=go(i+1)}}
-        else if c.isASCII,let n=c.wholeNumberValue,(0...9).contains(n) {
+        else if let digit=UIEditingText.digit(c),let n=digit.wholeNumberValue {
             let r=range(for:t),maxDigits=t == .year ? 4:String(r.upperBound).count
             let live=buffer?.segment==t && values[t]==((Int(buffer!.text) ?? 0)>=r.lowerBound ? Int(buffer!.text):nil)
             var s=(live ? buffer!.text:"")+String(n);if (Int(s) ?? Int.max)>r.upperBound || s.count>maxDigits {s=String(n)}
             let v=Int(s)!;next[t]=v>=r.lowerBound ? v:nil;wrote=true
             if s.count>=maxDigits || v*10>r.upperBound {buffer=nil;if next[t] != nil {nav=go(i+1)}} else {buffer=(t,s)}
-        } else if "/.-:, ".contains(c) {if values[t] != nil {buffer=nil;nav=go(i+1)}}
+        } else if "/.-:, ".contains(c) || (configuration.showDate && configuration.presentation.dateOrder.contains(t) && configuration.presentation.dateParts.contains{if case .literal(let literal)=$0{return literal.contains(c)};return false}) {if values[t] != nil {buffer=nil;nav=go(i+1)}}
         else if let p=shown.firstIndex(of:.dayPeriod),let n=period(c) {buffer=nil;next.dayPeriod=n;wrote=true;nav=go(p+1)}
         var result=wrote ? setValues(next,at:now):Event(handled:true,effects:edits());if let nav {result.effects+=nav.effects};return result
     }
@@ -104,5 +106,19 @@ public struct UIDateSegments:Sendable {
         guard accepts(now),!disabled else{return .init()};advance(at:now,visible:visible,reducedMotion:reducedMotion);guard !locked else{return .init(handled:true)}
         guard let parsed=parser?(text) ?? (parser == nil ? Self.parse(text,configuration:configuration):nil) else {if visible && !reducedMotion {shakeAt=now};return .init(handled:true)}
         var v=values;for t in Segment.allCases {if let n=parsed[t] {v[t]=n}};buffer=nil;return setValues(v,at:now)
+    }
+    /// Native undo/committed IME text is a complete segment, not an insertion.
+    /// Rebuild the same decimal buffer without auto-advancing to another editor.
+    public mutating func reconcile(_ text:String,in segment:Segment,isComposing:Bool=false,at now:Double)->Event {
+        guard accepts(now),!disabled,!isComposing,shown.contains(segment) else{return .init()}
+        guard !locked else{return setValues(values,at:now,emitChange:false)}
+        let normalized=UIDateSegmentsPresentation.normalized(text)
+        let valid=segment == .dayPeriod ? ["","a","am","p","pm"].contains(normalized.lowercased()):normalized.allSatisfy{UIEditingText.digit($0) != nil}
+        guard valid,normalized.count <= (segment == .year ? 4:2) else{return setValues(values,at:now,emitChange:false)}
+        var restored=values;restored[segment]=nil;synchronize(restored,at:now);_=focus(segment,at:now)
+        if segment == .dayPeriod {if !normalized.isEmpty {_=input(String(normalized.prefix(1)),in:segment,at:now)}}
+        else {for character in normalized {_=input(String(character),in:segment,at:now)}}
+        if focused != segment {_=focus(segment,at:now)}
+        return setValues(values,at:now)
     }
 }
