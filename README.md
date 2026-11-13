@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **173-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **177-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
 
 ## Requirements and products
 
@@ -337,8 +337,14 @@ The native catalog has 168 examples; source fixture coverage is scoped and does 
 
 `UIRichTextEditor` and `UIRichTextNativeEditor` add genuine native WYSIWYG formatting, selection bubble/link, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked save intents. Paragraph style and stable quote/list/item ancestry now survive supported native attributed edits and formatting. Foundation-only storage conversion tests nested edits and Return/outdent. Native focus, IME and Undo runtime still require manual or isolated-machine checks.
 
-The native catalog has 173 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.
+The native catalog has 177 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.
 
 ## Settings and keyboard shortcuts
 
 `UISettingsPage` provides typed settings sections and rows, per-row save sequences, text debounce, failure rollback, and caller prop reconciliation. Its layout/drawing/motion helpers implement responsive roving navigation and finite directional entry. Hosts own actual persistence and theme changes. `UIShortcutSheet` and `UIShortcutSheetDialog` provide inline grouped keycaps and a controlled modal using shared `UIOverlayParts` presence, keyboard handling, and focus effects. Displayed bindings never execute implicitly.
+
+## AI conversations, composer and supplied voice text
+
+`UIAIChatState`, `UIAIChatCoordinator` and `UIAIChatExecution` separate typed stream reduction from real AsyncSequence execution and generation-tagged delivery. `UIAIStreamDecoder` supports source SSE/NDJSON framing, with limits and termination diagnostics. `UIConversation`, `UIChatMessage` and `UIPromptInput` provide reusable virtualized conversations, message parts and prompt attachments. `UIAssistantChat` and `UIAgentComposer` provide scripted or host-driven replies, rich content and a configurable queued composer. `UIVoiceInput` visualizes supplied speech text and listening state; it does not capture a microphone. `UIAITextInput` supplies plain native AppKit editing, readonly selection, file paste/drop and exact wheel remainders.
+
+Gallery providers and tool approvals are local fixtures, not external service operations. Native focus/IME/clipboard/file interaction remains a manual validation boundary. Full Sting adoption and the standalone catalog host remain separate work.

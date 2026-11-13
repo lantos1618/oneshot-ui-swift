@@ -97,3 +97,5 @@ Batch24 ports CollapsibleSidebar, MobileTabBar and composable overlay contracts 
 Batch25 ports editor.tsx, statechart.tsx and authored editor/workflow examples from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit text clients. Rich text nested edited HTML hierarchy remains partial. Upstream attribution and licensing above remain in force.
 
 Batch26 ports SettingsPage and ShortcutSheet from OneShot UI v0.13.0 at 83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift and extends supported nested rich-text editing. Upstream attribution above remains in force.
+
+Batch27 ports AISection, aichat, aistream and VoiceInput from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit input. Upstream attribution above remains in force.
