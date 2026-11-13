@@ -364,3 +364,9 @@ Gallery providers and tool approvals are local fixtures, not external service op
 ## Shared native math layout
 
 On CoreText platforms, `MathTypesetting` lays out offline TeX expressions and appends shared draw commands to any `ControlDrawing` buffer. `ascent`, `descent`, `width` and `height` let a host align inline formulas with text; height includes six points of vertical padding. Fractions, scripts, roots, boxes and common matrix/aligned environments preserve the native Sting layout. Unsupported syntax retains its literal source. Hosts retain ownership of Markdown delimiters, wrapping, selection and copy actions.
+
+## Shared presentation values and text
+
+`UIAppearanceValues` owns palettes, glass material values and saved appearance fields; applications can keep their own strict settings validation. `DrawCommand.resolvingColors(with:)` bakes a `UIColorTheme` into immutable commands and layers. `UIInlineMarkdown`, `UIInlineMathMarkup` and `UILinkTarget` retain inline styles, exact formula delimiters and the existing link policy.
+
+`UISourceTextRenderer` draws into any `UISelectableDrawing`, including `UISelectableDrawingList<Action>`, with the caller’s action vocabulary. `UISelectableLine`, `UISelectableDocument` and `UITextSelection` preserve logical UTF-16 offsets, tabs and streaming selection reconciliation. Applications retain resource projection, window handling and input dispatch.

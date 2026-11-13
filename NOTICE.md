@@ -107,3 +107,5 @@ Batch29 extends native typed Gregorian fields with Foundation-resolved numeric l
 Batch30 extracts the independent timeline.tsx views from pinned OneShot UI v0.13.0 into native Swift; attribution above remains in force.
 
 Batch31 extracts Sting’s native offline math layout into the reusable OneShotUI package.
+
+Batch32 extracts Sting’s native appearance values, inline markup, source rendering and selectable-text models into the shared package.
