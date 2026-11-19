@@ -233,9 +233,10 @@ public enum UIAgentTransitMap {
         // Reduced motion has no autonomous animation: source syncTrain still steps
         // to the supplied simulation clock when its panels refresh.
         let time = clock.isFinite ? clock : 0
-        let L = 2 * Double.pi * loopRadius
-        let safeTime = time.truncatingRemainder(dividingBy: L / 70)
-        return Train(position: point(on: "index", distance: L * 0.55 + 70 * safeTime)!, length: 24, thickness: 8)
+        let loopLength = 2 * Double.pi * loopRadius
+        let safeTime = time.truncatingRemainder(dividingBy: loopLength / 70)
+        return Train(
+            position: point(on: "index", distance: loopLength * 0.55 + 70 * safeTime)!, length: 24, thickness: 8)
     }
     private static func legend(width: Double) -> (items: [LegendItem], height: Double) {
         let entries = routes.map { ($0.id, $0.label) } + [("orchestrator", "Orchestrator")]

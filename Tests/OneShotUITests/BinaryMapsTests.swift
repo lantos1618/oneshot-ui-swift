@@ -38,7 +38,7 @@ struct BinaryMapsTests {
         map.resetZoom(at: 11)
         #expect(map.zoom == nil)
     }
-    @Test func HilbertKeyboardUsesPhysicalRowsAndCellEnterIsActualSelection() throws {
+    @Test func hilbertKeyboardUsesPhysicalRowsAndCellEnterIsActualSelection() throws {
         var map = UIByteMap(buffer: UIBinaryBuffer((0..<16).map { UInt8($0) }), order: 2, size: 128)
         map.prepare(id: "m", in: bounds, viewport: viewport, at: 0)
         // Pinned order2 starts (0,0),(1,0),(1,1),(0,1): unlike

@@ -19,7 +19,7 @@ struct NotificationBellTests {
         for effect in effects { if case .itemsChanged(let items) = effect { b.synchronize(items: items, at: now) } }
         return effects
     }
-    @Test func CountUsesAllItemsWhileMaximumOnlyLimitsShownRows() {
+    @Test func countUsesAllItemsWhileMaximumOnlyLimitsShownRows() {
         let b = bell(maximum: 1)
         #expect(b.unread == 3 && b.shown.map(\.id) == ["n0"])
         var list = DrawingList<ControlAction>(width: 600, height: 800)
@@ -29,7 +29,7 @@ struct NotificationBellTests {
             list.hits.first?.accessibility.controlsID == "bell.panel"
                 && list.hits.first?.accessibility.expanded == false)
     }
-    @Test func OpenFocusesFirstEnabledControlAndTabHasNoTrapOrCloseBehavior() {
+    @Test func openFocusesFirstEnabledControlAndTabHasNoTrapOrCloseBehavior() {
         var b = bell()
         let opened = b.activate("bell.trigger", id: "bell", at: 0)
         b.preparePopup(anchor: anchor, viewport: viewport)
@@ -59,7 +59,7 @@ struct NotificationBellTests {
         b.advance(at: 0.41)
         #expect(!b.mounted && !b.isAnimating)
     }
-    @Test func SelectionIsControlledAndDoesNotDismissPopover() {
+    @Test func selectionIsControlledAndDoesNotDismissPopover() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         _ = b.takeEffects()
@@ -70,7 +70,7 @@ struct NotificationBellTests {
         let bad = b.activate("bell.item.stale", id: "bell", at: 0.5)
         #expect(!bad)
     }
-    @Test func MarkAllClearsEveryItemAndDotsCascadeInSixtyMillisecondOrder() {
+    @Test func markAllClearsEveryItemAndDotsCascadeInSixtyMillisecondOrder() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         b.advance(at: 0.5)
@@ -85,7 +85,7 @@ struct NotificationBellTests {
         let disabled = b.activate("bell.all", id: "bell", at: 1)
         #expect(!disabled)
     }
-    @Test func UnreadIncreaseShakesForFiveHundredMsAndDigitsRollForSixHundred() {
+    @Test func unreadIncreaseShakesForFiveHundredMsAndDigitsRollForSixHundred() {
         var b = bell()
         b.synchronize(items: notes(4), at: 0)
         b.advance(at: 0.2)
@@ -97,7 +97,7 @@ struct NotificationBellTests {
         b.synchronize(items: notes(2), at: 0.61)
         #expect(b.bellRotation == 0)
     }
-    @Test func InterruptedDigitChangesStartAtCurrentFractionAndNewColumnsSnap() {
+    @Test func interruptedDigitChangesStartAtCurrentFractionAndNewColumnsSnap() {
         var b = bell()
         b.synchronize(items: notes(8), at: 0)
         b.advance(at: 0.15)
@@ -109,7 +109,7 @@ struct NotificationBellTests {
         b.synchronize(items: notes(12), at: 0.75)
         #expect(b.displayedDigits.count == 2 && b.displayedDigits[0] == 1 && b.displayedDigits[1] == 5)
     }
-    @Test func ReducedKeepsFinitePanelFadeButSnapsDigitsShakeAndReadDots() {
+    @Test func reducedKeepsFinitePanelFadeButSnapsDigitsShakeAndReadDots() {
         var b = bell()
         b.advance(at: 0, reducedMotion: true)
         b.setOpen(true, id: "bell", at: 0)
@@ -125,7 +125,7 @@ struct NotificationBellTests {
         b.advance(at: 0.31, reducedMotion: true)
         #expect(!b.mounted && !b.isAnimating)
     }
-    @Test func HiddenSettlesFiniteEffectsAndCannotReplayOnReturn() {
+    @Test func hiddenSettlesFiniteEffectsAndCannotReplayOnReturn() {
         var b = bell()
         b.synchronize(items: notes(4), at: 0)
         b.setOpen(true, id: "bell", at: 0)
@@ -136,7 +136,7 @@ struct NotificationBellTests {
         let unknown = b.activate("other.trigger", id: "bell", at: 100)
         #expect(!unknown)
     }
-    @Test func ControlledRemovalShrinksOldRowWithoutStaleActivationAndEmptyIsImmediate() {
+    @Test func controlledRemovalShrinksOldRowWithoutStaleActivationAndEmptyIsImmediate() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         b.advance(at: 0.5)
@@ -156,7 +156,7 @@ struct NotificationBellTests {
         b.preparePopup(anchor: anchor, viewport: viewport)
         #expect(b.rows.isEmpty && b.unread == 0 && b.isOpen)
     }
-    @Test func NarrowPanelWrapsRichTitlesAndLocksPlacementAcrossReadChanges() {
+    @Test func narrowPanelWrapsRichTitlesAndLocksPlacementAcrossReadChanges() {
         var b = UINotificationBell(items: [
             .init(
                 id: "rich",
@@ -178,7 +178,7 @@ struct NotificationBellTests {
         b.preparePopup(anchor: bottom, viewport: small)
         #expect(b.popup!.y < bottom.y)
     }
-    @Test func DrawHasGlobalBackdropAndNoDisabledOrExitingKeyboardTargets() {
+    @Test func drawHasGlobalBackdropAndNoDisabledOrExitingKeyboardTargets() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         b.advance(at: 1)
@@ -199,7 +199,7 @@ struct NotificationBellTests {
             list.hits.first { $0.value == "bell.panel" }?.acceptsInput == false
                 && list.hits.filter { $0.acceptsInput }.count == 3)
     }
-    @Test func UnchangedPrepareAndDrawDoNotRemeasureAndInvalidClocksDoNothing() {
+    @Test func unchangedPrepareAndDrawDoNotRemeasureAndInvalidClocksDoNothing() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         b.advance(at: 1)
@@ -215,7 +215,7 @@ struct NotificationBellTests {
         b.advance(at: .nan)
         #expect(b.metricRevision == metric && b.geometryRevision == geometry && b.items.count == 3 && b.lastTime == 1)
     }
-    @Test func ReducedDigitSettlementDoesNotReplayWhenMotionIsReenabled() {
+    @Test func reducedDigitSettlementDoesNotReplayWhenMotionIsReenabled() {
         var b = bell()
         b.synchronize(items: notes(8), at: 0)
         b.advance(at: 0.1, reducedMotion: true)
@@ -228,7 +228,7 @@ struct NotificationBellTests {
         #expect(b.displayedDigits == [6] && b.numberProgress == 1)
     }
 
-    @Test func RapidOffscreenReturnSettlesEntrancesAndStaleKeysAreRejected() {
+    @Test func rapidOffscreenReturnSettlesEntrancesAndStaleKeysAreRejected() {
         var b = bell()
         b.setOpen(true, id: "bell", at: 0)
         b.advance(at: 0.01, visible: false)
@@ -239,7 +239,7 @@ struct NotificationBellTests {
         #expect(!stale && !invalid && b.isOpen)
     }
 
-    @Test func InitialBadgeAppearsWithoutShakingAndReducedAppearanceHasNoScale() {
+    @Test func initialBadgeAppearsWithoutShakingAndReducedAppearanceHasNoScale() {
         var b = bell()
         #expect(b.badgeProgress == 0 && b.bellRotation == 0 && b.isAnimating)
         b.advance(at: 0.2)

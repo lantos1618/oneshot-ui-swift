@@ -17,7 +17,7 @@ struct AICanvasSourceTrimTests {
         #expect(request.prompt == "Make it dark" && model.sent == ["Make it dark"])
         #expect(UIAICanvasFixtures.response(to: request).code == UIAICanvasFixtures.scripts.last?.code)
     }
-    @Test func NELRemainsANonemptyPromptForBothNativeDrawingAndSubmission() throws {
+    @Test func nelRemainsANonemptyPromptForBothNativeDrawingAndSubmission() throws {
         var model = UIAICanvas(initial: "anchor", canRespond: true)
         model.prepare(id: "canvas", in: Rect(0, 0, 1000, 480), viewport: Rect(0, 0, 1000, 480), at: 0)
         model.updateField("canvas.input", text: "\u{85}", at: 0)

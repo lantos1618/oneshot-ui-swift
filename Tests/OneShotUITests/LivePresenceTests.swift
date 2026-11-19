@@ -23,7 +23,7 @@ struct LivePresenceTests {
         let point = p.displayedPosition(for: "bea")!
         #expect(abs(point.x - 75.2) < 1e-8 && abs(point.y - 51) < 1e-8)
     }
-    @Test func NewCursorSnapsWhileExistingGlidesAndRemovedKeysArePruned() {
+    @Test func newCursorSnapsWhileExistingGlidesAndRemovedKeysArePruned() {
         var p = presence()
         p.synchronize(cursors: [cursor(0.9, 0.8), cursor(0.7, 0.5, id: nil, name: "Dana Ng")], me: p.me, at: 0)
         #expect(
@@ -33,7 +33,7 @@ struct LivePresenceTests {
         let effects = p.takeEffects()
         #expect(effects.isEmpty)
     }
-    @Test func ExponentialGlideClampsStalledFramesAndSettlesWithoutPermanentClock() {
+    @Test func exponentialGlideClampsStalledFramesAndSettlesWithoutPermanentClock() {
         var p = presence()
         p.synchronize(cursors: [cursor(0.9, 0.8)], me: p.me, at: 0)
         p.advance(at: 10)
@@ -41,7 +41,7 @@ struct LivePresenceTests {
         for i in 1...160 { p.advance(at: 10 + Double(i) * 0.05) }
         #expect(p.displayedPosition(for: "bea") == .init(360, 160) && !p.isAnimating)
     }
-    @Test func OffscreenStopsPixelsAndResumeHasNoElapsedDebt() {
+    @Test func offscreenStopsPixelsAndResumeHasNoElapsedDebt() {
         var p = presence()
         p.synchronize(cursors: [cursor(0.9, 0.8)], me: p.me, at: 0)
         p.advance(at: 0, visible: false)
@@ -53,7 +53,7 @@ struct LivePresenceTests {
         p.advance(at: 100.05)
         #expect(abs(p.displayedPosition(for: "bea")!.x - 75.2) < 1e-8)
     }
-    @Test func ReducedSnapsTargetsAndNormalMotionCannotReplay() {
+    @Test func reducedSnapsTargetsAndNormalMotionCannotReplay() {
         var p = presence()
         p.synchronize(cursors: [cursor(0.9, 0.8)], me: p.me, at: 0)
         p.advance(at: 0, reducedMotion: true)
@@ -61,7 +61,7 @@ struct LivePresenceTests {
         p.advance(at: 1, reducedMotion: false)
         #expect(!p.isAnimating)
     }
-    @Test func ResizeKeepsDisplayedPixelsAndRetargetsToNewNormalizedDimensions() {
+    @Test func resizeKeepsDisplayedPixelsAndRetargetsToNewNormalizedDimensions() {
         var p = presence()
         p.prepare(width: 800, canvasHeight: 300)
         #expect(p.displayedPosition(for: "bea") == .init(40, 40) && p.isAnimating)
@@ -72,7 +72,7 @@ struct LivePresenceTests {
         p.advance(at: 0.05, reducedMotion: true)
         #expect(p.displayedPosition(for: "bea") == .init(80, 60))
     }
-    @Test func ActualPointerNormalizesWithoutInventedTransportAndTouchLeavePersists() {
+    @Test func actualPointerNormalizesWithoutInventedTransportAndTouchLeavePersists() {
         var p = presence()
         let moved = p.pointerMove(.init(100, 50))
         let effects = p.takeEffects()
@@ -87,7 +87,7 @@ struct LivePresenceTests {
         let blocked = p.pointerDown(.init(30, 20))
         #expect(!blocked)
     }
-    @Test func ZeroWidthUsesSourceDenominatorOneAndInvalidEventsDoNotPoisonState() {
+    @Test func zeroWidthUsesSourceDenominatorOneAndInvalidEventsDoNotPoisonState() {
         var p = presence()
         p.prepare(width: 0)
         let moved = p.pointerDown(.init(2, 4))
@@ -98,7 +98,7 @@ struct LivePresenceTests {
         p.synchronize(cursors: [], me: nil, at: -1)
         #expect(!bad && p.lastTime == 0 && p.cursors.count == 1)
     }
-    @Test func DecorativeCursorsDoNotBecomeKeyboardTargetsAndCanvasAnnouncesAllNames() {
+    @Test func decorativeCursorsDoNotBecomeKeyboardTargetsAndCanvasAnnouncesAllNames() {
         let p = presence()
         var list = DrawingList<ControlAction>(width: 400, height: 240)
         p.draw(id: "test", in: Rect(0, 0, 400, 240), actionWidth: 32, into: &list)
@@ -109,7 +109,7 @@ struct LivePresenceTests {
                 == true)
         #expect(list.hits.filter { $0.value.contains("avatar") }.map(\.accessibility.label) == ["Bea Kim", "Alex Lee"])
     }
-    @Test func UnchangedMeasurementAndDrawingHaveStableCachesAndNoModelMutation() {
+    @Test func unchangedMeasurementAndDrawingHaveStableCachesAndNoModelMutation() {
         var p = presence()
         let metric = p.metricRevision
         let geometry = p.geometryRevision
@@ -123,7 +123,7 @@ struct LivePresenceTests {
         #expect(
             p.metricRevision == metric && p.geometryRevision == geometry && p.displayedPosition(for: "bea") == position)
     }
-    @Test func OwnCursorKeepsSourceOpacityTransitionIncludingReducedMotion() {
+    @Test func ownCursorKeepsSourceOpacityTransitionIncludingReducedMotion() {
         var p = presence()
         let moved = p.pointerMove(.init(20, 20), at: 0)
         #expect(moved && p.mineOpacity == 0 && p.isAnimating)
@@ -138,7 +138,7 @@ struct LivePresenceTests {
         #expect(p.mineOpacity == 0 && !p.isAnimating)
     }
 
-    @Test func CursorBadgeCachesTheSameBoldMetricThatItPaints() {
+    @Test func cursorBadgeCachesTheSameBoldMetricThatItPaints() {
         var p = UILivePresence(cursors: [cursor(0.1, 0.2, name: "Alexandria Montgomery")])
         p.prepare(width: 500)
         var list = DrawingList<ControlAction>(width: 500, height: 240)

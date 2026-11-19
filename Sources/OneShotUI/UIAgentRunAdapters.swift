@@ -3,7 +3,10 @@ import Foundation
 /// Pure adapters for the pinned OTLP, AI SDK and LangGraph contracts.
 public enum UIAgentRunAdapters {
     public enum OtelInclude: Sendable, Equatable { case genai, all }
-    public enum Classification: Sendable { case automatic, drop, kind(UIAgentRun.SpanKind) }
+    public enum Classification: Sendable {
+        case automatic, drop
+        case kind(UIAgentRun.SpanKind)
+    }
     public struct OtelOptions: Sendable {
         public var traceId: String?, pricing: UIAgentRun.Pricing,
             classify: (@Sendable (UIAgentRunJSON, [String: UIAgentRunJSON]) -> Classification)?, include: OtelInclude,

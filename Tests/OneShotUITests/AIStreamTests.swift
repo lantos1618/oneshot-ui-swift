@@ -65,7 +65,7 @@ import Testing
         messages = UIAIStream.apply(.data(.init(name: "weather", data: .number(21), id: "w")), to: messages)
         #expect(messages[0].parts == [.data(.init(name: "weather", data: .number(21), id: "w"))])
     }
-    @Test func SSEAcrossEveryBytePreservesUnicodeCRLFAndTermination() {
+    @Test func sseAcrossEveryBytePreservesUnicodeCRLFAndTermination() {
         let wire = Data(
             ": keep alive\r\ndata: {\"type\":\"text-delta\",\"delta\":\"Hello 🪼\"}\r\n\r\ndata: [DONE]\r\n\r\n".utf8)
         var parser = UIAIStreamParser()
@@ -75,7 +75,7 @@ import Testing
         chunks += tail
         #expect(chunks == [.textDelta("Hello 🪼")] && end.terminated && end.malformed == 0)
     }
-    @Test func NDJSONMalformedOversizeTruncatedAndUnreadable() {
+    @Test func ndjsonMalformedOversizeTruncatedAndUnreadable() {
         var parser = UIAIStreamParser(format: .ndjson, maxChars: 80)
         let chunks = parser.feed(
             Data("bad\n{\"type\":\"text-delta\",\"delta\":\"kept\"}\n\(String(repeating:"z",count:100))\n".utf8))

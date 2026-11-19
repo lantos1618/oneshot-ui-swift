@@ -17,7 +17,10 @@ public enum UIRichTextHTML {
         "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
         "frame",
     ]
-    indirect enum Node: Equatable, Sendable { case text(String), element(String, String?, [Node]) }
+    indirect enum Node: Equatable, Sendable {
+        case text(String)
+        case element(String, String?, [Node])
+    }
     private final class Element {
         let tag: String, href: String?
         var children: [Node] = []

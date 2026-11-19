@@ -27,7 +27,7 @@ struct CommandPaletteTests {
             empty.resultAnnouncement == "No results" && single.resultAnnouncement == "1 result"
                 && many.resultAnnouncement == "1,000 results")
     }
-    @Test func ECMAScriptWhitespaceAndStringKeywordBoundarySemanticsArePreserved() {
+    @Test func ecmaScriptWhitespaceAndStringKeywordBoundarySemanticsArePreserved() {
         #expect(Command.keywordTerms(" outer  |  inner , last ") == [" outer", "inner", "last "])
         #expect(Command.keywordTerms("|,,").isEmpty)
         #expect(Command.keywordTerms(" \u{FEFF}|\u{FEFF}word") == ["word"])

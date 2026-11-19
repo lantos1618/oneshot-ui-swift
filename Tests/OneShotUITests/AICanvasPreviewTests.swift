@@ -18,7 +18,7 @@ import Testing
         #expect(result.html.contains("Good<a>Link</a><img>"))
         #expect(result.diagnostics.count == 2)
     }
-    @Test func CSSRadioInputsLabelsAndRawStylesRemainInteractiveMarkup() {
+    @Test func cssRadioInputsLabelsAndRawStylesRemainInteractiveMarkup() {
         let source = UIAICanvasFixtures.scripts[1].code
         let result = UIAICanvasPreview.sanitize(source)
         #expect(result.html.contains("<input type=\"radio\" name=\"b\" id=\"mo\" checked>"))
@@ -28,7 +28,7 @@ import Testing
         let styles = "<style>.x:after{content:'<script>';color:red}</style><textarea><script>text</script></textarea>"
         #expect(UIAICanvasPreview.sanitize(styles).html == styles)
     }
-    @Test func CSPStartsBeforeUserHTMLAndDefaultDisablesEveryRemoteSource() {
+    @Test func cspStartsBeforeUserHTMLAndDefaultDisablesEveryRemoteSource() {
         let document = UIAICanvasPreview.Document(
             generation: 7, title: "Preview", html: "<style>@import url(https://bad);</style><img src='https://bad'>",
             in: Rect(10, 20, 300, 400))
@@ -42,7 +42,7 @@ import Testing
         #expect(!document.csp.contains(" https:"))
         #expect(document.frame == Rect(10, 20, 300, 400))
     }
-    @Test func RemoteImagesAndExactGoogleFontsAreExplicitOptIns() throws {
+    @Test func remoteImagesAndExactGoogleFontsAreExplicitOptIns() throws {
         let urls = [
             "https://fonts.googleapis.com/css2?family=Geist", "https://fonts.googleapis.com.evil/css",
             "http://fonts.googleapis.com/css", "https://user@fonts.googleapis.com/css",
