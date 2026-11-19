@@ -28,10 +28,11 @@ public extension UIVirtualTree {
         let activeOwner: String? = selection.flatMap { e in
             e.folder && expanded.contains(e.id) ? e.id : e.parent.map { document.entries[$0].id }
         }
+        let layout = rowLayout
         list.commands.append(.clip(clip))
         for p in mountedPositions {
             let e = document.entries[visibleIndices[p]],
-                r = Rect(bounds.x, bounds.y + starts[p] - scrollY, bounds.width, rowHeight),
+                r = layout.row(p),
                 shown = r.clipped(to: clip), onscreen = shown.width > 0 && shown.height > 0
             let selected = e.id == selectedID, rowID = rowID(e.id, prefix: id),
                 x = r.x + base + Double(e.depth) * step

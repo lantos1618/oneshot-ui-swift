@@ -148,6 +148,9 @@ public struct UIVirtualTree: Sendable {
     }
     public var totalHeight: Double { starts.last ?? 0 }
     public var maximumScroll: Double { max(0, totalHeight - bounds.height) }
+    var rowLayout: RowLayout {
+        RowLayout(count: visibleIndices.count, rowHeight: rowHeight, in: bounds, scroll: scrollY)
+    }
     public var tabStopID: String? {
         selectedID.flatMap { visibleIndex[$0] != nil ? $0 : nil }
             ?? visibleIndices.first.map { document.entries[$0].id }
@@ -213,12 +216,9 @@ public struct UIVirtualTree: Sendable {
         if visible, !visibleIndices.isEmpty, bounds.height > 0, clip.width > 0, clip.height > 0 {
             // Exact source six-row overscan; the selected row is retained even
             // after wheel scrolling, for roving focus and accessibility.
-            let first = max(0, min(visibleIndices.count - 1, Int(floor(scrollY / rowHeight)))),
-                last = max(
-                    first,
-                    min(
-                        visibleIndices.count - 1,
-                        Int(ceil((scrollY + pageViewportHeight) / rowHeight)) - 1))
+            let visibleRows = rowLayout.visibleRange(height: pageViewportHeight)
+            let first = min(visibleIndices.count - 1, visibleRows.lowerBound)
+            let last = max(first, visibleRows.upperBound - 1)
             mounted = Array(max(0, first - 6)...min(visibleIndices.count - 1, last + 6))
             if let selectedID, let p = visibleIndex[selectedID], !mounted.contains(p) {
                 mounted.append(p)
@@ -271,7 +271,7 @@ public struct UIVirtualTree: Sendable {
     }
     public func rect(for id: String) -> Rect? {
         guard let p = visibleIndex[id] else { return nil }
-        return Rect(bounds.x, bounds.y + starts[p] - scrollY, bounds.width, rowHeight)
+        return rowLayout.row(p)
     }
     private mutating func reveal(_ id: String) {
         guard let p = visibleIndex[id] else { return }

@@ -3,6 +3,28 @@ import Testing
 import OneShotUI
 
 struct VirtualTreeTests {
+    @Test func hostRowLayoutKeepsExpandedRowsAndViewportBoundariesAligned() {
+        let viewport = Rect(12, 20, 300, 64)
+        let layout = UIVirtualTree.RowLayout(
+            count: 10_000, rowHeight: 32, in: viewport, scroll: 41,
+            expandedRow: 1, extraHeight: 57)
+        #expect(layout.visibleRange == 1..<2)
+        #expect(layout.row(1) == Rect(12, 11, 300, 89))
+        #expect(layout.offset(2) == 121 && layout.revealing(2) == 89)
+        #expect(layout.revealing(1) == 32)
+
+        let boundary = UIVirtualTree.RowLayout(
+            count: 10_000, rowHeight: 32, in: viewport, scroll: 121,
+            expandedRow: 1, extraHeight: 57)
+        #expect(boundary.visibleRange == 2..<4)
+        #expect(boundary.row(2).y == viewport.y)
+
+        let bottom = UIVirtualTree.RowLayout(
+            count: 10_000, rowHeight: 32, in: viewport, scroll: 1_000_000)
+        #expect(bottom.visibleRange == 9998..<10_000)
+        #expect(bottom.scroll == bottom.maximumScroll)
+    }
+
     private func model() -> UIVirtualTree {
         UIVirtualTree(
             nodes: [
