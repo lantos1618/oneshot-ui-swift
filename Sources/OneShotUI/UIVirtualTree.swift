@@ -153,7 +153,7 @@ public struct UIVirtualTree:Sendable {
     }
     public func navigationCandidates<Action:UIControlAction>(hits:[ControlRegion<Action>],prefix:String="tree")->[ControlRegion<Action>] {
         let selected=tabStopID.map{rowID($0,prefix:prefix)}
-        return hits.filter{hit in if hit.value==prefix || hit.value.hasPrefix(prefix+".line.") {return false};if hit.value.hasPrefix(prefix+".row.") {return hit.value==selected && hit.accessibilityHidden != true};return true}
+        return hits.filter{hit in if hit.value==prefix || hit.value.hasPrefix(prefix+".line.") {return false};if hit.value.hasPrefix(prefix+".row.") {return hit.value==selected && hit.accessibility.hidden != true};return true}
     }
     func rotation(for id:String)->Double {guard let r=rotations[id] else{return expanded.contains(id) ? 1:0};let t=min(1,max(0,(lastTime-r.start)/0.25));return r.from+(r.to-r.from)*Self.spring(t)}
     private static let springCurve=UISpringCurve(0.25)

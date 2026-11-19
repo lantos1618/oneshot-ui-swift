@@ -19,8 +19,8 @@ struct UITabStripTests {
         let select=try #require(drawing.hits.first{$0.action == .choose && $0.value=="resource:0"})
         let close=try #require(drawing.hits.first{$0.action == .reset && $0.value=="resource:0"})
         let chooser=try #require(drawing.hits.first{$0.action == .toggle && $0.value=="workspace"})
-        #expect(select.accessibilityRole == .tab && close.accessibilityLabel=="Close view of Document 0")
-        #expect(chooser.accessibilityRole == .popup && chooser.rect==layout.overflow)
+        #expect(select.accessibility.role == .tab && close.accessibility.label=="Close view of Document 0")
+        #expect(chooser.accessibility.role == .popup && chooser.rect==layout.overflow)
         #expect(drawing.hits.last{$0.rect.contains(close.rect.x+close.rect.width/2,close.rect.y+close.rect.height/2)}?.action == .reset)
     }
 
@@ -31,11 +31,11 @@ struct UITabStripTests {
         UITabs.draw(tabs,selectedID:"t1",layout:layout,selectAction:.selectTab,closeAction:.closeTab,
                     overflowAction:.showTabs,overflowValue:"workspace",into:&drawing)
         let selected=try #require(drawing.hits.first{$0.action == .selectTab && $0.value=="resource:1"})
-        #expect(selected.accessibilityRole == .tab && selected.accessibilityChecked==true)
+        #expect(selected.accessibility.role == .tab && selected.accessibility.checked==true)
         let close=try #require(drawing.hits.first{$0.action == .closeTab && $0.value=="resource:0"})
         #expect(close.rect==Rect(142,13,24,24))
         let overflow=try #require(drawing.hits.first{$0.action == .showTabs})
-        #expect(overflow.value=="workspace" && overflow.rect==layout.overflow && overflow.accessibilityRole == .popup)
+        #expect(overflow.value=="workspace" && overflow.rect==layout.overflow && overflow.accessibility.role == .popup)
         for hit in drawing.hits { #expect(layout.frame.contains(hit.rect)) }
     }
 
@@ -65,8 +65,8 @@ struct UITabStripTests {
             #expect(layout.compact && drawing.hits.count==1)
             let chooser=try #require(drawing.hits.first)
             #expect(chooser.action == .showTabs && chooser.rect==frame && chooser.value=="owner")
-            #expect(chooser.accessibilityRole == .popup && chooser.accessibilityLabel?.contains("Preview document")==true)
-            #expect(chooser.accessibilityLabel?.contains("Show all 2 tabs")==true)
+            #expect(chooser.accessibility.role == .popup && chooser.accessibility.label?.contains("Preview document")==true)
+            #expect(chooser.accessibility.label?.contains("Show all 2 tabs")==true)
         }
     }
 
@@ -100,8 +100,8 @@ struct UITabStripTests {
             #expect(!layout.compact && layout.viewport==frame && layout.overflow.width==0)
             #expect(layout.maximumScroll>0 && layout.viewport.contains(layout.row(8)))
             let selected=try #require(drawing.hits.first{$0.value=="t8"})
-            #expect(selected.accessibilityRole == .tab && selected.accessibilityChecked==true)
-            #expect(!drawing.hits.contains{$0.accessibilityRole == .popup})
+            #expect(selected.accessibility.role == .tab && selected.accessibility.checked==true)
+            #expect(!drawing.hits.contains{$0.accessibility.role == .popup})
             for hit in drawing.hits { #expect(frame.contains(hit.rect)) }
         }
     }

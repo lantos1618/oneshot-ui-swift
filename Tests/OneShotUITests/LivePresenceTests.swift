@@ -61,8 +61,8 @@ struct LivePresenceTests {
         let p=presence();var list=DrawingList<ControlAction>(width:400,height:240)
         p.draw(id:"test",in:Rect(0,0,400,240),actionWidth:32,into:&list);p.drawCursors(in:Rect(0,0,400,240),into:&list)
         #expect(list.hits.allSatisfy{!$0.acceptsInput})
-        #expect(list.hits.first{$0.value=="test.canvas"}?.accessibilityLabel?.contains("Alex Lee and Bea Kim editing")==true)
-        #expect(list.hits.filter{$0.value.contains("avatar")}.map(\.accessibilityLabel)==["Bea Kim","Alex Lee"])
+        #expect(list.hits.first{$0.value=="test.canvas"}?.accessibility.label?.contains("Alex Lee and Bea Kim editing")==true)
+        #expect(list.hits.filter{$0.value.contains("avatar")}.map(\.accessibility.label)==["Bea Kim","Alex Lee"])
     }
     @Test func UnchangedMeasurementAndDrawingHaveStableCachesAndNoModelMutation() {
         var p=presence();let metric=p.metricRevision,geometry=p.geometryRevision,position=p.displayedPosition(for:"bea")

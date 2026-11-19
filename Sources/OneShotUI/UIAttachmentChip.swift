@@ -58,15 +58,12 @@ public enum UIAttachmentChipDrawing {
         }
         guard pose.interactive else{return}
         func target(_ local:Rect)->Rect {Rect(destination.x+local.x*destination.width/rect.width,destination.y+local.y*destination.height/rect.height,local.width*destination.width/rect.width,local.height*destination.height/rect.height).clipped(to:destination)}
-        var label=ControlRegion<List.Action>(destination,.choose,id,accessibilityLabel:file.name+(file.size.map{", "+fileSize($0)} ?? ""),accessibilityRole:.staticText)
-        label.accessibilityOnly=true;list.hits.append(label)
+        let label=ControlRegion<List.Action>(destination,.choose,id,accessibility:.init(label:file.name+(file.size.map{", "+fileSize($0)} ?? ""),role:.staticText,only:true));list.hits.append(label)
         if let uploading=chip.uploading {
-            var progress=ControlRegion<List.Action>(destination,.choose,id+".upload",accessibilityLabel:"Uploading "+file.name,accessibilityRole:.progressbar)
-            progress.accessibilityOnly=true;progress.accessibilityValue=(normalized(uploading)*100).rounded();progress.accessibilityMinimum=0;progress.accessibilityMaximum=100;list.hits.append(progress)
+            let progress=ControlRegion<List.Action>(destination,.choose,id+".upload",accessibility:.init(label:"Uploading "+file.name,role:.progressbar,value:(normalized(uploading)*100).rounded(),minimum:0,maximum:100,only:true));list.hits.append(progress)
         }
         if let removeValue,available {
-            var hit=ControlRegion<List.Action>(target(remove),.choose,removeValue,accessibilityLabel:"Remove "+file.name,accessibilityRole:.button)
-            hit.accessibilityEnabled = !disabled;list.hits.append(hit)
+            let hit=ControlRegion<List.Action>(target(remove),.choose,removeValue,accessibility:.init(label:"Remove "+file.name,role:.button,enabled:!disabled));list.hits.append(hit)
         }
     }
     static func normalized(_ value:Double)->Double {value.isFinite ? min(1,max(0,value)):0}

@@ -132,7 +132,7 @@ public struct UIAgentRunView:Sendable {
             list.commands.append(.unclip)
         }
         preparedCommands=list.commands
-        preparedHits=list.hits.map {value in var hit=value;hit.rect=hit.rect.clipped(to:clipped);if hit.rect.width<=0 || hit.rect.height<=0 {hit.accessibilityOnly=true};return hit}
+        preparedHits=list.hits.map {value in var hit=value;hit.rect=hit.rect.clipped(to:clipped);if hit.rect.width<=0 || hit.rect.height<=0 {hit.accessibility.only=true};return hit}
     }
     public func draw<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,into list:inout L) {
         list.commands.append(contentsOf:preparedCommands)
@@ -396,7 +396,7 @@ public struct UIAgentRunView:Sendable {
         let table=Rect(legend.x,legend.y+legend.height,legend.width,288);tableBounds=table
         drawTransitRows(in:table,into:&list)
         let waiting=transit.marks.reduce(0){$0+$1.waitingCount}
-        if waiting>0 {var hit=ControlRegion<ControlAction>(Rect(map.x,map.y,0,0),.choose,id+".transit.waiting",accessibilityLabel:"\(waiting) waiting for your approval",accessibilityRole:.staticText);hit.accessibilityOnly=true;list.hits.append(hit)}
+        if waiting>0 {let hit=ControlRegion<ControlAction>(Rect(map.x,map.y,0,0),.choose,id+".transit.waiting",accessibility:.init(label:"\(waiting) waiting for your approval",role:.staticText,only:true));list.hits.append(hit)}
     }
     private func drawLegend(in bounds:Rect,into list:inout DrawingList<ControlAction>) {
         var x=bounds.x,y=bounds.y+8
@@ -405,7 +405,7 @@ public struct UIAgentRunView:Sendable {
             let width=min(bounds.width,Double(label.count)*6.5+26)
             if x>bounds.x,x+width>bounds.x+bounds.width {x=bounds.x;y+=28}
             list.commands.append(.rounded(Rect(x,y+6,16,7),2,ink));list.text(label,x+22,y,width-22,size:11,ink:.muted)
-            if UIAgentTransitMap.lineIDs.contains(key) {var h=ControlRegion<ControlAction>(Rect(x,y,width,22),.choose,id+".transit.line."+key,accessibilityLabel:label,accessibilityRole:.button);h.accessibilityHidden=true;list.hits.append(h)}
+            if UIAgentTransitMap.lineIDs.contains(key) {let h=ControlRegion<ControlAction>(Rect(x,y,width,22),.choose,id+".transit.line."+key,accessibility:.init(label:label,role:.button,hidden:true));list.hits.append(h)}
             x+=width+20
         }
     }
@@ -417,7 +417,7 @@ public struct UIAgentRunView:Sendable {
         list.commands.append(.rightText(Rect(plotX,bounds.y+9,plotWidth,16),String(format:"%.1f s",range/1000),10,.muted,true))
         for (i,label) in ["time","tokens","USD"].enumerated() {list.commands.append(.rightText(Rect(x+width-numWidth+Double(i)*76,bounds.y+9,68,18),label,10,.muted,true))}
         list.commands.append(.fill(Rect(bounds.x,bounds.y,nameWidth,36),.panel));list.text("Trace",bounds.x,bounds.y+8,nameWidth,size:13)
-        var group=ControlRegion<ControlAction>(viewport,.choose,id+".transit.rows",accessibilityLabel:summary,accessibilityRole:.group);group.accessibilityHelp="Arrow keys inspect steps. Scroll the six visible rows; horizontal scrolling pans narrow trace tables.";list.hits.append(group)
+        let group=ControlRegion<ControlAction>(viewport,.choose,id+".transit.rows",accessibility:.init(label:summary,help:"Arrow keys inspect steps. Scroll the six visible rows; horizontal scrolling pans narrow trace tables.",role:.group));list.hits.append(group)
         list.commands.append(.clip(viewport))
         if transit.rows.isEmpty {list.text("Steps appear here as the run reports them.",viewport.x+8,viewport.y+12,viewport.width-16,size:12,ink:.muted)}
         for (i,row) in transit.rows.enumerated() {
@@ -433,7 +433,7 @@ public struct UIAgentRunView:Sendable {
             list.commands.append(.ellipse(Rect(bounds.x+4,rect.y+10,20,20),ink));list.commands.append(.centerText(Rect(bounds.x+4,rect.y+10,20,20),String(row.agent),10,.onPrimary,true))
             list.text(span.name,bounds.x+30,rect.y+4,nameWidth-34,size:12,ink:span.status == .error ? .danger:.text)
             list.text(span.error ?? row.stop?.station ?? "off the map",bounds.x+30,rect.y+22,nameWidth-34,size:9,ink:span.status == .error ? .danger:.muted)
-            var hit=ControlRegion<ControlAction>(visible,.choose,id+".transit.row."+span.id,accessibilityLabel:text?.label ?? span.name,accessibilityRole:.row,accessibilityChecked:selection == .span(span.id));hit.accessibilityParentID=id+".transit.rows";hit.accessibilityPositionInSet=i+1;hit.accessibilitySetSize=transit.rows.count;hit.keyboardID=id+".transit.rows";list.hits.append(hit)
+            let hit=ControlRegion<ControlAction>(visible,.choose,id+".transit.row."+span.id,accessibility:.init(label:text?.label ?? span.name,parentID:id+".transit.rows",role:.row,checked:selection == .span(span.id),positionInSet:i+1,setSize:transit.rows.count),keyboardID:id+".transit.rows");list.hits.append(hit)
         }
         list.commands.append(.unclip);list.commands.append(.unclip)
     }
@@ -441,7 +441,7 @@ public struct UIAgentRunView:Sendable {
         list.commands.append(.rounded(bounds,6,.raised));list.commands.append(.clip(bounds))
         list.text(detailTitle,bounds.x+10,bounds.y+6,bounds.width-20,size:12)
         for (i,text) in detailLines.prefix(3).enumerated() {list.text(text,bounds.x+10,bounds.y+27+Double(i)*21,bounds.width-20,size:10,ink:.muted,mono:i==2)}
-        var hit=ControlRegion<ControlAction>(bounds,.choose,id+".details",accessibilityLabel:([detailTitle]+detailLines).joined(separator:". "),accessibilityRole:.staticText);hit.accessibilityOnly=true;list.hits.append(hit)
+        let hit=ControlRegion<ControlAction>(bounds,.choose,id+".details",accessibility:.init(label:([detailTitle]+detailLines).joined(separator:". "),role:.staticText,only:true));list.hits.append(hit)
         list.commands.append(.unclip)
     }
     private static func mapHeight(_ width:Double)->Double {(width<640 ? max(820,width):width)*0.72}

@@ -109,9 +109,9 @@ public struct UICompactAudioPlayer:Sendable {
         list.commands.append(.unclip)
         guard visible else{return}
         let input=g.bounds.clipped(to:viewport)
-        var play=ControlRegion<L.Action>(g.play.clipped(to:input),.choose,id+".play",accessibilityLabel:s.playing ? (voice ? "Pause voice note":"Pause "+title):(voice ? "Play voice note":"Play "+title),accessibilityRole:.button);play.keyboardID=play.value;play.accessibilityBusy = !s.ready && track.sequence>track.acknowledgedSequence;if play.rect.width>0,play.rect.height>0 {list.hits.append(play)}
-        var seek=ControlRegion<L.Action>(g.seek.clipped(to:input),.choose,id+".seek",accessibilityLabel:voice ? "Seek voice note":"Seek");seek.keyboardID=seek.value;seek.slider = .init(s.time,range:0...max(0.001,s.duration),step:2,snapsToStep:false);seek.accessibilityHelp=seekHelp;if seek.rect.width>0,seek.rect.height>0 {list.hits.append(seek)}
-        if voice {var speed=ControlRegion<L.Action>(g.speed.clipped(to:input),.choose,id+".speed",accessibilityLabel:speedLabel,accessibilityRole:.button);speed.keyboardID=speed.value;if speed.rect.width>0,speed.rect.height>0 {list.hits.append(speed)}}
+        var play=ControlRegion<L.Action>(g.play.clipped(to:input),.choose,id+".play",accessibility:.init(label:s.playing ? (voice ? "Pause voice note":"Pause "+title):(voice ? "Play voice note":"Play "+title),role:.button));play.keyboardID=play.value;play.accessibility.busy = !s.ready && track.sequence>track.acknowledgedSequence;if play.rect.width>0,play.rect.height>0 {list.hits.append(play)}
+        var seek=ControlRegion<L.Action>(g.seek.clipped(to:input),.choose,id+".seek",accessibility:.init(label:voice ? "Seek voice note":"Seek"));seek.keyboardID=seek.value;seek.slider = .init(s.time,range:0...max(0.001,s.duration),step:2,snapsToStep:false);seek.accessibility.help=seekHelp;if seek.rect.width>0,seek.rect.height>0 {list.hits.append(seek)}
+        if voice {var speed=ControlRegion<L.Action>(g.speed.clipped(to:input),.choose,id+".speed",accessibility:.init(label:speedLabel,role:.button));speed.keyboardID=speed.value;if speed.rect.width>0,speed.rect.height>0 {list.hits.append(speed)}}
         list.commands.append(.clip(viewport))
         for (key,rect) in [(id+".play",g.play),(id+".seek",g.seek),(id+".speed",g.speed)] where key==focused {list.commands.append(.roundedStroke(rect.inset(-2),5,2,voice ? .onPrimary:.accent))}
         list.commands.append(.unclip)

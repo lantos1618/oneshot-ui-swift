@@ -63,8 +63,7 @@ public enum UIPolarAreaChart {
     public static func draw<L:ControlDrawing>(_ data:[UIChartSlice],id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,reveal:Double=1,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let chosen=selectedIndex.flatMap { data.indices.contains($0) ? $0:nil },geometry=layout(data,in:rect,selectedIndex:chosen,reveal:reveal),total=totals(data)
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(data,selectedIndex:chosen),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect categories. Home and End jump to the ends; Escape clears selection. Equal angles; radius follows value."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(data,selectedIndex:chosen),help:"Arrow keys inspect categories. Home and End jump to the ends; Escape clears selection. Equal angles; radius follows value.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         let c=geometry.center
@@ -86,7 +85,7 @@ public enum UIPolarAreaChart {
             list.text(slice.label,r.x+16,r.y+7,max(0,r.width-91),size:11,ink:ink)
             list.commands.append(.rightText(Rect(max(r.x,r.x+r.width-76),r.y+7,min(76,r.width),17),number(slice.value)+" · \(percent(slice.value,totals:total))%",10,.muted,false))
             if chosen==row.index { list.commands.append(.roundedStroke(r.inset(1),4,1,.accent)) }
-            list.hits.append(ControlRegion(r,.choose,id+".\(row.index)",accessibilityLabel:summary(data,selectedIndex:row.index),accessibilityHidden:true))
+            list.hits.append(ControlRegion(r,.choose,id+".\(row.index)",accessibility:.init(label:summary(data,selectedIndex:row.index),hidden:true)))
         }
         if let chosen {
             let box=Rect(rect.x+4,rect.y+max(0,rect.height-41),max(0,rect.width-8),37),slice=data[chosen]

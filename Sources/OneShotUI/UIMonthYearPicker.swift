@@ -342,9 +342,7 @@ public struct UIMonthYearPicker:Sendable {
         list.commands.append(.icon(Rect(rect.x+rect.width-20,rect.y+(rect.height-12)/2,12,12),.chevronDown,.muted))
         UIControls.focus(rect,state:focused && !disabled ? .focused:.normal,into:&list)
         if !disabled {
-            var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:(label ?? accessibleName)+", "+display)
-            hit.accessibilityExpanded=isOpen && !readOnly
-            hit.accessibilityHelp=boundsProblem ?? (readOnly ? "Read only":nil)
+            let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:(label ?? accessibleName)+", "+display,help:boundsProblem ?? (readOnly ? "Read only":nil),expanded:isOpen && !readOnly))
             list.hits.append(hit)
         }
     }
@@ -359,7 +357,7 @@ public struct UIMonthYearPicker:Sendable {
             if hovered==value,enabled { list.commands.append(.rounded(rect,6,.raised)) }
             list.commands.append(.rotatedIcon(rect.inset(6.5),.chevronRight,enabled ? .muted:.muted.opacity(0.4),control == .previous ? .pi:0))
             UIControls.focus(rect,state:focus==control ? .focused:.normal,into:&list)
-            if enabled { list.hits.append(ControlRegion(rect,.choose,value,accessibilityLabel:label)) }
+            if enabled { list.hits.append(ControlRegion(rect,.choose,value,accessibility:.init(label:label))) }
         }
         list.commands.append(.styledText(Rect(geometry.title.x+(geometry.title.width-headerWidth)/2,geometry.title.y+4,headerWidth+1,20),
                                          [StyledTextRun(headerTitle,.text,style:TextStyle(bold:true))],13,false))
@@ -367,7 +365,7 @@ public struct UIMonthYearPicker:Sendable {
             let value=self.id(for:.title,prefix:id)
             UIControls.focus(geometry.title,state:focus == .title ? .focused:.normal,into:&list)
             list.commands.append(.icon(Rect(geometry.title.x+geometry.title.width-14,geometry.title.y+8,12,12),.chevronDown,.muted))
-            list.hits.append(ControlRegion(geometry.title,.choose,value,accessibilityLabel:"\(shownYear), choose year"))
+            list.hits.append(ControlRegion(geometry.title,.choose,value,accessibility:.init(label:"\(shownYear), choose year")))
         }
         for (index,tile) in tiles.enumerated() {
             let rect=geometry.tiles[index],control=Control.tile(tile.value),value=self.id(for:control,prefix:id)
@@ -379,9 +377,7 @@ public struct UIMonthYearPicker:Sendable {
                                              [StyledTextRun(tile.label,ink,style:tile.selected ? TextStyle(bold:true):nil)],13,false))
             if tile.unavailable { list.commands.append(.line(rect.x+(rect.width-width)/2,rect.y+rect.height/2,rect.x+(rect.width+width)/2,rect.y+rect.height/2,0.8,ink)) }
             UIControls.focus(rect,state:focus==control ? .focused:.normal,into:&list)
-            var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:tile.accessibilityLabel+(tile.unavailable ? ", unavailable":""))
-            hit.accessibilityChecked=tile.selected
-            hit.accessibilityHelp=tile.unavailable ? "Unavailable":nil
+            var hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:tile.accessibilityLabel+(tile.unavailable ? ", unavailable":""),help:tile.unavailable ? "Unavailable":nil,checked:tile.selected))
             // Unavailable tiles deliberately stay focusable and actionable so
             // navigation can announce them; activate rejects their selection.
             hit.keyboardID=self.id(for:.tile(focusedTile),prefix:id)

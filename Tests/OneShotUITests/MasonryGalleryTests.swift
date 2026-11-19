@@ -52,8 +52,8 @@ struct MasonryGalleryTests {
     @Test func controlsAreSiblingsInSourceOrderAndDrawIsReadOnlyFinite() throws {
         let m=ready();var list=DrawingList<ControlAction>(width:428,height:1200);m.draw(into:&list)
         let opens=list.hits.filter{$0.value.contains(".open.")},saves=list.hits.filter{$0.value.contains(".save.")}
-        #expect(opens.count==4 && saves.count==4 && opens.map(\.accessibilityLabel).first=="Open Image 0, 0 likes, by Alex Lee")
-        for (a,b) in zip(opens,saves) {#expect(a.accessibilityParentID==b.accessibilityParentID && a.value != b.value)}
+        #expect(opens.count==4 && saves.count==4 && opens.map(\.accessibility.label).first=="Open Image 0, 0 likes, by Alex Lee")
+        for (a,b) in zip(opens,saves) {#expect(a.accessibility.parentID==b.accessibility.parentID && a.value != b.value)}
         let first=try bytes(m),second=try bytes(m);#expect(first==second)
     }
     @Test func nonfiniteAndStaleInputsLeaveTheDrawingAndRequestsUnchanged() throws {

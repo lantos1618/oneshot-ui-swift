@@ -92,7 +92,7 @@ struct GitRowGraphsTests {
         view.model.activate(0,at:1);view.prepare(in:Rect(20,100,1000,700),coarse:true)
         #expect(view.layout?.details.width==400 && view.model.graph.width==600 && view.model.graph.rowHeight==44)
         var list=DrawingList<ControlAction>(width:1100,height:900);view.draw(into:&list)
-        #expect(list.hits.contains{$0.accessibilityRole == .row} && list.hits.contains{$0.value=="graphs.git.copy.ccccccc"})
+        #expect(list.hits.contains{$0.accessibility.role == .row} && list.hits.contains{$0.value=="graphs.git.copy.ccccccc"})
         #expect(list.commands.count<1000)
     }
     @Test func deterministicSampleContainsSourceClosingSceneAndFiftyThousandViewportStaysBounded() {
@@ -137,7 +137,7 @@ struct GitRowGraphsTests {
         #expect(close.rect.y==4 && close.acceptsInput)
         let body=list.hits.filter{$0.value != "graphs.git.close" && $0.acceptsInput}
         #expect(body.allSatisfy{$0.rect.y>=40 && $0.rect.y+$0.rect.height<=220})
-        #expect(list.hits.contains{$0.value.hasPrefix("graphs.git.copy.") && $0.accessibilityHidden==true && $0.rect.height==0})
+        #expect(list.hits.contains{$0.value.hasPrefix("graphs.git.copy.") && $0.accessibility.hidden==true && $0.rect.height==0})
     }
     @Test func branchMenuRetainsFullRemoteNamesAndNewestRefOrder() {
         let input=[commit("a",[],"Work",refs:[.init("origin/topic",.remote),.init("topic",.head)],date:30),commit("b",[],"Old",refs:[.init("main",.branch),.init("v1",.tag)],date:10)]

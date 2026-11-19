@@ -30,8 +30,8 @@ struct EmojiPickerTests {
         #expect(right == .focus(.category(0)) && end == .focus(.category(4)) && home == .focus(.category(0)))
         picker.prepare(width:300);picker.updateQuery("yes",at:5);picker.prepare(width:300)
         var list=DrawingList<ControlAction>(width:300,height:400);picker.draw(in:Rect(0,0,300,picker.contentHeight),into:&list)
-        let tabs=list.hits.filter{$0.accessibilityRole == .tab}
-        #expect(tabs.count==5 && tabs.allSatisfy{$0.accessibilityChecked==false})
+        let tabs=list.hits.filter{$0.accessibility.role == .tab}
+        #expect(tabs.count==5 && tabs.allSatisfy{$0.accessibility.checked==false})
         #expect(picker.navigationStops()["emoji.picker.categories"]=="emoji.picker.category.0")
     }
     @Test func gridRowEdgesAndHomeEndNeverWrap() {
@@ -223,11 +223,11 @@ struct EmojiPickerTests {
         var picker=UIEmojiPicker(recent:["❤️"]);picker.prepare(width:188,viewportHeight:160,coarse:true)
         var list=DrawingList<ControlAction>(width:188,height:400);picker.draw(id:"p",in:Rect(0,0,188,picker.contentHeight),into:&list)
         let cells=list.hits.filter{$0.value.hasPrefix("p.main.")}
-        #expect(cells.count==32 && cells.map(\.accessibilityLabel)==picker.results.map{Optional(UIEmojiCatalog.name($0))})
-        #expect(cells.contains{$0.accessibilityOnly==true && $0.rect.width==0 && $0.accessibilityHidden != true})
-        #expect(list.hits.filter{$0.accessibilityRole == .group || $0.accessibilityRole == .staticText}.allSatisfy{!$0.acceptsInput})
-        #expect(list.hits.first{$0.value=="p.recent.0"}?.accessibilityLabel=="red heart")
-        #expect(list.hits.first{$0.value=="p.search"}?.accessibilityHidden==true)
+        #expect(cells.count==32 && cells.map(\.accessibility.label)==picker.results.map{Optional(UIEmojiCatalog.name($0))})
+        #expect(cells.contains{$0.accessibility.only==true && $0.rect.width==0 && $0.accessibility.hidden != true})
+        #expect(list.hits.filter{$0.accessibility.role == .group || $0.accessibility.role == .staticText}.allSatisfy{!$0.acceptsInput})
+        #expect(list.hits.first{$0.value=="p.recent.0"}?.accessibility.label=="red heart")
+        #expect(list.hits.first{$0.value=="p.search"}?.accessibility.hidden==true)
         let navigation=UICompositeNavigation.collapsing(list.hits,stops:picker.navigationStops(id:"p"))
         #expect(navigation.filter{$0.keyboardID=="p.categories"}.count==1 && navigation.filter{$0.keyboardID=="p.grid"}.count==1)
     }
@@ -240,7 +240,7 @@ struct EmojiPickerTests {
         let backdrops=list.commands.compactMap { command->(Rect,Double)? in if case .backdrop(let rect,_,let opacity)=command { return (rect,opacity) };return nil }
         #expect(backdrops.count==1 && backdrops.first?.1==popup?.opacity)
         #expect(popup?.searchEditor.width==max(0,(popup?.bounds.width ?? 0)-40)*(popup?.scale ?? 0))
-        #expect(list.hits.contains{$0.value=="forms.emoji.picker.search" && $0.accessibilityHidden==true})
+        #expect(list.hits.contains{$0.value=="forms.emoji.picker.search" && $0.accessibility.hidden==true})
     }
     @Test func pickerActivationReturnsOneNativeEditAndClosesWithoutLosingRecents() {
         var input=UIEmojiInput();input.advance(at:0,visible:true,reducedMotion:true);_=input.setOpen(true,at:0)

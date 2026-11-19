@@ -9,10 +9,10 @@ public enum UICompositeNavigation {
             guard hit.acceptsInput else { continue }
             guard let composite=hit.keyboardID,let target=stops[composite] else { output.append(hit);continue }
             guard emitted.insert(composite).inserted else { continue }
-            guard var stop=hits.first(where:{$0.value==target && $0.acceptsInput && $0.accessibilityHidden != true}) ?? hits.first(where:{$0.keyboardID==composite && $0.acceptsInput && $0.accessibilityHidden != true}) else { continue }
+            guard var stop=hits.first(where:{$0.value==target && $0.acceptsInput && $0.accessibility.hidden != true}) ?? hits.first(where:{$0.keyboardID==composite && $0.acceptsInput && $0.accessibility.hidden != true}) else { continue }
             // Navigation copies are activation anchors; AX retains actual radio,
             // toggle and link roles from the untouched original hit collection.
-            stop.accessibilityRole = .button;stop.keyboardID=composite;output.append(stop)
+            stop.accessibility.role = .button;stop.keyboardID=composite;output.append(stop)
         }
         return output
     }

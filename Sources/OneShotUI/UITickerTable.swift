@@ -49,8 +49,7 @@ public enum UITickerTable {
     }
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,reveal:Double=1,accessible:Bool=true,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selectedIndex),accessibilityRole:.group,accessibilityHidden:!accessible)
-        group.accessibilityHelp="Arrow keys inspect ticker rows; Home and End jump to the ends. Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selectedIndex),help:"Arrow keys inspect ticker rows; Home and End jump to the ends. Escape clears selection.",role:.group,hidden:!accessible))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),5,1.5,.accent)) }
         for (i,row) in snapshot.rows.enumerated() {
@@ -63,7 +62,7 @@ public enum UITickerTable {
             list.commands.append(.rightText(Rect(columns.price.x,box.y+box.height/2-7,columns.price.width,16),price(current),10,.text,true))
             let badge=Rect(columns.change.x,box.y+box.height/2-10,columns.change.width,20)
             list.commands.append(.rounded(badge,4,tone.opacity(0.12))); list.commands.append(.centerText(badge,delta(ch),10,tone,true))
-            list.hits.append(ControlRegion(box,.choose,id+".\(i)",accessibilityLabel:summary(snapshot,selectedIndex:i),accessibilityHidden:true))
+            list.hits.append(ControlRegion(box,.choose,id+".\(i)",accessibility:.init(label:summary(snapshot,selectedIndex:i),hidden:true)))
         }
         list.commands.append(.unclip)
     }

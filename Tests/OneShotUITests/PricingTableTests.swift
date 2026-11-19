@@ -90,10 +90,10 @@ struct PricingTableTests {
         var value=model(width:214),list=DrawingList<ControlAction>(width:214,height:3000)
         value.draw(id:"pricing",in:Rect(0,0,214,value.contentHeight),focused:"pricing.yearly",into:&list)
         let monthly=try #require(list.hits.first{$0.value=="pricing.monthly"}),yearly=try #require(list.hits.first{$0.value=="pricing.yearly"})
-        #expect(monthly.accessibilityRole == .radio && monthly.accessibilityChecked==true)
-        #expect(yearly.accessibilityRole == .radio && yearly.accessibilityChecked==false)
-        #expect(list.hits.contains{$0.value=="pricing.plan.2" && $0.accessibilityLabel=="Contact sales, Enterprise"})
-        #expect(list.hits.contains{$0.accessibilityOnly==true && $0.accessibilityLabel?.contains("Not included: SSO")==true})
+        #expect(monthly.accessibility.role == .radio && monthly.accessibility.checked==true)
+        #expect(yearly.accessibility.role == .radio && yearly.accessibility.checked==false)
+        #expect(list.hits.contains{$0.value=="pricing.plan.2" && $0.accessibility.label=="Contact sales, Enterprise"})
+        #expect(list.hits.contains{$0.accessibility.only==true && $0.accessibility.label?.contains("Not included: SSO")==true})
         #expect(list.hits.allSatisfy{Rect(0,0,214,value.contentHeight).contains($0.rect)})
     }
     @Test func dataReplacementInvalidatesBothLayoutsOnceAndReturnsNewOriginalPlan() {

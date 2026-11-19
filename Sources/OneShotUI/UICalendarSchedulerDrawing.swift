@@ -7,8 +7,8 @@ extension UICalendarScheduler {
         guard visible else {preparedCommands=[];preparedHits=[];return}
         list.commands.append(.clip(layout.bounds.clipped(to:lastViewport)))
         let views=availableViews,viewRects=views.compactMap{layout.controls[.view($0)]}
-        if let first=viewRects.first,let last=viewRects.last {let group=Rect(first.x,first.y,last.x+last.width-first.x,36);list.commands.append(.rounded(group,6,.raised));var hit=ControlRegion<ControlAction>(group,.choose,id+".views",accessibilityLabel:"Calendar view",accessibilityRole:.radioGroup);hit.accessibilityOnly=true;list.hits.append(hit)}
-        for v in views {guard let rect=layout.controls[.view(v)] else{continue};if view==v {list.commands.append(.rounded(rect.inset(3),4,.panel))};list.commands.append(.centerText(rect,v.label,12,view==v ? .text:.muted,false));var hit=ControlRegion<ControlAction>(rect,.choose,value(for:.view(v),id:id),accessibilityLabel:v.label,accessibilityRole:.radio,accessibilityChecked:view==v);hit.keyboardID=id+".views";hit.accessibilityParentID=id+".views";list.hits.append(hit)}
+        if let first=viewRects.first,let last=viewRects.last {let group=Rect(first.x,first.y,last.x+last.width-first.x,36);list.commands.append(.rounded(group,6,.raised));let hit=ControlRegion<ControlAction>(group,.choose,id+".views",accessibility:.init(label:"Calendar view",role:.radioGroup,only:true));list.hits.append(hit)}
+        for v in views {guard let rect=layout.controls[.view(v)] else{continue};if view==v {list.commands.append(.rounded(rect.inset(3),4,.panel))};list.commands.append(.centerText(rect,v.label,12,view==v ? .text:.muted,false));let hit=ControlRegion<ControlAction>(rect,.choose,value(for:.view(v),id:id),accessibility:.init(label:v.label,parentID:id+".views",role:.radio,checked:view==v),keyboardID:id+".views");list.hits.append(hit)}
         for (control,label) in [(Control.today,"Today"),(.previous,""),(.next,"")] {if let rect=layout.controls[control] {let icon:IconName?=control == .previous ? .chevronLeft:control == .next ? .chevronRight:nil;UIControls.button(label,in:rect,icon:icon,action:.choose,value:value(for:control,id:id),accessibilityLabel:control == .previous ? "Previous":control == .next ? "Next":"Today",into:&list)}}
         if let previous=layout.controls[.previous],let next=layout.controls[.next] {list.commands.append(.centerText(Rect(previous.x+32,previous.y,max(0,next.x-previous.x-32),36),titleText,13,.text,false))}
         if let picked,let event=events.first(where:{$0.id==picked}),layout.details.height>0 {
@@ -20,7 +20,7 @@ extension UICalendarScheduler {
             if let close=layout.controls[.closeDetails] {UIControls.button("×",in:close,variant:.ghost,action:.choose,value:value(for:.closeDetails,id:id),accessibilityLabel:"Close event details",into:&list)}
         }
         body.commands.append(.clip(layout.card));body.commands.append(.rounded(layout.card,8,.panel));body.commands.append(.roundedStroke(layout.card.inset(0.5),8,1,.line))
-        var group=ControlRegion<ControlAction>(layout.card,.choose,id+".calendar",accessibilityLabel:"Calendar, "+titleText+". Left and right arrows change the dates",accessibilityRole:.group);group.accessibilityHelp=narrow && view == .week ? "Swipe horizontally for more days; scroll vertically for times":"Drag empty time to create; drag events to move or resize";body.hits.append(group)
+        let group=ControlRegion<ControlAction>(layout.card,.choose,id+".calendar",accessibility:.init(label:"Calendar, "+titleText+". Left and right arrows change the dates",help:narrow && view == .week ? "Swipe horizontally for more days; scroll vertically for times":"Drag empty time to create; drag events to move or resize",role:.group));body.hits.append(group)
         if view.isGrid {drawTimeGrid(layout,into:&body)}else if view == .month {drawMonth(layout,into:&body)}else{drawYear(layout,into:&body)}
         body.commands.append(.unclip)
         bodyCommands=body.commands
@@ -35,7 +35,7 @@ extension UICalendarScheduler {
         list.commands.append(.unclip)
         preparedCommands=list.commands
         let clip=layout.bounds.clipped(to:lastViewport)
-        preparedHits=list.hits.map{var h=$0;h.rect=h.rect.clipped(to:clip);if h.rect.width==0 || h.rect.height==0 {h.accessibilityOnly=true};return h}
+        preparedHits=list.hits.map{var h=$0;h.rect=h.rect.clipped(to:clip);if h.rect.width==0 || h.rect.height==0 {h.accessibility.only=true};return h}
     }
     func drawTimeGrid(_ layout:Layout,into list:inout DrawingList<ControlAction>) {
         let card=layout.card,gutter=layout.gutter
@@ -45,7 +45,7 @@ extension UICalendarScheduler {
             if day.weekdayMonday>=5 {list.commands.append(.fill(column,.raised.opacity(0.5)))}
             for hour in 0...Int(ceil(endHour-startHour)) {let y=column.y+Double(hour)*hourHeight;list.commands.append(.line(column.x,y,column.x+column.width,y,0.5,.line))}
             list.commands.append(.line(column.x,column.y,column.x,column.y+column.height,0.5,.line))
-            var hit=ControlRegion<ControlAction>(column.clipped(to:layout.timeViewport),.choose,id+".grid."+day.id,accessibilityLabel:"Add event on "+Self.dayText(day,long:true),accessibilityRole:.group);hit.accessibilityHidden=true;list.hits.append(hit)
+            let hit=ControlRegion<ControlAction>(column.clipped(to:layout.timeViewport),.choose,id+".grid."+day.id,accessibility:.init(label:"Add event on "+Self.dayText(day,long:true),role:.group,hidden:true));list.hits.append(hit)
             if day==nowDay,let nowHour,nowHour>startHour,nowHour<endHour {let y=column.y+(nowHour-startHour)*hourHeight;list.commands.append(.line(column.x,y,column.x+column.width,y,2,.danger));list.commands.append(.ellipse(Rect(column.x-4,y-4,8,8),.danger))}
         }
         let frames=layout.eventFrames.filter{$0.rect.clipped(to:layout.timeViewport).height>0}
@@ -58,11 +58,11 @@ extension UICalendarScheduler {
         // picked/live blocks above ordinary overlapping blocks. Pointer-only
         // records follow paint order without duplicating accessibility nodes.
         for frame in frames {
-            var hit=ControlRegion<ControlAction>(frame.rect.clipped(to:layout.timeViewport),.choose,value(for:.event(frame.event.id),id:id),accessibilityLabel:eventLabel(frame.event),accessibilityRole:.button);hit.accessibilityPressed=picked==frame.event.id;hit.keyboardID=hit.value;hit.accessibilityHelp="Arrows move it; Shift with up or down changes its length";list.hits.append(hit)
+            var hit=ControlRegion<ControlAction>(frame.rect.clipped(to:layout.timeViewport),.choose,value(for:.event(frame.event.id),id:id),accessibility:.init(label:eventLabel(frame.event),role:.button,pressed:picked==frame.event.id));hit.keyboardID=hit.value;hit.accessibility.help="Arrows move it; Shift with up or down changes its length";list.hits.append(hit)
         }
         for frame in painted {
-            list.hits.append(.init(frame.rect.clipped(to:layout.timeViewport),.choose,value(for:.event(frame.event.id),id:id),accessibilityHidden:true))
-            let resize=frame.resize.clipped(to:layout.timeViewport);if resize.height>0 {list.hits.append(.init(resize,.choose,id+".resize."+frame.event.id,accessibilityLabel:"Resize "+frame.event.title,accessibilityHidden:true))}
+            list.hits.append(.init(frame.rect.clipped(to:layout.timeViewport),.choose,value(for:.event(frame.event.id),id:id),accessibility:.init(hidden:true)))
+            let resize=frame.resize.clipped(to:layout.timeViewport);if resize.height>0 {list.hits.append(.init(resize,.choose,id+".resize."+frame.event.id,accessibility:.init(label:"Resize "+frame.event.title,hidden:true)))}
         }
         list.commands.append(.unclip)
         list.commands.append(.fill(Rect(card.x,card.y,gutter,card.height),.panel))
@@ -71,7 +71,7 @@ extension UICalendarScheduler {
         for day in layout.days {guard let rect=layout.controls[.day(day)],rect.width>0 else{continue};let today=day==self.today
             list.commands.append(.centerText(Rect(rect.x,rect.y+8,rect.width,16),Self.weekdays[day.weekdayMonday],11,.muted,false))
             let number=Rect(rect.x+(rect.width-30)/2,rect.y+(today ? 26:24),30,today ? 30:20)
-            if today {list.commands.append(.ellipse(number,.danger))};list.commands.append(.centerText(number,String(day.day),16,today ? .onPrimary:.text,true));list.hits.append(.init(rect,.choose,value(for:.day(day),id:id),accessibilityLabel:Self.weekdays[day.weekdayMonday]+" \(day.day), "+Self.dayText(day,long:true),accessibilityRole:.button))
+            if today {list.commands.append(.ellipse(number,.danger))};list.commands.append(.centerText(number,String(day.day),16,today ? .onPrimary:.text,true));list.hits.append(.init(rect,.choose,value(for:.day(day),id:id),accessibility:.init(label:Self.weekdays[day.weekdayMonday]+" \(day.day), "+Self.dayText(day,long:true),role:.button)))
         }
         list.commands.append(.line(card.x,card.y+layout.headerHeight,card.x+card.width,card.y+layout.headerHeight,1,.line))
     }
@@ -99,26 +99,26 @@ extension UICalendarScheduler {
             let number=Rect(narrow ? box.x+(box.width-26)/2:box.x+box.width-30,box.y+4,26,26)
             if isToday {list.commands.append(.ellipse(number,.danger))};list.commands.append(.centerText(number,String(cell.date.day),12,isToday ? .onPrimary:cell.outside ? .muted:.text,false))
             if narrow {for (i,event) in events.prefix(3).enumerated(){list.commands.append(.ellipse(Rect(box.x+box.width/2-10+Double(i)*9,box.y+36,6,6),event.color))};if events.count>3 {list.text("+",box.x+box.width/2+15,box.y+31,10,size:11,ink:.muted)}}
-            if let hit=layout.controls[.day(cell.date)] {list.hits.append(.init(hit,.choose,value(for:.day(cell.date),id:id),accessibilityLabel:Self.dayText(cell.date,long:true)+", "+Self.eventCount(events.count),accessibilityRole:.button))}
-            if !narrow,events.count>3 {let r=Rect(box.x+4,box.y+box.height-22,box.width-8,22);list.text("+\(events.count-3) more",r.x,r.y,r.width,size:11,ink:.muted);list.hits.append(.init(r,.choose,value(for:.day(cell.date),id:id),accessibilityLabel:"Open all events on "+Self.dayText(cell.date),accessibilityRole:.button))}
+            if let hit=layout.controls[.day(cell.date)] {list.hits.append(.init(hit,.choose,value(for:.day(cell.date),id:id),accessibility:.init(label:Self.dayText(cell.date,long:true)+", "+Self.eventCount(events.count),role:.button)))}
+            if !narrow,events.count>3 {let r=Rect(box.x+4,box.y+box.height-22,box.width-8,22);list.text("+\(events.count-3) more",r.x,r.y,r.width,size:11,ink:.muted);list.hits.append(.init(r,.choose,value(for:.day(cell.date),id:id),accessibility:.init(label:"Open all events on "+Self.dayText(cell.date),role:.button)))}
         }
         for frame in layout.eventFrames {
             let event=frame.event,rect=frame.rect,dragged=gesture?.draft?.id==event.id && gesture?.started==true
             if dragged {list.commands.append(.rounded(rect,4,.raised.opacity(0.3)))}
             list.commands.append(.ellipse(Rect(rect.x+3,rect.y+7,6,6),event.color.opacity(dragged ? 0.3:1)));list.text(Self.clock(event.start)+" "+event.title,rect.x+14,rect.y+3,max(0,rect.width-16),size:11,ink:dragged ? .muted:.text)
-            list.hits.append(.init(rect,.choose,value(for:.event(event.id),id:id),accessibilityLabel:eventLabel(event),accessibilityRole:.button))
+            list.hits.append(.init(rect,.choose,value(for:.event(event.id),id:id),accessibility:.init(label:eventLabel(event),role:.button)))
         }
     }
     func drawYear(_ layout:Layout,into list:inout DrawingList<ControlAction>) {
         for month in 1...12 {guard let date=UICalendarDate(year:current.year,month:month,day:1),let rect=layout.controls[.month(date)] else{continue};list.text(Self.months[month-1],rect.x,rect.y,max(0,rect.width),size:13)
-            list.hits.append(.init(rect,.choose,value(for:.month(date),id:id),accessibilityLabel:"Open "+Self.months[month-1]+" \(date.year)",accessibilityRole:.button))
+            list.hits.append(.init(rect,.choose,value(for:.month(date),id:id),accessibility:.init(label:"Open "+Self.months[month-1]+" \(date.year)",role:.button)))
             let monthCells=layout.cells.filter{$0.date.month==month},size=monthCells.first?.rect.width ?? 10
             for i in 0..<7 {list.commands.append(.centerText(Rect(rect.x+Double(i)*size,rect.y+26,size,16),String(Self.weekdays[i].prefix(1)),10,.muted,false))}
         }
         for cell in layout.cells {let count=events(on:cell.date).count,rect=cell.rect,td=cell.date==today
             if td {list.commands.append(.rounded(rect,3,.danger))}else if count>0 {list.commands.append(.rounded(rect,3,.accent.opacity(min(1,Double(count)/4)*0.55)))}
             list.commands.append(.centerText(rect,String(cell.date.day),11,td ? .onPrimary:.text,false))
-            if !narrow {list.hits.append(.init(rect,.choose,value(for:.day(cell.date),id:id),accessibilityLabel:Self.dayText(cell.date)+" \(cell.date.year), "+Self.eventCount(count),accessibilityRole:.button))}
+            if !narrow {list.hits.append(.init(rect,.choose,value(for:.day(cell.date),id:id),accessibility:.init(label:Self.dayText(cell.date)+" \(cell.date.year), "+Self.eventCount(count),role:.button)))}
         }
     }
     func eventLabel(_ event:Event)->String {event.title+" "+Self.clock(event.start)+" – "+Self.clock(event.start+event.duration)+(event.attendees.isEmpty ? "":", with "+event.attendees.joined(separator:", "))}

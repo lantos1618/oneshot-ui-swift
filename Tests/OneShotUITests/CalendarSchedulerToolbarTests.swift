@@ -30,7 +30,7 @@ struct CalendarSchedulerToolbarTests {
             #expect(next.x>=previous.x+previous.width)
             #expect(layout.toolbar.contains(button,tolerance:0.000001))
             let hit=try #require(list.hits.first{$0.value==model.id(for:.today)})
-            #expect(hit.rect==button && hit.accessibilityLabel=="Today")
+            #expect(hit.rect==button && hit.accessibility.label=="Today")
         }}}
     }
 }

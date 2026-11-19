@@ -105,7 +105,7 @@ import OneShotUI
     }
     @Test func longNamesTruncateVisuallyButRemainAccessibleAndTinyWidthsStayFinite()throws {
         let name=String(repeating:"合同😀",count:100)+".pdf",message=UIAIMessage(id:"u",role:.user,parts:[.file(.init(id:"f",name:name,size:80))])
-        for width in [20.0,100,390] {let layout=UIChatMessage.layout(message,in:Rect(0,0,width,0));var drawing=DrawingList<ControlAction>(width:width,height:200);UIChatMessageDrawing.draw(message,layout:layout,into:&drawing);let label=try #require(drawing.hits.first);#expect(label.accessibilityLabel==name+", 80 B");#expect(label.accessibilityOnly==true && !label.acceptsInput);let finite=drawing.hits.allSatisfy{[$0.rect.x,$0.rect.y,$0.rect.width,$0.rect.height].allSatisfy{$0.isFinite}};#expect(finite);_=try JSONEncoder().encode(drawing)}
+        for width in [20.0,100,390] {let layout=UIChatMessage.layout(message,in:Rect(0,0,width,0));var drawing=DrawingList<ControlAction>(width:width,height:200);UIChatMessageDrawing.draw(message,layout:layout,into:&drawing);let label=try #require(drawing.hits.first);#expect(label.accessibility.label==name+", 80 B");#expect(label.accessibility.only==true && !label.acceptsInput);let finite=drawing.hits.allSatisfy{[$0.rect.x,$0.rect.y,$0.rect.width,$0.rect.height].allSatisfy{$0.isFinite}};#expect(finite);_=try JSONEncoder().encode(drawing)}
     }
     #if canImport(CoreText)
     @Test func filenameLabelsFitTheirActualBoldGlyphs() {

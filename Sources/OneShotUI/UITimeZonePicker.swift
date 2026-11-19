@@ -111,14 +111,14 @@ public struct UITimeZonePicker:Sendable {
     public func draw<L:ControlDrawing>(id:String="zoned.zone",in bounds:Rect,nativeInput:Bool=true,focused:String?=nil,hovered:String?=nil,into list:inout L) {
         let bounds=Rect(bounds.x,bounds.y,bounds.width,36)
         guard let p=inputPresentation(in:bounds) else{return}
-        var shell=ControlRegion<L.Action>(bounds,.choose,id+".focus",accessibilityLabel:"Time zone",accessibilityHidden:true);shell.accessibilityEnabled = !disabled;list.hits.append(shell)
+        let shell=ControlRegion<L.Action>(bounds,.choose,id+".focus",accessibility:.init(label:"Time zone",enabled:!disabled,hidden:true));list.hits.append(shell)
         if readOnly {list.commands.append(.rounded(bounds,6,.raised))}
         UIControls.field(in:bounds,state:disabled ? .disabled:(focused==id+".input" ? .focused:.normal),fillsBackground:!readOnly,into:&list)
         list.commands.append(.icon(Rect(bounds.x+12,bounds.y+(bounds.height-14)/2,14,14),.globe,.muted))
         if !nativeInput {list.text(text.isEmpty ? "Search time zones":text,p.editor.x,p.editor.y,p.editor.width,size:p.fontSize,ink:text.isEmpty ? .muted:.text)}
-        var hit=ControlRegion<L.Action>(p.hit,.choose,id+".input",accessibilityLabel:"Time zone",accessibilityRole:.combobox,accessibilityHidden:nativeInput)
-        hit.keyboardID=hit.value;hit.accessibilityEnabled = !disabled;hit.accessibilityExpanded=open;hit.accessibilityControlsID=id+".list";hit.accessibilityActiveDescendantID=open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil
-        hit.accessibilityHelp=(readOnly ? "Read-only. ":"")+"Editable time-zone search. Up and Down move results. Enter chooses. Escape closes."
+        var hit=ControlRegion<L.Action>(p.hit,.choose,id+".input",accessibility:.init(label:"Time zone",role:.combobox,hidden:nativeInput))
+        hit.keyboardID=hit.value;hit.accessibility.enabled = !disabled;hit.accessibility.expanded=open;hit.accessibility.controlsID=id+".list";hit.accessibility.activeDescendantID=open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil
+        hit.accessibility.help=(readOnly ? "Read-only. ":"")+"Editable time-zone search. Up and Down move results. Enter chooses. Escape closes."
         list.hits.append(hit)
     }
     public func drawPopup<L:ControlDrawing>(id:String="zoned.zone",anchor:Rect,viewport:Rect,focused:String?=nil,into list:inout L) {
@@ -135,8 +135,7 @@ public struct UITimeZonePicker:Sendable {
         for (index,choice) in model.list.enumerated() {
             let value=prefix+String(index)
             if let hit=existing[value] {all.append(hit)} else {
-                var hit=ControlRegion<L.Action>(Rect(geometry.content.x,geometry.content.y,0,0),.choose,value,accessibilityLabel:choice.title,accessibilityRole:.option,accessibilityChecked:choice.selected)
-                hit.accessibilityOnly=true;hit.accessibilityHidden=false;hit.accessibilityEnabled=choice.enabled;hit.accessibilityParentID=id+".list";hit.accessibilityPositionInSet=index+1;hit.accessibilitySetSize=model.list.count;all.append(hit)
+                let hit=ControlRegion<L.Action>(Rect(geometry.content.x,geometry.content.y,0,0),.choose,value,accessibility:.init(label:choice.title,parentID:id+".list",role:.option,checked:choice.selected,enabled:choice.enabled,only:true,positionInSet:index+1,setSize:model.list.count,hidden:false));all.append(hit)
             }
         }
         list.hits.removeSubrange(start..<list.hits.count);list.hits.append(contentsOf:all)

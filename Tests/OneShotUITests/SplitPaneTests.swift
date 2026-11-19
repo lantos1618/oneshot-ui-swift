@@ -118,8 +118,8 @@ struct SplitPaneTests {
         #expect(try encoder.encode(a)==encoder.encode(b))
         #expect(split.metricRevision==revision && a.hits.count==1)
         let hit=try #require(a.hits.first)
-        #expect(hit.accessibilityRole == .separator && hit.accessibilityOrientation == .vertical)
-        #expect(hit.accessibilityMinimum==0 && hit.accessibilityMaximum==85 && hit.accessibilityValueDescription=="50%, Half")
+        #expect(hit.accessibility.role == .separator && hit.accessibility.orientation == .vertical)
+        #expect(hit.accessibility.minimum==0 && hit.accessibility.maximum==85 && hit.accessibility.valueDescription=="50%, Half")
         let invalid=split.pointerMove(x:.nan,y:0,at:1),backwards=split.key("End",at:-1)
         #expect(!invalid && !backwards && split.size==50)
     }

@@ -30,35 +30,19 @@ struct ControlRegionRemappingTests {
     }
 
     private func region() -> ControlRegion<ControlAction> {
-        var hit = ControlRegion<ControlAction>(
+        ControlRegion<ControlAction>(
             Rect(3, 5, 80, 24), .toggle, "adjust",
-            accessibilityLabel: "Pane size", accessibilityRole: .separator,
-            accessibilityChecked: false, accessibilityHidden: false
+            accessibility: .init(
+                label: "Pane size", parentID: "pane", level: 2, help: "Use the arrow keys",
+                role: .separator, checked: false, value: 42, minimum: 10, maximum: 90,
+                orientation: .vertical, valueDescription: "42 percent", keyShortcuts: "Home End",
+                pressed: true, url: "https://example.invalid/panes", enabled: false, only: false,
+                controlsID: "contents", activeDescendantID: "contents.option", busy: true, modal: false,
+                positionInSet: 3, setSize: 8, multiselectable: true, expanded: false, hidden: false
+            ),
+            keyboardID: "resize-pane",
+            slider: UISliderValue(0.42, range: 0.1...0.9, step: 0.05, accessibilityScale: 100, snapsToStep: false)
         )
-        hit.accessibilityParentID = "pane"
-        hit.accessibilityLevel = 2
-        hit.accessibilityHelp = "Use the arrow keys"
-        hit.accessibilityValue = 42
-        hit.accessibilityMinimum = 10
-        hit.accessibilityMaximum = 90
-        hit.accessibilityOrientation = .vertical
-        hit.accessibilityValueDescription = "42 percent"
-        hit.accessibilityKeyShortcuts = "Home End"
-        hit.accessibilityPressed = true
-        hit.accessibilityURL = "https://example.invalid/panes"
-        hit.accessibilityEnabled = false
-        hit.accessibilityOnly = false
-        hit.accessibilityControlsID = "contents"
-        hit.accessibilityActiveDescendantID = "contents.option"
-        hit.accessibilityBusy = true
-        hit.accessibilityModal = false
-        hit.accessibilityPositionInSet = 3
-        hit.accessibilitySetSize = 8
-        hit.accessibilityMultiselectable = true
-        hit.accessibilityExpanded = false
-        hit.keyboardID = "resize-pane"
-        hit.slider = UISliderValue(0.42, range: 0.1...0.9, step: 0.05, accessibilityScale: 100, snapsToStep: false)
-        return hit
     }
 
     @Test func calendarPreservesAllRegionMetadataWhileChoosingHostAction() throws {
@@ -72,8 +56,8 @@ struct ControlRegionRemappingTests {
         let mapped = try #require(list.hits.first)
         #expect(mapped.action == .select)
         #expect(mapped.keyboardID == source.keyboardID)
-        #expect(mapped.accessibilityControlsID == source.accessibilityControlsID)
-        #expect(mapped.accessibilityActiveDescendantID == source.accessibilityActiveDescendantID)
+        #expect(mapped.accessibility.controlsID == source.accessibility.controlsID)
+        #expect(mapped.accessibility.activeDescendantID == source.accessibility.activeDescendantID)
         #expect(!mapped.acceptsInput)
         #expect(mapped.slider == source.slider)
 
@@ -111,6 +95,6 @@ struct ControlRegionRemappingTests {
             Rect(row.panel.x + source.rect.x, row.panel.y + source.rect.y, source.rect.width, source.rect.height),
             overlay.presentedRect(source.rect)
         ])
-        #expect(hits.map(\.accessibilityParentID) == [source.accessibilityParentID, source.accessibilityParentID])
+        #expect(hits.map(\.accessibility.parentID) == [source.accessibility.parentID, source.accessibility.parentID])
     }
 }

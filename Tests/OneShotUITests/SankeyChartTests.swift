@@ -73,8 +73,8 @@ struct SankeyChartTests {
         model.draw(id:"sankey",in:bounds,selection:.link(0),reveal:0.5,into:&list)
         let strips=list.commands.filter { if case .triangleStrip=$0 { return true }; return false }
         #expect(strips.count==6 && list.commands.count<40)
-        #expect(list.hits.count==1 && list.hits[0].accessibilityRole == .group)
-        #expect(list.hits[0].accessibilityLabel=="Organic → Signed up · 30%")
+        #expect(list.hits.count==1 && list.hits[0].accessibility.role == .group)
+        #expect(list.hits[0].accessibility.label=="Organic → Signed up · 30%")
         let decoded=try JSONDecoder().decode(DrawingList<ControlAction>.self,from:JSONEncoder().encode(list))
         #expect(decoded.commands.count==list.commands.count)
     }

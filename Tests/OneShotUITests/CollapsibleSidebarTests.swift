@@ -66,8 +66,8 @@ struct CollapsibleSidebarTests {
         var list=DrawingList<ControlAction>(width:1000,height:800)
         list.hits.append(ControlRegion(Rect(0,0,10,10),.choose,"prior"))
         model.draw(into:&list) {_,list in
-            list.hits.append(ControlRegion(Rect(0,0,1000,1000),.choose,"host.partial",accessibilityLabel:"Host partial",accessibilityRole:.button))
-            list.hits.append(ControlRegion(Rect(0,0,50,30),.choose,"host.hidden",accessibilityLabel:"Hidden",accessibilityRole:.button))
+            list.hits.append(ControlRegion(Rect(0,0,1000,1000),.choose,"host.partial",accessibility:.init(label:"Host partial",role:.button)))
+            list.hits.append(ControlRegion(Rect(0,0,50,30),.choose,"host.hidden",accessibility:.init(label:"Hidden",role:.button)))
         }
         let partial=try #require(list.hits.first{$0.value=="host.partial"})
         #expect(partial.rect==Rect(240,40,260,260) && list.hits.first?.value=="prior" && list.hits.first?.rect==Rect(0,0,10,10))
@@ -153,10 +153,10 @@ struct CollapsibleSidebarTests {
         var list=DrawingList<ControlAction>(width:1000,height:800)
         model.draw(into:&list) {panel,list in list.text("Host: "+(panel.item?.label ?? ""),panel.bounds.x,panel.bounds.y,panel.bounds.width)}
         let nav=try #require(list.hits.first{$0.value=="nav.sidebar.navigation"}),toggle=try #require(list.hits.first{$0.value=="nav.sidebar.toggle"})
-        #expect(nav.accessibilityLabel=="Northwind navigation" && nav.accessibilityOnly==true && toggle.accessibilityExpanded==true)
-        #expect(list.hits.filter{$0.value.hasPrefix("nav.sidebar.item.")}.allSatisfy{$0.rect.height==36 && $0.accessibilityRole == .button})
-        #expect(list.hits.first{$0.value=="nav.sidebar.item.home"}?.accessibilityValueDescription=="Current page")
-        #expect(list.hits.first{$0.value=="nav.sidebar.item.inbox"}?.accessibilityValueDescription=="4 unread")
+        #expect(nav.accessibility.label=="Northwind navigation" && nav.accessibility.only==true && toggle.accessibility.expanded==true)
+        #expect(list.hits.filter{$0.value.hasPrefix("nav.sidebar.item.")}.allSatisfy{$0.rect.height==36 && $0.accessibility.role == .button})
+        #expect(list.hits.first{$0.value=="nav.sidebar.item.home"}?.accessibility.valueDescription=="Current page")
+        #expect(list.hits.first{$0.value=="nav.sidebar.item.inbox"}?.accessibility.valueDescription=="4 unread")
         let good=model.layout
         model.prepare(in:Rect(0,0,.nan,400),viewport:Rect(0,0,1000,800),at:1)
         #expect(model.layout==good)

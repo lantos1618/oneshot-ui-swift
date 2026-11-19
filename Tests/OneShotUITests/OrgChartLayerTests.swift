@@ -29,6 +29,6 @@ struct OrgChartLayerTests {
         #expect(child.opacity>0 && child.opacity<=1)
         #expect(child.commands.contains{if case .rounded(_,_,let ink)=$0{return ink.role == .panel && ink.a==1};return false})
         var raw=DrawingList<ControlAction>(width:390,height:1000);model.draw(in:Rect(20,30,294,model.contentSize.height),into:&raw)
-        #expect(raw.hits.contains{$0.value=="orgchart.node.lead" && $0.accessibilityExpanded==true})
+        #expect(raw.hits.contains{$0.value=="orgchart.node.lead" && $0.accessibility.expanded==true})
     }
 }

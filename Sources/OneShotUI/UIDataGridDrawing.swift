@@ -74,7 +74,7 @@ public enum UIDataGridDrawing {
         list.commands.append(.clip(visible));defer{list.commands.append(.unclip)}
         for surface in view.surfaces {list.commands.append(.rounded(surface.rect,surface.radius,surface.ink))}
         list.commands.append(.roundedStroke(Rect(view.bounds.x,view.bounds.y,view.bounds.width,max(0,view.chromeEnd)),6,1,.line))
-        for (node,rect) in view.blockRects {let c=UIDataGridView.Control(.filterGrip,nodeID:node,value:"body");if view.available {list.hits.append(.init(rect.clipped(to:visible),.choose,view.id(for:c),accessibilityLabel:"Move filter block",accessibilityHidden:true))}}
+        for (node,rect) in view.blockRects {let c=UIDataGridView.Control(.filterGrip,nodeID:node,value:"body");if view.available {list.hits.append(.init(rect.clipped(to:visible),.choose,view.id(for:c),accessibility:.init(label:"Move filter block",hidden:true)))}}
         for label in view.labels {list.text(label.text,label.rect.x,label.rect.y+max(0,(label.rect.height-label.size*1.4)/2),label.rect.width,size:label.size,ink:label.ink,mono:label.mono)}
         if let selection=view.selectionRect {list.commands.append(.rounded(selection,6,.text))}
         // Selection foreground labels must sit above their primary surface.
@@ -96,7 +96,7 @@ public enum UIDataGridDrawing {
                 list.commands.append(.icon(Rect(box.x+8,box.y+12,11,11),group.closed ? .chevronRight:.chevronDown,.muted));list.text(group.value,box.x+26,box.y+9,max(0,box.width-36),size:12,ink:.text)
                 list.commands.append(.rightText(Rect(box.x+max(0,box.width*0.45),box.y+10,max(0,box.width*0.55-10),16),"\(group.rows.count) rows · "+row.summary,10,.muted,true))
                 if focused==key {list.commands.append(.roundedStroke(box.inset(1),4,1.5,.accent))}
-                var hit=ControlRegion<L.Action>(box.clipped(to:layout.rowsViewport),.choose,key,accessibilityLabel:group.value+", \(group.rows.count) rows",accessibilityRole:.row);hit.accessibilityExpanded = !group.closed;hit.accessibilityParentID=view.id;list.hits.append(hit)
+                let hit=ControlRegion<L.Action>(box.clipped(to:layout.rowsViewport),.choose,key,accessibility:.init(label:group.value+", \(group.rows.count) rows",parentID:view.id,role:.row,expanded:!group.closed));list.hits.append(hit)
             } else {
                 // Middle columns paint first; sticky columns and the checkbox
                 // cover them just as source z-index zones do.
@@ -113,7 +113,7 @@ public enum UIDataGridDrawing {
                     }
                     if focused==key {list.commands.append(.roundedStroke(box.inset(1),2,2,.accent))}
                     list.commands.append(.line(box.x,box.y+box.height,box.x+box.width,box.y+box.height,1,.line));list.commands.append(.unclip)
-                    if view.available,cell.clip.height>0 {var hit=ControlRegion<L.Action>(cell.clip,.choose,key,accessibilityLabel:cell.text,accessibilityRole:.row);hit.accessibilityParentID=view.id;hit.accessibilityPositionInSet=row.displayIndex+2;hit.accessibilitySetSize=view.model.projection.total+1;list.hits.append(hit)}
+                    if view.available,cell.clip.height>0 {let hit=ControlRegion<L.Action>(cell.clip,.choose,key,accessibility:.init(label:cell.text,parentID:view.id,role:.row,positionInSet:row.displayIndex+2,setSize:view.model.projection.total+1));list.hits.append(hit)}
                 }
                 if let key=row.key {list.commands.append(.fill(Rect(layout.grid.x,row.rect.y,min(40,layout.grid.width),row.rect.height),row.selected ? .selected:.panel));checkbox(Rect(layout.grid.x,row.rect.y,min(40,layout.grid.width),row.rect.height),checked:row.selected,mixed:false,id:view.id(for:.init(.rowCheckbox,row:key)),label:"Select "+(row.label.isEmpty ? key.description:row.label),enabled:view.available,into:&list)}
             }
@@ -130,7 +130,7 @@ public enum UIDataGridDrawing {
             list.text(title,c.rect.x+10,c.rect.y+(c.rect.height-16)/2,max(0,c.rect.width-22),size:11,ink:.muted)
             if view.model.sort?.key==c.key {list.commands.append(.rotatedIcon(Rect(c.rect.x+c.width-22,c.rect.y+(c.rect.height-11)/2,11,11),.chevronRight,.accent,(view.sortAngles[c.key] ?? 0)-Double.pi/2))}
             if focused==key {list.commands.append(.roundedStroke(c.rect.inset(1),2,1.5,.accent))};list.commands.append(.line(c.rect.x+c.width-4,c.rect.y+9,c.rect.x+c.width-4,c.rect.y+c.rect.height-9,1,.line));list.commands.append(.unclip)
-            if view.available {list.hits.append(.init(c.clip,.choose,key,accessibilityLabel:title));let r=Rect(c.rect.x+c.width-(view.coarse ? 16:7),c.rect.y,view.coarse ? 16:7,c.rect.height).clipped(to:c.clip);if r.width>0 {list.hits.append(.init(r,.choose,view.id(for:.init(.resize,column:c.key)),accessibilityLabel:"Resize "+title))}}
+            if view.available {list.hits.append(.init(c.clip,.choose,key,accessibility:.init(label:title)));let r=Rect(c.rect.x+c.width-(view.coarse ? 16:7),c.rect.y,view.coarse ? 16:7,c.rect.height).clipped(to:c.clip);if r.width>0 {list.hits.append(.init(r,.choose,view.id(for:.init(.resize,column:c.key)),accessibility:.init(label:"Resize "+title)))}}
         }
         list.commands.append(.fill(layout.checkboxHeader,.raised));checkbox(layout.checkboxHeader,checked:view.model.pageSelection == .all,mixed:view.model.pageSelection == .some,id:view.id+".selectPage",label:"Select all",enabled:view.available,into:&list);list.commands.append(.unclip)
         list.commands.append(.roundedStroke(layout.grid.inset(0.5),6,1,.line))
@@ -144,17 +144,17 @@ public enum UIDataGridDrawing {
             list.commands.append(.layer(.init(id:view.id+".loading-table",revision:revision,width:layout.grid.width,height:layout.grid.height,in:layout.grid,opacity:0.6,commands:local.commands)))
         }
         if let indicator=view.headerDropIndicator {list.commands.append(.fill(indicator,.accent))}
-        var grid=ControlRegion<L.Action>(layout.grid,.choose,view.id,accessibilityLabel:"Data grid, \(view.model.projection.total) rows",accessibilityRole:.group);grid.accessibilityMultiselectable=true;grid.accessibilityBusy=view.model.loading;grid.accessibilityOnly=true;list.hits.append(grid)
+        let grid=ControlRegion<L.Action>(layout.grid,.choose,view.id,accessibility:.init(label:"Data grid, \(view.model.projection.total) rows",role:.group,only:true,busy:view.model.loading,multiselectable:true));list.hits.append(grid)
     }
     static func fingerprint(_ commands:[DrawCommand])->UInt64 {var value=UIContentFingerprint("data-grid-drawing.v1");let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys];if let data=try? encoder.encode(commands) {value.append(data)};return value.value}
     static func fieldDraw<L:ControlDrawing>(_ field:UIDataGridView.Field,view:UIDataGridView,focused:String?,nativeInputs:Set<String>,into list:inout L) {
         UIControls.field(in:field.rect,state:focused==field.id ? .focused:.normal,invalid:field.error != nil,into:&list)
         if !nativeInputs.contains(field.id) {list.text(field.text.isEmpty ? field.placeholder:field.text,field.rect.x+8,field.rect.y+(field.rect.height-18)/2,max(0,field.rect.width-16),size:12,ink:field.text.isEmpty ? .muted:.text,mono:field.kind != .cell)}
-        if view.available {var hit=ControlRegion<L.Action>(field.rect,.choose,field.id,accessibilityLabel:field.error ?? (field.text.isEmpty ? field.placeholder:field.text),accessibilityRole:.combobox);hit.keyboardID=field.id;list.hits.append(hit)}
+        if view.available {let hit=ControlRegion<L.Action>(field.rect,.choose,field.id,accessibility:.init(label:field.error ?? (field.text.isEmpty ? field.placeholder:field.text),role:.combobox),keyboardID:field.id);list.hits.append(hit)}
     }
     static func buttonDraw<L:ControlDrawing>(_ button:UIDataGridView.Button,view:UIDataGridView,focused:String?,hovered:String?,into list:inout L) {
         let key=view.id(for:button.control),enabled=button.enabled && view.available,state:UIControls.State = !enabled ? .disabled:focused==key ? .focused:hovered==key ? .hovered:.normal
-        if let selection=view.selectionRect,selection.contains(button.rect) {list.commands.append(.roundedStroke(button.rect.inset(1),5,1,.onPrimary.opacity(0.3)));list.commands.append(.centerText(button.rect,button.title,12,.onPrimary,false));if enabled {list.hits.append(.init(button.rect,.choose,key,accessibilityLabel:button.title))};if focused==key {list.commands.append(.roundedStroke(button.rect.inset(2),4,1.5,.onPrimary))};return}
+        if let selection=view.selectionRect,selection.contains(button.rect) {list.commands.append(.roundedStroke(button.rect.inset(1),5,1,.onPrimary.opacity(0.3)));list.commands.append(.centerText(button.rect,button.title,12,.onPrimary,false));if enabled {list.hits.append(.init(button.rect,.choose,key,accessibility:.init(label:button.title)))};if focused==key {list.commands.append(.roundedStroke(button.rect.inset(2),4,1.5,.onPrimary))};return}
         switch button.control.kind {
         case .columnShow:
             let r=button.rect
@@ -177,12 +177,12 @@ public enum UIDataGridDrawing {
             UIControls.button(button.title,in:button.rect,variant:button.selected ? .primary:.ghost,state:state,action:enabled ? .choose:nil,value:key,into:&list)
         }
         if let tint=button.tint {list.commands.append(.roundedStroke(button.rect.inset(1),5,1,tint))}
-        if let index=list.hits.indices.last,list.hits[index].value==key {list.hits[index].accessibilityRole=ControlRegion<L.Action>.AccessibilityRole(rawValue:button.role.rawValue);if button.role == .radio || button.role == .checkbox {list.hits[index].accessibilityChecked=button.selected}}
+        if let index=list.hits.indices.last,list.hits[index].value==key {list.hits[index].accessibility.role=button.role;if button.role == .radio || button.role == .checkbox {list.hits[index].accessibility.checked=button.selected}}
     }
     static func checkbox<L:ControlDrawing>(_ rect:Rect,checked:Bool,mixed:Bool,id:String,label:String,enabled:Bool,into list:inout L) {
         let box=Rect(rect.x+(rect.width-14)/2,rect.y+(rect.height-14)/2,14,14);list.commands.append(.rounded(box,3,checked || mixed ? .accent:.panel));list.commands.append(.roundedStroke(box,3,1,.line))
         if checked {list.commands.append(.icon(box.inset(2),.check,.onPrimary))};if mixed {list.commands.append(.line(box.x+3,box.y+7,box.x+11,box.y+7,1.5,.onPrimary))}
-        if enabled {list.hits.append(.init(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.checkbox,accessibilityChecked:checked))}
+        if enabled {list.hits.append(.init(rect,.choose,id,accessibility:.init(label:label,role:.checkbox,checked:checked)))}
     }
     public static func drawOverlays<L:ControlDrawing>(_ view:UIDataGridView,viewport:Rect,focused:String?=nil,hovered:String?=nil,nativeInputs:Set<String>=[],into list:inout L) {
         guard view.visible else{return}

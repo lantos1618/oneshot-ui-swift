@@ -270,16 +270,16 @@ public struct UIDiff:Sendable {
                 UIControls.segments(["Unified","Split"],selected:selectedMode == .unified ? 0:1,in:layout.modes,
                                     values:values,focused:values.firstIndex(of:focused ?? ""),into:&list)
                 for i in first..<list.hits.count {
-                    list.hits[i].accessibilityRole = .radio
-                    list.hits[i].accessibilityChecked=list.hits[i].value==id+".mode."+selectedMode.rawValue
-                    list.hits[i].accessibilityHelp="Diff view. Left and Right switch views; Home selects Unified; End selects Split."
+                    list.hits[i].accessibility.role = .radio
+                    list.hits[i].accessibility.checked=list.hits[i].value==id+".mode."+selectedMode.rawValue
+                    list.hits[i].accessibility.help="Diff view. Left and Right switch views; Home selects Unified; End selects Split."
                 }
             }
             let state=feedback(at:time),label=state == .copied ? "Copied new version":(state == .failed ? "Couldn’t copy new version":"Copy new version")
             UIControls.button("",in:layout.copy,variant:.ghost,state:focused==id+".copy" ? .focused:.normal,
                               icon:state == .copied ? .check:(state == .failed ? .warning:.copy),
                               action:.choose,value:id+".copy",accessibilityLabel:label,into:&list)
-            if let i=list.hits.indices.last,list.hits[i].value==id+".copy",state == .failed { list.hits[i].accessibilityHelp="The clipboard write failed. Activate Copy to retry." }
+            if let i=list.hits.indices.last,list.hits[i].value==id+".copy",state == .failed { list.hits[i].accessibility.help="The clipboard write failed. Activate Copy to retry." }
         }
         let alpha=transition(at:time,reducedMotion:reducedMotion)
         for geometry in layout.panes { drawPane(geometry,id:id,visible:viewport,alpha:alpha,focused:focused,into:&list) }
@@ -322,10 +322,9 @@ public struct UIDiff:Sendable {
         }
         let key=id+".pane."+geometry.pane.rawValue
         let content=accessibilityText[geometry.pane] ?? ""
-        var region=ControlRegion<L.Action>(viewport,.choose,key,accessibilityLabel:content,
-                                          accessibilityRole:geometry.maximumScroll>0 ? .group:.staticText)
+        var region=ControlRegion<L.Action>(viewport,.choose,key,accessibility:.init(label:content,role:geometry.maximumScroll>0 ? .group:.staticText))
         if geometry.maximumScroll>0 {
-            region.accessibilityHelp="Scroll horizontally to read the code. Left and Right pan; Home and End jump. Vertical scrolling moves the page."
+            region.accessibility.help="Scroll horizontally to read the code. Left and Right pan; Home and End jump. Vertical scrolling moves the page."
             let width=max(16,rect.width*rect.width/(rect.width+geometry.maximumScroll))
             list.commands.append(.rounded(Rect(rect.x+(rect.width-width)*offset/geometry.maximumScroll,rect.y+rect.height-3,width,2),1,.muted.opacity(0.45)))
             if focused==key { UIControls.focus(rect.inset(2),state:.focused,into:&list) }

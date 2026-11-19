@@ -11,8 +11,8 @@ struct CompactChartTests {
         #expect(UIDonutChart.index(atX:cx,y:cy,data:[],in:rect)==nil)
         var list=DrawingList<ControlAction>(width:340,height:148)
         UIDonutChart.draw(data,id:"d",in:rect,selected:1,into:&list)
-        #expect(list.hits.filter { $0.accessibilityHidden != true }.count==3)
-        #expect(list.hits.contains { $0.value=="d.1" && $0.accessibilityChecked==true })
+        #expect(list.hits.filter { $0.accessibility.hidden != true }.count==3)
+        #expect(list.hits.contains { $0.value=="d.1" && $0.accessibility.checked==true })
     }
     @Test func gaugeClampsInvalidValuesAndRanges() {
         #expect(UIGauge.fraction(-20)==0 && UIGauge.fraction(200)==1)
@@ -37,7 +37,7 @@ struct CompactChartTests {
         var list=DrawingList<ControlAction>(width:294,height:148)
         UIHeatmap.draw(rows:["A","B"],columns:["08","09","10"],values:[[0,.nan],[3]],id:"h",in:Rect(0,0,294,148),selected:4,into:&list)
         #expect(list.hits.count==6 && list.hits.allSatisfy { Rect(0,0,294,148).contains($0.rect) })
-        #expect(list.hits.first { $0.value=="h.1" }?.accessibilityLabel=="A, 09, 0")
-        #expect(list.hits.first { $0.value=="h.4" }?.accessibilityChecked==true)
+        #expect(list.hits.first { $0.value=="h.1" }?.accessibility.label=="A, 09, 0")
+        #expect(list.hits.first { $0.value=="h.4" }?.accessibility.checked==true)
     }
 }

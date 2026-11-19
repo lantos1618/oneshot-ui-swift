@@ -31,9 +31,9 @@ extension UIWorldMap {
             let r=g.metrics[i],value=self.id(for:.metric(m.key),id:id),active=metric==m.key
             if active {list.commands.append(.rounded(r.inset(2),4,.panel))};list.commands.append(.centerText(r,m.label,12,active ? .text:.muted,false))
             if focused==value {list.commands.append(.roundedStroke(r.inset(1),5,2,.accent))}
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:m.label,accessibilityRole:.radio,accessibilityChecked:active);hit.keyboardID=value;hit.accessibilityParentID=id+".metrics";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:m.label,parentID:id+".metrics",role:.radio,checked:active),keyboardID:value);list.hits.append(hit)
         }
-        var metricGroup=ControlRegion<L.Action>(g.controls,.choose,id+".metrics",accessibilityLabel:"Map metric",accessibilityRole:.radioGroup);metricGroup.accessibilityOnly=true;list.hits.append(metricGroup)
+        let metricGroup=ControlRegion<L.Action>(g.controls,.choose,id+".metrics",accessibility:.init(label:"Map metric",role:.radioGroup,only:true));list.hits.append(metricGroup)
         func point(_ p:UIChartVertex)->UIChartVertex {.init(g.map.x+p.x*g.scale,g.map.y+p.y*g.scale)}
         func path(_ c:Country,_ i:Int,outlined:Bool=false) {
             let alpha=outlined ? 1:opacity(country:i),mesh=c.geometry.strip.map(point),hasData=data[c.name]?[metric] != nil
@@ -44,17 +44,17 @@ extension UIWorldMap {
         for (i,c) in world.countries.enumerated() {
             path(c,i)
             let b=c.geometry.bounds,r=Rect(g.map.x+b.x*g.scale,g.map.y+b.y*g.scale,b.width*g.scale,b.height*g.scale),value=self.id(for:.country(c.interactionID),id:id)
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:c.name+": "+(p.tooltips[c.interactionID] ?? "No data"),accessibilityRole:.button);hit.accessibilityOnly=true;hit.keyboardID=value;hit.accessibilityParentID=id+".map";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:c.name+": "+(p.tooltips[c.interactionID] ?? "No data"),parentID:id+".map",role:.button,only:true),keyboardID:value);list.hits.append(hit)
         }
         if let selected=hoveredCountryIdentity,let i=world.countries.firstIndex(where:{$0.interactionID==selected}) {path(world.countries[i],i,outlined:true)}
         // The map is a single pointer surface: host coordinate hit-testing uses
         // exact cached country winding, never overlapping bounding-box targets.
-        var surface=ControlRegion<L.Action>(g.map,.choose,id+".map",accessibilityLabel:"World map by "+currentMetric.label.lowercased(),accessibilityRole:.group);surface.accessibilityHelp="Hover or tap a country or regional hub";list.hits.append(surface)
+        let surface=ControlRegion<L.Action>(g.map,.choose,id+".map",accessibility:.init(label:"World map by "+currentMetric.label.lowercased(),help:"Hover or tap a country or regional hub",role:.group));list.hits.append(surface)
         for (i,hub) in hubs.enumerated() {
             let x=g.map.x+hub.x*g.scale,y=g.map.y+hub.y*g.scale,r=2.6*g.scale
             if !reducedMotion,visible {let delay=Double(i)*0.27,t=pulseTime-delay;if t>=0 {let progress=t.truncatingRemainder(dividingBy:2.2)/2.2,pose=UIFeedbackCurve.easeOut.value(progress),radius=9.6*g.scale*(0.31+0.69*pose);list.commands.append(.arc(Rect(x-radius,y-radius,radius*2,radius*2),0,Double.pi*2,1.5*g.scale,.syntaxNumber.opacity(0.9*(1-pose))))}}
             list.commands.append(.ellipse(Rect(x-r,y-r,r*2,r*2),.syntaxNumber));list.commands.append(.arc(Rect(x-r,y-r,r*2,r*2),0,Double.pi*2,g.scale,.panel))
-            var h=ControlRegion<L.Action>(Rect(x-7*g.scale,y-7*g.scale,14*g.scale,14*g.scale),.choose,self.id(for:.hub(i),id:id),accessibilityLabel:hub.name+": Regional hub",accessibilityRole:.button);h.accessibilityOnly=true;list.hits.append(h)
+            let h=ControlRegion<L.Action>(Rect(x-7*g.scale,y-7*g.scale,14*g.scale,14*g.scale),.choose,self.id(for:.hub(i),id:id),accessibility:.init(label:hub.name+": Regional hub",role:.button,only:true));list.hits.append(h)
         }
         list.text("Low",g.legend.x,g.legend.y,24,size:11,ink:.muted)
         for (i,band) in [0.12,0.28,0.46,0.66,0.88].enumerated() {let r=Rect(g.legend.x+27+Double(i)*24,g.legend.y+4,22,8);list.commands.append(.rounded(r,2,.line));list.commands.append(.rounded(r,2,.accent.opacity(band)))}
@@ -67,7 +67,7 @@ extension UIWorldMap {
             let textWidth=p.rowValueWidths[i],bar=Rect(r.x+r.width-textWidth-8-44,r.y+(r.height-5)/2,44,5)
             list.text(row.name,r.x+6,r.y+(r.height-19.2)/2,max(0,bar.x-r.x-14),size:12)
             list.commands.append(.rounded(bar,2,.raised));list.commands.append(.rounded(Rect(bar.x,bar.y,max(0,min(1,row.fraction))*bar.width*barProgress(row:i),bar.height),2,.accent));list.commands.append(.rightText(Rect(r.x+r.width-textWidth-6,r.y+(r.height-17.6)/2,textWidth,18),row.valueText,11,.muted,true))
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:row.name+": "+row.valueText,accessibilityRole:.button);hit.keyboardID=value;hit.accessibilityPressed=spotlightCountry==row.country;hit.accessibilityControlsID=country.map{self.id(for:.country($0.interactionID),id:id)};list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:row.name+": "+row.valueText,role:.button,pressed:spotlightCountry==row.country,controlsID:country.map{self.id(for:.country($0.interactionID),id:id)}),keyboardID:value);list.hits.append(hit)
         }
         list.commands.append(.unclip);UIFeedbackText.clipHits(from:first,to:g.bounds,into:&list)
     }

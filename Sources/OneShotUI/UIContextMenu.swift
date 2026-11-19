@@ -127,8 +127,7 @@ public enum UIContextMenu {
             if let shortcut=item.shortcut { list.commands.append(.rightText(Rect(box.x+box.width-64,box.y+centerOffset+8,56,20),shortcut,11,.muted,true)) }
             if !item.children.isEmpty { list.commands.append(.icon(Rect(box.x+box.width-20,box.y+centerOffset+10,12,12),.chevronRight,.muted)) }
             if item.navigable,box.y>=r.y+3,box.y+box.height<=r.y+r.height-3 {
-                var hit=ControlRegion<List.Action>(box,.choose,id+".\(index)",accessibilityLabel:item.title,accessibilityRole:.menuItem,accessibilityChecked:item.checked)
-                hit.accessibilityExpanded=item.children.isEmpty ? nil:index==expandedIndex; list.hits.append(hit)
+                let hit=ControlRegion<List.Action>(box,.choose,id+".\(index)",accessibility:.init(label:item.title,role:.menuItem,checked:item.checked,expanded:item.children.isEmpty ? nil:index==expandedIndex)); list.hits.append(hit)
             }
         }
         list.commands.append(.unclip)

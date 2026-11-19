@@ -11,7 +11,7 @@ struct ChatInboxTests {
         #expect(model.selectedID=="unknown" && model.current?.id=="a" && model.pane == .list)
         #expect(model.layout?.list != nil && model.layout?.thread==nil)
         var list=DrawingList<ControlAction>(width:430,height:600);model.draw(into:&list)
-        #expect(list.hits.filter{$0.accessibilityRole == .option}.allSatisfy{$0.accessibilityChecked==false})
+        #expect(list.hits.filter{$0.accessibility.role == .option}.allSatisfy{$0.accessibility.checked==false})
     }
     @Test func reselectingCurrentOnlyShowsThreadWithoutClearingDraftUnreadOrRequestingFocus() {
         var model=UIChatInbox(defaultConversations:[conversation(unread:2)]);model.setDraft("keep me");model.select("a",at:1)
@@ -83,8 +83,8 @@ struct ChatInboxTests {
     @Test func nativeGlyphSuppressionIsIndependentForSearchAndComposer() {
         var model=UIChatInbox(defaultConversations:[conversation()]);prepare(&model)
         var list=DrawingList<ControlAction>(width:1100,height:600);model.draw(nativeEditors:[.search],into:&list)
-        #expect(list.hits.first{$0.value=="chat.inbox.search"}?.accessibilityHidden==true)
-        #expect(list.hits.first{$0.value=="chat.inbox.composer"}?.accessibilityHidden==false)
+        #expect(list.hits.first{$0.value=="chat.inbox.search"}?.accessibility.hidden==true)
+        #expect(list.hits.first{$0.value=="chat.inbox.composer"}?.accessibility.hidden==false)
         let texts=list.commands.compactMap{command -> String? in if case .text(_,let text,_,_,_)=command {return text};return nil}
         #expect(!texts.contains("Search") && texts.contains("Write a message"))
     }

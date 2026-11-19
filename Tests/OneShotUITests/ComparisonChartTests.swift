@@ -41,7 +41,7 @@ struct ComparisonChartTests {
         var list=DrawingList<ControlAction>(width:300,height:242)
         UIRadarChart.draw(axes:["A","B","C","D","E","F"],series:[.init("Filled",[0,0,0,0,0,0]),.init("Dashed",[10,20,30,40,50,60],dashed:true,fill:false)],id:"radar",in:bounds,selected:1,into:&list)
         #expect(list.commands.filter{if case .triangle=$0 { return true };return false}.count==6)
-        #expect(list.hits.first?.accessibilityLabel=="B: Filled 0, Dashed 20")
+        #expect(list.hits.first?.accessibility.label=="B: Filled 0, Dashed 20")
         let zero=UIRadarChart.vertex(0,count:6,fraction:0,in:bounds); #expect(zero==center)
         let encoded=try JSONEncoder().encode(list)
         #expect(try JSONDecoder().decode(DrawingList<ControlAction>.self,from:encoded).commands.count==list.commands.count)
@@ -53,7 +53,7 @@ struct ComparisonChartTests {
             UIFunnelChart.draw([],id:"f",in:rect,reveal:0.4,into:&list)
             UIBulletChart.draw([],id:"b",in:rect,reveal:0.4,into:&list)
             UIRadarChart.draw(axes:[],series:[],id:"r",in:rect,reveal:0.4,into:&list)
-            #expect(list.hits.count==4 && list.hits.allSatisfy{$0.accessibilityRole == .group && rect.contains($0.rect)})
+            #expect(list.hits.count==4 && list.hits.allSatisfy{$0.accessibility.role == .group && rect.contains($0.rect)})
             #expect(list.commands.filter{if case .clip=$0 { return true };return false}.count==list.commands.filter{if case .unclip=$0 { return true };return false}.count)
         }
     }

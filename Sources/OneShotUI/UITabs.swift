@@ -84,7 +84,7 @@ public enum UITabs {
             list.text(tab.title,frame.x+4,frame.y+(frame.height-18)/2,max(0,frame.width-26),size:11)
             if frame.width>=28 { list.commands.append(.icon(Rect(frame.x+frame.width-18,frame.y+(frame.height-12)/2,12,12),.chevronDown,.muted)) }
             list.hits.append(ControlRegion<List.Action>(frame,overflowAction,overflowValue,
-                accessibilityLabel:"Current tab: \(tab.title). Show all \(tabs.count) tabs"+(tab.preview ? ". Preview":""),accessibilityRole:.popup))
+                accessibility:.init(label:"Current tab: \(tab.title). Show all \(tabs.count) tabs"+(tab.preview ? ". Preview":""),role:.popup)))
             return
         }
         guard layout.viewport.width>0,layout.viewport.height>0 else { return }
@@ -100,8 +100,7 @@ public enum UITabs {
             let select=Rect(row.x,row.y,max(0,row.width-selectionTrailing),row.height).clipped(to:layout.viewport)
             if select.width>0,select.height>0 {
                 list.hits.append(ControlRegion<List.Action>(select,selectAction,tab.value,
-                    accessibilityLabel:"Open \(tab.title), tab \(i+1) of \(tabs.count)"+(tab.preview ? ", preview":"")+(selected ? ", selected":""),
-                    accessibilityRole:.tab,accessibilityChecked:selected))
+                    accessibility:.init(label:"Open \(tab.title), tab \(i+1) of \(tabs.count)"+(tab.preview ? ", preview":"")+(selected ? ", selected":""),role:.tab,checked:selected)))
             }
             if tab.closable,row.width>=72 {
                 let close=Rect(row.x+row.width-28,row.y+max(0,(row.height-24)/2),24,min(24,row.height))
@@ -109,7 +108,7 @@ public enum UITabs {
                 let target=close.clipped(to:layout.viewport)
                 // A sliver of a scrolled close button is not an actionable target.
                 if target.width>=18,target.height>=18 {
-                    list.hits.append(ControlRegion<List.Action>(target,closeAction,tab.value,accessibilityLabel:"Close view of "+tab.title))
+                    list.hits.append(ControlRegion<List.Action>(target,closeAction,tab.value,accessibility:.init(label:"Close view of "+tab.title)))
                 }
             }
         }
@@ -123,7 +122,7 @@ public enum UITabs {
             let first=list.hits.count
             UIControls.button("",in:layout.overflow,variant:.ghost,icon:.chevronDown,action:overflowAction,value:overflowValue,
                               accessibilityLabel:"Show all \(tabs.count) tabs",into:&list)
-            for i in first..<list.hits.count { list.hits[i].accessibilityRole = .popup }
+            for i in first..<list.hits.count { list.hits[i].accessibility.role = .popup }
         }
     }
 }

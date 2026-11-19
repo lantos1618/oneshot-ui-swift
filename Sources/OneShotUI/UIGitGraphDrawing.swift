@@ -152,7 +152,7 @@ public struct UIGitGraphView:Sendable {
         list.commands.append(.rounded(b,8,.panel));list.commands.append(.roundedStroke(b,8,1,.line))
         UIControls.field(in:layout.search,state:focused==id+".search" ? .focused:.normal,into:&list);list.commands.append(.icon(Rect(layout.search.x+10,layout.search.y+(layout.search.height-14)/2,14,14),.search,.muted))
         if !nativeSearch {list.text(model.query.isEmpty ? "Message, author, hash":model.query,layout.search.x+32,layout.search.y+(layout.search.height-18)/2,max(0,layout.search.width-96),size:13,ink:model.query.isEmpty ? .muted:.text)}
-        var search=ControlRegion<L.Action>(searchEditor() ?? layout.search,.choose,id+".search",accessibilityLabel:"Search commits",accessibilityRole:.combobox);search.accessibilityHidden=nativeSearch;list.hits.append(search)
+        let search=ControlRegion<L.Action>(searchEditor() ?? layout.search,.choose,id+".search",accessibility:.init(label:"Search commits",role:.combobox,hidden:nativeSearch));list.hits.append(search)
         let match=model.query.isEmpty ? "/":model.matchPosition.map{"\($0+1) of \(model.matches.count)"} ?? (model.matches.isEmpty ? "No matches":"\(model.matches.count) matches")
         list.commands.append(.rightText(Rect(layout.search.x+layout.search.width-90,layout.search.y+(layout.search.height-14)/2,82,14),match,11,.muted,false))
         for button in layout.buttons {UIControls.button(button.title,in:button.rect,variant:button.pressed ? .primary:.secondary,state:focused==id+"."+button.value ? .focused:(hovered==id+"."+button.value ? .hovered:.normal),action:.choose,value:id+"."+button.value,into:&list)}

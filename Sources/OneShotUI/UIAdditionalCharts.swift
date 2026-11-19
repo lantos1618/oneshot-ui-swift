@@ -4,8 +4,7 @@ private enum ChartDetail {
     static func number(_ n:Double)->String { n.isFinite ? n.formatted(.number.precision(.fractionLength(0...1))):"—" }
     static func unit(_ n:Double)->Double { n.isFinite ? min(1,max(0,n)):1 }
     static func group<List:ControlDrawing>(_ rect:Rect,id:String,label:String,focused:Bool,into list:inout List) {
-        var hit=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.group)
-        hit.accessibilityHelp="Use arrow keys, Home and End to inspect values; Escape clears the selection."
+        let hit=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:label,help:"Use arrow keys, Home and End to inspect values; Escape clears the selection.",role:.group))
         list.hits.append(hit)
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,2,.accent)) }
     }
@@ -78,7 +77,7 @@ public enum UIBubbleChart {
             let p=ChartDetail.unit(reveal*1.5-Double(i)*0.012),r=mark.radius*p*(1+0.35*(emphasis.indices.contains(i) ? emphasis[i]:(chosen==i ? 1:0))),box=Rect(mark.x-r,mark.y-r,2*r,2*r)
             list.commands.append(.ellipse(box,mark.color.opacity(mark.point.radius==nil ? 0.7:0.35)))
             if r>0 { list.commands.append(.arc(box,0,2*Double.pi,1.5,chosen==i ? .text:mark.color)) }
-            list.hits.append(ControlRegion(Rect(mark.x-mark.radius-6,mark.y-mark.radius-6,2*mark.radius+12,2*mark.radius+12).clipped(to:rect),.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(Rect(mark.x-mark.radius-6,mark.y-mark.radius-6,2*mark.radius+12,2*mark.radius+12).clipped(to:rect),.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         var groups:[String]=[]
         for mark in marks where !groups.contains(mark.point.group) { groups.append(mark.point.group); if !mark.point.group.isEmpty { let gx=rect.x+Double(groups.count-1)*rect.width/Double(max(1,Set(data.map(\.group)).count)); list.commands.append(.ellipse(Rect(gx,rect.y+rect.height-10,6,6),mark.color)); list.text(mark.point.group,gx+10,rect.y+rect.height-14,rect.width/Double(max(1,Set(data.map(\.group)).count))-12,size:10,ink:.muted) } }
@@ -111,7 +110,7 @@ public enum UIBarList {
             if rightToLeft { list.commands.append(.rightText(Rect(row.x+80,row.y+7,max(0,row.width-90),20),item.label,13,.text,false)); list.text(value,row.x+10,row.y+7,62,size:12,ink:.muted) }
             else { list.text(item.label,label.x,label.y,label.width,size:13); list.commands.append(.rightText(number,value,12,.muted,false)) }
             if focused,selected==i { list.commands.append(.roundedStroke(row.inset(1),6,1.5,.accent)) }
-            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
     }
 }
@@ -160,7 +159,7 @@ public struct UICalendarHeatmap:Sendable {
             guard box.x+box.width>grid.x,box.x<grid.x+grid.width else { continue }
             list.commands.append(.rounded(box,2,.raised)); if level>0 { list.commands.append(.rounded(box,2,.syntaxNumber.opacity(shades[level]*p))) }
             if selected==i { list.commands.append(.roundedStroke(box.inset(-1),3,1.5,.text)) }
-            let target=box.clipped(to:grid); list.hits.append(ControlRegion(target,.choose,id+".\(i)",accessibilityHidden:true))
+            let target=box.clipped(to:grid); list.hits.append(ControlRegion(target,.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         list.commands.append(.unclip)
         let footer=rect.y+Self.header+7*stride+4

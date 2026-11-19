@@ -27,7 +27,7 @@ extension UIGlobe {
         guard let p=prepared,let g=layout(in:bounds),g.radius>0 else{return};let first=list.hits.count,pose=entrance,scale=pose.scale,alpha=pose.opacity
         list.commands.append(.clip(g.bounds))
         UIControls.button(autoRotate ? "Auto-rotate on":"Auto-rotate off",in:g.toggle,state:focused==id+".auto" ? .focused:hovered==id+".auto" ? .hovered:.normal,action:.choose,value:id+".auto",into:&list)
-        if let i=list.hits.indices.last {list.hits[i].accessibilityRole = .toggleButton;list.hits[i].accessibilityPressed=autoRotate;list.hits[i].keyboardID=id+".auto"}
+        if let i=list.hits.indices.last {list.hits[i].accessibility.role = .toggleButton;list.hits[i].accessibility.pressed=autoRotate;list.hits[i].keyboardID=id+".auto"}
         func projected(_ v:UIGeographyProjection.Vector)->UIGeographyProjection.Vector {let q=projection(v,in:g);return .init(g.center.x+(q.x-g.center.x)*scale,g.center.y+(q.y-g.center.y)*scale,q.z)}
         let r=g.radius*scale,disc=Rect(g.center.x-r,g.center.y-r,r*2,r*2)
         list.commands.append(.clip(g.globe));list.commands.append(.clipRounded(disc,r));list.commands.append(.radialGradient(disc,.init(0.325,0.325),0.05,.init(0.5,0.5),0.5,[.init(0,.panel.opacity(alpha)),.init(1,.line.opacity(alpha))]));list.commands.append(.unclip);list.commands.append(.arc(disc,0,Double.pi*2,scale,.muted.opacity(0.35*alpha)))
@@ -50,7 +50,7 @@ extension UIGlobe {
             if q.z>0.35 {list.text(hub.name,q.x+7*scale,q.y-7*scale,max(0,g.globe.x+g.globe.width-q.x-7*scale),size:11*scale,ink:.text.opacity(min(1,(q.z-0.35)*3)*alpha))}
         }
         list.commands.append(.unclip)
-        var surface=ControlRegion<L.Action>(g.globe,.choose,id+".surface",accessibilityLabel:"Rotating globe with routes between cities",accessibilityRole:.group);surface.keyboardID=id+".surface";surface.accessibilityHelp="Drag to spin; sideways drags on touch preserve vertical scrolling";list.hits.append(surface)
+        let surface=ControlRegion<L.Action>(g.globe,.choose,id+".surface",accessibility:.init(label:"Rotating globe with routes between cities",help:"Drag to spin; sideways drags on touch preserve vertical scrolling",role:.group),keyboardID:id+".surface");list.hits.append(surface)
         for (i,line) in p.headerLines.enumerated() {list.text(line,g.list.x,g.list.y+Double(i)*19.2,g.list.width,size:12,ink:.muted)}
         for (i,route) in routes.enumerated() {
             let row=g.rows[i],value=id+".route.\(i)"
@@ -59,7 +59,7 @@ extension UIGlobe {
             let latencyWidth=p.latencyWidths[i],labelWidth=max(0,row.width-32-(latencyWidth>0 ? latencyWidth+8:0)),textHeight=Double(p.labelLines[i].count)*19.2
             for (j,line) in p.labelLines[i].enumerated() {list.text(line,row.x+24,row.y+(row.height-textHeight)/2+Double(j)*19.2,labelWidth,size:12)}
             if !p.latencies[i].isEmpty {list.commands.append(.rightText(Rect(row.x+row.width-latencyWidth-8,row.y+(row.height-17.6)/2,latencyWidth,18),p.latencies[i],11,.muted,true))}
-            var hit=ControlRegion<L.Action>(row,.choose,value,accessibilityLabel:p.labels[i]+(p.latencies[i].isEmpty ? "":", "+p.latencies[i]),accessibilityRole:.button);hit.keyboardID=value;hit.accessibilityPressed=highlightedRoute==i;hit.accessibilityControlsID=id+".surface";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(row,.choose,value,accessibility:.init(label:p.labels[i]+(p.latencies[i].isEmpty ? "":", "+p.latencies[i]),role:.button,pressed:highlightedRoute==i,controlsID:id+".surface"),keyboardID:value);list.hits.append(hit)
         }
         list.commands.append(.unclip);UIFeedbackText.clipHits(from:first,to:g.bounds,into:&list)
     }

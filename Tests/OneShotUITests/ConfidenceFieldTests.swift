@@ -25,13 +25,13 @@ struct ConfidenceFieldTests {
         var field=UIConfidenceField("Date",value:"7 Nov",confidence:0.54,options:["7 Nov","1 Nov"])
         var pending=DrawingList<ControlAction>(width:300,height:40)
         field.draw(id:"date",in:Rect(0,0,300,40),expanded:true,into:&pending)
-        #expect(pending.hits.first?.accessibilityRole == .popup)
-        #expect(pending.hits.first?.accessibilityExpanded==true)
-        #expect(pending.hits.first?.accessibilityHelp?.contains("54%")==true)
+        #expect(pending.hits.first?.accessibility.role == .popup)
+        #expect(pending.hits.first?.accessibility.expanded==true)
+        #expect(pending.hits.first?.accessibility.help?.contains("54%")==true)
         _=field.resolve(1)
         var confirmed=DrawingList<ControlAction>(width:300,height:40)
         field.draw(id:"date",in:Rect(0,0,300,40),resolutionProgress:0.5,into:&confirmed)
-        #expect(confirmed.hits.first?.accessibilityRole == .staticText)
-        #expect(confirmed.hits.first?.accessibilityLabel=="Date, 1 Nov, confirmed")
+        #expect(confirmed.hits.first?.accessibility.role == .staticText)
+        #expect(confirmed.hits.first?.accessibility.label=="Date, 1 Nov, confirmed")
     }
 }

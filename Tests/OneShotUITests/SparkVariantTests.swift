@@ -62,7 +62,7 @@ struct SparkVariantTests {
             let rect=Rect(10,20,width,198)
             var list=DrawingList<ControlAction>(width:width+20,height:240)
             UITickerTable.draw(snapshot,id:"tickers",in:rect,selectedIndex:2,into:&list)
-            #expect(list.hits.count==6 && list.hits.filter { $0.accessibilityHidden != true }.count==1)
+            #expect(list.hits.count==6 && list.hits.filter { $0.accessibility.hidden != true }.count==1)
             #expect(list.hits.allSatisfy { rect.contains($0.rect) })
             for i in rows.indices {
                 let row=UITickerTable.rowRect(i,count:rows.count,in:rect),columns=UITickerTable.columns(in:row)
@@ -74,7 +74,7 @@ struct SparkVariantTests {
                 let box=Rect(10,20,width/2-10,36)
                 var chart=DrawingList<ControlAction>(width:width,height:60)
                 UISparkChart.draw(UISparkChart.snapshot([40,60,50,55]),id:"variant",in:box,variant:variant,endDot:true,minMax:true,target:55,accessible:false,into:&chart)
-                #expect(chart.hits.count==1 && chart.hits[0].accessibilityHidden==true)
+                #expect(chart.hits.count==1 && chart.hits[0].accessibility.hidden==true)
                 #expect(chart.commands.allSatisfy { command in
                     switch command {
                     case .ellipse(let r,_),.fill(let r,_):return box.contains(r)

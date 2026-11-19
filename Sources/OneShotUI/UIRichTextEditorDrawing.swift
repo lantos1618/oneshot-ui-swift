@@ -46,7 +46,7 @@ public enum UIRichTextEditorDrawing {
     public static func draw<L:ControlDrawing>(_ model:UIRichTextEditor,prepared:Prepared,layout:UIRichTextEditor.Layout,id:String,nativeInputs:Set<String>=[],focused:String?=nil,hovered:String?=nil,saveState:UIRichTextEditor.SaveState?=nil,savePose:UIRichTextEditorMotion.Pose = .init(),into list:inout L) {
         list.commands.append(.rounded(layout.bounds,10,.panel));list.commands.append(.roundedStroke(layout.bounds,10,1,.line))
         list.commands.append(.line(layout.toolbar.x,layout.toolbar.y+layout.toolbar.height,layout.toolbar.x+layout.toolbar.width,layout.toolbar.y+layout.toolbar.height,1,.line))
-        var bar=ControlRegion<L.Action>(layout.toolbar,.choose,id+".toolbar",accessibilityLabel:"Formatting",accessibilityRole:.toolbar);bar.accessibilityOnly=true;list.hits.append(bar)
+        let bar=ControlRegion<L.Action>(layout.toolbar,.choose,id+".toolbar",accessibility:.init(label:"Formatting",role:.toolbar,only:true));list.hits.append(bar)
         for tool in layout.tools {drawTool(tool.command,rect:tool.rect,id:id+".tool."+tool.command.rawValue,model:model,bubble:false,focused:focused,hovered:hovered,into:&list)}
         for index in [4,7] where layout.tools.indices.contains(index) {let r=layout.tools[index].rect;if index>0,layout.tools[index-1].rect.y==r.y {list.commands.append(.line(r.x-6,r.y+4,r.x-6,r.y+r.height-4,1,.line))}}
         let body=layout.body
@@ -65,14 +65,14 @@ public enum UIRichTextEditorDrawing {
                 }
             };list.commands.append(.unclip)
         }
-        var region=ControlRegion<L.Action>(body,.choose,id+".body",accessibilityLabel:model.accessibilityLabel,accessibilityRole:.group);region.accessibilityHelp="Editable multiline rich text. "+model.placeholder;region.accessibilityHidden=nativeInputs.contains(id+".body");list.hits.append(region)
+        let region=ControlRegion<L.Action>(body,.choose,id+".body",accessibility:.init(label:model.accessibilityLabel,help:"Editable multiline rich text. "+model.placeholder,role:.group,hidden:nativeInputs.contains(id+".body")));list.hits.append(region)
         list.commands.append(.line(layout.footer.x,layout.footer.y,layout.footer.x+layout.footer.width,layout.footer.y,1,.line))
         list.text(model.footerText,layout.footer.x+12,layout.footer.y+8,max(0,layout.footer.width-24),size:12,ink:.muted)
         let save=saveState ?? model.visibleSaveState;if save != .idle {
             list.commands.append(.rightText(Rect(layout.footer.x+12,layout.footer.y+8+savePose.offsetY,max(0,layout.footer.width-24),20),save.text,12,(save == .error ? Ink.danger:Ink.muted).opacity(savePose.opacity),false))
             let approximateTextWidth=save == .saved ? 34.0:82.0
             if save == .saved || save == .error {list.commands.append(.icon(Rect(layout.footer.x+layout.footer.width-12-approximateTextWidth-16,layout.footer.y+10+savePose.offsetY,12,12),save == .saved ? .check:.warning,(save == .saved ? Ink.success:Ink.danger).opacity(savePose.opacity)))}
-            var status=ControlRegion<L.Action>(layout.footer,.choose,id+".save-status",accessibilityLabel:save.text,accessibilityRole:.staticText);status.accessibilityOnly=true;list.hits.append(status)
+            let status=ControlRegion<L.Action>(layout.footer,.choose,id+".save-status",accessibility:.init(label:save.text,role:.staticText,only:true));list.hits.append(status)
         }
     }
     public static func drawTool<L:ControlDrawing>(_ command:UIRichTextEditor.Command,rect:Rect,id:String,model:UIRichTextEditor,bubble:Bool,focused:String?,hovered:String?,into list:inout L) {
@@ -100,7 +100,7 @@ public enum UIRichTextEditorDrawing {
             if command == .underline {list.commands.append(.line(cx-4.5,cy+6,cx+4.5,cy+6,1,ink))}
             if command == .strikeThrough {list.commands.append(.line(cx-5,cy,cx+5,cy,1,ink))}
         }
-        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:command.label,accessibilityRole:.toggleButton);hit.accessibilityPressed=active;hit.accessibilityParentID=id.components(separatedBy:bubble ? ".bubble.":".tool.").first.map{$0+(bubble ? ".bubble":".toolbar")}
-        switch command {case .bold:hit.accessibilityKeyShortcuts="Meta+B Control+B";case .italic:hit.accessibilityKeyShortcuts="Meta+I Control+I";case .underline:hit.accessibilityKeyShortcuts="Meta+U Control+U";case .link:hit.accessibilityKeyShortcuts="Meta+K Control+K";default:break};list.hits.append(hit)
+        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:command.label,parentID:id.components(separatedBy:bubble ? ".bubble.":".tool.").first.map{$0+(bubble ? ".bubble":".toolbar")},role:.toggleButton,pressed:active))
+        switch command {case .bold:hit.accessibility.keyShortcuts="Meta+B Control+B";case .italic:hit.accessibility.keyShortcuts="Meta+I Control+I";case .underline:hit.accessibility.keyShortcuts="Meta+U Control+U";case .link:hit.accessibility.keyShortcuts="Meta+K Control+K";default:break};list.hits.append(hit)
     }
 }

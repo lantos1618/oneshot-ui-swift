@@ -223,12 +223,7 @@ public extension UISplitPane {
         list.commands.append(contentsOf:pointer != nil || (focused ?? focusedID)==id+".divider" || hovered==id+".divider" ? activeCommands:normalCommands)
         list.commands.append(contentsOf:bubbleCommands)
         guard g.hit.width>0,g.hit.height>0 else{return}
-        var region=ControlRegion<L.Action>(g.hit,.choose,id+".divider",accessibilityLabel:g.accessibility.label,accessibilityRole:.separator)
-        region.keyboardID=id+".divider";region.accessibilityOrientation=g.horizontal ? .vertical:.horizontal
-        region.accessibilityMinimum=0;region.accessibilityMaximum=maximum;region.accessibilityValue=g.accessibility.value
-        region.accessibilityValueDescription=g.accessibility.valueText;region.accessibilityKeyShortcuts=g.accessibility.keyShortcuts
-        region.accessibilityHelp="Arrow keys resize; Shift makes big steps. Home closes, End maximizes; Enter or double-click resets.";region.accessibilityEnabled=available
-        region.slider=UISliderValue(size,range:0...maximum,step:1,snapsToStep:false)
+        let region=ControlRegion<L.Action>(g.hit,.choose,id+".divider",accessibility:.init(label:g.accessibility.label,help:"Arrow keys resize; Shift makes big steps. Home closes, End maximizes; Enter or double-click resets.",role:.separator,value:g.accessibility.value,minimum:0,maximum:maximum,orientation:g.horizontal ? .vertical:.horizontal,valueDescription:g.accessibility.valueText,keyShortcuts:g.accessibility.keyShortcuts,enabled:available),keyboardID:id+".divider",slider:UISliderValue(size,range:0...maximum,step:1,snapsToStep:false))
         list.hits.append(region)
     }
 }

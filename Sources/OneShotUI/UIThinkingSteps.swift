@@ -305,8 +305,7 @@ public struct UIThinkingSteps:Sendable {
         }
         list.commands.append(.rotatedIcon(Rect(rect.x+rect.width-24,rect.y+14,12,12),.chevronDown,.muted,-Double.pi/2*(1-progress)))
         UIControls.focus(geometry.header,state:focused==headerID ? .focused:.normal,into:&list)
-        var header=ControlRegion<L.Action>(geometry.header.clipped(to:rect),.choose,headerID,accessibilityLabel:headerTitle)
-        header.accessibilityExpanded=isOpen
+        let header=ControlRegion<L.Action>(geometry.header.clipped(to:rect),.choose,headerID,accessibility:.init(label:headerTitle,expanded:isOpen))
         list.hits.append(header)
         guard body.width>0,body.height>0 else {
             list.commands.append(.unclip)
@@ -340,14 +339,11 @@ public struct UIThinkingSteps:Sendable {
             let button=Rect(row.x+26,row.y,max(0,row.width-26),34),value=id+".step.\(index)"
             if autoPlay,status == .done,body.contains(button) {
                 UIControls.focus(button,state:focused==value ? .focused:.normal,into:&list)
-                var hit=ControlRegion<L.Action>(button,.choose,value,accessibilityLabel:step.title)
-                hit.accessibilityExpanded=shownIndex==index
-                hit.accessibilityHelp="Show completed step details."
+                let hit=ControlRegion<L.Action>(button,.choose,value,accessibility:.init(label:step.title,help:"Show completed step details.",expanded:shownIndex==index))
                 list.hits.append(hit)
             } else if body.contains(button) {
                 let state=status == .active ? "In progress":(status == .done ? "Completed":(status == .failed ? "Failed":"Upcoming"))
-                var hit=ControlRegion<L.Action>(button,.choose,state,accessibilityLabel:step.title,accessibilityRole:.staticText)
-                hit.accessibilityHelp=step.detail
+                let hit=ControlRegion<L.Action>(button,.choose,state,accessibility:.init(label:step.title,help:step.detail,role:.staticText))
                 list.hits.append(hit)
             }
             if !autoPlay {
@@ -370,7 +366,7 @@ public struct UIThinkingSteps:Sendable {
                 let detailRegion=Rect(panel.x+10,panel.y+28,max(0,panel.width-20),max(0,panel.height-38))
                 if !detail.isEmpty,body.contains(detailRegion) {
                     list.hits.append(ControlRegion(detailRegion,.choose,id+".detail",
-                                                   accessibilityLabel:step.title+", "+detail,accessibilityRole:.staticText))
+                                                   accessibility:.init(label:step.title+", "+detail,role:.staticText)))
                 }
             } else {
                 let message=steps.isEmpty ? "No reasoning steps.":"Starts when it scrolls into view."
@@ -410,7 +406,7 @@ public struct UIThinkingSteps:Sendable {
                           max(0,(chip.rect.width-Self.chipTextInset)*scale),size:11*scale,ink:.muted.opacity(alpha))
             }
             if viewport.contains(base) {
-                list.hits.append(ControlRegion(base,.choose,step.sources[chip.index],accessibilityLabel:"Source, "+step.sources[chip.index],accessibilityRole:.staticText))
+                list.hits.append(ControlRegion(base,.choose,step.sources[chip.index],accessibility:.init(label:"Source, "+step.sources[chip.index],role:.staticText)))
             }
         }
     }

@@ -53,7 +53,7 @@ private struct OverlayPanelProbe:UIOverlayPartsContent {
         #expect(r.panelAccessibility.labelledBy=="caller.title" && r.panelAccessibility.describedBy=="caller.desc")
         var a=DrawingList<ControlAction>(width:600,height:500),b=a;r.draw(into:&a);r.draw(into:&b)
         let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys];#expect(try encoder.encode(a)==encoder.encode(b))
-        #expect(a.hits.contains{$0.value=="caller.title" && $0.accessibilityOnly==true})
+        #expect(a.hits.contains{$0.value=="caller.title" && $0.accessibility.only==true})
         #expect(UIDrawingLayer.inspect(a.commands) != nil)
     }
     @Test func allSidesAlignOffsetsClampAndFlipInFiniteViewport() {

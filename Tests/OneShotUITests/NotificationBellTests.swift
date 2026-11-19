@@ -10,8 +10,8 @@ struct NotificationBellTests {
     @Test func CountUsesAllItemsWhileMaximumOnlyLimitsShownRows() {
         let b=bell(maximum:1);#expect(b.unread==3 && b.shown.map(\.id)==["n0"])
         var list=DrawingList<ControlAction>(width:600,height:800);b.drawTrigger(id:"bell",in:anchor,into:&list)
-        #expect(list.hits.first?.accessibilityLabel=="Notifications, 3 unread")
-        #expect(list.hits.first?.accessibilityControlsID=="bell.panel" && list.hits.first?.accessibilityExpanded==false)
+        #expect(list.hits.first?.accessibility.label=="Notifications, 3 unread")
+        #expect(list.hits.first?.accessibility.controlsID=="bell.panel" && list.hits.first?.accessibility.expanded==false)
     }
     @Test func OpenFocusesFirstEnabledControlAndTabHasNoTrapOrCloseBehavior() {
         var b=bell();let opened=b.activate("bell.trigger",id:"bell",at:0);b.preparePopup(anchor:anchor,viewport:viewport)
@@ -90,7 +90,7 @@ struct NotificationBellTests {
         var b=bell();b.setOpen(true,id:"bell",at:0);b.advance(at:1);let all=b.activate("bell.all",id:"bell",at:1);_ = apply(&b,at:1);b.advance(at:2);b.preparePopup(anchor:anchor,viewport:viewport)
         var list=DrawingList<ControlAction>(width:600,height:800);b.drawPopup(id:"bell",viewport:viewport,into:&list)
         #expect(all && list.commands.contains{if case .backdrop=$0{return true};return false})
-        #expect(list.hits.first{$0.value=="bell.all"}?.accessibilityEnabled==false)
+        #expect(list.hits.first{$0.value=="bell.all"}?.accessibility.enabled==false)
         #expect(list.hits.first{$0.value=="bell.panel"}?.acceptsInput==false && list.hits.filter{ $0.acceptsInput }.count==3)
     }
     @Test func UnchangedPrepareAndDrawDoNotRemeasureAndInvalidClocksDoNothing() {

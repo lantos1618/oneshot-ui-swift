@@ -1,93 +1,118 @@
 import Foundation
 
+/// Accessibility metadata for one hit region. Every field is optional so
+/// records serialized before a field existed remain decodable.
+public struct ControlAccessibility: Codable, Equatable, Sendable {
+    public enum Role:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton,dialog,alertDialog,progressbar,separator }
+    public enum Orientation:String,Codable,Sendable { case horizontal,vertical }
+    /// Human-facing name, independent of the ID or index needed to dispatch an action.
+    public var label:String?
+    public var parentID:String?
+    public var level:Int?
+    public var help:String?
+    public var role:Role?
+    public var checked:Bool?
+    /// Read-only numeric progress.
+    public var value:Double?
+    public var minimum:Double?
+    public var maximum:Double?
+    /// Adjustable separators carry their axis and human-readable position while
+    /// retaining numeric slider values for native increment/decrement actions.
+    public var orientation:Orientation?
+    public var valueDescription:String?
+    public var keyShortcuts:String?
+    /// A pressed toggle button differs from a checked checkbox or radio item.
+    public var pressed:Bool?
+    /// The actual link destination, independent of its action dispatch payload.
+    public var url:String?
+    public var enabled:Bool?
+    /// Expose native accessibility metadata without making a pointer target or
+    /// keyboard stop. Offscreen controls may still accept accessibility actions;
+    /// `enabled` determines whether those actions are enabled.
+    public var only:Bool?
+    /// Logical relationships survive display-list transport. Native adapters
+    /// resolve these IDs without moving editor or accessibility focus.
+    public var controlsID:String?
+    public var activeDescendantID:String?
+    public var busy:Bool?
+    /// Dialog containment metadata. The host owns focus trapping and input
+    /// blocking; a nonmodal tour must not acquire either merely from its role.
+    public var modal:Bool?
+    /// Source positions are one-based, including virtual options not in view.
+    public var positionInSet:Int?
+    public var setSize:Int?
+    public var multiselectable:Bool?
+    public var expanded:Bool?
+    /// Pointer-only chrome can forward to an existing native accessibility control.
+    public var hidden:Bool?
+
+    public init(label:String?=nil,parentID:String?=nil,level:Int?=nil,help:String?=nil,role:Role?=nil,checked:Bool?=nil,
+                value:Double?=nil,minimum:Double?=nil,maximum:Double?=nil,orientation:Orientation?=nil,valueDescription:String?=nil,
+                keyShortcuts:String?=nil,pressed:Bool?=nil,url:String?=nil,enabled:Bool?=nil,only:Bool?=nil,controlsID:String?=nil,
+                activeDescendantID:String?=nil,busy:Bool?=nil,modal:Bool?=nil,positionInSet:Int?=nil,setSize:Int?=nil,
+                multiselectable:Bool?=nil,expanded:Bool?=nil,hidden:Bool?=nil) {
+        self.label=label; self.parentID=parentID; self.level=level; self.help=help; self.role=role; self.checked=checked
+        self.value=value; self.minimum=minimum; self.maximum=maximum; self.orientation=orientation; self.valueDescription=valueDescription
+        self.keyShortcuts=keyShortcuts; self.pressed=pressed; self.url=url; self.enabled=enabled; self.only=only; self.controlsID=controlsID
+        self.activeDescendantID=activeDescendantID; self.busy=busy; self.modal=modal; self.positionInSet=positionInSet; self.setSize=setSize
+        self.multiselectable=multiselectable; self.expanded=expanded; self.hidden=hidden
+    }
+
+    /// Serialized keys stay flat on the region record, as before the fields were grouped.
+    enum CodingKeys:String,CodingKey {
+        case label="accessibilityLabel",parentID="accessibilityParentID",level="accessibilityLevel",help="accessibilityHelp"
+        case role="accessibilityRole",checked="accessibilityChecked",value="accessibilityValue",minimum="accessibilityMinimum"
+        case maximum="accessibilityMaximum",orientation="accessibilityOrientation",valueDescription="accessibilityValueDescription"
+        case keyShortcuts="accessibilityKeyShortcuts",pressed="accessibilityPressed",url="accessibilityURL",enabled="accessibilityEnabled"
+        case only="accessibilityOnly",controlsID="accessibilityControlsID",activeDescendantID="accessibilityActiveDescendantID"
+        case busy="accessibilityBusy",modal="accessibilityModal",positionInSet="accessibilityPositionInSet",setSize="accessibilitySetSize"
+        case multiselectable="accessibilityMultiselectable",expanded="accessibilityExpanded",hidden="accessibilityHidden"
+    }
+}
+
 public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
-    public enum AccessibilityRole:String,Codable,Sendable { case button,toggleButton,checkbox,radio,radioGroup,tab,menuItem,popup,link,toolbar,staticText,group,tree,row,combobox,listbox,option,spinbutton,dialog,alertDialog,progressbar,separator }
-    public enum AccessibilityOrientation:String,Codable,Sendable { case horizontal,vertical }
+    public typealias Accessibility = ControlAccessibility
+    public typealias AccessibilityRole = ControlAccessibility.Role
+    public typealias AccessibilityOrientation = ControlAccessibility.Orientation
     public var rect: Rect
     public var action: Action
     public var value: String
-    /// Human-facing name, independent of the ID or index needed to dispatch an action.
-    public var accessibilityLabel: String?
-    public var accessibilityParentID:String?
-    public var accessibilityLevel:Int?
-    public var accessibilityHelp:String?
-    public var accessibilityRole:AccessibilityRole?
-    public var accessibilityChecked:Bool?
-    /// Read-only numeric progress. Optional fields preserve legacy transport.
-    public var accessibilityValue:Double?
-    public var accessibilityMinimum:Double?
-    public var accessibilityMaximum:Double?
-    /// Adjustable separators carry their axis and human-readable position while
-    /// retaining numeric slider values for native increment/decrement actions.
-    public var accessibilityOrientation:AccessibilityOrientation?
-    public var accessibilityValueDescription:String?
-    public var accessibilityKeyShortcuts:String?
-    /// A pressed toggle button differs from a checked checkbox or radio item.
-    public var accessibilityPressed:Bool?
-    /// The actual link destination, independent of its action dispatch payload.
-    public var accessibilityURL:String?
-    public var accessibilityEnabled:Bool?
-    /// Expose native accessibility metadata without making a pointer target or
-    /// keyboard stop. Offscreen controls may still accept accessibility actions;
-    /// accessibilityEnabled determines whether those actions are enabled.
-    public var accessibilityOnly:Bool?
-    public var acceptsInput:Bool { accessibilityRole != .progressbar && accessibilityOnly != true && accessibilityEnabled != false }
-    /// Logical relationships survive display-list transport. Native adapters
-    /// resolve these IDs without moving editor or accessibility focus.
-    public var accessibilityControlsID:String?
-    public var accessibilityActiveDescendantID:String?
-    public var accessibilityBusy:Bool?
-    /// Dialog containment metadata. The host owns focus trapping and input
-    /// blocking; a nonmodal tour must not acquire either merely from its role.
-    public var accessibilityModal:Bool?
-    /// Source positions are one-based, including virtual options not in view.
-    public var accessibilityPositionInSet:Int?
-    public var accessibilitySetSize:Int?
-    public var accessibilityMultiselectable:Bool?
-    public var accessibilityExpanded:Bool?
-    /// Pointer-only chrome can forward to an existing native accessibility control.
-    public var accessibilityHidden:Bool?
+    public var accessibility: Accessibility
+    public var acceptsInput:Bool { accessibility.role != .progressbar && accessibility.only != true && accessibility.enabled != false }
     /// Stable focus identity when several controls share the same payload.
     public var keyboardID:String?
     public var slider:UISliderValue?
-    public init(_ rect: Rect, _ action: Action, _ value: String = "", accessibilityLabel: String? = nil,
-                accessibilityRole:AccessibilityRole?=nil,accessibilityChecked:Bool?=nil,accessibilityHidden:Bool?=nil) {
-        self.rect=rect; self.action=action; self.value=value; self.accessibilityLabel=accessibilityLabel
-        self.accessibilityRole=accessibilityRole; self.accessibilityChecked=accessibilityChecked
-        self.accessibilityHidden=accessibilityHidden
+    public init(_ rect: Rect, _ action: Action, _ value: String = "", accessibility: Accessibility = .init(),
+                keyboardID: String? = nil, slider: UISliderValue? = nil) {
+        self.rect=rect; self.action=action; self.value=value; self.accessibility=accessibility
+        self.keyboardID=keyboardID; self.slider=slider
+    }
+
+    private enum CodingKeys: String, CodingKey { case rect, action, value, keyboardID, slider }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            try container.decode(Rect.self, forKey: .rect),
+            try container.decode(Action.self, forKey: .action),
+            try container.decode(String.self, forKey: .value),
+            accessibility: try Accessibility(from: decoder),
+            keyboardID: try container.decodeIfPresent(String.self, forKey: .keyboardID),
+            slider: try container.decodeIfPresent(UISliderValue.self, forKey: .slider)
+        )
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(rect, forKey: .rect)
+        try container.encode(action, forKey: .action)
+        try container.encode(value, forKey: .value)
+        try container.encodeIfPresent(keyboardID, forKey: .keyboardID)
+        try container.encodeIfPresent(slider, forKey: .slider)
+        try accessibility.encode(to: encoder)
     }
 
     func replacingAction<HostAction: UIControlAction>(_ action: HostAction) -> ControlRegion<HostAction> {
-        var hit = ControlRegion<HostAction>(
-            rect, action, value,
-            accessibilityLabel: accessibilityLabel,
-            accessibilityRole: accessibilityRole.flatMap { .init(rawValue: $0.rawValue) },
-            accessibilityChecked: accessibilityChecked,
-            accessibilityHidden: accessibilityHidden
-        )
-        hit.accessibilityParentID = accessibilityParentID
-        hit.accessibilityLevel = accessibilityLevel
-        hit.accessibilityHelp = accessibilityHelp
-        hit.accessibilityValue = accessibilityValue
-        hit.accessibilityMinimum = accessibilityMinimum
-        hit.accessibilityMaximum = accessibilityMaximum
-        hit.accessibilityOrientation = accessibilityOrientation.flatMap { .init(rawValue: $0.rawValue) }
-        hit.accessibilityValueDescription = accessibilityValueDescription
-        hit.accessibilityKeyShortcuts = accessibilityKeyShortcuts
-        hit.accessibilityPressed = accessibilityPressed
-        hit.accessibilityURL = accessibilityURL
-        hit.accessibilityEnabled = accessibilityEnabled
-        hit.accessibilityOnly = accessibilityOnly
-        hit.accessibilityControlsID = accessibilityControlsID
-        hit.accessibilityActiveDescendantID = accessibilityActiveDescendantID
-        hit.accessibilityBusy = accessibilityBusy
-        hit.accessibilityModal = accessibilityModal
-        hit.accessibilityPositionInSet = accessibilityPositionInSet
-        hit.accessibilitySetSize = accessibilitySetSize
-        hit.accessibilityMultiselectable = accessibilityMultiselectable
-        hit.accessibilityExpanded = accessibilityExpanded
-        hit.keyboardID = keyboardID
-        hit.slider = slider
-        return hit
+        ControlRegion<HostAction>(rect, action, value, accessibility: accessibility, keyboardID: keyboardID, slider: slider)
     }
 }

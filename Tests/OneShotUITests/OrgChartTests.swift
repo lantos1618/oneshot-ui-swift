@@ -47,14 +47,14 @@ struct OrgChartTests {
     @Test func badgesUseDirectReportsWhenOpenAndAllDescendantsWhenClosed() throws {
         var m=model();m.prepare(width:900);m.advance(at:0,visible:true,reducedMotion:true);let bounds=Rect(0,0,900,m.contentSize.height)
         let open=buffer(m,in:bounds)
-        #expect(open.hits.first{$0.value=="orgchart.node.root"}?.accessibilityLabel=="2 reports, collapse Root Person’s team")
+        #expect(open.hits.first{$0.value=="orgchart.node.root"}?.accessibility.label=="2 reports, collapse Root Person’s team")
         let folded=m.activate("orgchart.node.root",at:0)
         #expect(folded && m.closed.contains("root"))
         let closed=buffer(m,in:bounds)
-        #expect(closed.hits.first{$0.value=="orgchart.node.root"}?.accessibilityLabel=="+4 hidden, expand Root Person’s team")
-        #expect(closed.hits.first{$0.value=="orgchart.node.root"}?.accessibilityExpanded==false)
+        #expect(closed.hits.first{$0.value=="orgchart.node.root"}?.accessibility.label=="+4 hidden, expand Root Person’s team")
+        #expect(closed.hits.first{$0.value=="orgchart.node.root"}?.accessibility.expanded==false)
         #expect(atoms(closed.commands).contains{if case .styledText(_,let runs,_,_)=$0{return runs.map(\.text).joined()=="+4"};return false})
-        #expect(closed.hits.first{$0.value=="orgchart.node.manager"}?.accessibilityHidden==true)
+        #expect(closed.hits.first{$0.value=="orgchart.node.manager"}?.accessibility.hidden==true)
     }
     @Test func sourceKeyboardOnlyActivatesButtonsAndReservedModifiersDoNothing() {
         var m=model(closed:["manager"]);m.prepare(width:294);m.advance(at:0,visible:true,reducedMotion:true)

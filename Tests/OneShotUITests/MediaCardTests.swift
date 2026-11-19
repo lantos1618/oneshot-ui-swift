@@ -10,9 +10,9 @@ struct MediaCardTests {
         var model=UIMediaCard(content:content);let height=model.measure(width:294);let rect=Rect(0,0,294,height);model.prepare(in:rect,at:0,reducedMotion:true)
         let list=commands(model,in:rect),actions=list.hits.filter(\.acceptsInput)
         #expect(actions.count==1 && actions.first?.value=="card.bookmark")
-        #expect(actions.first?.accessibilityLabel=="Bookmark Field notes from the Engadin" && actions.first?.accessibilityPressed==false)
+        #expect(actions.first?.accessibility.label=="Bookmark Field notes from the Engadin" && actions.first?.accessibility.pressed==false)
         let article=model.activate("card.article",id:"card",at:0)
-        #expect(!article && list.hits.contains{$0.value=="card.article" && $0.accessibilityOnly==true})
+        #expect(!article && list.hits.contains{$0.value=="card.article" && $0.accessibility.only==true})
     }
     @Test func controlledBookmarkProposesWithoutOverwritingPropAndRetainsOwnState() {
         var model=UIMediaCard(content:content,bookmarked:false)
@@ -28,7 +28,7 @@ struct MediaCardTests {
         var model=UIMediaCard(content:content,loading:true);let height=model.measure(width:294),rect=Rect(0,0,294,height)
         model.prepare(in:rect,at:0);let list=commands(model,in:rect)
         #expect(list.hits.filter(\.acceptsInput).isEmpty)
-        #expect(list.hits.first?.accessibilityBusy==true && list.hits.first?.accessibilityLabel=="Loading")
+        #expect(list.hits.first?.accessibility.busy==true && list.hits.first?.accessibility.label=="Loading")
         let toggled=model.toggleBookmark(at:0.1);#expect(!toggled && !model.bookmarked)
         #expect(model.isAnimating)
         model.advance(at:0.2,visible:false);#expect(!model.isAnimating && model.nextDeadline==nil)

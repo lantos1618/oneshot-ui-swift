@@ -4,7 +4,7 @@ public extension UIMegaMenu {
     func draw<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard visible,bounds.width>0,bounds.height>0 else{return}
         let focused=focused ?? self.focused,hovered=hovered ?? self.hovered,first=list.hits.count
-        var container=ControlRegion<L.Action>(bounds,.choose,id,accessibilityLabel:"Main navigation",accessibilityRole:.group);container.accessibilityOnly=true;list.hits.append(container)
+        let container=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:"Main navigation",role:.group,only:true));list.hits.append(container)
         list.commands.append(.clipRounded(bounds,10));list.commands.append(.rounded(bounds,10,.background))
         let header=Rect(bounds.x,bounds.y,bounds.width,56),children=Rect(bounds.x,bounds.y+56,bounds.width,max(0,bounds.height-56))
         if !underlay.isEmpty {list.commands.append(.clip(children));appendLayer(underlay,key:"underlay",width:bounds.width,height:max(1,bounds.height-56),destination:children,opacity:1,into:&list);list.commands.append(.unclip)}
@@ -12,7 +12,7 @@ public extension UIMegaMenu {
         if viewport.width>=640 {
             if let brand {appendLayer(brand.commands,key:"brand",width:brand.width,height:36,destination:Rect(bounds.x+16,bounds.y+10,brand.width,36),opacity:1,into:&list)}
             if let actions {appendLayer(actions.commands,key:"actions",width:actions.width,height:36,destination:Rect(bounds.x+bounds.width-16-actions.width,bounds.y+10,actions.width,36),opacity:1,into:&list)}
-            for key in orderedActionIDs {guard let rect=rect(for:.action(key)) else{continue};var hit=ControlRegion<L.Action>(rect,.choose,id(for:.action(key)),accessibilityLabel:key,accessibilityRole:.button);hit.accessibilityParentID=id;list.hits.append(hit);if focused==hit.value {UIControls.focus(rect,state:.focused,into:&list)}}
+            for key in orderedActionIDs {guard let rect=rect(for:.action(key)) else{continue};let hit=ControlRegion<L.Action>(rect,.choose,id(for:.action(key)),accessibility:.init(label:key,parentID:id,role:.button));list.hits.append(hit);if focused==hit.value {UIControls.focus(rect,state:.focused,into:&list)}}
         }
         list.commands.append(.clip(navRect))
         for (index,item) in items.enumerated() where topRects.indices.contains(index) {
@@ -25,10 +25,9 @@ public extension UIMegaMenu {
             if item.panel != nil {list.commands.append(.rotatedIcon(Rect(rect.x+rect.width-24,rect.y+(rect.height-12)/2,12,12),.chevronDown,.muted.opacity(0.6),selection * .pi))}
             let clipped=rect.clipped(to:navRect)
             guard clipped.width>0,clipped.height>0 else{continue}
-            var hit=ControlRegion<L.Action>(clipped,.choose,value,accessibilityLabel:item.label,accessibilityRole:item.panel==nil ? .link:.button)
-            hit.accessibilityParentID=id;hit.accessibilityExpanded=item.panel==nil ? nil:selected;hit.accessibilityControlsID=item.panel==nil ? nil:id+".panel"
-            if let href=item.href {hit.accessibilityURL=UILinkButton(value,.init(item.label),href:href).destination}
-            if item.panel==nil {hit.accessibilityEnabled=hit.accessibilityURL != nil}
+            var hit=ControlRegion<L.Action>(clipped,.choose,value,accessibility:.init(label:item.label,parentID:id,role:item.panel==nil ? .link:.button,controlsID:item.panel==nil ? nil:id+".panel",expanded:item.panel==nil ? nil:selected))
+            if let href=item.href {hit.accessibility.url=UILinkButton(value,.init(item.label),href:href).destination}
+            if item.panel==nil {hit.accessibility.enabled=hit.accessibility.url != nil}
             list.hits.append(hit)
         }
         list.commands.append(.unclip)
@@ -37,12 +36,12 @@ public extension UIMegaMenu {
             list.commands.append(.rounded(Rect(present.x,present.y+3,present.width,present.height),10,.text.opacity(0.08*alpha)))
             list.commands.append(.backdrop(present,10,alpha));list.commands.append(.rounded(present,10,.panel.opacity(alpha)));list.commands.append(.roundedStroke(present.inset(0.5),10,1,.line.opacity(alpha)));list.commands.append(.clipRounded(present,10))
             if current != nil {
-                var region=ControlRegion<L.Action>(present,.choose,id+".panel",accessibilityLabel:items[current!].label,accessibilityRole:.group);region.accessibilityOnly=true;region.accessibilityParentID=id;list.hits.append(region)
+                let region=ControlRegion<L.Action>(present,.choose,id+".panel",accessibility:.init(label:items[current!].label,parentID:id,role:.group,only:true));list.hits.append(region)
                 for link in prepared.links {
                     let value=id(for:.link(shown,link.id)),rect=Rect(panelRect.x+16+slide+link.rect.x,panelRect.y+16+link.rect.y-panelScroll,link.rect.width,link.rect.height)
                     if focused==value || hovered==value {list.commands.append(.rounded(rect,7,.raised.opacity(alpha)));if focused==value {UIControls.focus(rect.inset(1),state:.focused,into:&list)}}
                     let clipped=rect.clipped(to:present);guard clipped.width>0,clipped.height>0 else{continue}
-                    var hit=ControlRegion<L.Action>(clipped,.choose,value,accessibilityLabel:link.label,accessibilityRole:.link);hit.accessibilityParentID=id+".panel";hit.accessibilityURL=UILinkButton(value,.init(link.label),href:link.href).destination;hit.accessibilityEnabled=hit.accessibilityURL != nil;list.hits.append(hit)
+                    var hit=ControlRegion<L.Action>(clipped,.choose,value,accessibility:.init(label:link.label,parentID:id+".panel",role:.link,url:UILinkButton(value,.init(link.label),href:link.href).destination));hit.accessibility.enabled=hit.accessibility.url != nil;list.hits.append(hit)
                 }
             }
             if let outgoing,let old=content[outgoing.index] {

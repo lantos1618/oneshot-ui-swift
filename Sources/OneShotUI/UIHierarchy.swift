@@ -129,8 +129,7 @@ public enum UIHierarchyView {
     }
     public static func draw<List:ControlDrawing>(_ state:UIHierarchyState,id:String,in rect:Rect,scroll:Double=0,progress:[String:Double]=[:],json:Bool=false,horizontal:Double=0,focused:Bool=false,guides:Bool=true,editing:String?=nil,into list:inout List) {
         let rows=rows(state,progress:progress,json:json),total=rows.last.map { $0.y+$0.height } ?? 0,offset=min(max(0,scroll),max(0,total-rect.height)),first=list.hits.count
-        var tree=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:json ? "JSON tree":"Files",accessibilityRole:.tree)
-        tree.accessibilityHelp="Arrow keys navigate; Right opens, Left closes, Home and End jump. Enter opens a file or copies a JSON path. F2 renames a file."
+        let tree=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:json ? "JSON tree":"Files",help:"Arrow keys navigate; Right opens, Left closes, Home and End jump. Enter opens a file or copies a JSON path. F2 renames a file.",role:.tree))
         list.hits.append(tree); list.commands.append(.clip(rect))
         for row in rows where row.height>0.01 && row.y+row.height>offset && row.y<offset+rect.height {
             let entry=state.document.entries[row.index],box=Rect(rect.x,rect.y+row.y-offset,rect.width,row.height),indent=min(Double(entry.depth)*16,max(0,rect.width-136)),x=rect.x+8+indent-(json ? max(0,horizontal):0),y=box.y,p=row.opacity
@@ -154,11 +153,10 @@ public enum UIHierarchyView {
             }
             list.commands.append(.unclip)
             if rect.contains(box),row.opacity>=0.999 {
-                var hit=ControlRegion<List.Action>(box,.choose,id+".row."+entry.id,accessibilityLabel:(state.label(entry).isEmpty ? "Root":state.label(entry))+(entry.value.map { ", "+$0 } ?? "")+", "+entry.detail+", level \(entry.depth+1), item \(entry.position) of \(entry.siblings)",accessibilityRole:.row,accessibilityChecked:selected)
-                hit.accessibilityParentID=id; hit.accessibilityLevel=entry.depth
-                if entry.folder { hit.accessibilityExpanded=state.expanded.contains(entry.id) }
+                var hit=ControlRegion<List.Action>(box,.choose,id+".row."+entry.id,accessibility:.init(label:(state.label(entry).isEmpty ? "Root":state.label(entry))+(entry.value.map { ", "+$0 } ?? "")+", "+entry.detail+", level \(entry.depth+1), item \(entry.position) of \(entry.siblings)",parentID:id,level:entry.depth,role:.row,checked:selected))
+                if entry.folder { hit.accessibility.expanded=state.expanded.contains(entry.id) }
                 list.hits.append(hit)
-                if json,entry.folder { let toggle=Rect(x,box.y,18,32).clipped(to:rect); if toggle.width>0 { list.hits.append(ControlRegion(toggle,.choose,id+".toggle."+entry.id,accessibilityHidden:true)) } }
+                if json,entry.folder { let toggle=Rect(x,box.y,18,32).clipped(to:rect); if toggle.width>0 { list.hits.append(ControlRegion(toggle,.choose,id+".toggle."+entry.id,accessibility:.init(hidden:true))) } }
             }
         }
         list.commands.append(.unclip)

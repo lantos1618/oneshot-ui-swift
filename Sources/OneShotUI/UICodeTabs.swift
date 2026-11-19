@@ -142,8 +142,8 @@ public struct UICodeTabs:Sendable {
         hits.compactMap {original in
             guard let label=label(forTabID:original.value,id:id) else{return original}
             guard label==selectedLabel else{return nil}
-            var anchor=original;anchor.accessibilityOnly=false;anchor.accessibilityHidden=false
-            anchor.accessibilityRole = .button;anchor.keyboardID=original.value;return anchor
+            var anchor=original;anchor.accessibility.only=false;anchor.accessibility.hidden=false
+            anchor.accessibility.role = .button;anchor.keyboardID=original.value;return anchor
         }
     }
     @discardableResult public mutating func key(_ key:UITabNavigation.Key,at now:Double,alt:Bool=false,control:Bool=false,meta:Bool=false)->Bool {

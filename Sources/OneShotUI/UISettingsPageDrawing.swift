@@ -10,7 +10,7 @@ public enum UISettingsPageDrawing {
             list.commands.append(.icon(Rect(item.rect.x+10,item.rect.y+9.5,15,15),section.icon,item.index==model.activeIndex ? .text:.muted))
             list.text(section.label,item.rect.x+35,item.rect.y+7,max(0,item.rect.width-45),size:13,ink:item.index==model.activeIndex ? .text:.muted)
             if focused==value {UIControls.focus(item.rect,state:.focused,into:&list)}
-            if available,item.visible.width>0,item.visible.height>0{var hit=ControlRegion<List.Action>(item.visible,.choose,value,accessibilityLabel:section.label,accessibilityRole:.tab,accessibilityChecked:item.index==model.activeIndex);hit.accessibilityControlsID=id+".panel";hit.accessibilityOrientation=layout.horizontal ? .horizontal:.vertical;list.hits.append(hit)}
+            if available,item.visible.width>0,item.visible.height>0{let hit=ControlRegion<List.Action>(item.visible,.choose,value,accessibility:.init(label:section.label,role:.tab,checked:item.index==model.activeIndex,orientation:layout.horizontal ? .horizontal:.vertical,controlsID:id+".panel"));list.hits.append(hit)}
         };list.commands.append(.unclip)
         if layout.horizontal {let fade=16.0
             if layout.scrollOffset>0 {for i in 0..<8{list.fill(Rect(layout.nav.x+Double(i)*2,layout.nav.y,2,layout.nav.height),.panel.opacity((1-Double(i)/8)*0.8))}}
@@ -25,7 +25,7 @@ public enum UISettingsPageDrawing {
         let heading=moved(layout.heading)
         panel.commands.append(.styledText(heading,[.init(model.activeSection?.label ?? "",.text,style:.init(bold:true))],16,false))
         for (index,line) in UISettingsPage.lines(model.activeSection?.description ?? "",width:layout.description.width,size:13).enumerated(){panel.text(line,layout.description.x-layout.panel.x+dx,layout.description.y-layout.panel.y+dy+Double(index)*19,layout.description.width,size:13,ink:.muted)}
-        if let rect=layout.failure{let r=moved(rect);panel.commands.append(.rounded(r,6,.danger.opacity(0.1)));for (i,line) in layout.failureLines.enumerated(){panel.text(line,r.x+12,r.y+8+Double(i)*19,max(0,r.width-24),size:13,ink:.danger)};var alert=ControlRegion<List.Action>(r,.choose,id+".error",accessibilityLabel:model.failure?.text,accessibilityRole:.staticText);alert.accessibilityOnly=true;panel.hits.append(alert)}
+        if let rect=layout.failure{let r=moved(rect);panel.commands.append(.rounded(r,6,.danger.opacity(0.1)));for (i,line) in layout.failureLines.enumerated(){panel.text(line,r.x+12,r.y+8+Double(i)*19,max(0,r.width-24),size:13,ink:.danger)};let alert=ControlRegion<List.Action>(r,.choose,id+".error",accessibility:.init(label:model.failure?.text,role:.staticText,only:true));panel.hits.append(alert)}
         for (index,item) in layout.rows.enumerated(){let r=moved(item.rect),label=moved(item.label),control=moved(item.control),value=id+".row."+item.row.id
             let state:UIControlStateAlias = focused==value ? .focused:hovered==value ? .hovered:.normal
             for (i,line) in item.labelLines.enumerated(){panel.commands.append(.styledText(Rect(label.x,label.y+Double(i)*19,label.width,19),[.init(line,.text,style:.init(bold:true))],13,false))}
@@ -33,11 +33,11 @@ public enum UISettingsPageDrawing {
             switch item.row.kind {
             case .toggle:
                 UIControls.toggle("",on:model.value(item.row.id)?.bool ?? false,in:Rect(r.x,r.y,r.width,r.height),state:state,value:value,into:&panel)
-                if let last=panel.hits.indices.last {panel.hits[last].accessibilityLabel=item.row.label;panel.hits[last].accessibilityHelp=item.row.description;panel.hits[last].accessibilityRole = .checkbox;panel.hits[last].accessibilityChecked=model.value(item.row.id)?.bool ?? false}
+                if let last=panel.hits.indices.last {panel.hits[last].accessibility.label=item.row.label;panel.hits[last].accessibility.help=item.row.description;panel.hits[last].accessibility.role = .checkbox;panel.hits[last].accessibility.checked=model.value(item.row.id)?.bool ?? false}
             case .text(let placeholder):
                 UIControls.field(in:control,state:state,invalid:model.failure?.rowID==item.row.id,into:&panel)
                 if !nativeInputs.contains(value){let text=model.value(item.row.id)?.string ?? "";panel.text(text.isEmpty ? placeholder:text,control.x+12,control.y+(control.height-20)/2,max(0,control.width-24),size:13,ink:text.isEmpty ? .muted:.text)}
-                var hit=ControlRegion<List.Action>(control,.choose,value,accessibilityLabel:item.row.label,accessibilityRole:.group);hit.accessibilityHidden=nativeInputs.contains(value);panel.hits.append(hit)
+                let hit=ControlRegion<List.Action>(control,.choose,value,accessibility:.init(label:item.row.label,role:.group,hidden:nativeInputs.contains(value)));panel.hits.append(hit)
             case .select(let options):let current=model.value(item.row.id)?.string ?? "";UIControls.select(options.first{$0.value==current}?.label ?? current,in:control,state:state,value:value,accessibilityLabel:item.row.label,into:&panel)
             case .action(let title):UIControls.button(title,in:control,state:state,action:.choose,value:value,accessibilityLabel:title+", "+item.row.label,into:&panel)
             }

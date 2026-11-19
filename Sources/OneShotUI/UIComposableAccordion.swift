@@ -259,8 +259,7 @@ public extension UIComposableAccordion {
             list.commands.append(.rotatedIcon(Rect(row.trigger.x+max(0,row.trigger.width-22),row.trigger.y+(row.trigger.height-14)/2,min(14,row.trigger.width),14),.chevronDown,.muted,row.chevronProgress*Double.pi))
             let triggerClip=row.trigger.clipped(to:outer)
             if Self.nonempty(triggerClip) {
-                var hit=ControlRegion<L.Action>(triggerClip,.choose,id,accessibilityLabel:item.title+(item.badge.map{", "+$0} ?? ""),accessibilityRole:.button)
-                hit.keyboardID=id;hit.accessibilityExpanded=on;hit.accessibilityControlsID=panelID(row.value);hit.accessibilityEnabled=enabled;hit.accessibilityOnly = !enabled;list.hits.append(hit)
+                let hit=ControlRegion<L.Action>(triggerClip,.choose,id,accessibility:.init(label:item.title+(item.badge.map{", "+$0} ?? ""),role:.button,enabled:enabled,only:!enabled,controlsID:panelID(row.value),expanded:on),keyboardID:id);list.hits.append(hit)
             }
             let panelClip=row.clip.clipped(to:outer)
             if mounted.contains(row.value),Self.nonempty(panelClip) {
@@ -268,13 +267,12 @@ public extension UIComposableAccordion {
                 list.commands.append(contentsOf:panelCommands[i])
                 list.commands.append(.unclip)
                 if on {
-                    var region=ControlRegion<L.Action>(panelClip,.choose,panelID(row.value),accessibilityLabel:item.title,accessibilityRole:.group)
-                    region.accessibilityOnly=true;region.accessibilityParentID=id;list.hits.append(region)
+                    let region=ControlRegion<L.Action>(panelClip,.choose,panelID(row.value),accessibility:.init(label:item.title,parentID:id,role:.group,only:true));list.hits.append(region)
                     for original in buffers[i].hits {
                         var hit=original.replacingAction(original.action.translated(to:L.Action.self))
                         hit.rect=Self.translated(hit.rect,by:row.panel).clipped(to:panelClip)
                         guard Self.nonempty(hit.rect) else{continue}
-                        hit.accessibilityParentID=hit.accessibilityParentID ?? panelID(row.value)
+                        hit.accessibility.parentID=hit.accessibility.parentID ?? panelID(row.value)
                         list.hits.append(hit)
                     }
                 }

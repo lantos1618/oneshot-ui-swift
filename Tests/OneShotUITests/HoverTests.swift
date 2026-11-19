@@ -37,7 +37,7 @@ struct HoverTests {
         UITooltip.draw("Useful help",layout:layout,into:&list); #expect(list.hits.isEmpty)
         let person=UIHoverProfile(name:"Sam",initials:"S",subtitle:"Research",bio:"Testing native UI",statistics:"3 projects",actionTitle:"Open profile",online:false)
         UIHoverCard.draw(person,id:"person",layout:layout,into:&list)
-        #expect(list.hits.contains { $0.value=="person.message" && $0.accessibilityLabel=="Open profile" })
-        #expect(list.hits.contains { $0.accessibilityRole == .staticText && $0.accessibilityLabel?.contains("Sam. Offline")==true })
+        #expect(list.hits.contains { $0.value=="person.message" && $0.accessibility.label=="Open profile" })
+        #expect(list.hits.contains { $0.accessibility.role == .staticText && $0.accessibility.label?.contains("Sam. Offline")==true })
     }
 }

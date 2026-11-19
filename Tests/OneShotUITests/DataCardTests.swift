@@ -21,8 +21,8 @@ struct DataCardTests {
         #expect(UIAvatar.palette("Alex").foreground == .hex(0x5B21B6))
         var list=DrawingList<ControlAction>(width:294,height:80)
         UIAvatarStack.draw([.init("A"),.init("B"),.init("C"),.init("D"),.init("E")],limit:3,id:"people",in:Rect(0,0,294,80),spread:1,into:&list)
-        #expect(list.hits.count==1 && list.hits[0].accessibilityRole == .group)
-        #expect(list.hits[0].accessibilityLabel?.contains("5 people")==true)
+        #expect(list.hits.count==1 && list.hits[0].accessibility.role == .group)
+        #expect(list.hits[0].accessibility.label?.contains("5 people")==true)
         #expect(Rect(0,0,294,80).contains(list.hits[0].rect))
     }
     @Test func timelineKeepsRepeatedDayRunsAndDoesNotJumpWhenFirstEntryLeaves() {

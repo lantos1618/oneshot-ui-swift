@@ -155,7 +155,7 @@ public struct UIInlineEdit:Sendable {
             if !nativeEditor {
                 list.commands.append(.styledText(geometry.editorText,[StyledTextRun(draft,.text,style:TextStyle(bold:true))],fontSize,false))
                 list.hits.append(ControlRegion(geometry.editor,.choose,id+".draft",
-                                               accessibilityLabel:"Editing "+inputLabel+", "+draft,accessibilityRole:.staticText))
+                                               accessibility:.init(label:"Editing "+inputLabel+", "+draft,role:.staticText)))
             }
         } else {
             if hovered { list.commands.append(.rounded(geometry.trigger,6,.raised)) }
@@ -169,15 +169,14 @@ public struct UIInlineEdit:Sendable {
                 list.commands.append(.icon(Rect(geometry.trigger.x+geometry.trigger.width-22,geometry.trigger.y+9,14,14),.note,.muted))
             }
             UIControls.focus(geometry.trigger,state:focused ? .focused:.normal,into:&list)
-            var hit=ControlRegion<L.Action>(geometry.trigger,.choose,id+".edit",accessibilityLabel:triggerLabel)
-            hit.accessibilityHelp="Enter edits. Enter or leaving the field saves. Escape cancels."
+            let hit=ControlRegion<L.Action>(geometry.trigger,.choose,id+".edit",accessibility:.init(label:triggerLabel,help:"Enter edits. Enter or leaving the field saves. Escape cancels."))
             list.hits.append(hit)
         }
         if let helperText,geometry.helper.height>0 {
             let helper=geometry.helper
             list.text(helperText,helper.x,helper.y+style.helperOffset,helper.width,size:11,
                       ink:(saveCount>0 ? Ink.success:.muted).opacity(style.helperOpacity))
-            list.hits.append(ControlRegion(helper,.choose,id+".helper",accessibilityLabel:helperText,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(helper,.choose,id+".helper",accessibility:.init(label:helperText,role:.staticText)))
         }
         list.commands.append(.unclip)
     }

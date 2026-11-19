@@ -60,10 +60,10 @@ public extension UIInlineDatePicker {
     private func acceptsAction(_ now:Double)->Bool {now.isFinite && now>=lastTime && !disabled && !readOnly}
     func draw<L:ControlDrawing>(id:String,in rect:Rect,focused:String?=nil,hovered:String?=nil,nativeEditors:Bool=false,into list:inout L) {
         guard let g=layout(in:rect) else{return}
-        var group=ControlRegion<L.Action>(g.mode,.choose,id+".mode",accessibilityLabel:"Pick one date or a range",accessibilityRole:.radioGroup);group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(g.mode,.choose,id+".mode",accessibility:.init(label:"Pick one date or a range",role:.radioGroup,only:true));list.hits.append(group)
         let firstMode=list.hits.count
         UIControls.segments(["Date","Date range"],selected:mode == .date ? 0:1,in:g.mode,values:[id+".mode.date",id+".mode.range"],focused:focused==id+".mode.date" ? 0:focused==id+".mode.range" ? 1:nil,position:modePosition.value,into:&list)
-        for i in firstMode..<list.hits.count {list.hits[i].accessibilityRole = .radio;list.hits[i].accessibilityChecked=list.hits[i].value==modeID(id:id);list.hits[i].accessibilityParentID=id+".mode";if disabled || readOnly {list.hits[i].accessibilityOnly=true;list.hits[i].accessibilityEnabled=false}}
+        for i in firstMode..<list.hits.count {list.hits[i].accessibility.role = .radio;list.hits[i].accessibility.checked=list.hits[i].value==modeID(id:id);list.hits[i].accessibility.parentID=id+".mode";if disabled || readOnly {list.hits[i].accessibility.only=true;list.hits[i].accessibility.enabled=false}}
         from.segments.draw(id:id+".from",label:mode == .date ? "Date":"From date",in:g.from,nativeEditors:nativeEditors,into:&list)
         if let target=g.to,let arrow=g.arrow {
             var local=DrawingList<L.Action>(width:rect.width,height:g.bounds.height)
@@ -73,12 +73,12 @@ public extension UIInlineDatePicker {
         }
         let firstCalendar=list.hits.count
         calendar.draw(id:id+".calendar",in:g.calendar,focused:focused.flatMap{calendar.control(for:$0,id:id+".calendar")},hovered:hovered,into:&list)
-        if disabled || readOnly {for i in firstCalendar..<list.hits.count {list.hits[i].accessibilityOnly=true;list.hits[i].accessibilityEnabled=false}}
-        var footer=ControlRegion<L.Action>(g.footer,.choose,id+".selection",accessibilityLabel:selectionCaption+(countCaption.isEmpty ? "":", "+countCaption),accessibilityRole:.group);footer.accessibilityOnly=true;list.hits.append(footer)
+        if disabled || readOnly {for i in firstCalendar..<list.hits.count {list.hits[i].accessibility.only=true;list.hits[i].accessibility.enabled=false}}
+        let footer=ControlRegion<L.Action>(g.footer,.choose,id+".selection",accessibility:.init(label:selectionCaption+(countCaption.isEmpty ? "":", "+countCaption),role:.group,only:true));list.hits.append(footer)
         list.commands.append(.styledText(g.caption,[StyledTextRun(selectionCaption,.text,style:TextStyle(bold:true))],13,false))
         if !countCaption.isEmpty {list.text(countCaption,g.count.x,g.count.y,g.count.width,size:12,ink:.muted)}
         let enabled=orderedValue.start != nil && !disabled && !readOnly
         UIControls.button("Clear",in:g.clear,variant:.ghost,state:!enabled ? .disabled:focused==id+".clear" ? .focused:hovered==id+".clear" ? .hovered:.normal,action:.choose,value:id+".clear",into:&list)
-        if !enabled {var hit=ControlRegion<L.Action>(g.clear,.choose,id+".clear",accessibilityLabel:"Clear");hit.accessibilityOnly=true;hit.accessibilityEnabled=false;list.hits.append(hit)}
+        if !enabled {let hit=ControlRegion<L.Action>(g.clear,.choose,id+".clear",accessibility:.init(label:"Clear",enabled:false,only:true));list.hits.append(hit)}
     }
 }

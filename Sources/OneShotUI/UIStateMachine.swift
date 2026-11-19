@@ -209,8 +209,7 @@ public enum UIStateDiagram {
         }
         let current=machine.node(machine.current)?.label ?? machine.current
         let events=machine.availableEvents
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:"State diagram. Current state: \(current). \(machine.isFinal ? "Final state.":"Available events: "+events.joined(separator:", ")+".")",accessibilityRole:.group)
-        group.accessibilityHelp="Use the event controls to advance the machine. Reset returns to its initial state."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:"State diagram. Current state: \(current). \(machine.isFinal ? "Final state.":"Available events: "+events.joined(separator:", ")+".")",help:"Use the event controls to advance the machine. Reset returns to its initial state.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         list.commands.append(.rounded(rect,8,.background))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),8,2,.accent)) }

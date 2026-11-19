@@ -297,7 +297,7 @@ public extension UIWorkflowMachinesState {
         let clip = body.clipped(to: viewport); guard clip.width > 0, clip.height > 0 else { return }
         func hit(_ rect: Rect, _ value: String, _ label: String, role: ControlRegion<L.Action>.AccessibilityRole = .button, checked: Bool? = nil) {
             let r = rect.clipped(to: clip); guard r.width > 0, r.height > 0 else { return }
-            var h = ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:label,accessibilityRole:role,accessibilityChecked:checked); h.keyboardID = value; list.hits.append(h)
+            let h = ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:label,role:role,checked:checked),keyboardID:value); list.hits.append(h)
         }
         func focusRing(_ rect: Rect, _ value: String) { if actualFocus == value { list.commands.append(.roundedStroke(rect.inset(1),7,2,.accent)) } }
         list.commands.append(.clip(clip)); list.commands.append(.clip(selectorViewport))
@@ -310,8 +310,7 @@ public extension UIWorkflowMachinesState {
         list.commands.append(.unclip)
         let pickerClip = pickerViewport.clipped(to:clip)
         if pickerClip.width > 0, pickerClip.height > 0 {
-            var selectorGroup = ControlRegion<L.Action>(pickerClip,.choose,id+".machines",accessibilityLabel:"Workflow",accessibilityRole:.radioGroup)
-            selectorGroup.accessibilityOnly = true; selectorGroup.accessibilityHelp = maximumPickerOffset > 0 ? "Scrolls sideways to more workflows.":nil; list.hits.append(selectorGroup)
+            let selectorGroup = ControlRegion<L.Action>(pickerClip,.choose,id+".machines",accessibility:.init(label:"Workflow",help:maximumPickerOffset > 0 ? "Scrolls sideways to more workflows.":nil,role:.radioGroup,only:true)); list.hits.append(selectorGroup)
         }
         let enabled = graph.machine(selected) != nil, fireID = id+".fire"
         let fireState: UIControls.State = !enabled ? .disabled:actualFocus == fireID ? .focused:hovered == fireID ? .hovered:.normal
@@ -375,10 +374,7 @@ public extension UIWorkflowMachinesState {
         } }
         list.commands.append(.unclip); list.commands.append(.roundedStroke(chartViewport,10,1,.line)); focusRing(chartViewport,id+".chart")
         let chartLabel = machine.map { $0.name+" statechart" } ?? "Workflow statechart (no workflows)"
-        var chart = ControlRegion<L.Action>(chartViewport.clipped(to: clip),.choose,id+".chart",accessibilityLabel:chartLabel,accessibilityRole:.group)
-        chart.accessibilityHelp = maximumHorizontalOffset > 0 ? "Scrolls sideways. Use Left and Right arrow keys." : nil
-        chart.accessibilityValueDescription = counts.keys.sorted().map { "\($0): \(counts[$0]!)" }.joined(separator:", ")
-        chart.keyboardID = id+".chart"; if chart.rect.width > 0, chart.rect.height > 0 { list.hits.append(chart) }
+        let chart = ControlRegion<L.Action>(chartViewport.clipped(to: clip),.choose,id+".chart",accessibility: .init(label: chartLabel, help: maximumHorizontalOffset > 0 ? "Scrolls sideways. Use Left and Right arrow keys." : nil, role: .group, valueDescription: counts.keys.sorted().map { "\($0): \(counts[$0]!)" }.joined(separator:", ")),keyboardID: id+".chart"); if chart.rect.width > 0, chart.rect.height > 0 { list.hits.append(chart) }
         list.commands.append(.clip(queueViewport)); var qx = queueViewport.x-queueOffset
         list.commands.append(.text(Rect(qx,queueViewport.y,40,22),"Queue",12,.muted,false)); qx += 42
         if liveEngine.queue.isEmpty { list.commands.append(.text(Rect(qx,queueViewport.y,max(0,queueViewport.width-42),22),"empty · jobs start as soon as one of \(liveEngine.maxJobs) slots is free",12,.muted,false)) }
@@ -394,8 +390,7 @@ public extension UIWorkflowMachinesState {
             for row in motion.rows { let log = row.item, opacity = row.pose.opacity; list.commands.append(.styledText(Rect(logRect.x,logRect.y+row.pose.offsetY,logRect.width,17),[.init("#\(log.jobID)  ",.muted.opacity(opacity)),.init(log.name+"  ",.text.opacity(opacity)),.init(log.text,(log.error ? Ink.danger:Ink.muted).opacity(opacity))],12,true)) }
         }
         list.commands.append(.unclip)
-        var logSummary = ControlRegion<L.Action>(logRect.clipped(to:clip),.choose,id+".log",accessibilityLabel:logs.map { "#\($0.jobID) \($0.name): \($0.text)" }.joined(separator:". "),accessibilityRole:.staticText)
-        logSummary.accessibilityOnly = true; if logSummary.rect.width > 0, logSummary.rect.height > 0 { list.hits.append(logSummary) }
+        let logSummary = ControlRegion<L.Action>(logRect.clipped(to:clip),.choose,id+".log",accessibility:.init(label:logs.map { "#\($0.jobID) \($0.name): \($0.text)" }.joined(separator:". "),role:.staticText,only:true)); if logSummary.rect.width > 0, logSummary.rect.height > 0 { list.hits.append(logSummary) }
         list.commands.append(.unclip)
     }
 }

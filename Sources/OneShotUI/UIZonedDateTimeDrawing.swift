@@ -11,9 +11,8 @@ public extension UIZonedDateTime {
             if hovered==trigger,!locked {list.commands.append(.rounded(r,5,.raised))}
             list.commands.append(.icon(r.inset(max(0,(r.height-15)/2)),.calendar,.muted.opacity(disabled || readOnly ? 0.4:1)))
             UIControls.focus(r,state:focused==trigger ? .focused:.normal,into:&list)
-            var hit=ControlRegion<L.Action>(r,.choose,trigger,accessibilityLabel:"Choose a date",accessibilityRole:.popup)
-            hit.accessibilityEnabled = !disabled;hit.accessibilityExpanded=open;hit.accessibilityControlsID=open ? id+".popup":nil;hit.accessibilityParentID=id+".field.padding"
-            if readOnly {hit.accessibilityHelp="Read-only"};list.hits.append(hit)
+            var hit=ControlRegion<L.Action>(r,.choose,trigger,accessibility:.init(label:"Choose a date",parentID:id+".field.padding",role:.popup,enabled:!disabled,controlsID:open ? id+".popup":nil,expanded:open))
+            if readOnly {hit.accessibility.help="Read-only"};list.hits.append(hit)
         }
         if hasTimeZonePicker {zonePicker.draw(id:id+".zone",in:layout.zone,nativeInput:nativeZoneInput,focused:focused,hovered:hovered,into:&list)}
     }
@@ -24,7 +23,7 @@ public extension UIZonedDateTime {
         if let popup=popup(in:bounds,viewport:viewport),popup.opacity>0 {
             var panel=DrawingList<L.Action>(width:viewport.width,height:viewport.height)
             panel.commands.append(.backdrop(popup.bounds,8,1));panel.commands.append(.rounded(popup.bounds,8,.panel));panel.commands.append(.roundedStroke(popup.bounds.inset(0.5),8,1,.line))
-            var container=ControlRegion<L.Action>(popup.bounds,.choose,id+".popup",accessibilityLabel:"Choose date and time",accessibilityRole:.popup);container.accessibilityOnly=true;panel.hits.append(container)
+            let container=ControlRegion<L.Action>(popup.bounds,.choose,id+".popup",accessibility:.init(label:"Choose date and time",role:.popup,only:true));panel.hits.append(container)
             panel.commands.append(.clip(popup.bounds))
             let first=panel.hits.count
             calendar.draw(id:id+".calendar",in:popup.calendar,focused:calendarFocused,hovered:hovered,into:&panel)
@@ -32,7 +31,7 @@ public extension UIZonedDateTime {
             panel.commands.append(.line(popup.bounds.x+12,lineY,popup.bounds.x+popup.bounds.width-12,lineY,1,.line))
             if granularity != .day {timeSegments.draw(id:id+".time",label:"Time",in:popup.timeField,nativeEditors:nativeTimeEditors && open,into:&panel)}
             UIControls.button("Done",in:popup.done,variant:.primary,state:focused==id+".done" ? .focused:(hovered==id+".done" ? .hovered:.normal),action:.choose,value:id+".done",into:&panel)
-            for index in first..<panel.hits.count where panel.hits[index].accessibilityParentID==nil {panel.hits[index].accessibilityParentID=id+".popup"}
+            for index in first..<panel.hits.count where panel.hits[index].accessibility.parentID==nil {panel.hits[index].accessibility.parentID=id+".popup"}
             panel.commands.append(.unclip)
             UIFeedbackDrawing.append(panel,dy:popup.offsetY,scale:popup.scale,anchor:.init(popup.bounds.x,popup.bounds.y),opacity:popup.opacity,interactive:open,clip:viewport,into:&list)
         }

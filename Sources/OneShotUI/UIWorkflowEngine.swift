@@ -284,7 +284,7 @@ public enum UIWorkflowDiagram {
         let status=engine.paused ? "Paused.":engine.isRunning ? "Running.":!engine.waiting.isEmpty ? "Waiting for approval.":engine.activeCount>0 ? "Waiting for station capacity.":!engine.queue.isEmpty ? "Queued.":"Idle."
         let inspection=selectedJob.flatMap{engine.summary(jobID:$0)}.map{" Selected: "+$0+"."} ?? ""
         let summary="Workflow. \(engine.activeCount) active jobs, \(engine.queue.count) queued, \(engine.waiting.count) waiting for approval. \(status)\(inspection)"
-        list.hits.append(ControlRegion(rect,.choose,id,accessibilityLabel:summary,accessibilityRole:.group)); list.commands.append(.clip(rect)); list.commands.append(.rounded(diagram,8,.background))
+        list.hits.append(ControlRegion(rect,.choose,id,accessibility:.init(label:summary,role:.group))); list.commands.append(.clip(rect)); list.commands.append(.rounded(diagram,8,.background))
         for s in engine.stations {
             if case .fork(let branches,let join)=s.kind { for branch in branches { edge(s.id,branch,ink:.muted.opacity(0.5)); edge(branch,join,ink:.muted.opacity(0.5)) } }
         }
@@ -317,7 +317,7 @@ public enum UIWorkflowDiagram {
             let location=engine.tokens(for:job.id).filter{$0.phase != .joining}.map{engine.station($0.state)?.label ?? $0.state}.joined(separator:" + ")
             let text="#\(job.id) · \(job.status == .active ? location:job.status.rawValue) · try \(job.data["attempt",default:0])"
             list.text(text,row.x+4,row.y+2,row.width-8,size:10,ink:job.status == .failed || job.status == .rejected ? .danger:selected ? .accent:.text)
-            list.hits.append(ControlRegion(row,.choose,id+".job.\(job.id)",accessibilityLabel:engine.summary(jobID:job.id),accessibilityRole:.button,accessibilityHidden:true))
+            list.hits.append(ControlRegion(row,.choose,id+".job.\(job.id)",accessibility:.init(label:engine.summary(jobID:job.id),role:.button,hidden:true)))
         }
         list.commands.append(.unclip)
     }

@@ -6,24 +6,22 @@ struct ProgressAndConfettiTests {
     @Test func legacyTransportOmitsNewProgressMetadata() throws {
         let legacy=Data(#"{"rect":{"x":0,"y":0,"width":56,"height":56},"action":"choose","value":"legacy"}"#.utf8)
         let restored=try JSONDecoder().decode(ControlRegion<ControlAction>.self,from:legacy)
-        #expect(restored.accessibilityValue==nil && restored.accessibilityMinimum==nil && restored.accessibilityMaximum==nil)
-        #expect(restored.accessibilityRole==nil && restored.acceptsInput)
+        #expect(restored.accessibility.value==nil && restored.accessibility.minimum==nil && restored.accessibility.maximum==nil)
+        #expect(restored.accessibility.role==nil && restored.acceptsInput)
     }
     @Test func progressMetadataRoundTripsWithoutExposingInput() throws {
-        var progress=ControlRegion<ControlAction>(Rect(0,0,56,56),.choose,"setup.progress",accessibilityLabel:"Get set up",accessibilityRole:.progressbar)
-        progress.accessibilityValue=40;progress.accessibilityMinimum=0;progress.accessibilityMaximum=100
+        var progress=ControlRegion<ControlAction>(Rect(0,0,56,56),.choose,"setup.progress",accessibility:.init(label:"Get set up",role:.progressbar,value:40,minimum:0,maximum:100))
         let restored=try JSONDecoder().decode(ControlRegion<ControlAction>.self,from:JSONEncoder().encode(progress))
-        #expect(restored.accessibilityRole == .progressbar && restored.accessibilityValue==40)
-        #expect(restored.accessibilityMinimum==0 && restored.accessibilityMaximum==100)
-        #expect(!restored.acceptsInput && restored.accessibilityOnly==nil)
-        progress.accessibilityEnabled=true;progress.accessibilityOnly=false
+        #expect(restored.accessibility.role == .progressbar && restored.accessibility.value==40)
+        #expect(restored.accessibility.minimum==0 && restored.accessibility.maximum==100)
+        #expect(!restored.acceptsInput && restored.accessibility.only==nil)
+        progress.accessibility.enabled=true;progress.accessibility.only=false
         #expect(!progress.acceptsInput)
     }
     @Test func ordinaryRegionsRetainExistingInputPolicyWhenNumericMetadataIsPresent() {
-        var region=ControlRegion<ControlAction>(Rect(0,0,80,32),.choose,"ordinary",accessibilityRole:.button)
-        region.accessibilityValue=40;region.accessibilityMinimum=0;region.accessibilityMaximum=100
+        var region=ControlRegion<ControlAction>(Rect(0,0,80,32),.choose,"ordinary",accessibility:.init(role:.button,value:40,minimum:0,maximum:100))
         #expect(region.acceptsInput)
-        region.accessibilityOnly=true
+        region.accessibility.only=true
         #expect(!region.acceptsInput)
     }
     @Test func confettiCountIsOptionalPreservesDefaultAndClampsNegativeCounts() throws {

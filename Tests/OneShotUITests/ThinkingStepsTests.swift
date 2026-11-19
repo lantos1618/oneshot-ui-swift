@@ -105,8 +105,8 @@ struct ThinkingStepsTests {
                 return nil
             }.joined()
             #expect(text.contains("endmarker"))
-            #expect(list.hits.contains { $0.accessibilityLabel=="Source, A very long source label that needs wrapping" })
-            #expect(list.hits.contains { $0.value=="thought.detail" && $0.accessibilityLabel?.contains("endmarker")==true })
+            #expect(list.hits.contains { $0.accessibility.label=="Source, A very long source label that needs wrapping" })
+            #expect(list.hits.contains { $0.value=="thought.detail" && $0.accessibility.label?.contains("endmarker")==true })
             model.toggleOpen()
             #expect(model.height(width:width)==40)
             var closed=DrawingList<ControlAction>(width:width,height:initial)
@@ -128,9 +128,9 @@ struct ThinkingStepsTests {
         #expect(model.headerTitle=="Request progress" && model.status(at:0) == .active && model.status(at:1) == .failed)
         var list=DrawingList<ControlAction>(width:300,height:300)
         model.draw(id:"static",in:Rect(0,0,300,300),reducedMotion:true,into:&list)
-        #expect(list.hits.first?.value=="static.header" && list.hits.first?.accessibilityExpanded==true)
-        #expect(list.hits.contains { $0.accessibilityLabel=="Waiting" && $0.value=="In progress" })
-        #expect(list.hits.contains { $0.accessibilityLabel=="Failure" && $0.value=="Failed" })
+        #expect(list.hits.first?.value=="static.header" && list.hits.first?.accessibility.expanded==true)
+        #expect(list.hits.contains { $0.accessibility.label=="Waiting" && $0.value=="In progress" })
+        #expect(list.hits.contains { $0.accessibility.label=="Failure" && $0.value=="Failed" })
 
         var typed=UIThinkingSteps(steps:[.init("Unicode",detail:"👩🏽‍💻 café fin",duration:2)],autoPlay:true)
         typed.replay(at:0)

@@ -81,7 +81,7 @@ public enum UITaskList {
         let field=Rect(layout.field.x+shake,layout.field.y,layout.field.width,layout.field.height)
         UIControls.field(in:field,state:focused==id+".input" ? .focused:.normal,invalid:errorAt != nil && draft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,into:&list)
         if !nativeEditor { list.text(draft.isEmpty ? "New task…":draft,layout.editor.x,layout.editor.y,layout.editor.width,size:13,ink:draft.isEmpty ? .muted:.text) }
-        list.hits.append(ControlRegion(layout.field,.choose,id+".input",accessibilityLabel:"New task"))
+        list.hits.append(ControlRegion(layout.field,.choose,id+".input",accessibility:.init(label:"New task")))
         UIControls.button("Add",in:layout.add,variant:.primary,state:focused==id+".add" ? .focused:.normal,action:.choose,value:id+".add",into:&list)
     }
 }
@@ -98,8 +98,7 @@ public enum UISortableList {
             list.text(item.title,box.x+34,box.y+7,max(0,box.width-76),size:13)
             list.commands.append(.rightText(Rect(box.x+box.width-38,box.y+8,30,20),"#\(index+1)",11,.muted,true))
             if !overlay,rect.contains(box) {
-                var hit=ControlRegion<List.Action>(box,.choose,id+"."+item.id,accessibilityLabel:item.title+", position \(index+1) of \(items.count)")
-                hit.accessibilityHelp="Option-Up or Option-Down moves this item. Drag its handle to reorder."
+                let hit=ControlRegion<List.Action>(box,.choose,id+"."+item.id,accessibility:.init(label:item.title+", position \(index+1) of \(items.count)",help:"Option-Up or Option-Down moves this item. Drag its handle to reorder."))
                 list.hits.append(hit)
             }
         }

@@ -47,11 +47,11 @@ struct ProfileChecklistTests {
         let h=profile.measure(width:500);profile.prepare(in:Rect(10,20,500,h),at:0)
         var list=DrawingList<ControlAction>(width:600,height:600);profile.draw(id:"p",in:Rect(10,20,500,h),into:&list)
         let follow=try #require(list.hits.first{$0.value=="p.follow"}),message=try #require(list.hits.first{$0.value=="p.message"})
-        #expect(follow.accessibilityRole == .toggleButton && follow.accessibilityPressed==false)
-        #expect(message.accessibilityLabel=="Message Pat")
+        #expect(follow.accessibility.role == .toggleButton && follow.accessibility.pressed==false)
+        #expect(message.accessibility.label=="Message Pat")
         let gradients=list.commands.compactMap{command -> [UIGradientStop]? in if case .linearGradient(_,_,_,let stops)=command{return stops};return nil}
         #expect(gradients.count==1 && gradients.first?.count==3)
-        #expect(list.hits.first{$0.value=="p.stats"}?.accessibilityLabel?.contains("1,234 following")==true)
+        #expect(list.hits.first{$0.value=="p.stats"}?.accessibility.label?.contains("1,234 following")==true)
     }
     @Test func profileStaleAndNonfiniteClocksRejectBeforeChangingState() {
         var profile=UIProfileCard(name:"Pat",followers:10,following:0,projects:0)
@@ -113,8 +113,8 @@ struct ProfileChecklistTests {
         checklist.prepare(in:Rect(0,0,300,h),viewport:Rect(0,0,300,300),at:1)
         var list=DrawingList<ControlAction>(width:300,height:300);checklist.draw(id:"c",in:Rect(0,0,300,h),into:&list)
         let row=try #require(list.hits.first{$0.value=="c.task.0"}),progress=try #require(list.hits.first{$0.value=="c.progress"})
-        #expect(row.accessibilityRole == .checkbox && row.accessibilityChecked==true && row.rect.width==300)
-        #expect(progress.accessibilityRole == .progressbar && progress.accessibilityValue==50 && progress.accessibilityMinimum==0 && progress.accessibilityMaximum==100)
+        #expect(row.accessibility.role == .checkbox && row.accessibility.checked==true && row.rect.width==300)
+        #expect(progress.accessibility.role == .progressbar && progress.accessibility.value==50 && progress.accessibility.minimum==0 && progress.accessibility.maximum==100)
     }
     @Test func checklistConfettiHasExactlyOneHundredParticlesAndReducedMotionStopsIt() {
         var checklist=UIOnboardingChecklist(tasks:[.init("a","Only")])

@@ -92,8 +92,8 @@ struct StateMachineTests {
         var animated=DrawingList<ControlAction>(width:300,height:220)
         UIStateDiagram.draw(machine,id:"machine",in:Rect(0,0,300,220),at:1.2,into:&animated)
         #expect(animated.hits.count==1)
-        #expect(animated.hits[0].accessibilityRole == .group)
-        #expect(animated.hits[0].accessibilityLabel?.contains("Draft")==true)
+        #expect(animated.hits[0].accessibility.role == .group)
+        #expect(animated.hits[0].accessibility.label?.contains("Draft")==true)
         let arrows=animated.commands.filter { if case .triangle=$0 { return true }; return false }
         #expect(arrows.count==machine.transitions.count)
         var reduced=DrawingList<ControlAction>(width:300,height:220)

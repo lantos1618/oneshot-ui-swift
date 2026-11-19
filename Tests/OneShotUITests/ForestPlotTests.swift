@@ -58,9 +58,9 @@ struct ForestPlotTests {
             #expect(UIForestPlot.index(atX:bounds.x-1,y:pooled.centerY,layout:geometry)==nil)
             var list=DrawingList<ControlAction>(width:width+40,height:300)
             UIForestPlot.draw(snapshot,id:"forest",in:bounds,selectedIndex:6,focused:true,locale:locale,into:&list)
-            #expect(list.hits.filter{$0.accessibilityHidden != true}.count==1)
-            #expect(list.hits.first?.accessibilityRole == .group && list.hits.first?.accessibilityLabel?.contains("Pooled")==true)
-            #expect(list.hits.filter{$0.accessibilityHidden==true}.count==7)
+            #expect(list.hits.filter{$0.accessibility.hidden != true}.count==1)
+            #expect(list.hits.first?.accessibility.role == .group && list.hits.first?.accessibility.label?.contains("Pooled")==true)
+            #expect(list.hits.filter{$0.accessibility.hidden==true}.count==7)
             #expect(list.hits.allSatisfy { bounds.contains($0.rect) })
             let rightText=list.commands.compactMap { command -> String? in if case .rightText(_,let text,_,_,_)=command { return text }; return nil }
             #expect(rightText.contains(width<400 ? "Lift":"Lift [95% CI]"))

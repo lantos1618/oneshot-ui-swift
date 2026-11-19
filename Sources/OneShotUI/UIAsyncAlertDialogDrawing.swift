@@ -73,7 +73,7 @@ public extension UIAsyncAlertDialog {
         list.commands.append(.fill(g.viewport,Ink(0,0,0,0.4*backdropOpacity)))
         // The viewport hit must precede every panel target. The host also masks
         // the whole viewport and keyboard accessibility tree for its top modal.
-        if open { var outside=ControlRegion<L.Action>(g.viewport,.choose,id+".outside",accessibilityHidden:true);outside.keyboardID=nil;list.hits.append(outside) }
+        if open { let outside=ControlRegion<L.Action>(g.viewport,.choose,id+".outside",accessibility:.init(hidden:true),keyboardID:nil);list.hits.append(outside) }
         var panel=DrawingList<L.Action>(width:g.viewport.width,height:g.viewport.height)
         panel.commands.append(.backdrop(g.panel,14,1));panel.commands.append(.rounded(g.panel,14,.panel))
         panel.commands.append(.roundedStroke(g.panel.inset(0.5),14,1,.line));panel.commands.append(.clipRounded(g.contentClip,13))
@@ -102,25 +102,21 @@ public extension UIAsyncAlertDialog {
             UIControls.button(label,in:rect,variant:variant,state:buttonState(value),iconRotation:spinnerRotation,loading:loading,
                               action:.choose,value:value,into:&panel)
             if busy {
-                var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:label,accessibilityRole:.button)
-                hit.accessibilityEnabled=false;hit.accessibilityOnly=true;panel.hits.append(hit)
+                let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,role:.button,enabled:false,only:true));panel.hits.append(hit)
             }
         }
         panel.commands.append(.unclip)
         // A panel-only hit intercepts interior clicks without inventing an action.
-        if open { var interior=ControlRegion<L.Action>(g.panel,.choose,id+".panel",accessibilityHidden:true);interior.keyboardID=nil;panel.hits.insert(interior,at:0) }
-        var metadata=ControlRegion<L.Action>(g.panel,.choose,id+".dialog",accessibilityLabel:title,accessibilityRole:.alertDialog)
-        metadata.accessibilityOnly=true;metadata.accessibilityModal=true;metadata.accessibilityBusy=busy
-        metadata.accessibilityHelp=description;metadata.keyboardID=id+".panel";panel.hits.append(metadata)
+        if open { let interior=ControlRegion<L.Action>(g.panel,.choose,id+".panel",accessibility:.init(hidden:true),keyboardID:nil);panel.hits.insert(interior,at:0) }
+        let metadata=ControlRegion<L.Action>(g.panel,.choose,id+".dialog",accessibility:.init(label:title,help:description,role:.alertDialog,only:true,busy:busy,modal:true),keyboardID:id+".panel");panel.hits.append(metadata)
         if let error {
-            var status=ControlRegion<L.Action>(g.error.clipped(to:g.contentClip),.choose,id+".error",accessibilityLabel:error,accessibilityRole:.staticText)
-            status.accessibilityOnly=true;status.accessibilityParentID=id+".dialog";panel.hits.append(status)
+            let status=ControlRegion<L.Action>(g.error.clipped(to:g.contentClip),.choose,id+".error",accessibility:.init(label:error,parentID:id+".dialog",role:.staticText,only:true));panel.hits.append(status)
         }
         // Clip both normal and disabled children to the scrollport before the
         // finite transform, keeping pointer and accessibility frames identical.
         panel.hits=panel.hits.compactMap { hit in
             var next=hit
-            if next.value != id+".dialog" && next.value != id+".panel" { next.rect=hit.rect.clipped(to:g.contentClip);next.accessibilityParentID=id+".dialog" }
+            if next.value != id+".dialog" && next.value != id+".panel" { next.rect=hit.rect.clipped(to:g.contentClip);next.accessibility.parentID=id+".dialog" }
             return next.rect.width>0 && next.rect.height>0 ? next:nil
         }
         UIFeedbackDrawing.append(panel,dx:shakeX,dy:offsetY,scale:scale,anchor:.init(g.panel.x+g.panel.width/2,g.panel.y+g.panel.height/2),opacity:opacity,interactive:open,clip:g.viewport,into:&list)

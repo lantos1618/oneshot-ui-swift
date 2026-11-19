@@ -7,11 +7,11 @@ extension UIOrgChart {
         if p.coarse {let right=g.fitButton?.x ?? g.expandAll.x;list.text("Drag to pan · tap a count to fold a team",g.controls.x,g.controls.y+7,max(0,right-g.controls.x-8),size:12,ink:.muted)}
         if let fitRect=g.fitButton {
             let value=self.id(for:.fit,id:id);UIControls.button(fit ? "Actual size":"Fit to width",in:fitRect,state:focused==value ? .focused:hovered==value ? .hovered:.normal,action:.choose,value:value,into:&list)
-            if let i=list.hits.indices.last {list.hits[i].accessibilityRole = .toggleButton;list.hits[i].accessibilityPressed = !fit;list.hits[i].keyboardID=value}
+            if let i=list.hits.indices.last {list.hits[i].accessibility.role = .toggleButton;list.hits[i].accessibility.pressed = !fit;list.hits[i].keyboardID=value}
         }
         let expandValue=self.id(for:.expandAll,id:id)
         UIControls.button("Expand all",in:g.expandAll,state:!canExpandAll ? .disabled:focused==expandValue ? .focused:hovered==expandValue ? .hovered:.normal,action:.choose,value:expandValue,into:&list)
-        if let i=list.hits.indices.last {list.hits[i].accessibilityEnabled=canExpandAll;list.hits[i].keyboardID=expandValue}
+        if let i=list.hits.indices.last {list.hits[i].accessibility.enabled=canExpandAll;list.hits[i].keyboardID=expandValue}
         list.commands.append(.rounded(g.canvas,12,.background));list.commands.append(.clipRounded(g.viewport,11))
         list.commands.append(.marks(p.dots.map{.init($0.x+g.viewport.x,$0.y+g.viewport.y,$0.size,opacity:$0.opacity)},.circle,.line))
         let origin=UIChartVertex(g.viewport.x-scrollX,g.viewport.y-scrollY),s=g.scale
@@ -49,10 +49,10 @@ extension UIOrgChart {
                 let bits=(p.coarse ? 4:0)+(closed ? 8:0)+(focused==value ? 2:0)+(hovered==value ? 1:0),revision=UIContentFingerprint.mixed(contentSeed,UInt64(max(0,metricRevision)) &* 16 &+ UInt64(bits))
                 list.commands.append(.layer(UIDrawingLayer(id:id+".card."+key,revision:revision,width:170,height:74,in:destination,opacity:opacity,commands:local.commands)))
             }
-            var group=ControlRegion<L.Action>(r.clipped(to:g.viewport),.choose,id+".group."+key,accessibilityLabel:entry.node.name+", "+entry.node.role,accessibilityRole:.group);group.accessibilityOnly=true;group.accessibilityHidden = !shown;group.accessibilityParentID=entry.parent.map{id+".group."+entries[$0].node.id} ?? id+".canvas";list.hits.append(group)
+            let group=ControlRegion<L.Action>(r.clipped(to:g.viewport),.choose,id+".group."+key,accessibility:.init(label:entry.node.name+", "+entry.node.role,parentID:entry.parent.map{id+".group."+entries[$0].node.id} ?? id+".canvas",role:.group,only:true,hidden:!shown));list.hits.append(group)
             guard let badge else{return};let visibleBadge=badge.clipped(to:g.viewport)
-            var hit=ControlRegion<L.Action>(visibleBadge,.choose,value,accessibilityLabel:label.badgeLabel,accessibilityRole:.button);hit.keyboardID=value;hit.accessibilityExpanded = !closed;hit.accessibilityParentID=id+".group."+key;hit.accessibilityHidden = !shown;hit.accessibilityEnabled=shown
-            if !shown || visibleBadge.width<=0 || visibleBadge.height<=0 {hit.accessibilityOnly=true};list.hits.append(hit)
+            var hit=ControlRegion<L.Action>(visibleBadge,.choose,value,accessibility:.init(label:label.badgeLabel,parentID:id+".group."+key,role:.button,enabled:shown,expanded:!closed,hidden:!shown),keyboardID:value)
+            if !shown || visibleBadge.width<=0 || visibleBadge.height<=0 {hit.accessibility.only=true};list.hits.append(hit)
         }
         // Source hidden nodes retain mounted motion but paint beneath shown ones.
         for i in entries.indices where !p.placements[i].shown {node(i)}
@@ -62,7 +62,7 @@ extension UIOrgChart {
         if leftFade.value>0 {list.commands.append(.linearGradient(Rect(g.viewport.x,g.viewport.y,fadeWidth,g.viewport.height),.init(0,0),.init(1,0),[.init(0,.background.opacity(leftFade.value)),.init(1,.background.opacity(0))]))}
         if rightFade.value>0 {list.commands.append(.linearGradient(Rect(g.viewport.x+g.viewport.width-fadeWidth,g.viewport.y,fadeWidth,g.viewport.height),.init(0,0),.init(1,0),[.init(0,.background.opacity(0)),.init(1,.background.opacity(rightFade.value))]))}
         if p.coarse,!touched,scrollX<p.maxX-2 {let w=min(112,g.viewport.width),r=Rect(g.viewport.x+g.viewport.width-w-8,g.viewport.y+g.viewport.height-30,w,24);list.commands.append(.rounded(r,12,.text.opacity(0.86)));list.commands.append(.centerText(r,"Swipe to pan ›",11,.panel,false))}
-        var surface=ControlRegion<L.Action>(g.viewport,.choose,id+".canvas",accessibilityLabel:"Organisation chart",accessibilityRole:.group);surface.accessibilityHelp="Organisation chart; drag to pan or tap a count to fold a team";list.hits.insert(surface,at:first)
+        let surface=ControlRegion<L.Action>(g.viewport,.choose,id+".canvas",accessibility:.init(label:"Organisation chart",help:"Organisation chart; drag to pan or tap a count to fold a team",role:.group));list.hits.insert(surface,at:first)
         list.commands.append(.unclip)
         // Keep virtual offscreen buttons in raw AX transport; pointer hits are
         // clipped above, and navigationCandidates restores their reveal anchors.

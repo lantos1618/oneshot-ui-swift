@@ -223,9 +223,9 @@ public struct UIHoldToConfirm:Sendable {
         list.commands.append(.roundedStroke(button,UIControls.radius,1,ink.opacity(phase == .holding || phase == .done ? 1:0.6)))
         UIControls.focus(button,state:focused ? .focused:.normal,into:&list)
         if isEnabled {
-            var hit=ControlRegion<L.Action>(target,.choose,id,accessibilityLabel:text,accessibilityRole:.button)
+            var hit=ControlRegion<L.Action>(target,.choose,id,accessibility:.init(label:text,role:.button))
             let seconds=duration.formatted(.number.precision(.fractionLength(0...2)))
-            hit.accessibilityHelp="Press and hold Space or Return for "+seconds+" seconds. Release early or press Escape to cancel."
+            hit.accessibility.help="Press and hold Space or Return for "+seconds+" seconds. Release early or press Escape to cancel."
             list.hits.append(hit)
         }
         if let status,geometry.status.height>0 {
@@ -237,7 +237,7 @@ public struct UIHoldToConfirm:Sendable {
             case .done:message=status.done ?? doneLabel
             }
             list.text(message,geometry.status.x,geometry.status.y,geometry.status.width,size:11,ink:phase == .done ? ink:.muted)
-            list.hits.append(ControlRegion(geometry.status,.choose,id+".status",accessibilityLabel:message,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(geometry.status,.choose,id+".status",accessibility:.init(label:message,role:.staticText)))
         }
     }
 }

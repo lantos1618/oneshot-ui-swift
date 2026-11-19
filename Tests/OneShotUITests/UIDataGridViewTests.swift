@@ -161,9 +161,9 @@ struct UIDataGridViewTests {
         let opened=view.activate(view.id(for:.init(.columns)),at:1);#expect(opened)
         var overlay=DrawingList<ControlAction>(width:390,height:1800);view.drawOverlays(viewport:view.viewport,into:&overlay)
         let customer=try #require(overlay.hits.first{$0.value==view.id(for:.init(.columnShow,column:"name"))})
-        #expect(customer.accessibilityRole == .checkbox && customer.accessibilityChecked==true && customer.accessibilityLabel=="Customer")
+        #expect(customer.accessibility.role == .checkbox && customer.accessibility.checked==true && customer.accessibility.label=="Customer")
         for label in ["Pin Customer left","Pin Customer right","Move Customer left"] {
-            #expect(overlay.hits.contains{$0.accessibilityLabel==label})
+            #expect(overlay.hits.contains{$0.accessibility.label==label})
         }
         #expect(overlay.commands.contains{if case .rotatedIcon(_,let icon,_,_)=$0 {return icon == .pin};return false})
         #expect(!overlay.commands.contains{if case .centerText(_,let text,_,_,_)=$0 {return ["←","→","↑","↓"].contains(text)};return false})

@@ -70,7 +70,7 @@ import Testing
     }
     @Test func drawIsPureBalancedAndExposesPressedVotesWithReservedAnswerSemantics()throws {
         for width in [390.0,1280] {var m=prepared(width:width);let selected=m.vote(for:1,at:0.1);#expect(selected);var a=DrawingList<ControlAction>(width:width,height:1600),b=a;m.draw(into:&a);m.draw(into:&b);let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys];let first=try encoder.encode(a),second=try encoder.encode(b);#expect(first==second);#expect(UIDrawingLayer.inspect(a.commands) != nil)
-            #expect(a.hits.filter{$0.value.hasPrefix("ai.comparison.vote.")}.count==3);#expect(a.hits.first{$0.value=="ai.comparison.vote.1"}?.accessibilityPressed==true);#expect(a.hits.filter{$0.accessibilityRole == .staticText}.allSatisfy{$0.accessibilityOnly==true})
+            #expect(a.hits.filter{$0.value.hasPrefix("ai.comparison.vote.")}.count==3);#expect(a.hits.first{$0.value=="ai.comparison.vote.1"}?.accessibility.pressed==true);#expect(a.hits.filter{$0.accessibility.role == .staticText}.allSatisfy{$0.accessibility.only==true})
         }
     }
     @Test func malformedGeometryCannotPartiallyPrepareOrIndexUnmeasuredRows() {

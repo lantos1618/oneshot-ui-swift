@@ -6,7 +6,7 @@ public extension UIControls {
         field(in:rect,state:state,fillsBackground:fillsBackground,into:&list)
         list.text(title,rect.x+12,rect.y+(rect.height-20)/2,max(0,rect.width-44),size:12,ink:state == .disabled ? .muted:.text)
         list.commands.append(.icon(Rect(rect.x+rect.width-28,rect.y+(rect.height-14)/2,14,14),.chevronDown,.muted))
-        if state != .disabled,let action { list.hits.append(ControlRegion(rect,action,value,accessibilityLabel:accessibilityLabel.map { $0+", "+title } ?? "Choose "+title,accessibilityRole:.popup)) }
+        if state != .disabled,let action { list.hits.append(ControlRegion(rect,action,value,accessibility:.init(label:accessibilityLabel.map { $0+", "+title } ?? "Choose "+title,role:.popup))) }
     }
 
     static func checkbox<List:ControlDrawing>(_ title:String,checked:Bool,in rect:Rect,state:State = .normal,position:Double?=nil,
@@ -25,7 +25,7 @@ public extension UIControls {
         focus(box,state:state,into:&list)
         list.text(title,rect.x+28,rect.y+(rect.height-20)/2,max(0,rect.width-28),size:13,ink:state == .disabled ? .muted:.text)
         if state != .disabled,let action {
-            list.hits.append(ControlRegion(rect,action,value,accessibilityLabel:title,accessibilityRole:.checkbox,accessibilityChecked:checked))
+            list.hits.append(ControlRegion(rect,action,value,accessibility:.init(label:title,role:.checkbox,checked:checked)))
         }
     }
 
@@ -40,7 +40,7 @@ public extension UIControls {
         focus(ring,state:state,into:&list)
         list.text(title,rect.x+28,rect.y+(rect.height-20)/2,max(0,rect.width-28),size:13,ink:state == .disabled ? .muted:.text)
         if state != .disabled,let action {
-            list.hits.append(ControlRegion(rect,action,value,accessibilityLabel:title,accessibilityRole:.radio,accessibilityChecked:selected))
+            list.hits.append(ControlRegion(rect,action,value,accessibility:.init(label:title,role:.radio,checked:selected)))
         }
     }
 }

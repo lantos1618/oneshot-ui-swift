@@ -30,7 +30,7 @@ public enum UIRating {
             let glyph=min(22,side*0.7)*scale,ink:Ink=index<=shown && enabled ? Ink.hex(0xF59E0B):.muted.opacity(enabled ? 0.38:0.25)
             list.commands.append(.icon(Rect(box.x+(side-glyph)/2,box.y+(side-glyph)/2,glyph,glyph),.star,ink))
             if focusedValue==key { list.commands.append(.roundedStroke(box.inset(1),6,2,.accent)) }
-            if enabled,!readOnly { list.hits.append(ControlRegion(box,.choose,key,accessibilityLabel:"\(index) of 5 stars",accessibilityRole:.radio,accessibilityChecked:index==selected)) }
+            if enabled,!readOnly { list.hits.append(ControlRegion(box,.choose,key,accessibility:.init(label:"\(index) of 5 stars",role:.radio,checked:index==selected))) }
         }
     }
 }
@@ -49,7 +49,7 @@ public enum UILikeButton {
     public static func draw<List:ControlDrawing>(_ state:UILikeState,id:String,in rect:Rect,at time:Double=0,reduceMotion:Bool=false,focused:Bool=false,into list:inout List) {
         let first=list.hits.count
         UIControls.button("",in:rect,state:focused ? .focused:.normal,action:.toggle,value:id,accessibilityLabel:(state.liked ? "Unlike":"Like")+", \(state.count) likes",into:&list)
-        if list.hits.count>first { list.hits[first].accessibilityChecked=state.liked }
+        if list.hits.count>first { list.hits[first].accessibility.checked=state.liked }
         let pose=UIReactionMotion.heart(at:time,began:state.liked ? state.changedAt:nil,reduceMotion:reduceMotion),side=18*pose.scale
         list.commands.append(.rotatedIcon(Rect(rect.x+20-side/2,rect.y+(rect.height-side)/2,side,side),state.liked ? .heartFilled:.heart,state.liked ? .danger:.text,pose.angle))
         let p=reduceMotion ? 1:state.changedAt.map { min(1,max(0,(time-$0)/0.6)) } ?? 1

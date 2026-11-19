@@ -76,8 +76,8 @@ struct AgentPlanTests {
         #expect(narrow.rows[0].lines.last?.contains("words.")==true)
         var list=DrawingList<ControlAction>(width:200,height:400)
         plan.draw(id:"plan",in:Rect(10,20,180,300),at:1,reducedMotion:true,into:&list)
-        #expect(list.hits.count==1 && list.hits[0].accessibilityRole == .staticText)
-        #expect(list.hits[0].accessibilityLabel?.contains(label)==true)
+        #expect(list.hits.count==1 && list.hits[0].accessibility.role == .staticText)
+        #expect(list.hits[0].accessibility.label?.contains(label)==true)
         #expect(!list.commands.contains { if case .rotatedIcon=$0 { return true }; return false })
         #expect(list.commands.contains { if case .icon(_, .warning, _)=$0 { return true }; return false })
     }

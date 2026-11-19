@@ -98,8 +98,7 @@ public enum UIHistogramChart {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let chosen=selectedIndex.flatMap { bins.indices.contains($0) ? $0:nil }
         let d=domain(bins),axis=axis(d),p=plot(in:rect,axis:axis)
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(bins,selectedIndex:chosen,seriesLabel:seriesLabel),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect bins. Home and End jump to the ends; Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(bins,selectedIndex:chosen,seriesLabel:seriesLabel),help:"Arrow keys inspect bins. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard p.width>0,p.height>0 else { list.commands.append(.unclip); return }
@@ -123,7 +122,7 @@ public enum UIHistogramChart {
                 list.commands.append(.line(x,p.y,x,p.y+p.height,1,.muted))
             }
             // Pointer-only bands use the selected bin summary on the chart group.
-            list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         let slot=p.width/Double(bins.count),labelWidth=min(p.width,max(slot,Double(bins.map { $0.label.count }.max() ?? 0)*6.6+10))
         for i in axisIndices(bins,width:p.width) {

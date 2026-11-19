@@ -44,12 +44,12 @@ extension UIMasonryGallery {
     public func draw<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard available,let layout else{return};let first=list.hits.count,clip=layout.bounds.clipped(to:viewport)
         list.commands.append(.clip(clip))
-        var filters=ControlRegion<L.Action>(layout.filters.clipped(to:clip),.choose,prefix+".filters",accessibilityLabel:"Filter by category",accessibilityRole:.group);filters.accessibilityOnly=true;list.hits.append(filters)
+        let filters=ControlRegion<L.Action>(layout.filters.clipped(to:clip),.choose,prefix+".filters",accessibility:.init(label:"Filter by category",role:.group,only:true));list.hits.append(filters)
         for category in categories {guard let rect=layout.categories[category] else{continue};let selected=category==filter,value=id(for:.filter(category),id:prefix)
             list.commands.append(.rounded(rect,rect.height/2,selected ? .text:.panel));list.commands.append(.roundedStroke(rect,rect.height/2,1,selected ? .text:.line));list.commands.append(.centerText(rect,category,12,selected ? .onPrimary:.muted,false));if focused==value {list.commands.append(.roundedStroke(rect.inset(-2),rect.height/2+2,2,.accent))}
-            var hit=ControlRegion<L.Action>(rect.clipped(to:clip),.choose,value,accessibilityLabel:category,accessibilityRole:.toggleButton);hit.accessibilityPressed=selected;hit.accessibilityParentID=prefix+".filters";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(rect.clipped(to:clip),.choose,value,accessibility:.init(label:category,parentID:prefix+".filters",role:.toggleButton,pressed:selected));list.hits.append(hit)
         }
-        var group=ControlRegion<L.Action>(layout.gallery.clipped(to:clip),.choose,prefix+".gallery",accessibilityLabel:"Gallery",accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(layout.gallery.clipped(to:clip),.choose,prefix+".gallery",accessibility:.init(label:"Gallery",role:.group,only:true));list.hits.append(group)
         if hasEntered {
             let visibleOrder=Dictionary(uniqueKeysWithValues:tiles.enumerated().map{($0.element.id,$0.offset)})
             for id in paintOrder {
@@ -65,20 +65,20 @@ extension UIMasonryGallery {
                 }
                 guard !pose.exiting,let position=visibleOrder[id] else{continue}
                 let open=self.id(for:.open(id),id:prefix),save=self.id(for:.save(id),id:prefix),rowValue=prefix+".item."+id.token
-                var row=ControlRegion<L.Action>(Rect(image.x,image.y,image.width,image.height+30*s).clipped(to:clip),.choose,rowValue,accessibilityLabel:metric.title,accessibilityRole:.group);row.accessibilityOnly=true;row.accessibilityParentID=prefix+".gallery";row.accessibilityPositionInSet=position+1;row.accessibilitySetSize=tiles.count;list.hits.append(row)
-                var openHit=ControlRegion<L.Action>(interaction,.choose,open,accessibilityLabel:metric.openLabel,accessibilityRole:.button);openHit.accessibilityParentID=rowValue;list.hits.append(openHit)
+                let row=ControlRegion<L.Action>(Rect(image.x,image.y,image.width,image.height+30*s).clipped(to:clip),.choose,rowValue,accessibility:.init(label:metric.title,parentID:prefix+".gallery",role:.group,only:true,positionInSet:position+1,setSize:tiles.count));list.hits.append(row)
+                let openHit=ControlRegion<L.Action>(interaction,.choose,open,accessibility:.init(label:metric.openLabel,parentID:rowValue,role:.button));list.hits.append(openHit)
                 if focused==open || focused==save {list.commands.append(.roundedStroke(image.inset(-2),12*s+2,2,.accent.opacity(alpha)))}
                 if savingEnabled {
                     let isSaved=saved.contains(id),busy=saving[id] != nil,shown=coarse || isSaved || busy || hoverAlpha>0,local=tile.save,scale=max(0,pose.press.value),w=local.width*s*scale,h=local.height*s*scale
                     let rect=Rect(image.x+(local.x-tile.image.x)*s+(local.width*s-w)/2,image.y+(local.y-tile.image.y)*s+(local.height*s-h)/2-(coarse || isSaved || busy ? 0:4*(1-hoverAlpha)),w,h)
                     if shown,let commands=saveCommands[id] {list.commands.append(.layer(.init(id:prefix+".save-art."+id.token,revision:generation,width:max(1,local.width),height:max(1,local.height),in:rect,opacity:alpha*(coarse || isSaved || busy ? 1:hoverAlpha),commands:commands)))}
-                    var hit=ControlRegion<L.Action>(Rect(image.x+(local.x-tile.image.x)*s,image.y+(local.y-tile.image.y)*s,local.width*s,local.height*s).clipped(to:interaction),.choose,save,accessibilityLabel:(isSaved ? "Unsave ":"Save ")+metric.title,accessibilityRole:.toggleButton);hit.accessibilityPressed=isSaved;hit.accessibilityBusy=busy ? true:nil;hit.accessibilityEnabled = !busy;hit.accessibilityParentID=rowValue;list.hits.append(hit)
+                    let hit=ControlRegion<L.Action>(Rect(image.x+(local.x-tile.image.x)*s,image.y+(local.y-tile.image.y)*s,local.width*s,local.height*s).clipped(to:interaction),.choose,save,accessibility:.init(label:(isSaved ? "Unsave ":"Save ")+metric.title,parentID:rowValue,role:.toggleButton,pressed:isSaved,enabled:!busy,busy:busy ? true:nil));list.hits.append(hit)
                 }
             }
         }
-        if loadMoreEnabled {let value=id(for:.loadMore,id:prefix);UIControls.button(hasMore ? "Load more":"That’s everything",in:layout.loadMore,state:hasMore ? focused==value ? .focused:hovered==value ? .hovered:.normal:.disabled,action:L.Action.choose,value:value,into:&list);if !hasMore {var hit=ControlRegion<L.Action>(layout.loadMore,.choose,value,accessibilityLabel:"That’s everything",accessibilityRole:.button);hit.accessibilityEnabled=false;list.hits.append(hit)}}
+        if loadMoreEnabled {let value=id(for:.loadMore,id:prefix);UIControls.button(hasMore ? "Load more":"That’s everything",in:layout.loadMore,state:hasMore ? focused==value ? .focused:hovered==value ? .hovered:.normal:.disabled,action:L.Action.choose,value:value,into:&list);if !hasMore {let hit=ControlRegion<L.Action>(layout.loadMore,.choose,value,accessibility:.init(label:"That’s everything",role:.button,enabled:false));list.hits.append(hit)}}
         list.commands.append(.unclip)
-        for i in first..<list.hits.count {list.hits[i].rect=list.hits[i].rect.clipped(to:clip);if lightbox.isPresented {list.hits[i].accessibilityEnabled=false};if list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0 {list.hits[i].accessibilityHidden=true}}
+        for i in first..<list.hits.count {list.hits[i].rect=list.hits[i].rect.clipped(to:clip);if lightbox.isPresented {list.hits[i].accessibility.enabled=false};if list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0 {list.hits[i].accessibility.hidden=true}}
     }
     public func drawLightbox<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,into list:inout L) {lightbox.draw(focused:focused,hovered:hovered,into:&list)}
 }

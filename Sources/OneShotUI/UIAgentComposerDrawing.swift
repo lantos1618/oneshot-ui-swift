@@ -24,7 +24,7 @@ public extension UIAgentComposer {
             UIControls.button("",in:Rect(frame.x+max(0,frame.width-26),frame.y,26,frame.height),variant:.ghost,icon:.close,action:.choose,value:id+".file.\(index)",accessibilityLabel:"Remove "+files[index].name,into:&list)
         }
         if !nativeInputs.contains(id+".input") {UIChatMessageDrawing.drawLines(draft.isEmpty ? placeholder:draft,in:g.input,ink:draft.isEmpty ? .muted:.text,into:&list)}
-        var input=ControlRegion<L.Action>(g.input,.choose,id+".input",accessibilityLabel:"Message",accessibilityRole:.group);input.keyboardID=id+".input";list.hits.append(input)
+        let input=ControlRegion<L.Action>(g.input,.choose,id+".input",accessibility:.init(label:"Message",role:.group),keyboardID:id+".input");list.hits.append(input)
         for tool in [Panel.add,.mode,.connectors,.settings] {
             guard let frame=g.tools[tool] else{continue};let value=id+"."+tool.rawValue,label=toolLabel(tool),expanded=panel==tool,labelAlpha=labelValues[tool] ?? 0,showLabel = !g.narrow && labelAlpha>0
             let icon:IconName=switch tool {case .add:.add;case .mode:mode.icon;case .connectors:.webhook;case .settings:.sliders}
@@ -34,14 +34,14 @@ public extension UIAgentComposer {
             let pulse:Double=tool == .mode ? (modeStarted.map{let p=min(1,max(0,(lastTime-$0)/0.45));return 0.6+0.4*p+sin(p * .pi)*0.22} ?? 1.0):1.0
             list.commands.append(.icon(Rect(iconRect.x+8-8*pulse,iconRect.y+8-8*pulse,16*pulse,16*pulse),icon,ink))
             if showLabel {list.commands.append(.clip(frame));list.text(label,frame.x+30-4*(1-labelAlpha),frame.y+(frame.height-18)/2,max(0,frame.width-34),size:12,ink:ink.opacity(labelAlpha));list.commands.append(.unclip)}
-            var hit=ControlRegion<L.Action>(frame,.choose,value,accessibilityLabel:tool == .mode ? "Permission mode: "+mode.label:tool == .settings ? "Model settings":label,accessibilityRole:.popup);hit.accessibilityExpanded=expanded;hit.accessibilityControlsID=id+".panel";hit.accessibilityHelp=tool == .settings || tool == .connectors ? "Nonmodal settings dialog":"Menu. Arrow keys move; Escape returns to this button.";hit.keyboardID=value;list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(frame,.choose,value,accessibility:.init(label:tool == .mode ? "Permission mode: "+mode.label:tool == .settings ? "Model settings":label,help:tool == .settings || tool == .connectors ? "Nonmodal settings dialog":"Menu. Arrow keys move; Escape returns to this button.",role:.popup,controlsID:id+".panel",expanded:expanded),keyboardID:value);list.hits.append(hit)
             if focused==value {list.commands.append(.roundedStroke(frame.inset(1),frame.height/2,1.5,.accent))}
         }
         let sendState:UIControls.State = (!canSend && !stopAvailable) ? .disabled:(focused==id+".send" ? .focused:.normal)
         UIControls.button("",in:g.send,variant:.primary,state:sendState,icon:stopAvailable ? .stop:(busy && canSend ? .clock:.send),action:.choose,value:id+".send",accessibilityLabel:stopAvailable ? "Stop":busy && canSend ? "Queue follow-up":"Send",into:&list)
         // The status slot yields to the bar controls at small widths.
         if !status.isEmpty {let width=min(150,max(0,g.bar.width-g.send.width-g.tools.values.reduce(0){$0+$1.width}-8));if width>12 {let r=Rect(g.send.x-width-4,g.send.y,width,g.send.height);list.commands.append(.ellipse(Rect(r.x,r.y+r.height/2-3,6,6),waiting ? .danger:queue.isEmpty ? .warning:.accent));list.text(status,r.x+10,r.y+(r.height-18)/2,max(0,r.width-10),size:11,ink:.muted)}}
-        if !status.isEmpty {var hit=ControlRegion<L.Action>(g.composer,.choose,id+".status",accessibilityLabel:status,accessibilityRole:.staticText);hit.accessibilityOnly=true;list.hits.append(hit)}
+        if !status.isEmpty {let hit=ControlRegion<L.Action>(g.composer,.choose,id+".status",accessibility:.init(label:status,role:.staticText,only:true));list.hits.append(hit)}
         if dropActive {list.commands.append(.rounded(g.composer,16,.accent.opacity(0.12)));list.commands.append(.roundedStroke(g.composer.inset(1),16,2,.accent));list.commands.append(.centerText(g.composer,"Drop files to attach",13,.accent,false))}
         list.commands.append(.unclip)
         for index in list.hits.indices.reversed() where index>=hitStart {list.hits[index].rect=list.hits[index].rect.clipped(to:clip);if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 {list.hits.remove(at:index)}}
@@ -51,11 +51,11 @@ public extension UIAgentComposer {
         if let panelRect=g.panel,let body=g.panelBody,let panel {
             let hitStart=list.hits.count,commandStart=list.commands.count
             list.commands.append(.backdrop(panelRect,14,1));list.commands.append(.rounded(panelRect,14,.panel));list.commands.append(.roundedStroke(panelRect.inset(0.5),14,1,.line))
-            var surface=ControlRegion<L.Action>(panelRect,.choose,id+".panel",accessibilityLabel:toolLabel(panel),accessibilityRole:panel == .add || panel == .mode ? .group:.dialog);surface.accessibilityModal=false;surface.accessibilityOnly=true;list.hits.append(surface)
+            let surface=ControlRegion<L.Action>(panelRect,.choose,id+".panel",accessibility:.init(label:toolLabel(panel),role:panel == .add || panel == .mode ? .group:.dialog,only:true,modal:false));list.hits.append(surface)
             if let search=g.search {
                 list.commands.append(.rounded(search,7,.background));list.commands.append(.roundedStroke(search.inset(0.5),7,1,focused==id+".connectorSearch" ? .accent:.line))
                 if !nativeInputs.contains(id+".connectorSearch") {list.text(connectorQuery.isEmpty ? "Search connectors and MCP servers":connectorQuery,search.x+7,search.y+(search.height-18)/2,max(0,search.width-14),size:12,ink:connectorQuery.isEmpty ? .muted:.text)}
-                var input=ControlRegion<L.Action>(search,.choose,id+".connectorSearch",accessibilityLabel:"Search connectors",accessibilityRole:.group);input.keyboardID=id+".connectorSearch";input.accessibilityParentID=id+".panel";list.hits.append(input)
+                let input=ControlRegion<L.Action>(search,.choose,id+".connectorSearch",accessibility:.init(label:"Search connectors",parentID:id+".panel",role:.group),keyboardID:id+".connectorSearch");list.hits.append(input)
             }
             list.commands.append(.clip(body))
             for (index,row) in panelRows.enumerated() {
@@ -76,19 +76,19 @@ public extension UIAgentComposer {
                     let toggleRect=Rect(r.x+leading,r.y,max(0,r.width-leading-8),row.height-(row.subtitle.isEmpty ? 0:18))
                     UIControls.toggle(row.title,on:row.checked,in:toggleRect,state:focused==value ? .focused:.normal,value:value,into:&list)
                     if !row.subtitle.isEmpty {list.text(Self.short(row.subtitle,limit:max(1,Int((r.width-leading-56)/5.5))),r.x+leading,r.y+row.height-22,max(0,r.width-leading-54),size:11,ink:.muted)}
-                    if let last=list.hits.indices.last {list.hits[last].rect=r;list.hits[last].accessibilityRole = .checkbox;list.hits[last].accessibilityChecked=row.checked}
+                    if let last=list.hits.indices.last {list.hits[last].rect=r;list.hits[last].accessibility.role = .checkbox;list.hits[last].accessibility.checked=row.checked}
                 case .action,.radio:
                     if selected {list.commands.append(.rounded(r.inset(1),7,.raised))}
                     let warn=panel == .mode && value==id+".modeChoice.\(modes.firstIndex(where:{$0.id=="yolo"}) ?? -1)",ink:Ink=warn ? .warning:.text
                     list.text(row.title,r.x+10,r.y+8,max(0,r.width-36),size:13,ink:ink)
                     for (i,line) in Self.wrap(row.subtitle,width:r.width-40,size:11).enumerated() {list.text(line,r.x+10,r.y+28+Double(i)*16,r.width-40,size:11,ink:.muted)}
                     if row.checked {list.commands.append(.icon(Rect(r.x+r.width-24,r.y+10,14,14),.check,.text))}
-                    var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:row.title+(row.subtitle.isEmpty ? "":", "+row.subtitle),accessibilityRole:panel == .mode || value.contains(".modelChoice.") ? .radio:panel == .add ? .menuItem:.button);if case .radio=row.kind {hit.accessibilityChecked=row.checked};hit.keyboardID=value;list.hits.append(hit)
+                    var hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:row.title+(row.subtitle.isEmpty ? "":", "+row.subtitle),role:panel == .mode || value.contains(".modelChoice.") ? .radio:panel == .add ? .menuItem:.button));if case .radio=row.kind {hit.accessibility.checked=row.checked};hit.keyboardID=value;list.hits.append(hit)
                 }
             }
             list.commands.append(.unclip)
             if panelProgress<1 {for index in commandStart..<list.commands.count {list.commands[index]=list.commands[index].opacity(panelProgress)}}
-            for index in list.hits.indices.reversed() where index>=hitStart {list.hits[index].accessibilityParentID=id+".panel";if list.hits[index].value != id+".panel" && list.hits[index].value != id+".connectorSearch" {list.hits[index].rect=list.hits[index].rect.clipped(to:body)};if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 {list.hits.remove(at:index)}}
+            for index in list.hits.indices.reversed() where index>=hitStart {list.hits[index].accessibility.parentID=id+".panel";if list.hits[index].value != id+".panel" && list.hits[index].value != id+".connectorSearch" {list.hits[index].rect=list.hits[index].rect.clipped(to:body)};if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 {list.hits.remove(at:index)}}
         }
         if g.selection.width>0 {UIControls.button("Add to chat",in:g.selection,variant:.primary,state:focused==id+".addSelection" ? .focused:.normal,action:.choose,value:id+".addSelection",into:&list)}
     }
@@ -99,15 +99,15 @@ extension UIAgentComposer {
     func drawWorkspace<L:ControlDrawing>(id:String,focused:String?,nativeInputs:Set<String>,into list:inout L) {
         guard let g=layout,g.workspace.width>0 else{return};let r=g.workspace
         list.commands.append(.rounded(r,12,.background));list.commands.append(.roundedStroke(r.inset(0.5),12,1,.line))
-        if g.narrow {UIControls.button("Workspace",in:g.workspaceToggle,variant:.ghost,state:focused==id+".workspace" ? .focused:.normal,icon:.artifact,action:.choose,value:id+".workspace",into:&list);if let last=list.hits.indices.last {list.hits[last].accessibilityExpanded=workspaceOpen}}
+        if g.narrow {UIControls.button("Workspace",in:g.workspaceToggle,variant:.ghost,state:focused==id+".workspace" ? .focused:.normal,icon:.artifact,action:.choose,value:id+".workspace",into:&list);if let last=list.hits.indices.last {list.hits[last].accessibility.expanded=workspaceOpen}}
         else {list.text("Workspace",r.x+12,r.y+13,r.width-24,size:13);for(i,line)in Self.wrap("Click an item or select text to add it as context",width:r.width-24,size:11).enumerated() {list.text(line,r.x+12,r.y+34+Double(i)*14,r.width-24,size:11,ink:.muted)}}
         for (index,frame) in g.workspaceItems.enumerated() where items.indices.contains(index) {
             let item=items[index],on=context.contains(item.label)
             if on {list.commands.append(.rounded(frame,7,.accent.opacity(0.1)));list.commands.append(.roundedStroke(frame.inset(0.5),7,1,.accent))}
             list.commands.append(.rounded(Rect(frame.x+8,frame.y+11,28,28),6,.panel));list.commands.append(.centerText(Rect(frame.x+8,frame.y+11,28,28),item.icon,13,.text,false));list.text(item.title,frame.x+46,frame.y+8,max(0,frame.width-50),size:13);list.text(Self.short(item.subtitle,limit:max(1,Int((frame.width-50)/5.5))),frame.x+46,frame.y+28,max(0,frame.width-50),size:11,ink:.muted)
-            var hit=ControlRegion<L.Action>(frame,.choose,id+".context.\(index)",accessibilityLabel:item.title+", "+item.subtitle,accessibilityRole:.toggleButton);hit.accessibilityPressed=on;hit.keyboardID=hit.value;list.hits.append(hit);if focused==hit.value {list.commands.append(.roundedStroke(frame.inset(1),7,1.5,.accent))}
+            var hit=ControlRegion<L.Action>(frame,.choose,id+".context.\(index)",accessibility:.init(label:item.title+", "+item.subtitle,role:.toggleButton,pressed:on));hit.keyboardID=hit.value;list.hits.append(hit);if focused==hit.value {list.commands.append(.roundedStroke(frame.inset(1),7,1.5,.accent))}
         }
-        if !document.isEmpty,(!g.narrow || workspaceOpen),g.document.height>0 {if !nativeInputs.contains(id+".document") {UIChatMessageDrawing.drawLines(document,in:g.document,ink:.muted,into:&list)};var hit=ControlRegion<L.Action>(g.document,.choose,id+".document",accessibilityLabel:document,accessibilityRole:.staticText);hit.accessibilityOnly=true;hit.accessibilityHelp="Select text and choose Add to chat";list.hits.append(hit)}
+        if !document.isEmpty,(!g.narrow || workspaceOpen),g.document.height>0 {if !nativeInputs.contains(id+".document") {UIChatMessageDrawing.drawLines(document,in:g.document,ink:.muted,into:&list)};let hit=ControlRegion<L.Action>(g.document,.choose,id+".document",accessibility:.init(label:document,help:"Select text and choose Add to chat",role:.staticText,only:true));list.hits.append(hit)}
     }
     func drawLog<L:ControlDrawing>(id:String,focused:String?,into list:inout L) {
         guard let g=layout else{return};let hitStart=list.hits.count;list.commands.append(.clip(g.log))
@@ -142,6 +142,6 @@ extension UIAgentComposer {
         list.commands.append(.rounded(layout.track,3,.line));list.commands.append(.rounded(Rect(layout.track.x,layout.track.y,max(0,x-layout.track.x),layout.track.height),3,.text))
         if labels.count>1 {for index in labels.indices {let markX=layout.x(for:Double(index)/Double(labels.count-1));list.commands.append(.ellipse(Rect(markX-2,layout.track.y+1,4,4),.muted))}}
         let thumb=Rect(x-8,rect.y+rect.height/2-8,16,16);list.commands.append(.ellipse(thumb,.panel));list.commands.append(.roundedStroke(thumb,8,1,.line));if focused=="slider:"+id {list.commands.append(.roundedStroke(thumb.inset(-3),11,2,.accent))}
-        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.spinbutton);hit.slider=value;hit.keyboardID="slider:"+id;hit.accessibilityValue=value.value;hit.accessibilityMinimum=value.minimum;hit.accessibilityMaximum=value.maximum;hit.accessibilityValueDescription=labels.indices.contains(Int(value.value)) ? labels[Int(value.value)]:String(format:"%.1f",value.value);list.hits.append(hit)
+        let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:label,role:.spinbutton,value:value.value,minimum:value.minimum,maximum:value.maximum,valueDescription:labels.indices.contains(Int(value.value)) ? labels[Int(value.value)]:String(format:"%.1f",value.value)),keyboardID:"slider:"+id,slider:value);list.hits.append(hit)
     }
 }

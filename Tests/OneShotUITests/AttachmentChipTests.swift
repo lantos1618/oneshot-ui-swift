@@ -120,8 +120,8 @@ struct AttachmentChipTests {
         let remove=try #require(list.hits.first { hit -> Bool in hit.value == "remove" })
         #expect(layer.destination.contains(remove.rect))
         #expect(abs(remove.rect.width-18*0.85)<0.0001)
-        let progress=try #require(list.hits.first { hit -> Bool in hit.accessibilityRole == .progressbar })
-        #expect(progress.accessibilityValue == 100 && !progress.acceptsInput)
+        let progress=try #require(list.hits.first { hit -> Bool in hit.accessibility.role == .progressbar })
+        #expect(progress.accessibility.value == 100 && !progress.acceptsInput)
         list.commands=[];list.hits=[]
         UIAttachmentChipDrawing.draw(.init(file()),in:rect,id:"chip",pose:.init(opacity:0.7,scale:0.9,interactive:false),removeValue:"remove",into:&list)
         #expect(list.hits.isEmpty && !list.commands.isEmpty)

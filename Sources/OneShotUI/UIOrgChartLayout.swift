@@ -68,10 +68,10 @@ extension UIOrgChart {
     public func navigationCandidates<A:UIControlAction>(_ hits:[ControlRegion<A>],in bounds:Rect,id:String="orgchart")->[ControlRegion<A>] {
         guard let g=layout(in:bounds) else{return hits}
         return hits.compactMap {hit in
-            if hit.value==id+".canvas" {var copy=hit;copy.accessibilityOnly=true;return copy}
+            if hit.value==id+".canvas" {var copy=hit;copy.accessibility.only=true;return copy}
             guard hit.value.hasPrefix(id+".node.") else{return hit};let name=String(hit.value.dropFirst((id+".node.").count))
             guard let i=index[name],prepared?.placements[i].shown==true,let rect=g.badges[name] else{return nil}
-            var copy=hit;copy.rect=rect;copy.accessibilityOnly=false;copy.accessibilityHidden=false;return copy
+            var copy=hit;copy.rect=rect;copy.accessibility.only=false;copy.accessibility.hidden=false;return copy
         }
     }
 }

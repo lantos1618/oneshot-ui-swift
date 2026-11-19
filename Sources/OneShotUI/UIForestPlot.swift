@@ -141,8 +141,7 @@ public enum UIForestPlot {
     public static func draw<List:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,locale:Locale = .current,into list:inout List) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let geometry=layout(snapshot,in:rect),plot=geometry.plot,all=geometry.marks+(geometry.pooled.map{[$0]} ?? []),selected=selectedIndex.flatMap { i in all.contains(where:{$0.index==i}) ? i:nil },formats=Formats(locale:locale)
-        var group=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selected,locale:locale),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect rows and the pooled estimate. Home and End jump to the ends; Escape clears selection. Intervals are 95% confidence intervals."
+        let group=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected,locale:locale),help:"Arrow keys inspect rows and the pooled estimate. Home and End jump to the ends; Escape clears selection. Intervals are 95% confidence intervals.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         list.commands.append(.rightText(Rect(rect.x+2,rect.y,62,14),"Segment",10,.muted,false))
@@ -169,7 +168,7 @@ public enum UIForestPlot {
             } else { list.commands.append(.line(mark.lowerX,mark.centerY,mark.upperX,mark.centerY,1.6,ink)); list.commands.append(.rounded(mark.body,1.5,ink)) }
             let low=visual.effect-1.96*visual.se,high=visual.effect+1.96*visual.se
             list.commands.append(.rightText(Rect(plot.x+plot.width+4,mark.centerY-7,max(0,rect.x+rect.width-plot.x-plot.width-6),16),formats.column(visual.effect,low,high,narrow:geometry.narrow),9,mark.significant || pooled ? .text:.muted,true))
-            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibility:.init(hidden:true)))
         }
         if let selected {
             let estimate=selected==snapshot.rows.count ? snapshot.pooled!:snapshot.rows[selected],width=min(250,max(0,rect.width-12)),tip=Rect(rect.x+(rect.width-width)/2,rect.y+24,width,64)

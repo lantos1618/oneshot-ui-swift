@@ -102,20 +102,20 @@ public struct UIDatePicker:Sendable {
         UIControls.field(in:bounds,state:disabled ? .disabled:(focused ? .focused:(hovered ? .hovered:.normal)),invalid:invalid || validationMessage != nil,into:&list)
         let icon=Rect(bounds.x+12,bounds.y+(bounds.height-15)/2,15,15);list.commands.append(.icon(icon,.calendar,.muted))
         list.text(display,bounds.x+35,bounds.y+(bounds.height-20)/2+(reducedMotion ? 0:4*(1-displayMotion.value)),max(0,bounds.width-47),size:13,ink:(value==nil || disabled ? Ink.muted:.text).opacity(min(1,max(0,displayMotion.value))))
-        var hit=ControlRegion<L.Action>(bounds,.choose,id,accessibilityLabel:(label.map{$0+", "} ?? "")+display,accessibilityRole:.popup);hit.accessibilityExpanded=isOpen && !readOnly;hit.accessibilityEnabled = !disabled;hit.accessibilityHelp=validationMessage ?? (readOnly ? "Read only":nil);if disabled {hit.accessibilityOnly=true};list.hits.append(hit)
+        var hit=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:(label.map{$0+", "} ?? "")+display,help:validationMessage ?? (readOnly ? "Read only":nil),role:.popup,enabled:!disabled,expanded:isOpen && !readOnly));if disabled {hit.accessibility.only=true};list.hits.append(hit)
     }
     public func drawPopup<L:ControlDrawing>(id:String,anchor:Rect,viewport:Rect,focused:Focus?=nil,hovered:String?=nil,into list:inout L) {
         guard let p=popup(anchor:anchor,viewport:viewport) else{return};var local=DrawingList<L.Action>(width:viewport.width,height:viewport.height)
         local.commands.append(.backdrop(p.bounds,8,1));local.commands.append(.rounded(p.bounds,8,.panel));local.commands.append(.roundedStroke(p.bounds.inset(0.5),8,1,.line));local.commands.append(.clip(p.bounds))
-        var dialog=ControlRegion<L.Action>(p.bounds,.choose,id+".dialog",accessibilityLabel:"Choose a date",accessibilityRole:.group);dialog.accessibilityOnly=true;local.hits.append(dialog)
+        let dialog=ControlRegion<L.Action>(p.bounds,.choose,id+".dialog",accessibility:.init(label:"Choose a date",role:.group,only:true));local.hits.append(dialog)
         let calendarFocus:UIDateCalendar.Control?;if case .calendar(let control)?=focused {calendarFocus=control} else{calendarFocus=nil}
         calendar.draw(id:id+".calendar",in:p.calendar,focused:calendarFocus,hovered:hovered,into:&local)
         local.commands.append(.line(p.bounds.x+12,p.calendar.y+p.calendar.height+8,p.bounds.x+p.bounds.width-12,p.calendar.y+p.calendar.height+8,1,.line))
         for (value,label,rect,enabled,focus) in [(id+".today","Today",p.today,!calendar.isUnavailable(calendar.today),Focus.today),(id+".clear","Clear",p.clear,self.value != nil,Focus.clear)] {
             UIControls.button(label,in:rect,variant:.ghost,state:!enabled ? .disabled:(focused==focus ? .focused:(hovered==value ? .hovered:.normal)),action:.choose,value:value,into:&local)
-            if !enabled {var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:label);hit.accessibilityEnabled=false;hit.accessibilityOnly=true;local.hits.append(hit)}
+            if !enabled {let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,enabled:false,only:true));local.hits.append(hit)}
         };local.commands.append(.unclip)
-        for index in local.hits.indices where local.hits[index].value != id+".dialog" && local.hits[index].accessibilityParentID==nil {local.hits[index].accessibilityParentID=id+".dialog"}
+        for index in local.hits.indices where local.hits[index].value != id+".dialog" && local.hits[index].accessibility.parentID==nil {local.hits[index].accessibility.parentID=id+".dialog"}
         UIFeedbackDrawing.append(local,dy:p.offsetY,scale:p.scale,anchor:.init(p.bounds.x+p.bounds.width/2,p.bounds.y+p.bounds.height/2),opacity:p.opacity,interactive:isOpen && !disabled && !readOnly,clip:viewport,into:&list)
     }
     private static func long(_ date:UICalendarDate)->String {"\(date.day) "+UIDateCalendar.monthNames[date.month-1]+" \(date.year)"}

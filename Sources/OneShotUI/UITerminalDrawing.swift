@@ -77,12 +77,11 @@ public extension UITerminal {
         list.commands.append(.unclip)
         let target=id+".replay",state:UIControls.State = focused==target ? .focused:(hovered==target ? .hovered:.normal)
         UIControls.button("",in:g.replay,variant:.ghost,state:state,action:.choose,value:target,accessibilityLabel:"Replay",into:&list)
-        if let index=list.hits.indices.last,list.hits[index].value==target {list.hits[index].keyboardID=target;list.hits[index].accessibilityControlsID=id+".log"}
+        if let index=list.hits.indices.last,list.hits[index].value==target {list.hits[index].keyboardID=target;list.hits[index].accessibility.controlsID=id+".log"}
         list.commands.append(.icon(Rect(g.replay.x+(g.replay.width-13)/2,g.replay.y+(g.replay.height-13)/2,13,13),.refresh,.muted))
         // Native AX has no log role in the shared control vocabulary. A quiet
         // read-only group carries the transcript; no announcement effects fire.
-        var log=ControlRegion<L.Action>(g.body,.choose,id+".log",accessibilityLabel:"Terminal log\n"+logText,accessibilityRole:.group)
-        log.accessibilityOnly=true;log.accessibilityHelp="Scripted terminal output. Live announcements off.";list.hits.append(log)
+        let log=ControlRegion<L.Action>(g.body,.choose,id+".log",accessibility:.init(label:"Terminal log\n"+logText,help:"Scripted terminal output. Live announcements off.",role:.group,only:true));list.hits.append(log)
         list.commands.append(.clip(g.body))
         var y=g.body.y+12
         for (index,item) in shown.enumerated() {

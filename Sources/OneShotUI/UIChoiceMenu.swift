@@ -98,8 +98,7 @@ public struct UIChoiceMenu:Sendable {
             Self.drawRow(choice,in:row,indicator:indicator,selectionProgress:selections[index],into:&list)
             let visible=row.clipped(to:viewport)
             if choice.enabled,visible.width>0,visible.height==row.height {
-                list.hits.append(ControlRegion<List.Action>(visible,action,String(index),accessibilityLabel:choice.title+(choice.selected && indicator != .checkbox ? ", selected":"")+(choice.detail.isEmpty ? "":", "+choice.detail),
-                                          accessibilityRole:indicator == .radio ? .radio:(indicator == .checkbox ? .checkbox:.menuItem),accessibilityChecked:choice.selected))
+                list.hits.append(ControlRegion<List.Action>(visible,action,String(index),accessibility:.init(label:choice.title+(choice.selected && indicator != .checkbox ? ", selected":"")+(choice.detail.isEmpty ? "":", "+choice.detail),role:indicator == .radio ? .radio:(indicator == .checkbox ? .checkbox:.menuItem),checked:choice.selected)))
             }
         }
     }

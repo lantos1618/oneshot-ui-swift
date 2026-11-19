@@ -85,7 +85,7 @@ public extension UIAgentComposer {
             guard hit.acceptsInput else{return false}
             if hit.keyboardID?.hasPrefix("slider:"+prefix+".")==true {return true}
             guard hit.value.hasPrefix(prefix+".") else{return false}
-            if panel == .add || panel == .mode,hit.accessibilityParentID==prefix+".panel" {return panelRows.indices.contains(panelSelection) && hit.value==panelRows[panelSelection].id}
+            if panel == .add || panel == .mode,hit.accessibility.parentID==prefix+".panel" {return panelRows.indices.contains(panelSelection) && hit.value==panelRows[panelSelection].id}
             return true
         }
     }

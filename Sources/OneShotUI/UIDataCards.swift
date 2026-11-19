@@ -25,7 +25,7 @@ public enum UIStatCard {
         UIRollingNumber.drawFormatted(text,from:previous ?? text,progress:numberProgress,fontSize:size,in:Rect(rect.x+12,numberY,max(0,rect.width-24),28),into:&list)
         if trend.count>1 { UISparkline.area(trend,in:Rect(rect.x+1,max(numberY+32,rect.y+rect.height-36),max(0,rect.width-2),34),reveal:reveal,color:color,into:&list) }
         let deltaDescription=badgeText.map { ", "+$0+(badge?.isGood==true ? ", better":", worse") } ?? ""
-        list.hits.append(ControlRegion(rect,.choose,id,accessibilityLabel:label+": "+text+deltaDescription,accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(rect,.choose,id,accessibility:.init(label:label+": "+text+deltaDescription,role:.staticText)))
     }
 }
 
@@ -54,7 +54,7 @@ public enum UIAvatar {
             let dot=Rect(box.x+size-10,box.y+size-10,10,10),ink:Ink=presence == .online ? .success:(presence == .away ? .warning:.muted)
             list.commands.append(.ellipse(dot.inset(-2),.panel)); list.commands.append(.ellipse(dot,ink))
         }
-        list.hits.append(ControlRegion(box,.choose,id,accessibilityLabel:person.name+(person.presence.map { ", "+$0.rawValue } ?? ""),accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(box,.choose,id,accessibility:.init(label:person.name+(person.presence.map { ", "+$0.rawValue } ?? ""),role:.staticText)))
     }
 }
 public enum UIAvatarStack {
@@ -69,7 +69,7 @@ public enum UIAvatarStack {
         let group=Rect(x,rect.y,width,size)
         if focused { list.commands.append(.roundedStroke(group.inset(-3),size/2,2,.accent)) }
         if let caption { list.commands.append(.centerText(Rect(rect.x,rect.y+size+8,rect.width,20),caption,12,.muted,false)) }
-        list.hits.append(ControlRegion(group,.choose,id,accessibilityLabel:"\(people.count) people: "+people.map(\.name).joined(separator:", "),accessibilityRole:.group))
+        list.hits.append(ControlRegion(group,.choose,id,accessibility:.init(label:"\(people.count) people: "+people.map(\.name).joined(separator:", "),role:.group)))
     }
 }
 
@@ -141,7 +141,7 @@ public enum UIActivityTimeline {
             if let attachment=item.attachment { textY+=6; list.commands.append(.roundedStroke(Rect(x,textY,w,30),6,1,.line.opacity(scale))); list.commands.append(.icon(Rect(x+8,textY+8,14,14),.artifact,.muted.opacity(scale))); list.text(attachment,x+28,textY+7,max(1,w-36),size:11,ink:.text.opacity(scale)); textY+=30 }
             textY+=4; text(item.time,size:11,lineHeight:16,ink:.muted)
             list.commands.append(.unclip)
-            if item.removedAt==nil,rect.contains(visible),row.progress>=0.999 { list.hits.append(ControlRegion(visible,.choose,id+"."+item.id,accessibilityLabel:[item.day,item.title,item.detail,item.quote,item.attachment,item.time].compactMap{$0}.joined(separator:". "),accessibilityRole:.staticText)) }
+            if item.removedAt==nil,rect.contains(visible),row.progress>=0.999 { list.hits.append(ControlRegion(visible,.choose,id+"."+item.id,accessibility:.init(label:[item.day,item.title,item.detail,item.quote,item.attachment,item.time].compactMap{$0}.joined(separator:". "),role:.staticText))) }
         }
     }
 }

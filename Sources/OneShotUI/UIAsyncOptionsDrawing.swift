@@ -40,7 +40,7 @@ public enum UIAsyncOptionsDrawing {
     public static func drawField<L:ControlDrawing>(_ model:UIAsyncOptions,layout:UIAsyncOptionsLayout,id:String,in rect:Rect,label:String,placeholder:String,focused:String?=nil,hovered:String?=nil,nativeInput:Bool=false,into list:inout L) {
         guard rect.width>0,rect.height>0 else { return };var body=DrawingList<L.Action>(width:rect.width,height:rect.height)
         let state:UIControlState=controlState(model,focused:focused==id+".input")
-        var shell=ControlRegion<L.Action>(rect,.choose,id+".focus",accessibilityLabel:label,accessibilityHidden:true);shell.accessibilityEnabled = !model.disabled;body.hits.append(shell)
+        let shell=ControlRegion<L.Action>(rect,.choose,id+".focus",accessibility:.init(label:label,enabled:!model.disabled,hidden:true));body.hits.append(shell)
         if model.readOnly {body.commands.append(.rounded(rect,6,.raised))}
         UIControls.field(in:rect,state:state,invalid:model.invalid,fillsBackground:!model.readOnly,into:&body)
         if model.mode == .single {
@@ -55,7 +55,7 @@ public enum UIAsyncOptionsDrawing {
             if !model.locked,chip.exited==nil {
                 let value=id+".remove."+chip.value,button=Rect(r.x+r.width-22,r.y,22,r.height);part.commands.append(.icon(button.inset(5),.close,hovered==value ? .text:.muted));if focused==value {part.commands.append(.roundedStroke(button.inset(1),3,1.5,.accent))}
                 let target=layout.coarse ? Rect(button.x+(button.width-32)/2,button.y+(button.height-32)/2,32,32):button
-                var hit=ControlRegion<L.Action>(target,.choose,value,accessibilityLabel:"Remove "+chip.title,accessibilityRole:.button);hit.keyboardID=value;part.hits.append(hit)
+                let hit=ControlRegion<L.Action>(target,.choose,value,accessibility:.init(label:"Remove "+chip.title,role:.button),keyboardID:value);part.hits.append(hit)
             }
             UIFeedbackDrawing.append(part,scale:layout.scale(chip),anchor:.init(r.x+r.width/2,r.y+r.height/2),opacity:opacity,interactive:chip.exited==nil,clip:rect,into:&body)
         }
@@ -65,13 +65,13 @@ public enum UIAsyncOptionsDrawing {
             let icon=Rect(rect.x+rect.width-26,rect.y+(rect.height-13)/2,13,13)
             if model.busy { spinner(in:icon,at:model.lastTime,reduced:model.reducedMotion,into:&body) } else { body.commands.append(.icon(icon,.search,.muted)) }
         }
-        var hit=ControlRegion<L.Action>(input,.choose,id+".input",accessibilityLabel:label,accessibilityRole:.combobox,accessibilityHidden:nativeInput);hit.keyboardID=hit.value;hit.accessibilityEnabled = !model.disabled;hit.accessibilityExpanded=model.open;hit.accessibilityControlsID=id+".list";hit.accessibilityActiveDescendantID=model.open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil;hit.accessibilityBusy=model.busy;hit.accessibilityHelp=(model.readOnly ? "Read-only. ":"")+"Editable search. Up and Down move through results. Enter chooses. Escape closes. Home and End move the text caret.";body.hits.append(hit)
+        var hit=ControlRegion<L.Action>(input,.choose,id+".input",accessibility:.init(label:label,role:.combobox,hidden:nativeInput));hit.keyboardID=hit.value;hit.accessibility.enabled = !model.disabled;hit.accessibility.expanded=model.open;hit.accessibility.controlsID=id+".list";hit.accessibility.activeDescendantID=model.open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil;hit.accessibility.busy=model.busy;hit.accessibility.help=(model.readOnly ? "Read-only. ":"")+"Editable search. Up and Down move through results. Enter chooses. Escape closes. Home and End move the text caret.";body.hits.append(hit)
         UIFeedbackDrawing.append(body,scale:model.fieldScale,anchor:.init(rect.x+rect.width/2,rect.y+rect.height/2),clip:rect.inset(-2),into:&list)
     }
     public static func drawPopup<L:ControlDrawing>(_ model:UIAsyncOptions,id:String,label:String,geometry g:PopupGeometry,viewport:Rect,focused:String?=nil,into list:inout L) {
         guard model.mounted,g.panel.width>0,g.panel.height>0 else { return };var popup=DrawingList<L.Action>(width:viewport.width,height:viewport.height)
         popup.commands.append(.backdrop(g.panel,8,1));popup.commands.append(.rounded(g.panel,8,.panel));popup.commands.append(.roundedStroke(g.panel.inset(0.5),8,1,.line));popup.commands.append(.clip(g.panel))
-        var group=ControlRegion<L.Action>(g.content,.choose,id+".list",accessibilityLabel:label,accessibilityRole:.listbox);group.accessibilityOnly=true;group.accessibilityBusy=model.busy;group.accessibilityMultiselectable=model.mode == .multiple;popup.hits.append(group)
+        let group=ControlRegion<L.Action>(g.content,.choose,id+".list",accessibility:.init(label:label,role:.listbox,only:true,busy:model.busy,multiselectable:model.mode == .multiple));popup.hits.append(group)
         let failed=model.status == .error && !model.short
         if model.list.isEmpty || g.headerHeight>0 {
             let y=g.panel.y+12,lines=model.statusLines.isEmpty ? [model.statusMessage]:model.statusLines
@@ -89,7 +89,7 @@ public enum UIAsyncOptionsDrawing {
         for index in model.renderedIndices() where metrics.rows.indices.contains(index) {
             let option=model.list[index]
             if model.list.count<=100,let title=option.group {
-                if index==0 || title != model.list[index-1].group {currentGroup=id+".group.\(index)";var groupHit=ControlRegion<L.Action>(Rect(g.content.x,g.content.y,0,0),.choose,currentGroup!,accessibilityLabel:title,accessibilityRole:.group);groupHit.accessibilityOnly=true;groupHit.accessibilityParentID=id+".list";popup.hits.append(groupHit)}
+                if index==0 || title != model.list[index-1].group {currentGroup=id+".group.\(index)";let groupHit=ControlRegion<L.Action>(Rect(g.content.x,g.content.y,0,0),.choose,currentGroup!,accessibility:.init(label:title,parentID:id+".list",role:.group,only:true));popup.hits.append(groupHit)}
             } else {currentGroup=nil}
             let choice=model.list[index],top=g.content.y+metrics.rows[index]-model.scrollOffset,row=Rect(g.content.x,top,g.content.width,metrics.rowHeight),visible=row.clipped(to:g.content),isVisible=visible.width>0 && visible.height>0
             if isVisible {
@@ -100,13 +100,12 @@ public enum UIAsyncOptionsDrawing {
             }
             // Non-virtual lists retain every option's metadata. Virtual lists
             // export visible+overscan+active, matching source useVirtual.keep.
-            var hit=ControlRegion<L.Action>(isVisible ? visible:Rect(g.content.x,g.content.y,0,0),.choose,id+".option.\(index)",accessibilityLabel:choice.title+(choice.group.map{", "+$0} ?? "")+(choice.detail.isEmpty ? "":", "+choice.detail),accessibilityRole:.option,accessibilityChecked:choice.selected)
-            hit.accessibilityEnabled=choice.enabled;hit.accessibilityOnly = !isVisible;hit.accessibilityParentID=currentGroup ?? id+".list";hit.accessibilityPositionInSet=index+1;hit.accessibilitySetSize=model.list.count;popup.hits.append(hit)
+            let hit=ControlRegion<L.Action>(isVisible ? visible:Rect(g.content.x,g.content.y,0,0),.choose,id+".option.\(index)",accessibility:.init(label:choice.title+(choice.group.map{", "+$0} ?? "")+(choice.detail.isEmpty ? "":", "+choice.detail),parentID:currentGroup ?? id+".list",role:.option,checked:choice.selected,enabled:choice.enabled,only:!isVisible,positionInSet:index+1,setSize:model.list.count));popup.hits.append(hit)
         }
         popup.commands.append(.unclip);popup.commands.append(.unclip)
         let first=list.hits.count
         UIFeedbackDrawing.append(popup,dy:model.panelY,scale:model.panelScale,anchor:.init(g.panel.x+g.panel.width/2,g.panel.y),opacity:model.panelOpacity,interactive:model.open,clip:viewport,into:&list)
-        if model.open { for i in first..<list.hits.count where list.hits[i].accessibilityOnly==true { list.hits[i].accessibilityHidden=false } }
+        if model.open { for i in first..<list.hits.count where list.hits[i].accessibility.only==true { list.hits[i].accessibility.hidden=false } }
     }
     private typealias UIControlState=UIControls.State
     private static func controlState(_ model:UIAsyncOptions,focused:Bool)->UIControlState { model.disabled ? .disabled:(focused ? .focused:.normal) }

@@ -31,7 +31,7 @@ public extension UITagsOverTime {
             let r=Rect(rect.x+Double(i%columns)*tabW,rect.y+44+Double(i/columns)*34,tabW,32),value=id+".view."+v.rawValue
             list.commands.append(.rounded(r,5,v==view ? .raised:.panel));list.commands.append(.centerText(r,v.label,11,v==view ? .text:.muted,false))
             if v==view { list.commands.append(.line(r.x+6,r.y+r.height-1,r.x+r.width-6,r.y+r.height-1,2,.accent)) }
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:v.label,accessibilityRole:.tab,accessibilityChecked:v==view);hit.accessibilityParentID=id+".views";hit.accessibilityHelp="Left and Right switch views; Home and End jump.";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:v.label,parentID:id+".views",help:"Left and Right switch views; Home and End jump.",role:.tab,checked:v==view));list.hits.append(hit)
             if focused==value { list.commands.append(.roundedStroke(r.inset(1),5,1.5,.accent)) }
         }
         let descY=rect.y+44+tabRows*34+8
@@ -39,7 +39,7 @@ public extension UITagsOverTime {
         if view == .auto {
             let value=UISliderValue(widthPercent,range:35...100),r=Rect(rect.x,g.chart.y-46,min(320,rect.width),36),track=UISliderLayout(in:Rect(r.x+60,r.y,max(0,r.width-100),36))
             list.text("Width",r.x,r.y+9,min(52,r.width),size:12);list.commands.append(.rounded(track.track,3,.line));list.commands.append(.ellipse(Rect(track.x(for:value.fraction)-8,r.y+10,16,16),.text))
-            list.commands.append(.rightText(r,"\(Int(widthPercent))%",11,.muted,false));var hit=ControlRegion<L.Action>(r,.choose,id+".width",accessibilityLabel:"Width, \(Int(widthPercent)) percent");hit.slider=value;hit.keyboardID="slider:"+id+".width";list.hits.append(hit)
+            list.commands.append(.rightText(r,"\(Int(widthPercent))%",11,.muted,false));let hit=ControlRegion<L.Action>(r,.choose,id+".width",accessibility:.init(label:"Width, \(Int(widthPercent)) percent"),keyboardID:"slider:"+id+".width",slider:value);list.hits.append(hit)
         }
         if view == .journal { UIControls.toggle("Group by hour",on:byHour,in:Rect(rect.x,g.chart.y-36,min(180,rect.width),32),value:id+".group",into:&list) }
         var contentBottom=g.chart.y
@@ -77,7 +77,7 @@ public extension UITagsOverTime {
     }
     private func kind(_ tag:UITimeTag)->UITimeTagKind { kinds.first{$0.id==tag.kind} ?? .init(tag.kind,tag.label,"•",.muted) }
     private func group<L:ControlDrawing>(_ value:String,label:String,in rect:Rect,focused:String?,into list:inout L) {
-        var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:label,accessibilityRole:.group);hit.accessibilityHelp="Arrow keys inspect values; up and down move between rows; Enter selects; Escape clears.";list.hits.append(hit)
+        let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,help:"Arrow keys inspect values; up and down move between rows; Enter selects; Escape clears.",role:.group));list.hits.append(hit)
         if focused==value { list.commands.append(.roundedStroke(rect.inset(1),5,1.5,.accent)) }
     }
     private func mark<L:ControlDrawing>(_ tags:[UITimeTag],in box:Rect,id:String,coarse:Bool,highlight:Bool=true,into list:inout L) {
@@ -85,7 +85,7 @@ public extension UITagsOverTime {
         let halo=tags.compactMap{glyphMotion.frame("mark."+$0.id)?.halo}.max() ?? (selected ? 1:0)
         if highlight && halo>0 { list.commands.append(.roundedStroke(box.inset(-2),5,2,k.ink.opacity(halo))) }
         let target=coarse ? Rect(box.x+(box.width-max(36,box.width))/2,box.y+(box.height-max(36,box.height))/2,max(36,box.width),max(36,box.height)):box
-        list.hits.append(ControlRegion(target,.choose,id+".tag."+first.id,accessibilityLabel:tags.map(describe).joined(separator:". "),accessibilityHidden:true))
+        list.hits.append(ControlRegion(target,.choose,id+".tag."+first.id,accessibility:.init(label:tags.map(describe).joined(separator:". "),hidden:true)))
     }
     private func glyph<L:ControlDrawing>(_ tag:UITimeTag,x:Double,y:Double,more:Int=0,size:Double=20,opacity:Double=1,scale:Double=1,halo:Double?=nil,into list:inout L) {
         let size=size*scale,k=kind(tag),box=Rect(x-size/2,y-size/2,size,size),lit=active==tag.id
@@ -204,7 +204,7 @@ public extension UITagsOverTime {
             list.text(time(t.at),r.x+6,y+9,min(66,max(0,r.width-12)),size:11,ink:.muted);glyph(t,x:r.x+78,y:y+18,size:18,halo:0,into:&list)
             let contentX=r.x+94,contentWidth=max(0,r.width-158);list.text(t.label+(t.end.map{" · \(Int(($0-t.at)/60)) min"} ?? ""),contentX,y+2,contentWidth,size:11);list.text(t.detail,contentX,y+18,contentWidth,size:10,ink:.muted)
             mark([t],in:Rect(r.x,r.y,max(0,r.width-60),r.height),id:id,coarse:coarse,into:&list)
-            for (i,icon) in ["✎","×"].enumerated() { let box=Rect(r.x+max(0,r.width-(coarse ? 66:58))+Double(i)*(coarse ? 32:28),y+4,coarse ? 32:26,coarse ? 32:28),value=id+(i==0 ? ".edit.":".delete.")+t.id;list.commands.append(.centerText(box,icon,15,i==0 ? .muted:.danger,false));let catchRect=coarse ? Rect(box.x+(box.width-44)/2,box.y+(box.height-44)/2,44,44):box;list.hits.append(ControlRegion(catchRect.clipped(to:rect),.choose,value,accessibilityLabel:(i==0 ? "Edit ":"Delete ")+describe(t),accessibilityRole:.button,accessibilityHidden:t.id != keep)) }
+            for (i,icon) in ["✎","×"].enumerated() { let box=Rect(r.x+max(0,r.width-(coarse ? 66:58))+Double(i)*(coarse ? 32:28),y+4,coarse ? 32:26,coarse ? 32:28),value=id+(i==0 ? ".edit.":".delete.")+t.id;list.commands.append(.centerText(box,icon,15,i==0 ? .muted:.danger,false));let catchRect=coarse ? Rect(box.x+(box.width-44)/2,box.y+(box.height-44)/2,44,44):box;list.hits.append(ControlRegion(catchRect.clipped(to:rect),.choose,value,accessibility:.init(label:(i==0 ? "Edit ":"Delete ")+describe(t),role:.button,hidden:t.id != keep))) }
         }
         if journalTags.isEmpty { list.text("Nothing logged yet",rect.x+8,rect.y+20,max(0,rect.width-16),size:12,ink:.muted) };list.commands.append(.unclip)
     }

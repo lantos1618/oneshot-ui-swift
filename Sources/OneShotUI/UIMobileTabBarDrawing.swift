@@ -6,7 +6,7 @@ public extension UIMobileTabBar {
         let firstHit=list.hits.count
         list.commands.append(.backdrop(g.bounds,0,12));list.fill(g.bounds,.panel.opacity(0.92))
         list.commands.append(.line(g.bounds.x,g.bounds.y,g.bounds.x+g.bounds.width,g.bounds.y,1,.line))
-        var group=ControlRegion<L.Action>(g.bounds,.choose,id,accessibilityLabel:"Tabs",accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(g.bounds,.choose,id,accessibility:.init(label:"Tabs",role:.group,only:true));list.hits.append(group)
         if let indicator=g.indicator { list.commands.append(.rounded(indicator,2,.accent)) }
         for (index,item) in items.enumerated() {
             let cell=g.tabs[index],target=tabID(item.value,id:id),selected=item.value==value
@@ -23,12 +23,11 @@ public extension UIMobileTabBar {
             }
             if focused==target { UIControls.focus(cell.inset(2),state:.focused,into:&list) }
             list.commands.append(.unclip)
-            var hit=ControlRegion<L.Action>(cell,.choose,target,accessibilityLabel:item.label+(item.count>0 ? ", \(item.count) new":""),accessibilityRole:.button)
-            hit.keyboardID=target;hit.accessibilityParentID=id;hit.accessibilityEnabled=true
+            var hit=ControlRegion<L.Action>(cell,.choose,target,accessibility:.init(label:item.label+(item.count>0 ? ", \(item.count) new":""),parentID:id,role:.button,enabled:true),keyboardID:target)
             // ControlRegion has no aria-current transport field. Native value
             // description exposes the exact current-page meaning without
             // changing these ordinary buttons into a roving tab widget.
-            hit.accessibilityValueDescription=selected ? "Current page":nil;list.hits.append(hit)
+            hit.accessibility.valueDescription=selected ? "Current page":nil;list.hits.append(hit)
         }
         if let action=g.action,action.width>0,action.height>0 {
             let target=actionID(id:id)
@@ -37,8 +36,7 @@ public extension UIMobileTabBar {
             let side=20*actionScale,icon=Rect(action.x+(44-side)/2,action.y+(44-side)/2,side,side)
             list.commands.append(.rotatedIcon(icon,actionIcon,.onPrimary,actionRotation))
             if focused==target { UIControls.focus(action,state:.focused,into:&list) }
-            var hit=ControlRegion<L.Action>(action,.choose,target,accessibilityLabel:actionLabel,accessibilityRole:.button)
-            hit.keyboardID=target;hit.accessibilityParentID=id;hit.accessibilityEnabled=true;list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(action,.choose,target,accessibility:.init(label:actionLabel,parentID:id,role:.button,enabled:true),keyboardID:target);list.hits.append(hit)
         }
         if !visible { list.hits.removeSubrange(firstHit..<list.hits.count) }
     }

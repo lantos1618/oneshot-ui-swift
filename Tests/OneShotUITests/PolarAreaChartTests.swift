@@ -50,8 +50,8 @@ struct PolarAreaChartTests {
             let rect=Rect(10,20,width,242)
             var list=DrawingList<ControlAction>(width:width+20,height:282)
             UIPolarAreaChart.draw(data,id:"polar",in:rect,selectedIndex:0,focused:true,into:&list)
-            #expect(list.hits.count==6 && list.hits.filter { $0.accessibilityHidden != true }.count==1)
-            #expect(list.hits.first?.accessibilityRole == .group)
+            #expect(list.hits.count==6 && list.hits.filter { $0.accessibility.hidden != true }.count==1)
+            #expect(list.hits.first?.accessibility.role == .group)
             #expect(list.hits.dropFirst().allSatisfy { $0.rect.height==30 && rect.contains($0.rect) })
             #expect(list.commands.allSatisfy { command in
                 switch command {

@@ -103,8 +103,8 @@ public enum UIHoverCard {
         list.text(profile.bio,r.x+14,r.y+68,r.width-28,size:11,ink:.muted.opacity(opacity))
         list.text(profile.statistics,r.x+14,r.y+96,r.width-28,size:11,ink:.text.opacity(opacity))
         if interactive {
-            list.hits.append(ControlRegion(r,.choose,id+".panel",accessibilityHidden:true))
-            list.hits.append(ControlRegion(Rect(r.x+14,r.y+14,r.width-28,100),.choose,id+".content",accessibilityLabel:[profile.name,profile.online ? "Online":"Offline",profile.subtitle,profile.bio,profile.statistics].map { $0.trimmingCharacters(in:CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn:"."))) }.joined(separator:". "),accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(r,.choose,id+".panel",accessibility:.init(hidden:true)))
+            list.hits.append(ControlRegion(Rect(r.x+14,r.y+14,r.width-28,100),.choose,id+".content",accessibility:.init(label:[profile.name,profile.online ? "Online":"Offline",profile.subtitle,profile.bio,profile.statistics].map { $0.trimmingCharacters(in:CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn:"."))) }.joined(separator:". "),role:.staticText)))
         }
         let before=list.hits.count
         let firstCommand=list.commands.count

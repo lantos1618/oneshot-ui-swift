@@ -248,9 +248,7 @@ public struct UIMagnetSlider:Sendable {
         if focused { list.commands.append(.ellipse(thumb.inset(-4),.accent.opacity(0.35))) }
         list.commands.append(.ellipse(thumb,.text))
         drawBubble(at:x,layout:layout,time:time,reducedMotion:reducedMotion,into:&list)
-        var hit=ControlRegion<L.Action>(layout.hitRect,sliderAction,String(value),accessibilityLabel:label)
-        hit.slider=configuration;hit.keyboardID="slider:"+id
-        hit.accessibilityHelp=valueText(formatted ?? describe(value))+". Page Up and Page Down jump to marks. Hold Option while dragging to bypass snapping."
+        let hit=ControlRegion<L.Action>(layout.hitRect,sliderAction,String(value),accessibility:.init(label:label,help:valueText(formatted ?? describe(value))+". Page Up and Page Down jump to marks. Hold Option while dragging to bypass snapping."),keyboardID:"slider:"+id,slider:configuration)
         list.hits.append(hit)
     }
     fileprivate static func drawMarks<L:ControlDrawing>(_ marks:[UIMagnet.Mark],values:[Double],bounds:UISliderValue,
@@ -396,10 +394,10 @@ public struct UIMagnetRangeSlider:Sendable {
             list.commands.append(.ellipse(rect.inset(2),.panel))
             model.drawBubble(at:x,layout:layout,time:time,reducedMotion:reducedMotion,into:&list)
             let left=max(layout.hitRect.x,min(x-16,layout.hitRect.x+layout.hitRect.width-32))
-            var hit=ControlRegion<L.Action>(Rect(left,layout.hitRect.y,min(32,layout.hitRect.width),layout.hitRect.height),sliderAction,String(model.value),
-                                          accessibilityLabel:(thumb == .lower ? "Minimum ":"Maximum ")+label.lowercased())
-            hit.slider=model.configuration;hit.keyboardID=key
-            hit.accessibilityHelp=model.valueText(model.formattedValue)+". Page Up and Page Down jump to marks. Minimum gap "+minGap.formatted(.number)+"."
+            let hit=ControlRegion<L.Action>(Rect(left,layout.hitRect.y,min(32,layout.hitRect.width),layout.hitRect.height),sliderAction,String(model.value),
+                                          accessibility:.init(label:(thumb == .lower ? "Minimum ":"Maximum ")+label.lowercased(),help:model.valueText(model.formattedValue)+". Page Up and Page Down jump to marks. Minimum gap "+minGap.formatted(.number)+"."),
+                                          keyboardID:key,
+                                          slider:model.configuration)
             list.hits.append(hit)
         }
     }

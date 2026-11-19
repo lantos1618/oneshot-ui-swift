@@ -99,8 +99,8 @@ struct TraceWaterfallTests {
             var list=DrawingList<ControlAction>(width:width+40,height:700)
             trace.draw(id:"trace.waterfall",in:bounds,at:1,scroll:scroll,focused:"trace.waterfall.rows",reducedMotion:true,into:&list)
             #expect(list.hits.allSatisfy{bounds.contains($0.rect)})
-            #expect(list.hits.filter{$0.accessibilityHidden != true}.map(\.value)==["trace.waterfall.rows","trace.waterfall.events"])
-            #expect(list.hits.filter{$0.value.contains(".row.")}.allSatisfy{$0.accessibilityHidden==true && $0.rect.height==40})
+            #expect(list.hits.filter{$0.accessibility.hidden != true}.map(\.value)==["trace.waterfall.rows","trace.waterfall.events"])
+            #expect(list.hits.filter{$0.value.contains(".row.")}.allSatisfy{$0.accessibility.hidden==true && $0.rect.height==40})
             #expect(list.commands.count<1_600)
         }
     }

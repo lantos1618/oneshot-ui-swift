@@ -84,10 +84,10 @@ struct CitationTests {
         citation.drawTrigger(id:"citation.1",in:Rect(40,180,16,16),focused:true,into:&list)
         citation.drawPreview(id:"citation.1",anchor:Rect(40,180,16,16),viewport:Rect(0,0,320,400),
                              at:1,reducedMotion:true,into:&list)
-        #expect(list.hits.first?.accessibilityLabel=="Source 2: Product analytics")
-        #expect(list.hits.first?.accessibilityExpanded==true)
-        #expect(list.hits.last?.value=="citation.1.preview" && list.hits.last?.accessibilityRole == .staticText)
-        #expect(list.hits.last?.accessibilityLabel?.contains("Last 30 days, 4,210 sessions.")==true)
+        #expect(list.hits.first?.accessibility.label=="Source 2: Product analytics")
+        #expect(list.hits.first?.accessibility.expanded==true)
+        #expect(list.hits.last?.value=="citation.1.preview" && list.hits.last?.accessibility.role == .staticText)
+        #expect(list.hits.last?.accessibility.label?.contains("Last 30 days, 4,210 sessions.")==true)
         citation.dismiss(at:1)
         var closed=DrawingList<ControlAction>(width:320,height:400)
         citation.drawPreview(id:"citation.1",anchor:Rect(40,180,16,16),viewport:Rect(0,0,320,400),

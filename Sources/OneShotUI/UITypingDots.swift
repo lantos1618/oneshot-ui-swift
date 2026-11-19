@@ -35,7 +35,6 @@ public enum UITypingDotsDrawing {
             list.commands.append(.ellipse(dot,.muted.opacity(sample.opacity)))
         }
         list.commands.append(.unclip)
-        var status=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.group)
-        status.accessibilityOnly=true;status.accessibilityBusy=true;list.hits.append(status)
+        let status=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:label,role:.group,only:true,busy:true));list.hits.append(status)
     }
 }

@@ -33,10 +33,10 @@ public enum UISheet {
         guard progress>0.001 else { return }
         list.commands.append(.clip(viewport))
         list.fill(viewport,Ink.hex(0x000000).opacity(0.32*min(1,max(0,progress))))
-        list.hits.append(ControlRegion(viewport,.choose,id+".dismiss",accessibilityHidden:true))
+        list.hits.append(ControlRegion(viewport,.choose,id+".dismiss",accessibility:.init(hidden:true)))
         list.commands.append(.rounded(layout.panel,layout.edge == .bottom ? 14:0,.panel))
         list.commands.append(.roundedStroke(layout.panel.inset(0.5),layout.edge == .bottom ? 14:0,1,.line))
-        list.hits.append(ControlRegion(layout.panel,.choose,id+".block",accessibilityHidden:true))
+        list.hits.append(ControlRegion(layout.panel,.choose,id+".block",accessibility:.init(hidden:true)))
         if layout.edge == .bottom { list.commands.append(.rounded(Rect(layout.panel.x+(layout.panel.width-36)/2,layout.panel.y+8,36,4),2,.line)) }
         list.text(title,layout.panel.x+20,layout.panel.y+28,max(0,layout.panel.width-80),size:18)
         list.text(description,layout.panel.x+20,layout.panel.y+60,max(0,layout.panel.width-40),size:12,ink:.muted)

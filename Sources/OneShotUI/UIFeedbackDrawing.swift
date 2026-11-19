@@ -20,7 +20,7 @@ public extension UIUpgradePrompt {
         list.commands.append(.rightText(g.summary,"\(used) / "+(isPro ? "∞":"\(limit)"),12,.muted,false))
         let ph=g.progress.height*barScaleY,track=Rect(g.progress.x,g.progress.y+(g.progress.height-ph)/2,g.progress.width,ph)
         list.commands.append(.rounded(track,3,.raised));list.commands.append(.clipRounded(track,3));list.commands.append(.rounded(Rect(track.x,track.y,track.width*displayedProgress,track.height),3,progressInk));list.commands.append(.unclip)
-        var progressHit=ControlRegion<L.Action>(track,.choose,id+".progress",accessibilityLabel:"Projects used, \(isPro ? limit:used) of \(limit)"+(isPro ? ", unlimited projects unlocked":""),accessibilityRole:.staticText);progressHit.accessibilityHelp="Read-only usage indicator";list.hits.append(progressHit)
+        let progressHit=ControlRegion<L.Action>(track,.choose,id+".progress",accessibility:.init(label:"Projects used, \(isPro ? limit:used) of \(limit)"+(isPro ? ", unlimited projects unlocked":""),help:"Read-only usage indicator",role:.staticText));list.hits.append(progressHit)
         func state(_ value:String)->UIControls.State { focused==value ? .focused:(hovered==value ? .hovered:.normal) }
         UIControls.button("New project",in:g.newProject,state:state(id+".newProject"),icon:.add,action:.choose,value:id+".newProject",into:&list)
         if displayedCard != .hidden {
@@ -46,7 +46,7 @@ public extension UICookieConsent {
         guard mounted,let g=geometry(in:bounds),g.panel.width>0,g.panel.height>0 else { return };let first=list.hits.count
         var panel=DrawingList<L.Action>(width:bounds.width,height:bounds.height)
         panel.commands.append(.backdrop(g.panel,8,1));panel.commands.append(.rounded(g.panel,8,.raised));panel.commands.append(.roundedStroke(g.panel.inset(0.5),8,1,.line));panel.commands.append(.clipRounded(g.panel,8))
-        var group=ControlRegion<L.Action>(g.panel,.choose,id+".dialog",accessibilityLabel:"Cookie consent",accessibilityRole:.group);group.accessibilityHelp="Nonmodal consent dialog. Reject all is as available as Accept all. Essential cookies are required.";panel.hits.append(group)
+        let group=ControlRegion<L.Action>(g.panel,.choose,id+".dialog",accessibility:.init(label:"Cookie consent",help:"Nonmodal consent dialog. Reject all is as available as Accept all. Essential cookies are required.",role:.group));panel.hits.append(group)
         UIFeedbackText.draw(g.titleLines,in:g.titleRect,size:13,pitch:19,bold:true,into:&panel);UIFeedbackText.draw(g.descriptionLines,in:g.descriptionRect,size:12,pitch:17,ink:.muted,into:&panel)
         if categoryProgress>0 {
             panel.commands.append(.clip(g.collapse))
@@ -59,14 +59,14 @@ public extension UICookieConsent {
                 let center=track.x+3+travel*pos+diameter/2;panel.commands.append(.rounded(Rect(center-knobWidth/2,track.y+3,knobWidth,diameter),diameter/2,.panel.opacity((disabled ? 0.5:1)*categoryProgress)))
                 panel.commands.append(.line(row.bounds.x,row.bounds.y+row.bounds.height,row.bounds.x+row.bounds.width,row.bounds.y+row.bounds.height,1,.line))
                 if focused==value { panel.commands.append(.roundedStroke(track.inset(-2),track.height/2,1.5,.accent)) }
-                let hit=ControlRegion<L.Action>(row.bounds.clipped(to:g.collapse),.choose,value,accessibilityLabel:category.label+", "+category.description+(disabled ? ", required, locked on":""),accessibilityRole:disabled ? .staticText:.checkbox,accessibilityChecked:allowed[category.id] ?? false);panel.hits.append(hit)
+                let hit=ControlRegion<L.Action>(row.bounds.clipped(to:g.collapse),.choose,value,accessibility:.init(label:category.label+", "+category.description+(disabled ? ", required, locked on":""),role:disabled ? .staticText:.checkbox,checked:allowed[category.id] ?? false));panel.hits.append(hit)
             };panel.commands.append(.unclip)
         }
         for button in g.buttons {
             let value=id+"."+button.id
             let buttonState:UIControls.State=focused==value ? .focused:(hovered==value ? .hovered:.normal),before=panel.hits.count
             UIControls.button(button.title,in:button.rect,variant:button.id=="accept" ? .primary:(button.id=="customise" ? .ghost:.secondary),state:buttonState,action:.choose,value:value,into:&panel)
-            if button.id=="customise",panel.hits.count>before { panel.hits[before].accessibilityExpanded=custom }
+            if button.id=="customise",panel.hits.count>before { panel.hits[before].accessibility.expanded=custom }
         }
         panel.commands.append(.unclip)
         UIFeedbackDrawing.append(panel,opacity:opacity,interactive:open && !isExiting,clip:bounds,into:&list)

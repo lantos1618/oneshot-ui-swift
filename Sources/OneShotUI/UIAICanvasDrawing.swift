@@ -10,7 +10,7 @@ public extension UIAICanvas {
         list.commands.append(.rounded(g.input,g.input.height/2,.panel.opacity(canRespond ? 1:0.6)))
         list.commands.append(.roundedStroke(g.input.inset(0.5),g.input.height/2,1,focused==id+".input" ? .muted:.line))
         if !nativeInputs.contains(id+".input") {let text=draft.isEmpty ? (canRespond ? "Ask for a change":"No assistant connected"):draft;list.text(text,g.inputContent.x,g.inputContent.y+max(0,(g.inputContent.height-20)/2),g.inputContent.width,size:coarse ? 16:13,ink:draft.isEmpty ? .muted:.text)}
-        var input=ControlRegion<L.Action>(g.inputContent,.choose,id+".input",accessibilityLabel:"Ask for a change",accessibilityRole:.group);input.accessibilityEnabled=canRespond;input.keyboardID=id+".input";list.hits.append(input)
+        let input=ControlRegion<L.Action>(g.inputContent,.choose,id+".input",accessibility:.init(label:"Ask for a change",role:.group,enabled:canRespond),keyboardID:id+".input");list.hits.append(input)
         UIControls.button("",in:g.send,variant:.primary,state:busy || !canRespond || UICommandPalette.sourceTrim(draft).isEmpty ? .disabled:(focused==id+".send" ? .focused:.normal),icon:.send,action:.choose,value:id+".send",accessibilityLabel:"Send",into:&list)
         list.commands.append(.line(g.header.x,g.header.y+g.header.height,g.header.x+g.header.width,g.header.y+g.header.height,1,.line))
         if g.fileLabel.width>0 {list.commands.append(.icon(Rect(g.fileLabel.x,g.fileLabel.y+3,13,13),.artifact,.muted));list.text(file,g.fileLabel.x+19,g.fileLabel.y,max(0,g.fileLabel.width-19),size:13)}
@@ -90,7 +90,7 @@ extension UIAICanvas {
                 let textY=y+max(0,(lineHeight-19.8)/2)
                 list.commands.append(.rightText(Rect(body.x+12-codeHorizontal,textY,24,19.8),String(i+1),12,.muted,true))
                 list.commands.append(.styledText(Rect(body.x+52-codeHorizontal,textY,max(body.width,documentWidths[current][i]),19.8),documentRuns[current][i],12,true))
-                var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:"Line \(i+1): "+shownLines[i],accessibilityRole:.button);hit.accessibilityPressed=canRespond || canExplain ? selected:nil;hit.keyboardID=value;list.hits.append(hit)
+                let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:"Line \(i+1): "+shownLines[i],role:.button,pressed:canRespond || canExplain ? selected:nil),keyboardID:value);list.hits.append(hit)
             }}
             if let selectedLine,canRespond || canExplain {
                 let lineY=body.y+12+Double(selectedLine-1)*lineHeight-codeVertical,label="Ask about line \(selectedLine)",w=min(max(0,body.width-32),Self.textWidth(label,size:coarse ? 13:12)+28),h=coarse ? 40.0:28.0

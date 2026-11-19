@@ -49,9 +49,7 @@ public struct UIConfidenceField:Sendable {
             list.commands.append(.icon(Rect(control.x+8,control.y+7,13,13),.warning,.warning))
             list.text(prompt,control.x+27,control.y+7,max(0,control.width-34),size:11,ink:.warning)
             UIControls.focus(control,state:focused ? .focused:.normal,into:&list)
-            var hit=ControlRegion<L.Action>(control,.choose,id,accessibilityLabel:label+", "+prompt,accessibilityRole:.popup)
-            hit.accessibilityHelp=confidenceLabel
-            hit.accessibilityExpanded=expanded
+            let hit=ControlRegion<L.Action>(control,.choose,id,accessibility:.init(label:label+", "+prompt,help:confidenceLabel,role:.popup,expanded:expanded))
             list.hits.append(hit)
         } else {
             let progress=resolutionProgress.isFinite ? min(1,max(0,resolutionProgress)):1
@@ -61,7 +59,7 @@ public struct UIConfidenceField:Sendable {
             if chosen != nil {
                 list.commands.append(.icon(Rect(control.x+control.width-13,control.y+8,12,12),.check,.success.opacity(alpha)))
             }
-            list.hits.append(ControlRegion(rect,.choose,id+".value",accessibilityLabel:label+", "+resolvedValue+(chosen==nil ? "":", confirmed"),accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(rect,.choose,id+".value",accessibility:.init(label:label+", "+resolvedValue+(chosen==nil ? "":", confirmed"),role:.staticText)))
         }
         list.commands.append(.line(rect.x,rect.y+rect.height,rect.x+rect.width,rect.y+rect.height,0.5,.line))
         list.commands.append(.unclip)

@@ -19,9 +19,8 @@ public enum UIAddressAutocompleteDrawing {
             let flash=model.flashOpacity(field.field)
             if flash>0 {list.commands.append(.rounded(field.frame.inset(1),5,.selected.opacity(flash)))}
             if !nativeInputs.contains(field.id) {list.text(field.value.isEmpty ? field.placeholder:field.value,field.contentFrame.x,field.contentFrame.y,field.contentFrame.width,size:field.fontSize,ink:field.value.isEmpty ? .muted:.text)}
-            var hit=ControlRegion<L.Action>(field.frame,.choose,field.id,accessibilityLabel:field.label,accessibilityRole:field.field == .street ? .combobox:nil,accessibilityHidden:nativeInputs.contains(field.id))
-            hit.keyboardID=field.id;hit.accessibilityEnabled=field.enabled
-            if field.field == .street {hit.accessibilityExpanded=field.expanded;hit.accessibilityControlsID=field.controlsID;hit.accessibilityActiveDescendantID=field.activeDescendantID;hit.accessibilityHelp="Editable address search. Up and Down move through suggestions. Enter chooses. Escape closes. Home and End move the text caret."}
+            var hit=ControlRegion<L.Action>(field.frame,.choose,field.id,accessibility:.init(label:field.label,role:field.field == .street ? .combobox:nil,enabled:field.enabled,hidden:nativeInputs.contains(field.id)),keyboardID:field.id)
+            if field.field == .street {hit.accessibility.expanded=field.expanded;hit.accessibility.controlsID=field.controlsID;hit.accessibility.activeDescendantID=field.activeDescendantID;hit.accessibility.help="Editable address search. Up and Down move through suggestions. Enter chooses. Escape closes. Home and End move the text caret."}
             list.hits.append(hit)
         }
     }
@@ -29,8 +28,7 @@ public enum UIAddressAutocompleteDrawing {
         guard !model.disposed,model.mounted,let g=layout.popup,g.panel.width>0,g.panel.height>0 else{return}
         var popup=DrawingList<L.Action>(width:viewport.width,height:viewport.height)
         popup.commands.append(.backdrop(g.panel,8,1));popup.commands.append(.rounded(g.panel,8,.panel));popup.commands.append(.roundedStroke(g.panel.inset(0.5),8,1,.line));popup.commands.append(.clipRounded(g.panel,8))
-        var group=ControlRegion<L.Action>(g.content,.choose,model.id+".list",accessibilityLabel:"Suggestions",accessibilityRole:.listbox)
-        group.accessibilityOnly=true;popup.hits.append(group)
+        let group=ControlRegion<L.Action>(g.content,.choose,model.id+".list",accessibility:.init(label:"Suggestions",role:.listbox,only:true));popup.hits.append(group)
         if model.presentedMatches.isEmpty {popup.commands.append(.centerText(Rect(g.panel.x+16,g.panel.y+12,max(0,g.panel.width-32),20.8),"No matching addresses",13,.muted,false))}
         popup.commands.append(.clip(g.content))
         for (index,record) in model.presentedMatches.enumerated() {
@@ -50,12 +48,11 @@ public enum UIAddressAutocompleteDrawing {
                 let motion=model.rowPresentation(index)
                 UIFeedbackDrawing.append(rendered,dy:motion.y,opacity:motion.opacity,clip:g.content,into:&popup)
             }
-            var hit=ControlRegion<L.Action>(visible.width>0 && visible.height>0 ? visible:Rect(g.content.x,g.content.y,0,0),.choose,model.id+".option.\(index)",accessibilityLabel:record.street+", "+record.city+", "+record.country,accessibilityRole:.option,accessibilityChecked:false)
-            hit.accessibilityParentID=model.id+".list";hit.accessibilityPositionInSet=index+1;hit.accessibilitySetSize=model.presentedMatches.count;hit.accessibilityOnly=visible.width<=0 || visible.height<=0;popup.hits.append(hit)
+            let hit=ControlRegion<L.Action>(visible.width>0 && visible.height>0 ? visible:Rect(g.content.x,g.content.y,0,0),.choose,model.id+".option.\(index)",accessibility:.init(label:record.street+", "+record.city+", "+record.country,parentID:model.id+".list",role:.option,checked:false,only:visible.width<=0 || visible.height<=0,positionInSet:index+1,setSize:model.presentedMatches.count));popup.hits.append(hit)
         }
         popup.commands.append(.unclip);popup.commands.append(.unclip)
         let start=list.hits.count
         UIFeedbackDrawing.append(popup,dy:model.panelY,scale:model.panelScale,anchor:.init(g.panel.x+g.panel.width/2,g.panel.y),opacity:model.panelOpacity,interactive:model.shown,clip:viewport,into:&list)
-        if model.shown {for i in start..<list.hits.count where list.hits[i].accessibilityOnly==true {list.hits[i].accessibilityHidden=false}}
+        if model.shown {for i in start..<list.hits.count where list.hits[i].accessibility.only==true {list.hits[i].accessibility.hidden=false}}
     }
 }

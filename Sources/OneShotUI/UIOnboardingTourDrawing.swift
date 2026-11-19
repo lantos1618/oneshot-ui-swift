@@ -8,12 +8,11 @@ public extension UIOnboardingTour {
         var panel=DrawingList<L.Action>(width:bounds.width,height:bounds.height)
         panel.commands.append(.backdrop(g.tooltip,8,1));panel.commands.append(.rounded(g.tooltip,8,.panel));panel.commands.append(.roundedStroke(g.tooltip,8,1,.line))
         let groupID=id+".dialog"
-        var group=ControlRegion<L.Action>(g.tooltip,.choose,groupID,accessibilityLabel:"Product tour",accessibilityRole:.dialog)
-        group.accessibilityOnly=true;group.accessibilityModal=false;group.accessibilityHelp="Step \(g.index+1) of \(g.count). "+(displayedStep?.title ?? "")+(displayedStep?.body.map{". "+$0} ?? "")
+        let group=ControlRegion<L.Action>(g.tooltip,.choose,groupID,accessibility:.init(label:"Product tour",help:"Step \(g.index+1) of \(g.count). "+(displayedStep?.title ?? "")+(displayedStep?.body.map{". "+$0} ?? ""),role:.dialog,only:true,modal:false))
         panel.hits.append(group)
         // The dialog's own box intercepts pointers. The spotlight and scrim do
         // not: there is deliberately no outside-dismiss hit or focus trap.
-        var pointer=ControlRegion<L.Action>(g.tooltip,.choose,groupID,accessibilityHidden:true);pointer.accessibilityParentID=groupID;panel.hits.append(pointer)
+        let pointer=ControlRegion<L.Action>(g.tooltip,.choose,groupID,accessibility:.init(parentID:groupID,hidden:true));panel.hits.append(pointer)
         var content=DrawingList<L.Action>(width:bounds.width,height:bounds.height)
         UIFeedbackText.draw(g.titleLines,in:g.title,size:13,pitch:19.5,bold:true,into:&content)
         UIFeedbackText.draw(g.bodyLines,in:g.body,size:12,pitch:18,ink:.muted,into:&content)
@@ -22,7 +21,7 @@ public extension UIOnboardingTour {
         func state(_ control:Control)->UIControls.State {let value=self.id(for:control,prefix:id);return focused==value ? .focused:(hovered==value ? .hovered:.normal)}
         if let skip=g.skip {UIControls.button("Skip",in:skip,variant:.ghost,state:state(.skip),action:.choose,value:self.id(for:.skip,prefix:id),into:&panel)}
         UIControls.button(g.index==g.count-1 ? "Done":"Next",in:g.next,variant:.primary,state:state(.next),action:.choose,value:self.id(for:.next,prefix:id),into:&panel)
-        for i in panel.hits.indices where panel.hits[i].accessibilityParentID==nil && panel.hits[i].value != groupID {panel.hits[i].accessibilityParentID=groupID;panel.hits[i].accessibilityRole = .button}
+        for i in panel.hits.indices where panel.hits[i].accessibility.parentID==nil && panel.hits[i].value != groupID {panel.hits[i].accessibility.parentID=groupID;panel.hits[i].accessibility.role = .button}
         UIFeedbackDrawing.append(panel,dy:g.tooltipY,opacity:g.tooltipOpacity,interactive:open && !g.exiting,clip:bounds,into:&list)
         // Arrow is a 10px square rotated45deg (225deg when above). The half
         // beneath the panel is occluded; emit its visible triangular half.

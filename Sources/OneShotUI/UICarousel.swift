@@ -259,8 +259,7 @@ public struct UICarousel:Sendable {
         list.commands.append(.unclip)
         if focused==id+".track" { list.commands.append(.roundedStroke(track.inset(1),10,2,.accent)) }
         if !slides.isEmpty {
-            var region=ControlRegion<L.Action>(track,.choose,id+".track",accessibilityLabel:"Carousel. "+announcement,accessibilityRole:.group)
-            region.accessibilityHelp="Left and Right change slides. Horizontal swipes move the carousel; vertical scrolling moves the page."
+            let region=ControlRegion<L.Action>(track,.choose,id+".track",accessibility:.init(label:"Carousel. "+announcement,help:"Left and Right change slides. Horizontal swipes move the carousel; vertical scrolling moves the page.",role:.group))
             list.hits.append(region)
             for (previous,button) in [(true,layout.previous),(false,layout.next)] {
                 // A caller may constrain height below the authored aspect.
@@ -272,7 +271,7 @@ public struct UICarousel:Sendable {
                 let glyph=min(16,max(0,button.width-8),max(0,button.height-8))
                 list.commands.append(.rotatedIcon(Rect(button.x+(button.width-glyph)/2,button.y+(button.height-glyph)/2,glyph,glyph),.chevronRight,Ink(0.067,0.067,0.067),previous ? Double.pi:0))
                 if focused==value { list.commands.append(.roundedStroke(button.inset(-2),button.width/2+2,2,.accent)) }
-                list.hits.append(ControlRegion(button,.choose,value,accessibilityLabel:previous ? "Previous slide":"Next slide",accessibilityRole:.button))
+                list.hits.append(ControlRegion(button,.choose,value,accessibility:.init(label:previous ? "Previous slide":"Next slide",role:.button)))
             }
         }
         list.commands.append(.clip(layout.dotsViewport))
@@ -282,8 +281,8 @@ public struct UICarousel:Sendable {
             let value=id+".dot.\(index)",width=reducedMotion ? (index==selectedIndex ? 22.0:7):min(22,max(7,dots[index].value))
             list.commands.append(.rounded(Rect(frame.x+(frame.width-width)/2,frame.y+(frame.height-7)/2,width,7),3,index==selectedIndex ? .text:(hovered==value ? .muted:.line)))
             if focused==value { UIControls.focus(frame.inset(1),state:.focused,into:&list) }
-            var region=ControlRegion<L.Action>(hit,.choose,value,accessibilityLabel:"Go to slide \(index+1)",accessibilityRole:.button,accessibilityChecked:index==selectedIndex)
-            if index==selectedIndex { region.accessibilityHelp="Current slide" }
+            var region=ControlRegion<L.Action>(hit,.choose,value,accessibility:.init(label:"Go to slide \(index+1)",role:.button,checked:index==selectedIndex))
+            if index==selectedIndex { region.accessibility.help="Current slide" }
             list.hits.append(region)
         }
         list.commands.append(.unclip)

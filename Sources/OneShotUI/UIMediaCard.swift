@@ -132,12 +132,12 @@ public struct UIMediaCard:Sendable {
                 let phase=(shimmerTime.truncatingRemainder(dividingBy:1.3))/1.3,progress=UIFeedbackCurve.ease.value(phase)
                 for bone in bones {let r=Rect(bounds.x+bone.x,bounds.y+bone.y,bone.width,bone.height),shift=(progress*2-1)*r.width;list.commands.append(.clipRounded(r,min(4,r.height/2)));list.commands.append(.linearGradient(Rect(r.x+shift,r.y,r.width,r.height),.init(0,0),.init(1,0),[.init(0,.panel.opacity(0)),.init(0.5,.panel.opacity(0.7)),.init(1,.panel.opacity(0))]));list.commands.append(.unclip)}
             }
-            var hit=ControlRegion<L.Action>(bounds,.choose,id+".loading",accessibilityLabel:"Loading",accessibilityRole:.group);hit.accessibilityOnly=true;hit.accessibilityBusy=true;list.hits.append(hit);return
+            let hit=ControlRegion<L.Action>(bounds,.choose,id+".loading",accessibility:.init(label:"Loading",role:.group,only:true,busy:true));list.hits.append(hit);return
         }
-        var article=ControlRegion<L.Action>(shown,.choose,id+".article",accessibilityLabel:articleLabel,accessibilityRole:.group);article.accessibilityOnly=true;list.hits.append(article)
+        let article=ControlRegion<L.Action>(shown,.choose,id+".article",accessibility:.init(label:articleLabel,role:.group,only:true));list.hits.append(article)
         let target=Rect(geometry.bookmark.x,geometry.bookmark.y+y,geometry.bookmark.width,geometry.bookmark.height),scale=bookmarkScale,icon=Rect(target.x+(target.width-15*scale)/2,target.y+(target.height-15*scale)/2,15*scale,15*scale),value=id+".bookmark"
         if hovered==value {list.commands.append(.rounded(target,6,.raised))};if focused==value {list.commands.append(.roundedStroke(target.inset(-2),6,2,.accent))}
         list.commands.append(.layer(UIDrawingLayer(id:id+".bookmark-glyph",revision:bookmarked ? 1:0,width:15,height:15,in:icon,opacity:presentationOpacity,commands:bookmarkCommands())))
-        var hit=ControlRegion<L.Action>(target,.choose,value,accessibilityLabel:bookmarkLabel,accessibilityRole:.toggleButton);hit.keyboardID=value;hit.accessibilityPressed=bookmarked;hit.accessibilityParentID=id+".article";list.hits.append(hit)
+        let hit=ControlRegion<L.Action>(target,.choose,value,accessibility:.init(label:bookmarkLabel,parentID:id+".article",role:.toggleButton,pressed:bookmarked),keyboardID:value);list.hits.append(hit)
     }
 }

@@ -176,17 +176,17 @@ struct MotionPlaygroundTests {
             let sliders=drawing.hits.filter { $0.slider != nil }
             #expect(sliders.count==2)
             let modes=drawing.hits.filter { $0.value.hasPrefix("motion.type.") }
-            #expect(modes.count==2 && modes.allSatisfy { $0.accessibilityRole == .radio })
-            #expect(modes.first { $0.value=="motion.type.spring" }?.accessibilityChecked==true)
-            #expect(modes.first { $0.value=="motion.type.ease" }?.accessibilityChecked==false)
+            #expect(modes.count==2 && modes.allSatisfy { $0.accessibility.role == .radio })
+            #expect(modes.first { $0.value=="motion.type.spring" }?.accessibility.checked==true)
+            #expect(modes.first { $0.value=="motion.type.ease" }?.accessibility.checked==false)
             #expect(sliders.map(\.keyboardID)==["slider:motion.bounce","slider:motion.duration"])
-            #expect(drawing.hits.first { $0.value=="motion.switch" }?.accessibilityChecked==false)
+            #expect(drawing.hits.first { $0.value=="motion.switch" }?.accessibility.checked==false)
         }
         _=model.setType(.ease,at:0)
         var drawing=DrawingList<ControlAction>(width:294,height:800)
         model.draw(id:"motion",in:Rect(0,0,294,800),into:&drawing)
-        #expect(drawing.hits.first { $0.value=="motion.type.ease" }?.accessibilityChecked==true)
-        #expect(drawing.hits.first { $0.value=="motion.type.spring" }?.accessibilityChecked==false)
+        #expect(drawing.hits.first { $0.value=="motion.type.ease" }?.accessibility.checked==true)
+        #expect(drawing.hits.first { $0.value=="motion.type.spring" }?.accessibility.checked==false)
         #expect(!drawing.hits.contains { $0.keyboardID=="slider:motion.bounce" })
         #expect(drawing.hits.contains { $0.keyboardID=="slider:motion.duration" })
     }

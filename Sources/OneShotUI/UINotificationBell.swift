@@ -157,7 +157,7 @@ public struct UINotificationBell:Sendable {
         UIControls.button("",in:rect,variant:.secondary,state:state,action:.choose,value:value,into:&list)
         let angle=bellRotation,icon=Rect(rect.x+(rect.width-16)/2-8*sin(angle),rect.y+(rect.height-16)/2+8*(cos(angle)-1),16,16)
         list.commands.append(.rotatedIcon(icon,.bell,.text,angle))
-        if list.hits.count>first {list.hits[first].accessibilityLabel="Notifications, \(unread) unread";list.hits[first].accessibilityExpanded=isOpen;list.hits[first].accessibilityControlsID=id+".panel"}
+        if list.hits.count>first {list.hits[first].accessibility.label="Notifications, \(unread) unread";list.hits[first].accessibility.expanded=isOpen;list.hits[first].accessibility.controlsID=id+".panel"}
         if badge.value>0 {
             let text=countText,bw=max(20,Double(text.count)*7.2+8),scale=reduced ? 1:max(0,badge.value),r=Rect(rect.x+rect.width-bw/2,rect.y-6,bw,20)
             var b=DrawingList<L.Action>(width:bw,height:20);b.commands.append(.rounded(r,10,.danger));b.commands.append(.roundedStroke(r.inset(1),10,2,.panel))
@@ -176,12 +176,12 @@ public struct UINotificationBell:Sendable {
         guard mounted,visible,let popup,popup.width>0,panelOpacity>0 else{return}
         var b=DrawingList<L.Action>(width:popup.width,height:popup.height)
         b.commands.append(.backdrop(popup,8,1));b.commands.append(.rounded(popup,8,.panel));b.commands.append(.roundedStroke(popup.inset(0.5),8,1,.line));b.commands.append(.clipRounded(popup,8))
-        var group=ControlRegion<L.Action>(popup,.choose,id+".panel",accessibilityLabel:"Notifications",accessibilityRole:.group);group.accessibilityOnly=true;b.hits.append(group)
+        let group=ControlRegion<L.Action>(popup,.choose,id+".panel",accessibility:.init(label:"Notifications",role:.group,only:true));b.hits.append(group)
         b.commands.append(.styledText(Rect(popup.x+12,popup.y+11,max(0,popup.width-132),20),[StyledTextRun("Notifications",.text,style:TextStyle(bold:true))],13,false))
         let all=id+".all",state:UIControls.State=unread==0 ? .disabled:(focused==all ? .focused:(hovered==all ? .hovered:.normal))
         UIControls.button("Mark all read",in:Rect(popup.x+max(0,popup.width-116),popup.y+6,min(108,popup.width),28),variant:.ghost,state:state,action:.choose,value:all,into:&b)
-        for i in b.hits.indices where b.hits[i].value==all {b.hits[i].accessibilityParentID=id+".panel"}
-        if unread==0 {var disabled=ControlRegion<L.Action>(Rect(popup.x+max(0,popup.width-116),popup.y+6,min(108,popup.width),28),.choose,all,accessibilityLabel:"Mark all read",accessibilityRole:.button);disabled.accessibilityOnly=true;disabled.accessibilityEnabled=false;disabled.accessibilityParentID=id+".panel";b.hits.append(disabled)}
+        for i in b.hits.indices where b.hits[i].value==all {b.hits[i].accessibility.parentID=id+".panel"}
+        if unread==0 {let disabled=ControlRegion<L.Action>(Rect(popup.x+max(0,popup.width-116),popup.y+6,min(108,popup.width),28),.choose,all,accessibility:.init(label:"Mark all read",parentID:id+".panel",role:.button,enabled:false,only:true));b.hits.append(disabled)}
         b.commands.append(.line(popup.x,popup.y+40,popup.x+popup.width,popup.y+40,1,.line))
         if items.isEmpty {b.commands.append(.icon(Rect(popup.x+popup.width/2-12,popup.y+60,24,24),.bell,.muted));b.commands.append(.centerText(Rect(popup.x+8,popup.y+94,max(0,popup.width-16),22),"You’re all caught up",13,.muted,false))}
         for row in rows {
@@ -195,7 +195,7 @@ public struct UINotificationBell:Sendable {
             for runs in row.title {rowList.commands.append(.styledText(Rect(r.x+29.5,y,max(0,r.width-41.5),20),runs,13,false));y+=18}
             for runs in row.body {rowList.commands.append(.styledText(Rect(r.x+29.5,y,max(0,r.width-41.5),19),runs,12,false));y+=17}
             for line in row.time {rowList.text(line,r.x+29.5,y,max(0,r.width-41.5),size:12,ink:.muted);y+=17}
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:s.item.plainTitle+(s.item.body.isEmpty ? "":", "+s.item.body.map(\.text).joined())+", "+s.item.time+(s.item.read ? ", read":", unread"),accessibilityRole:.button);hit.accessibilityParentID=id+".panel";rowList.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:s.item.plainTitle+(s.item.body.isEmpty ? "":", "+s.item.body.map(\.text).joined())+", "+s.item.time+(s.item.read ? ", read":", unread"),parentID:id+".panel",role:.button));rowList.hits.append(hit)
             rowList.commands.append(.unclip)
             UIFeedbackDrawing.append(rowList,dx:reduced ? 0:-6*(1-p),opacity:max(0,min(1,p))*exit,interactive:s.exit==nil && isOpen,clip:popup.clipped(to:viewport),into:&b)
             b.commands.append(.line(r.x,r.y+r.height,r.x+r.width,r.y+r.height,1,.line))

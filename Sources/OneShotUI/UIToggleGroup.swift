@@ -51,14 +51,14 @@ public struct UIToggleGroup:Sendable {
     public var contentSize:Rect { extent }
     public func draw<L:ControlDrawing>(id:String,in bounds:Rect,focused:String?=nil,hovered:String?=nil,inToolbar:Bool=false,into list:inout L) {
         guard preparedWidth>=0,frames.count==items.count else { return };list.commands.append(.clip(bounds));let first=list.hits.count
-        var container=ControlRegion<L.Action>(bounds,.choose,id,accessibilityLabel:label,accessibilityRole:single ? .radioGroup:.group);container.accessibilityOnly=true;container.accessibilityEnabled=enabled;list.hits.append(container)
+        let container=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:label,role:single ? .radioGroup:.group,enabled:enabled,only:true));list.hits.append(container)
         for (index,item) in items.enumerated() {
             let r=Rect(bounds.x+frames[index].x,bounds.y+frames[index].y,frames[index].width,frames[index].height),value=id+"."+item.id,begin=list.hits.count
             UIToolbarDrawing.cell(item.label,in:r,outline:outline,selected:motion.value(item.id,fallback:values.contains(item.id) ? 1:0),hover:hovered==value ? 1:0,focused:focused==value,enabled:enabled && item.enabled,id:value,into:&list)
-            if list.hits.count==begin { var disabled=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:item.label.accessibilityLabel);disabled.accessibilityEnabled=false;disabled.accessibilityOnly=true;list.hits.append(disabled) }
-            if list.hits.count>begin { list.hits[begin].accessibilityRole=single ? .radio:.toggleButton;if single { list.hits[begin].accessibilityChecked=values.contains(item.id) } else { list.hits[begin].accessibilityPressed=values.contains(item.id) };list.hits[begin].accessibilityParentID=id;list.hits[begin].accessibilityHelp=label+(single ? ", single choice":", toggle button");if !inToolbar { list.hits[begin].keyboardID=id } }
+            if list.hits.count==begin { let disabled=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:item.label.accessibilityLabel,enabled:false,only:true));list.hits.append(disabled) }
+            if list.hits.count>begin { list.hits[begin].accessibility.role=single ? .radio:.toggleButton;if single { list.hits[begin].accessibility.checked=values.contains(item.id) } else { list.hits[begin].accessibility.pressed=values.contains(item.id) };list.hits[begin].accessibility.parentID=id;list.hits[begin].accessibility.help=label+(single ? ", single choice":", toggle button");if !inToolbar { list.hits[begin].keyboardID=id } }
         }
-        for index in first..<list.hits.count { list.hits[index].rect=UIToolbarDrawing.clipped(list.hits[index].rect,to:bounds);if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 { list.hits[index].accessibilityHidden=true } }
+        for index in first..<list.hits.count { list.hits[index].rect=UIToolbarDrawing.clipped(list.hits[index].rect,to:bounds);if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 { list.hits[index].accessibility.hidden=true } }
         list.commands.append(.unclip)
     }
 }

@@ -63,7 +63,7 @@ public enum UISparkChart {
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String?=nil,in rect:Rect,variant:Variant = .line,color:Ink = .accent,curve:Curve = .linear,endDot:Bool=false,minMax:Bool=false,target:Double?=nil,reveal:Double=1,focused:Bool=false,accessible:Bool=true,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         if let id {
-            let hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,variant:variant,target:target),accessibilityRole:.group,accessibilityHidden:!accessible)
+            let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,variant:variant,target:target),role:.group,hidden:!accessible))
             list.hits.append(hit)
         }
         list.commands.append(.clip(rect))

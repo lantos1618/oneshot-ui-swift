@@ -73,6 +73,6 @@ enum UIToolbarDrawing {
                 list.commands.append(.roundedStroke(Rect(cx-7,cy-2,9,6),3,1.3,ink));list.commands.append(.roundedStroke(Rect(cx-2,cy-5,9,6),3,1.3,ink));list.commands.append(.line(cx-2,cy+1,cx+3,cy-2,1.3,ink))
             }
         }
-        if list.hits.count>first { list.hits[first].accessibilityRole = .button }
+        if list.hits.count>first { list.hits[first].accessibility.role = .button }
     }
 }

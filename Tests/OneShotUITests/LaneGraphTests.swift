@@ -69,8 +69,8 @@ struct LaneGraphTests {
         var list=DrawingList<ControlAction>(width:400,height:320),drawn:[Int]=[]
         graph.draw(in:Rect(0,0,400,320),renderRow:{row,_,r,out in drawn.append(row.index);out.text(row.node.id,r.x,r.y,r.width,size:12)},into:&list)
         #expect(drawn.count<=11 && list.commands.count<500 && list.hits.count<=32)
-        #expect(list.hits.contains{$0.value=="lanes.row.n0" && $0.accessibilityOnly==true})
-        #expect(list.hits.allSatisfy{$0.accessibilityRole == .row || $0.accessibilityRole == .group})
+        #expect(list.hits.contains{$0.value=="lanes.row.n0" && $0.accessibility.only==true})
+        #expect(list.hits.allSatisfy{$0.accessibility.role == .row || $0.accessibility.role == .group})
     }
     @Test func automaticHeightChangesKeepReaderRowAndEndAnchorFollowsOnlyWhenPinned() throws {
         let nodes=(0..<50).map{node("n\($0)")};var graph=UILaneGraph(layout:UILaneLayout(nodes,options:.init(order:.input)))
@@ -100,8 +100,8 @@ struct LaneGraphTests {
         var graph=UILaneGraph(layout:UILaneLayout((0..<50).map{node("n\($0)")},options:.init(order:.input)));graph.prepare(width:300,height:96);_=graph.scroll(by:900)
         var list=DrawingList<ControlAction>(width:300,height:96);graph.draw(id:"g",in:Rect(0,0,300,96),renderRow:{_,_,_,_ in},into:&list)
         let original=try #require(list.hits.first{$0.value=="g.row.n0"}),copy=try #require(graph.navigationCandidates(list.hits,id:"g").first{$0.value==original.value})
-        #expect(original.accessibilityRole == .row && original.accessibilityOnly==true)
-        #expect(copy.accessibilityRole == .button && copy.accessibilityOnly==false && copy.keyboardID==original.keyboardID)
+        #expect(original.accessibility.role == .row && original.accessibility.only==true)
+        #expect(copy.accessibility.role == .button && copy.accessibility.only==false && copy.keyboardID==original.keyboardID)
         graph.revealRow(graph.active);#expect(graph.scrollOffset==0)
     }
     @Test func foldedCrossingsAndMissingStubsUseFiniteDashedSourceGutterGeometry() {

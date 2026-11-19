@@ -205,8 +205,7 @@ public enum UICartesianChart {
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let geometry=layout(snapshot,in:rect),plot=geometry.plot,selected=selectedIndex.flatMap{snapshot.rows.indices.contains($0) ? $0:nil}
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selected),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect categories. Home and End jump to the ends; Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected),help:"Arrow keys inspect categories. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard plot.width>0,plot.height>0,!snapshot.rows.isEmpty,!snapshot.series.isEmpty else { list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),"No data",11,.muted,false)); list.commands.append(.unclip); return }
@@ -248,7 +247,7 @@ public enum UICartesianChart {
         }
         for i in snapshot.rows.indices {
             let left=i==0 ? plot.x:(x(Double(i-1),snapshot:snapshot,plot:plot)+x(Double(i),snapshot:snapshot,plot:plot))/2,right=i==snapshot.rows.count-1 ? plot.x+plot.width:(x(Double(i),snapshot:snapshot,plot:plot)+x(Double(i+1),snapshot:snapshot,plot:plot))/2
-            list.hits.append(ControlRegion(Rect(left,plot.y,max(0,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibilityLabel:summary(snapshot,selectedIndex:i),accessibilityHidden:true))
+            list.hits.append(ControlRegion(Rect(left,plot.y,max(0,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibility:.init(label:summary(snapshot,selectedIndex:i),hidden:true)))
         }
         for item in geometry.legend where item.rect.width>=16 && item.rect.height>=17 {
             let box=item.rect

@@ -55,7 +55,7 @@ struct AdditionalChartTests {
         UIBarList.draw(data,id:"bars",in:Rect(0,0,300,142),rightToLeft:true,into:&right)
         func firstBar(_ list:DrawingList<ControlAction>)->Rect? { list.commands.compactMap { if case .rounded(let box,_,let ink)=$0,ink.role == .accent { return box }; return nil }.first }
         #expect(firstBar(left)?.x==0 && firstBar(right)?.x==150)
-        #expect(left.hits.filter { $0.accessibilityHidden != true }.count==1)
+        #expect(left.hits.filter { $0.accessibility.hidden != true }.count==1)
     }
     @Test func calendarUsesCalendarDaysAcrossDaylightSavingAndLocaleWeekStarts() {
         var calendar=Calendar(identifier:.gregorian); calendar.timeZone=TimeZone(identifier:"America/New_York")!; calendar.firstWeekday=2

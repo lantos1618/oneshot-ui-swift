@@ -16,7 +16,7 @@ struct CompactButtonLegibilityTests {
                 #expect(text.0.width >= UIFeedbackText.width(label,size:text.1))
                 #expect(text.0.x>=0 && text.0.x+text.0.width<=width)
                 #expect(list.hits.count == (state == .disabled ? 0:1))
-                if let hit=list.hits.first {#expect(hit.rect==Rect(0,0,width,30) && hit.accessibilityLabel==label)}
+                if let hit=list.hits.first {#expect(hit.rect==Rect(0,0,width,30) && hit.accessibility.label==label)}
             }
         }
     }

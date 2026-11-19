@@ -10,7 +10,7 @@ struct StatusTests {
         #expect(small.height==18 && large.height==20)
         #expect(small.width==UIBadge.width("Ready",size:.small,dot:true))
         #expect(large.width>20 && large.width<180)
-        #expect(list.hits.allSatisfy { $0.accessibilityRole == .staticText })
+        #expect(list.hits.allSatisfy { $0.accessibility.role == .staticText })
     }
     @Test func deltaRespectsMeaningLocaleAndRejectsNonFiniteValues() {
         #expect(UIDeltaBadge(3.2).isGood && !UIDeltaBadge(3.2,lowerIsBetter:true).isGood)
@@ -19,7 +19,7 @@ struct StatusTests {
         #expect(UIDeltaBadge(.infinity).label()==nil && UIDeltaBadge(.nan).label()==nil)
         var list=DrawingList<ControlAction>(width:100,height:20)
         UIDeltaBadge(-2.4).draw(id:"delta",in:Rect(0,0,100,20),into:&list)
-        #expect(list.hits.first?.accessibilityLabel?.hasSuffix(", worse")==true)
+        #expect(list.hits.first?.accessibility.label?.hasSuffix(", worse")==true)
     }
     @Test func bannerWrapsAndDismissalImmediatelyRemovesTargets() {
         let text="Explore the new controls, try their motion, and share feedback."

@@ -63,9 +63,9 @@ struct StackedAreaChartTests {
             let rect=Rect(10,20,width,242)
             var list=DrawingList<ControlAction>(width:width,height:242)
             UIStackedAreaChart.draw(rows,series:series,id:"area",in:rect,selected:7,focused:true,into:&list)
-            #expect(list.hits.count==9 && list.hits[0].accessibilityRole == .group)
-            #expect(list.hits[0].accessibilityLabel?.contains("Total 56")==true)
-            #expect(list.hits.dropFirst().allSatisfy{$0.accessibilityHidden==true && rect.contains($0.rect)})
+            #expect(list.hits.count==9 && list.hits[0].accessibility.role == .group)
+            #expect(list.hits[0].accessibility.label?.contains("Total 56")==true)
+            #expect(list.hits.dropFirst().allSatisfy{$0.accessibility.hidden==true && rect.contains($0.rect)})
             let triangles=list.commands.compactMap { command->[Double]? in
                 if case .triangle(let a,let b,let c,let d,let e,let f,_)=command { return [a,b,c,d,e,f] }; return nil
             }
@@ -101,6 +101,6 @@ struct StackedAreaChartTests {
         #expect(UIStackedAreaChart.samples(zero,series:series).allSatisfy{$0.runs.first?.first?.lower==0 && $0.runs.first?.first?.upper==0})
         var list=DrawingList<ControlAction>(width:294,height:242)
         UIStackedAreaChart.draw(zero,series:series,id:"area",in:Rect(0,0,294,242),selected:10,into:&list)
-        #expect(list.hits.count==2 && list.hits.first?.accessibilityLabel?.contains("Zero")==true)
+        #expect(list.hits.count==2 && list.hits.first?.accessibility.label?.contains("Zero")==true)
     }
 }

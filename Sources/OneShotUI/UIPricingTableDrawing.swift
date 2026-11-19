@@ -18,12 +18,10 @@ public extension UIPricingTable {
         list.commands.append(.centerText(hint,discountHint,11,.success,false))
         for (value,rect,selected,label) in [("monthly",monthly,!yearly,"Monthly"),("yearly",yearlyRect,yearly,"Yearly, "+discountHint)] {
             if focused==id+"."+value { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
-            var hit=ControlRegion<L.Action>(rect,.choose,id+"."+value,accessibilityLabel:label,accessibilityRole:.radio,accessibilityChecked:selected)
-            hit.accessibilityParentID=id+".period"
+            let hit=ControlRegion<L.Action>(rect,.choose,id+"."+value,accessibility:.init(label:label,parentID:id+".period",role:.radio,checked:selected))
             list.hits.append(hit)
         }
-        var group=ControlRegion<L.Action>(toggle,.choose,id+".period",accessibilityLabel:"Billing period",accessibilityRole:.radioGroup)
-        group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(toggle,.choose,id+".period",accessibility:.init(label:"Billing period",role:.radioGroup,only:true));list.hits.append(group)
         for card in g.cards {
             let i=card.index,p=plans[i],dy=hoverOffset(for:i),box=translated(card.bounds,dy:dy),value=id+".plan.\(i)",hover=hovered==value || hovered==id+".card.\(i)",lift=min(1,max(0,-dy/3))
             if lift>0 {
@@ -32,8 +30,7 @@ public extension UIPricingTable {
             }
             list.commands.append(.rounded(box,8,.panel))
             list.commands.append(.roundedStroke(box.inset(0.5),8,p.featured ? 2:1,p.featured ? .text:.line))
-            var cardHit=ControlRegion<L.Action>(box,.choose,id+".card.\(i)",accessibilityLabel:p.name,accessibilityRole:.group)
-            cardHit.accessibilityHidden=true;list.hits.append(cardHit)
+            let cardHit=ControlRegion<L.Action>(box,.choose,id+".card.\(i)",accessibility:.init(label:p.name,role:.group,hidden:true));list.hits.append(cardHit)
             if p.featured {
                 let badge=translated(card.badge,dy:dy)
                 list.commands.append(.rounded(badge,10,.text))
@@ -47,7 +44,7 @@ public extension UIPricingTable {
             UIFeedbackText.draw(card.billingLines,in:translated(card.billing,dy:dy+billingY),size:12,pitch:16,ink:.muted,opacity:billingOpacity,into:&list)
             let count=list.hits.count
             UIControls.button(card.buttonTitle,in:translated(card.button,dy:dy),variant:p.featured ? .primary:.secondary,state:focused==value ? .focused:(hover ? .hovered:.normal),action:.choose,value:value,accessibilityLabel:card.buttonLabel,into:&list)
-            if list.hits.count>count { list.hits[count].accessibilityHelp=card.buttonHelp }
+            if list.hits.count>count { list.hits[count].accessibility.help=card.buttonHelp }
             for feature in card.features {
                 let rect=translated(feature.rect,dy:dy),ink:Ink=feature.included ? .text:.muted
                 if feature.included {
@@ -57,8 +54,7 @@ public extension UIPricingTable {
                 } else { list.commands.append(.line(rect.x-20,rect.y+9,rect.x-9,rect.y+9,2.2,.muted)) }
                 UIFeedbackText.draw(feature.lines,in:rect,size:13,pitch:19.5,ink:ink,into:&list)
             }
-            var semantics=ControlRegion<L.Action>(box,.choose,id+".description.\(i)",accessibilityLabel:card.accessibilityLabel,accessibilityRole:.staticText)
-            semantics.accessibilityOnly=true;list.hits.append(semantics)
+            let semantics=ControlRegion<L.Action>(box,.choose,id+".description.\(i)",accessibility:.init(label:card.accessibilityLabel,role:.staticText,only:true));list.hits.append(semantics)
         }
         list.commands.append(.unclip);UIFeedbackText.clipHits(from:first,to:bounds,into:&list)
     }

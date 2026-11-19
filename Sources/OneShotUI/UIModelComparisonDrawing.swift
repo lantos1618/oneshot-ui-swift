@@ -22,7 +22,7 @@ public extension UIModelComparison {
             let voteID=id+".vote.\(i)",vote=transform(column.vote)
             if winner==i {list.commands.append(.rounded(vote,6,.success.opacity(0.12)))}
             UIControls.button("",in:vote,variant:.ghost,state:focus==voteID ? .focused:(hovered==voteID ? .hovered:.normal),action:.choose,value:voteID,accessibilityLabel:"Mark \(m.name) as best",into:&list)
-            if let index=list.hits.indices.last {list.hits[index].accessibilityPressed=winner==i;list.hits[index].keyboardID=voteID}
+            if let index=list.hits.indices.last {list.hits[index].accessibility.pressed=winner==i;list.hits[index].keyboardID=voteID}
             Self.thumb(in:Rect(vote.x+(vote.width-16*scale)/2,vote.y+(vote.height-16*scale)/2,16*scale,16*scale),ink:winner==i ? .success:.muted,into:&list)
             if s.phase == .thinking {
                 for dot in 0..<3 {
@@ -34,8 +34,7 @@ public extension UIModelComparison {
                 let rows=shownLines[i],x=column.answer.x+shownTailWidths[i]+1,y=column.answer.y+Double(max(0,rows.count-1))*21.125
                 list.text("▍",transform(Rect(x,y,9,21.125)).x,transform(Rect(x,y,9,21.125)).y,9*scale,size:13*scale,ink:.muted)
             }
-            var semantic=ControlRegion<L.Action>(r,.choose,id+".answer.\(i)",accessibilityLabel:"\(m.name), \(m.tier). "+(s.phase == .thinking ? "Assistant is typing":(s.phase == .idle ? "Press Run to stream them all.":s.text)),accessibilityRole:.staticText)
-            semantic.accessibilityOnly=true;semantic.accessibilityBusy=s.phase == .thinking || s.phase == .streaming;semantic.accessibilityParentID=id;semantic.accessibilityHelp=s.phase == .done ? "\(Self.number(m.firstToken)) seconds first token, \(Self.number(m.tps)) tokens per second, \(m.cost)":nil;list.hits.append(semantic)
+            let semantic=ControlRegion<L.Action>(r,.choose,id+".answer.\(i)",accessibility:.init(label:"\(m.name), \(m.tier). "+(s.phase == .thinking ? "Assistant is typing":(s.phase == .idle ? "Press Run to stream them all.":s.text)),parentID:id,help:s.phase == .done ? "\(Self.number(m.firstToken)) seconds first token, \(Self.number(m.tps)) tokens per second, \(m.cost)":nil,role:.staticText,only:true,busy:s.phase == .thinking || s.phase == .streaming));list.hits.append(semantic)
         }
         list.commands.append(.unclip);list.commands.append(.roundedStroke(g.answers.inset(0.5),10,1,.line));list.commands.append(.unclip)
         for i in list.hits.indices.reversed() where i>=start {list.hits[i].rect=list.hits[i].rect.clipped(to:lastViewport).clipped(to:g.bounds);if list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0 {list.hits.remove(at:i)}}

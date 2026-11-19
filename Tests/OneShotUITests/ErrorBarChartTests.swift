@@ -42,9 +42,9 @@ struct ErrorBarChartTests {
             }
             var list=DrawingList<ControlAction>(width:width+20,height:230)
             UIErrorBarChart.draw(snapshot,id:"errors",in:rect,selectedIndex:0,focused:true,into:&list)
-            #expect(list.hits.count==5 && list.hits.filter { $0.accessibilityHidden != true }.count==1)
+            #expect(list.hits.count==5 && list.hits.filter { $0.accessibility.hidden != true }.count==1)
             #expect(list.hits.allSatisfy { rect.contains($0.rect) })
-            #expect(list.hits.first?.accessibilityLabel?.contains("mean 40.0 ± 10.0 (SD, n=3)")==true)
+            #expect(list.hits.first?.accessibility.label?.contains("mean 40.0 ± 10.0 (SD, n=3)")==true)
             let caps=list.commands.filter { if case .line(let x,let y,let a,let b,let weight,_)=$0 { return y==b && x != a && weight==1.5 };return false }
             #expect(caps.count==8)
             #expect(list.commands.allSatisfy { command in
@@ -65,6 +65,6 @@ struct ErrorBarChartTests {
         #expect(UIErrorBarChart.summary(snapshot,selectedIndex:1).contains("interval unavailable"))
         var list=DrawingList<ControlAction>(width:294,height:190)
         UIErrorBarChart.draw(UIErrorBarChart.snapshot([]),id:"empty",in:Rect(0,0,294,190),into:&list)
-        #expect(list.hits.count==1 && list.hits.first?.accessibilityRole == .group)
+        #expect(list.hits.count==1 && list.hits.first?.accessibility.role == .group)
     }
 }

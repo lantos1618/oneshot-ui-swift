@@ -5,7 +5,7 @@ extension UIKanban {
         guard visible,let layout else{return};let first=list.hits.count
         if coarse {list.text("Press and hold a card to move it",layout.summary.x,layout.summary.y,layout.summary.width*0.6,size:12,ink:.muted)}
         list.commands.append(.rightText(layout.summary,summary,12,.muted,false))
-        var summaryHit=ControlRegion<L.Action>(layout.summary,.choose,id+".summary",accessibilityLabel:summary,accessibilityRole:.staticText);summaryHit.accessibilityOnly=true;list.hits.append(summaryHit)
+        let summaryHit=ControlRegion<L.Action>(layout.summary,.choose,id+".summary",accessibility:.init(label:summary,role:.staticText,only:true));list.hits.append(summaryHit)
         let boardClip=layout.board.clipped(to:viewport)
         list.commands.append(.clip(boardClip))
         for column in layout.columns {
@@ -38,8 +38,8 @@ extension UIKanban {
         list.commands.append(.rounded(countRect,9,column.overLimit ? .danger.opacity(0.12):.panel));list.commands.append(.centerText(countRect,String(column.cards.count),11*scale,column.overLimit ? .danger:.muted,false))
         if let limit=column.limit,limit != 0 {list.commands.append(.rightText(Rect(header.x+header.width-70,header.y+(header.height-18)/2,70,18),"Limit \(limit)",11,.muted,false))}
         if !ghost {
-            var group=ControlRegion<L.Action>(rect,.choose,id+".group."+column.id,accessibilityLabel:column.title+", \(column.cards.count) "+(column.cards.count==1 ? "card":"cards"),accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)
-            var handle=ControlRegion<L.Action>(header,.choose,self.id(for:.column(column.id),prefix:id),accessibilityLabel:"Drag to reorder "+column.title,accessibilityRole:.group);handle.accessibilityHidden=true;list.hits.append(handle)
+            let group=ControlRegion<L.Action>(rect,.choose,id+".group."+column.id,accessibility:.init(label:column.title+", \(column.cards.count) "+(column.cards.count==1 ? "card":"cards"),role:.group,only:true));list.hits.append(group)
+            let handle=ControlRegion<L.Action>(header,.choose,self.id(for:.column(column.id),prefix:id),accessibility:.init(label:"Drag to reorder "+column.title,role:.group,hidden:true));list.hits.append(handle)
         }
         let byID=Dictionary(column.cards.map{($0.id,$0)},uniquingKeysWith:{_,new in new})
         for (position,cardLayout) in layout.cards.enumerated() {
@@ -59,7 +59,7 @@ extension UIKanban {
             let box=shifted(editor);list.commands.append(.rounded(box,6,.panel));list.commands.append(.roundedStroke(box,6,1,.muted))
             let text=edit.text.isEmpty ? "Card title, Enter to add":edit.text
             if ghost || !nativeEditor {list.commands.append(.clip(box));let lines=UIFeedbackText.lines(text,width:max(1,box.width-20),size:coarse ? 16:13);UIFeedbackText.draw(lines,in:box.inset(10),size:coarse ? 16:13,pitch:coarse ? 22:18,ink:edit.text.isEmpty ? .muted:.text,into:&list);list.commands.append(.unclip)}
-            if !ghost {var input=ControlRegion<L.Action>(box,.choose,id+".editor",accessibilityLabel:edit.label,accessibilityRole:.group);input.accessibilityOnly=true;input.accessibilityValue=nil;list.hits.append(input)}
+            if !ghost {let input=ControlRegion<L.Action>(box,.choose,id+".editor",accessibility:.init(label:edit.label,role:.group,only:true));list.hits.append(input)}
         }
         // Native textarea owns every live pixel, input and AX element inside editor.
     }
@@ -67,7 +67,7 @@ extension UIKanban {
         guard let metrics=cardMetrics[card.id] else{return}
         let first=list.hits.count,handleID=self.id(for:.card(card.id),prefix:id)
         let infoID=id+".info."+card.id
-        if interactive {var info=ControlRegion<L.Action>(rect,.choose,infoID,accessibilityLabel:metrics.accessibilityLabel,accessibilityRole:.row);info.accessibilityOnly=true;info.accessibilityParentID=id+".group."+column.id;list.hits.append(info)}
+        if interactive {let info=ControlRegion<L.Action>(rect,.choose,infoID,accessibility:.init(label:metrics.accessibilityLabel,parentID:id+".group."+column.id,role:.row,only:true));list.hits.append(info)}
         list.commands.append(.rounded(Rect(rect.x,rect.y+1,rect.width,rect.height+1),6,Ink(0,0,0,0.04)))
         list.commands.append(.rounded(rect,6,.panel))
         if card.blocked?.isEmpty==false {
@@ -77,7 +77,7 @@ extension UIKanban {
         }
         list.commands.append(.roundedStroke(rect.inset(0.5),6,1,hovered==handleID ? .muted:.line))
         if focused==handleID {list.commands.append(.roundedStroke(rect.inset(-1),7,2,.accent))}
-        if interactive {var surface=ControlRegion<L.Action>(rect,.choose,self.id(for:.cardSurface(card.id),prefix:id),accessibilityLabel:card.title,accessibilityRole:.row);surface.accessibilityHidden=true;surface.accessibilityParentID=id+".group."+column.id;list.hits.append(surface)}
+        if interactive {let surface=ControlRegion<L.Action>(rect,.choose,self.id(for:.cardSurface(card.id),prefix:id),accessibility:.init(label:card.title,parentID:id+".group."+column.id,role:.row,hidden:true));list.hits.append(surface)}
         let x=rect.x+12,w=max(0,rect.width-24);var y=rect.y+10
         if let cover=card.cover {let r=Rect(x-4,y-4,w+8,64);list.commands.append(.clipRounded(r,3));let ends=UILinearGradient.endpoints(in:r,cssAngle:135);list.commands.append(.linearGradient(r,ends.0,ends.1,[.init(0,cover.from.opacity(0.9)),.init(1,cover.to.opacity(0.9))]));list.commands.append(.unclip);y+=68}
         var badgeX=x
@@ -85,7 +85,7 @@ extension UIKanban {
         if card.blocked?.isEmpty==false {let r=Rect(badgeX,y,min(70,max(0,x+w-28-badgeX)),20);list.commands.append(.rounded(r,10,.danger.opacity(0.12)));list.commands.append(.centerText(r,"▣ Blocked",11,.danger,false))}
         let handle=Rect(rect.x+rect.width-36,y-1,28,max(coarse ? 36:24,24))
         drawGrip(at:.init(handle.x+8,handle.y+6),ink:.muted.opacity(focused==handleID ? 1:0.4),into:&list)
-        if interactive {var hit=ControlRegion<L.Action>(Rect(handle.x-6,handle.y-8,40,40),.choose,handleID,accessibilityLabel:"Move \(card.title), \(column.title), \((position ?? column.cards.firstIndex{$0.id==card.id} ?? 0)+1) of \(column.cards.count)",accessibilityRole:.button);hit.keyboardID=handleID;hit.accessibilityParentID=infoID;hit.accessibilityHelp="Drag handle. Arrow keys move between cards. Alt and arrow keys move this card; Alt, Shift and left or right move its column.";list.hits.append(hit)}
+        if interactive {let hit=ControlRegion<L.Action>(Rect(handle.x-6,handle.y-8,40,40),.choose,handleID,accessibility:.init(label:"Move \(card.title), \(column.title), \((position ?? column.cards.firstIndex{$0.id==card.id} ?? 0)+1) of \(column.cards.count)",parentID:infoID,help:"Drag handle. Arrow keys move between cards. Alt and arrow keys move this card; Alt, Shift and left or right move its column.",role:.button),keyboardID:handleID);list.hits.append(hit)}
         y+=30
         UIFeedbackText.draw(metrics.title,in:Rect(x,y,w,Double(max(1,metrics.title.count))*18),size:13,pitch:18,bold:true,into:&list);y+=Double(max(1,metrics.title.count))*18+8
         if !metrics.waiting.isEmpty {UIFeedbackText.draw(metrics.waiting,in:Rect(x,y,w,Double(metrics.waiting.count)*17),size:12,pitch:17,ink:.muted,into:&list);y+=Double(metrics.waiting.count)*17+4}
@@ -103,14 +103,14 @@ extension UIKanban {
             for check in pr.checks {let cw=Double(check.name.count)*6+23;if cx+cw>x+w-4 {cx=x+7;cy+=22};let ink:Ink=check.status == .ok ? .success:check.status == .bad ? .danger:.warning
                 if check.status == .running {let angle=reducedMotion ? 0:lastTime*Double.pi*2;list.commands.append(.arc(Rect(cx,cy+1,11,11),angle,angle+Double.pi*1.5,1.5,ink))}else{list.commands.append(.icon(Rect(cx,cy+1,11,11),check.status == .ok ? .check:.close,ink))}
                 list.text(check.name,cx+15,cy,cw-15,size:11,ink:.muted);cx+=cw
-                if interactive {var status=ControlRegion<L.Action>(Rect(cx-cw,cy,cw,18),.choose,id+".pr."+card.id+"."+check.name,accessibilityLabel:check.name+": "+check.status.label,accessibilityRole:.staticText);status.accessibilityOnly=true;list.hits.append(status)}
+                if interactive {let status=ControlRegion<L.Action>(Rect(cx-cw,cy,cw,18),.choose,id+".pr."+card.id+"."+check.name,accessibility:.init(label:check.name+": "+check.status.label,role:.staticText,only:true));list.hits.append(status)}
             };y=start+height+8
         }
         if let checklist=card.checklist {
             let done=checklist.filter(\.done).count,total=checklist.count,ch=coarse ? 32.0:24.0,header=Rect(x,y,w,ch),value=self.id(for:.checklist(card.id),prefix:id)
             let track=Rect(x,y+(ch-5)/2,max(0,w-38),5);list.commands.append(.rounded(track,2.5,.raised));list.commands.append(.rounded(Rect(track.x,track.y,track.width*max(0,progressMotion[card.id]?.value ?? (total>0 ? Double(done)/Double(total):0)),5),2.5,total>0 && done==total ? .success:.accent));list.commands.append(.rightText(Rect(x+w-34,y+(ch-18)/2,34,18),"\(done)/\(total)",11,.muted,true))
             if focused==value {list.commands.append(.roundedStroke(header.inset(-2),4,1.5,.accent))}
-            if interactive {var hit=ControlRegion<L.Action>(header,.choose,value,accessibilityLabel:"Checklist \(done)/\(total) done",accessibilityRole:.button);hit.accessibilityExpanded=openChecklists.contains(card.id);hit.accessibilityParentID=infoID;list.hits.append(hit)}
+            if interactive {let hit=ControlRegion<L.Action>(header,.choose,value,accessibility:.init(label:"Checklist \(done)/\(total) done",parentID:infoID,role:.button,expanded:openChecklists.contains(card.id)));list.hits.append(hit)}
             y+=ch+2
             let progress=max(0,checkMotion[card.id]?.value ?? (openChecklists.contains(card.id) ? 1:0)),natural=checklist.reduce(0.0){$0+max(coarse ? 36:25,Double(max(1,UIFeedbackText.lines($1.text,width:max(1,w-25),size:coarse ? 13:12).count))*17+8)}+6,clip=Rect(x,y,w,natural*progress)
             if progress>0 {list.commands.append(.clip(clip));var checkY=y
@@ -118,7 +118,7 @@ extension UIKanban {
                     list.commands.append(.roundedStroke(box,3,1,item.done ? .text:.line));if item.done {list.commands.append(.rounded(box,3,.text));list.commands.append(.icon(box.inset(2),.check,.panel))}
                     UIFeedbackText.draw(lines,in:Rect(x+23,checkY+4,w-23,h-8),size:coarse ? 13:12,pitch:17,ink:item.done ? .muted:.text,into:&list)
                     if item.done {for (n,line) in lines.enumerated(){list.commands.append(.line(x+23,checkY+12+Double(n)*17,min(x+w,x+23+Double(line.count)*6),checkY+12+Double(n)*17,0.6,.muted))}}
-                    if interactive && openChecklists.contains(card.id) {var hit=ControlRegion<L.Action>(r.clipped(to:clip),.choose,self.id(for:.item(card.id,index),prefix:id),accessibilityLabel:item.text,accessibilityRole:.checkbox,accessibilityChecked:item.done);hit.accessibilityParentID=value;list.hits.append(hit)}
+                    if interactive && openChecklists.contains(card.id) {let hit=ControlRegion<L.Action>(r.clipped(to:clip),.choose,self.id(for:.item(card.id,index),prefix:id),accessibility:.init(label:item.text,parentID:value,role:.checkbox,checked:item.done));list.hits.append(hit)}
                     checkY+=h
                 };list.commands.append(.unclip)
             };y+=natural*progress
@@ -129,7 +129,7 @@ extension UIKanban {
         if let due=card.due,!due.isEmpty {metadata(due,.calendar)};if let comments=card.comments,comments != 0 {metadata(String(comments),.message)};if let attachments=card.attachments,attachments != 0 {metadata(String(attachments),.artifact)}
         if !card.people.isEmpty {let count=min(3,card.people.count)+(card.people.count>3 ? 1:0),width=avatarSize+Double(max(0,count-1))*(avatarSize-8),rowY=metrics.footerRows>1 ? footerY+avatarSize+4:footerY
             let start=list.hits.count;UIAvatarStack.draw(card.people.map{.init($0)},limit:3,size:avatarSize,id:id+".people."+card.id,in:Rect(x+w-width,rowY,width,avatarSize),into:&list)
-            for i in start..<list.hits.count {list.hits[i].accessibilityRole = .staticText;list.hits[i].accessibilityOnly=true}
+            for i in start..<list.hits.count {list.hits[i].accessibility.role = .staticText;list.hits[i].accessibility.only=true}
         }
         if !interactive {list.hits.removeSubrange(first..<list.hits.count)}
     }

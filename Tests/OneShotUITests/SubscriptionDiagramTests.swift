@@ -108,8 +108,8 @@ struct SubscriptionDiagramTests {
         var drawing = DrawingList<ControlAction>(width: 320, height: 380)
         UISubscriptionDiagram.draw(model, id: "subscription", in: rect, at: 0, horizontal: 100, into: &drawing)
         #expect(drawing.hits.count == 1 && drawing.hits[0].rect == rect)
-        #expect(drawing.hits[0].accessibilityRole == .group)
-        #expect(drawing.hits[0].accessibilityLabel?.contains("Current state: Start") == true)
+        #expect(drawing.hits[0].accessibility.role == .group)
+        #expect(drawing.hits[0].accessibility.label?.contains("Current state: Start") == true)
         let arrows = drawing.commands.filter { if case .triangle = $0 { return true }; return false }
         #expect(arrows.count == 14)
         let labels = drawing.commands.compactMap { command -> String? in if case .text(_, let value, _, _, _) = command { return value }; return nil }

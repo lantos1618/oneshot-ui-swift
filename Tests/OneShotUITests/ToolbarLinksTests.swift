@@ -9,7 +9,7 @@ struct ToolbarLinksTests {
         model.advance(at:0,visible:true,reducedMotion:true);model.setOpen(true,at:0)
         var list=DrawingList<ControlAction>(width:294,height:500)
         model.drawMenu(id:"links",in:Rect(0,0,294,200),viewport:Rect(0,0,294,500),into:&list)
-        let rows=list.hits.filter{$0.accessibilityRole == .menuItem}
+        let rows=list.hits.filter{$0.accessibility.role == .menuItem}
         #expect(rows.count==3 && rows.allSatisfy{$0.rect.height>=40})
         for (index,title) in ["Inbox","Projects","Reports"].enumerated() {
             let text=list.commands.compactMap { command->Rect? in
@@ -126,14 +126,14 @@ struct ToolbarLinksTests {
     @Test func toolbarDrawExportsRealContainerToggleRadioAndLinkSemantics() {
         var t=toolbar();t.prepare(width:400)
         var list=DrawingList<ControlAction>(width:400,height:200);t.draw(id:"tools",in:Rect(0,0,400,t.contentHeight),into:&list)
-        #expect(list.hits.contains{$0.accessibilityRole == .toolbar && !$0.acceptsInput})
-        #expect(list.hits.contains{$0.accessibilityRole == .radioGroup && !$0.acceptsInput})
-        #expect(list.hits.first{$0.value=="tools.pin"}?.accessibilityPressed==true)
-        #expect(list.hits.first{$0.value=="tools.pin"}?.accessibilityRole == .toggleButton)
-        #expect(list.hits.first{$0.value=="tools.a"}?.accessibilityChecked==true)
-        #expect(list.hits.first{$0.value=="tools.link"}?.accessibilityRole == .link)
-        #expect(list.hits.first{$0.value=="tools.link"}?.accessibilityURL=="#docs")
-        #expect(list.hits.contains{$0.value=="tools.off" && $0.accessibilityEnabled==false && !$0.acceptsInput})
+        #expect(list.hits.contains{$0.accessibility.role == .toolbar && !$0.acceptsInput})
+        #expect(list.hits.contains{$0.accessibility.role == .radioGroup && !$0.acceptsInput})
+        #expect(list.hits.first{$0.value=="tools.pin"}?.accessibility.pressed==true)
+        #expect(list.hits.first{$0.value=="tools.pin"}?.accessibility.role == .toggleButton)
+        #expect(list.hits.first{$0.value=="tools.a"}?.accessibility.checked==true)
+        #expect(list.hits.first{$0.value=="tools.link"}?.accessibility.role == .link)
+        #expect(list.hits.first{$0.value=="tools.link"}?.accessibility.url=="#docs")
+        #expect(list.hits.contains{$0.value=="tools.off" && $0.accessibility.enabled==false && !$0.acceptsInput})
     }
     @Test func compositeNavigationHasOneStopAndLeavesUncheckedFocusedRadioNavigable() {
         var t=toolbar();t.focus("b");t.prepare(width:500)
@@ -141,8 +141,8 @@ struct ToolbarLinksTests {
         list.hits.append(ControlRegion(Rect(0,0,10,10),.choose,"before"));t.draw(id:"tools",in:Rect(0,20,500,t.contentHeight),into:&list);list.hits.append(ControlRegion(Rect(0,150,10,10),.choose,"after"))
         let stops=UICompositeNavigation.collapsing(list.hits,stops:["tools":"tools."+(t.tabStop ?? "")])
         #expect(stops.map(\.value)==["before","tools.b","after"])
-        #expect(stops[1].keyboardID=="tools" && stops[1].accessibilityRole == .button)
-        #expect(list.hits.first{$0.value=="tools.b"}?.accessibilityRole == .radio && list.hits.first{$0.value=="tools.b"}?.accessibilityChecked==false)
+        #expect(stops[1].keyboardID=="tools" && stops[1].accessibility.role == .button)
+        #expect(list.hits.first{$0.value=="tools.b"}?.accessibility.role == .radio && list.hits.first{$0.value=="tools.b"}?.accessibility.checked==false)
         #expect(stops[stops.firstIndex{$0.keyboardID=="tools"}!+1].value=="after")
     }
     @Test func linksKeepRouterDefaultModifierEnterSpaceAndChildFirstContracts() {
@@ -160,7 +160,7 @@ struct ToolbarLinksTests {
         for link in [UILinkButton("disabled",.init("Disabled"),href:"#docs",enabled:false),UILinkButton("loading",.init("Loading"),href:"https://example.invalid",loading:true),UILinkButton("bad",.init("Bad"),href:"javascript:alert(1)")] {
             #expect(link.activate()==nil && link.activate(.copyAddress)==nil)
             var list=DrawingList<ControlAction>(width:120,height:40);link.draw(in:Rect(0,0,120,36),into:&list)
-            #expect(list.hits.count==1 && list.hits[0].accessibilityRole == .link && !list.hits[0].acceptsInput)
+            #expect(list.hits.count==1 && list.hits[0].accessibility.role == .link && !list.hits[0].acceptsInput)
         }
     }
     @Test func modifiedEnterOnToolbarLinkRemainsNativeNavigation() {
@@ -198,11 +198,10 @@ struct ToolbarLinksTests {
         #expect(!model.menuMounted && !model.isAnimating)
     }
     @Test func unrelatedHiddenNativeEditorAnchorsSurviveCompositeNavigation() {
-        var native=ControlRegion<ControlAction>(Rect(0,0,100,20),.choose,"ghost.text.input",accessibilityHidden:true)
-        native.keyboardID="ghost.text.input"
+        let native=ControlRegion<ControlAction>(Rect(0,0,100,20),.choose,"ghost.text.input",accessibility:.init(hidden:true),keyboardID:"ghost.text.input")
         let before=ControlRegion<ControlAction>(Rect(0,30,20,20),.choose,"before")
         let result=UICompositeNavigation.collapsing([before,native],stops:["other":"other.item"])
-        #expect(result.map(\.value)==["before","ghost.text.input"] && result.last?.accessibilityHidden==true)
+        #expect(result.map(\.value)==["before","ghost.text.input"] && result.last?.accessibility.hidden==true)
     }
 
 }
