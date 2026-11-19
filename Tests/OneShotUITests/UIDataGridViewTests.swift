@@ -6,7 +6,11 @@ struct UIDataGridViewTests {
     private func grid(count:Int=300,width:Double=1080)->UIDataGridView {
         let columns:[UIDataGrid.Column]=[.init(key:"id",label:"ID",width:84,kind:.number,editable:false),.init(key:"name",label:"Customer",width:170),.init(key:"status",label:"Status",width:110,options:["Active","Trial"],presentation:.statusBadge),.init(key:"mrr",label:"MRR",width:100,kind:.number)]
         var options=UIDataGrid.Options();options.maxHeight=440;options.pinnedColumns = .init(left:["id","name"],right:["mrr"]);options.groupable=["status"]
-        let rows=(0..<count).map{i in UIDataGrid.Row(key:.number(Int64(i+1)),values:["id":.number(Double(i+1)),"name":.text("Customer \(i+1)"),"status":.text(i%2==0 ? "Active":"Trial"),"mrr":.number(Double(i*25))],label:"Customer \(i+1)")}
+        let rows=(0..<count).map{i -> UIDataGrid.Row in
+            let id=i+1,name="Customer \(i+1)"
+            let values:[String:UIDataGrid.Value]=["id":.number(Double(id)),"name":.text(name),"status":.text(i%2==0 ? "Active":"Trial"),"mrr":.number(Double(i*25))]
+            return UIDataGrid.Row(key:.number(Int64(id)),values:values,label:name)
+        }
         var view=UIDataGridView(model:.init(columns:columns,rows:rows,options:options));let h=view.measure(width:width,viewportWidth:width);view.prepare(in:Rect(0,0,width,h),viewport:Rect(0,0,width,1800),at:0,reducedMotion:true);return view
     }
     @Test func sourceColumnZonesAndNarrowStickyPolicy() throws {

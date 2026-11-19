@@ -253,7 +253,11 @@ public struct UIThinkingSteps:Sendable {
     public func expandedHeight(width:Double)->Double {
         guard width.isFinite,width>0 else { return 40 }
         let content=measured(width:width)
-        if autoPlay { return 40+Double(steps.count)*34+max(36,(content.map(\.detailHeight).max() ?? 0)+38)+12 }
+        if autoPlay {
+            let maximumDetail:Double=content.map(\.detailHeight).max() ?? 0
+            let detailSection:Double=max(36,maximumDetail+38)
+            return 40+Double(steps.count)*34+detailSection+12
+        }
         return 40+content.reduce(0) { $0+34+$1.detailHeight }+12
     }
 
