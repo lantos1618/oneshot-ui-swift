@@ -2,6 +2,7 @@
 .build/
 .swiftpm/
 dist/
+Scripts/node_modules/
 
 # Local editor and macOS state
 .DS_Store
