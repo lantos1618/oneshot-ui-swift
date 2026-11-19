@@ -271,7 +271,8 @@ public extension UIComposableAccordion {
                     var region=ControlRegion<L.Action>(panelClip,.choose,panelID(row.value),accessibilityLabel:item.title,accessibilityRole:.group)
                     region.accessibilityOnly=true;region.accessibilityParentID=id;list.hits.append(region)
                     for original in buffers[i].hits {
-                        var hit=Self.map(original,to:L.Action.self);hit.rect=Self.translated(hit.rect,by:row.panel).clipped(to:panelClip)
+                        var hit=original.replacingAction(original.action.translated(to:L.Action.self))
+                        hit.rect=Self.translated(hit.rect,by:row.panel).clipped(to:panelClip)
                         guard Self.nonempty(hit.rect) else{continue}
                         hit.accessibilityParentID=hit.accessibilityParentID ?? panelID(row.value)
                         list.hits.append(hit)
@@ -281,16 +282,5 @@ public extension UIComposableAccordion {
             list.commands.append(.line(row.trigger.x,row.clip.y+row.clip.height,row.trigger.x+row.trigger.width,row.clip.y+row.clip.height,1,.line))
         }
         list.commands.append(.unclip)
-    }
-}
-extension UIComposableAccordion {
-    private static func map<A:UIControlAction>(_ source:ControlRegion<ControlAction>,to:A.Type)->ControlRegion<A> {
-        let action:A
-        switch source.action {case .activate,.choose:action = .choose;case .toggle:action = .toggle;case .reset:action = .reset}
-        var hit=ControlRegion<A>(source.rect,action,source.value,accessibilityLabel:source.accessibilityLabel,accessibilityRole:source.accessibilityRole.flatMap{ControlRegion<A>.AccessibilityRole(rawValue:$0.rawValue)},accessibilityChecked:source.accessibilityChecked,accessibilityHidden:source.accessibilityHidden)
-        hit.accessibilityParentID=source.accessibilityParentID;hit.accessibilityLevel=source.accessibilityLevel;hit.accessibilityHelp=source.accessibilityHelp
-        hit.accessibilityOrientation=source.accessibilityOrientation.flatMap{ControlRegion<A>.AccessibilityOrientation(rawValue:$0.rawValue)};hit.accessibilityValueDescription=source.accessibilityValueDescription;hit.accessibilityKeyShortcuts=source.accessibilityKeyShortcuts
-        hit.accessibilityValue=source.accessibilityValue;hit.accessibilityMinimum=source.accessibilityMinimum;hit.accessibilityMaximum=source.accessibilityMaximum;hit.accessibilityPressed=source.accessibilityPressed;hit.accessibilityURL=source.accessibilityURL;hit.accessibilityEnabled=source.accessibilityEnabled;hit.accessibilityOnly=source.accessibilityOnly
-        hit.accessibilityControlsID=source.accessibilityControlsID;hit.accessibilityActiveDescendantID=source.accessibilityActiveDescendantID;hit.accessibilityBusy=source.accessibilityBusy;hit.accessibilityModal=source.accessibilityModal;hit.accessibilityPositionInSet=source.accessibilityPositionInSet;hit.accessibilitySetSize=source.accessibilitySetSize;hit.accessibilityMultiselectable=source.accessibilityMultiselectable;hit.accessibilityExpanded=source.accessibilityExpanded;hit.keyboardID=source.keyboardID;hit.slider=source.slider;return hit
     }
 }

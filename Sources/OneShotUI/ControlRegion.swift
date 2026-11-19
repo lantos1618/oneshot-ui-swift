@@ -56,4 +56,38 @@ public struct ControlRegion<Action:UIControlAction>: Codable, Sendable {
         self.accessibilityRole=accessibilityRole; self.accessibilityChecked=accessibilityChecked
         self.accessibilityHidden=accessibilityHidden
     }
+
+    func replacingAction<HostAction: UIControlAction>(_ action: HostAction) -> ControlRegion<HostAction> {
+        var hit = ControlRegion<HostAction>(
+            rect, action, value,
+            accessibilityLabel: accessibilityLabel,
+            accessibilityRole: accessibilityRole.flatMap { .init(rawValue: $0.rawValue) },
+            accessibilityChecked: accessibilityChecked,
+            accessibilityHidden: accessibilityHidden
+        )
+        hit.accessibilityParentID = accessibilityParentID
+        hit.accessibilityLevel = accessibilityLevel
+        hit.accessibilityHelp = accessibilityHelp
+        hit.accessibilityValue = accessibilityValue
+        hit.accessibilityMinimum = accessibilityMinimum
+        hit.accessibilityMaximum = accessibilityMaximum
+        hit.accessibilityOrientation = accessibilityOrientation.flatMap { .init(rawValue: $0.rawValue) }
+        hit.accessibilityValueDescription = accessibilityValueDescription
+        hit.accessibilityKeyShortcuts = accessibilityKeyShortcuts
+        hit.accessibilityPressed = accessibilityPressed
+        hit.accessibilityURL = accessibilityURL
+        hit.accessibilityEnabled = accessibilityEnabled
+        hit.accessibilityOnly = accessibilityOnly
+        hit.accessibilityControlsID = accessibilityControlsID
+        hit.accessibilityActiveDescendantID = accessibilityActiveDescendantID
+        hit.accessibilityBusy = accessibilityBusy
+        hit.accessibilityModal = accessibilityModal
+        hit.accessibilityPositionInSet = accessibilityPositionInSet
+        hit.accessibilitySetSize = accessibilitySetSize
+        hit.accessibilityMultiselectable = accessibilityMultiselectable
+        hit.accessibilityExpanded = accessibilityExpanded
+        hit.keyboardID = keyboardID
+        hit.slider = slider
+        return hit
+    }
 }

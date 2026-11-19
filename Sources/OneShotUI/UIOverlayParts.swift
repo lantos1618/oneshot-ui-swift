@@ -322,17 +322,14 @@ public extension UIOverlayParts {
                 switch part {case .title(_,let value),.description(_,let value):text=value;default:continue}
                 var semantic=ControlRegion<L.Action>(presentedPanel,.choose,part.id,accessibilityLabel:text,accessibilityRole:.staticText);semantic.accessibilityOnly=true;semantic.accessibilityParentID=id+".panel";list.hits.append(semantic)
             }
-            if !busy {for source in drawing.hits {var hit=Self.map(source,to:L.Action.self);let r=hit.rect;hit.rect=presentedRect(r);if hit.rect.width>0 && hit.rect.height>0 {list.hits.append(hit)}}}
+            if !busy {
+                for source in drawing.hits {
+                    var hit=source.replacingAction(source.action.translated(to:L.Action.self))
+                    hit.rect=presentedRect(source.rect)
+                    if hit.rect.width>0 && hit.rect.height>0 {list.hits.append(hit)}
+                }
+            }
         }
-        private static func map<A:UIControlAction>(_ source:ControlRegion<ControlAction>,to:A.Type)->ControlRegion<A> {
-        let action:A
-        switch source.action {case .activate,.choose:action = .choose;case .toggle:action = .toggle;case .reset:action = .reset}
-        var hit=ControlRegion<A>(source.rect,action,source.value,accessibilityLabel:source.accessibilityLabel,accessibilityRole:source.accessibilityRole.flatMap{ControlRegion<A>.AccessibilityRole(rawValue:$0.rawValue)},accessibilityChecked:source.accessibilityChecked,accessibilityHidden:source.accessibilityHidden)
-        hit.accessibilityParentID=source.accessibilityParentID;hit.accessibilityLevel=source.accessibilityLevel;hit.accessibilityHelp=source.accessibilityHelp
-        hit.accessibilityOrientation=source.accessibilityOrientation.flatMap{ControlRegion<A>.AccessibilityOrientation(rawValue:$0.rawValue)};hit.accessibilityValueDescription=source.accessibilityValueDescription;hit.accessibilityKeyShortcuts=source.accessibilityKeyShortcuts
-        hit.accessibilityValue=source.accessibilityValue;hit.accessibilityMinimum=source.accessibilityMinimum;hit.accessibilityMaximum=source.accessibilityMaximum;hit.accessibilityPressed=source.accessibilityPressed;hit.accessibilityURL=source.accessibilityURL;hit.accessibilityEnabled=source.accessibilityEnabled;hit.accessibilityOnly=source.accessibilityOnly
-        hit.accessibilityControlsID=source.accessibilityControlsID;hit.accessibilityActiveDescendantID=source.accessibilityActiveDescendantID;hit.accessibilityBusy=source.accessibilityBusy;hit.accessibilityModal=source.accessibilityModal;hit.accessibilityPositionInSet=source.accessibilityPositionInSet;hit.accessibilitySetSize=source.accessibilitySetSize;hit.accessibilityMultiselectable=source.accessibilityMultiselectable;hit.accessibilityExpanded=source.accessibilityExpanded;hit.keyboardID=source.keyboardID;hit.slider=source.slider;return hit
-    }
         private static func arrowCommands(in r:Rect,side:UIFloatingSide,align:Align,tip:Bool)->[DrawCommand] {
             let size=tip ? 8.0:10.0
             let horizontal=side == .top || side == .bottom

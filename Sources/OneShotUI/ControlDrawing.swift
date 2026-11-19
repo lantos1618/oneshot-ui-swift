@@ -8,6 +8,16 @@ public protocol UIControlAction:Codable,Sendable {
 }
 public enum ControlAction:String,UIControlAction { case activate,choose,toggle,reset }
 
+extension ControlAction {
+    func translated<HostAction: UIControlAction>(to _: HostAction.Type) -> HostAction {
+        switch self {
+        case .activate, .choose: .choose
+        case .toggle: .toggle
+        case .reset: .reset
+        }
+    }
+}
+
 public protocol ControlDrawing {
     associatedtype Action:UIControlAction
     var commands:[DrawCommand] { get set }
