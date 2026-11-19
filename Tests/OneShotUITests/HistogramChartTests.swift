@@ -9,7 +9,8 @@ struct HistogramChartTests {
         #expect(bins.map(\.count)==[2,5,10,11,21,36,46,60,66,58,48,36,19,13,10,3,4,6])
         #expect(bins.map(\.label)==(0..<18).map { "\($0*5)ms" })
         #expect(bins.map(\.lower)==(0..<18).map { Double($0*5) })
-        #expect(bins.map(\.upper)==(0..<18).map { Double(($0+1)*5) })
+        let expectedUpper:[Double]=(0..<18).map { Double(($0+1)*5) }
+        #expect(bins.map(\.upper)==expectedUpper)
         #expect(UIHistogramChart.summary(bins).contains("454 Requests"))
         #expect(UIHistogramChart.summary(bins,selectedIndex:8).hasPrefix("40ms: 66 Requests."))
     }
