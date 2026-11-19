@@ -133,7 +133,7 @@ public extension UICalendarScheduler {
     func draw<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,nativeEditor:Bool=false,into list:inout L) {
         list.commands.append(contentsOf:preparedCommands)
         if !nativeEditor,visible,let editor,let field=editorFieldRect,field.width>0,field.height>0 {list.commands.append(.clip(field));list.text(editor.text.isEmpty ? "Event title":editor.text,field.x,field.y,field.width,size:12,ink:editor.text.isEmpty ? .muted:.text);list.commands.append(.unclip)}
-        for hit in preparedHits {var mapped=ControlRegion<L.Action>(hit.rect,.choose,hit.value,accessibilityLabel:hit.accessibilityLabel,accessibilityChecked:hit.accessibilityChecked,accessibilityHidden:hit.accessibilityHidden);mapped.accessibilityRole=hit.accessibilityRole.flatMap{ControlRegion<L.Action>.AccessibilityRole(rawValue:$0.rawValue)};mapped.accessibilityOnly=hit.accessibilityOnly;mapped.accessibilityParentID=hit.accessibilityParentID;mapped.accessibilityHelp=hit.accessibilityHelp;mapped.accessibilityPressed=hit.accessibilityPressed;mapped.keyboardID=hit.keyboardID;list.hits.append(mapped)}
+        list.hits.append(contentsOf:preparedHits.lazy.map{$0.replacingAction(L.Action.choose)})
         let focus=focused==id+".views" ? value(for:.view(view),id:id):focused
         if let focus,let hit=preparedHits.first(where:{$0.value==focus}),hit.rect.width>0,hit.rect.height>0 {list.commands.append(.roundedStroke(hit.rect.inset(1),5,2,.accent))}
     }

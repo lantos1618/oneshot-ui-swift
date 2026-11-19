@@ -136,7 +136,7 @@ public struct UIAgentRunView:Sendable {
     }
     public func draw<L:ControlDrawing>(focused:String?=nil,hovered:String?=nil,into list:inout L) {
         list.commands.append(contentsOf:preparedCommands)
-        list.hits.append(contentsOf:preparedHits.map{Self.hit($0)})
+        list.hits.append(contentsOf:preparedHits.map{$0.replacingAction(L.Action.choose)})
         if let focused,let hit=preparedHits.first(where:{$0.value==focused}),hit.rect.width>0,hit.rect.height>0 {
             list.commands.append(.roundedStroke(hit.rect.inset(1),4,1.5,.accent))
         }
@@ -464,19 +464,5 @@ public struct UIAgentRunView:Sendable {
         var ids=Set<String>()
         for s in run.spans {guard ids.insert(s.id).inserted,s.startMs.isFinite,s.endMs.map({$0.isFinite && $0>=s.startMs}) ?? true,s.costUsd.map({$0.isFinite && $0>=0}) ?? true else{return false};if let t=s.tokens,![t.input,t.output,t.cached ?? 0].allSatisfy({$0.isFinite && $0>=0}) {return false}}
         return run.events.allSatisfy{$0.atMs.isFinite}
-    }
-    /// Map typed semantic metadata without serialization or app-owned actions.
-    private static func hit<Action:UIControlAction>(_ source:ControlRegion<ControlAction>)->ControlRegion<Action> {
-        var target=ControlRegion<Action>(source.rect,.choose,source.value,accessibilityLabel:source.accessibilityLabel,accessibilityChecked:source.accessibilityChecked,accessibilityHidden:source.accessibilityHidden)
-        target.accessibilityRole=source.accessibilityRole.flatMap{ControlRegion<Action>.AccessibilityRole(rawValue:$0.rawValue)}
-        target.accessibilityParentID=source.accessibilityParentID;target.accessibilityLevel=source.accessibilityLevel;target.accessibilityHelp=source.accessibilityHelp
-        target.accessibilityValue=source.accessibilityValue;target.accessibilityMinimum=source.accessibilityMinimum;target.accessibilityMaximum=source.accessibilityMaximum
-        target.accessibilityOrientation=source.accessibilityOrientation.flatMap{ControlRegion<Action>.AccessibilityOrientation(rawValue:$0.rawValue)}
-        target.accessibilityValueDescription=source.accessibilityValueDescription;target.accessibilityKeyShortcuts=source.accessibilityKeyShortcuts
-        target.accessibilityPressed=source.accessibilityPressed;target.accessibilityURL=source.accessibilityURL;target.accessibilityEnabled=source.accessibilityEnabled;target.accessibilityOnly=source.accessibilityOnly
-        target.accessibilityControlsID=source.accessibilityControlsID;target.accessibilityActiveDescendantID=source.accessibilityActiveDescendantID;target.accessibilityBusy=source.accessibilityBusy;target.accessibilityModal=source.accessibilityModal
-        target.accessibilityPositionInSet=source.accessibilityPositionInSet;target.accessibilitySetSize=source.accessibilitySetSize;target.accessibilityMultiselectable=source.accessibilityMultiselectable;target.accessibilityExpanded=source.accessibilityExpanded
-        target.keyboardID=source.keyboardID;target.slider=source.slider
-        return target
     }
 }
