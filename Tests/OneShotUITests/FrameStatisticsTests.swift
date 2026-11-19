@@ -1,5 +1,5 @@
-import Testing
 import OneShotUI
+import Testing
 
 @Suite struct FrameStatisticsTests {
     @Test func measuresSubmittedFramesAndAverageCPUTime() {
@@ -24,14 +24,14 @@ import OneShotUI
         #expect(statistics.cpuMilliseconds == 3)
     }
     @Test func idleIntervalsPublishWithoutRenderingFrames() {
-        var statistics=FrameStatistics()
-        statistics.record(at:10,cpuDuration:0.001)
-        statistics.record(at:10.5,cpuDuration:0.002)
-        statistics.refresh(at:11)
-        #expect(statistics.framesPerSecond==1)
-        statistics.refresh(at:12)
-        #expect(statistics.framesPerSecond==0)
-        #expect(statistics.cpuMilliseconds==0)
+        var statistics = FrameStatistics()
+        statistics.record(at: 10, cpuDuration: 0.001)
+        statistics.record(at: 10.5, cpuDuration: 0.002)
+        statistics.refresh(at: 11)
+        #expect(statistics.framesPerSecond == 1)
+        statistics.refresh(at: 12)
+        #expect(statistics.framesPerSecond == 0)
+        #expect(statistics.cpuMilliseconds == 0)
     }
 
 }

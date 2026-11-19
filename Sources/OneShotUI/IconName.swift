@@ -1,7 +1,7 @@
 import Foundation
 
 /// Semantic icons; the macOS adapter alone resolves system symbol names.
-public enum IconName:String,Codable,CaseIterable,Sendable {
+public enum IconName: String, Codable, CaseIterable, Sendable {
     case workspace
     case project
     case machine
@@ -33,15 +33,15 @@ public enum IconName:String,Codable,CaseIterable,Sendable {
     case warning
     case refresh
     case spinner
-    case eye,eyeSlash
-    case star,heart,heartFilled,confetti
+    case eye, eyeSlash
+    case star, heart, heartFilled, confetti
     case rocket
-    case pin,pinFilled,openInPane,mapPin
-    case code,image,stackedPanes,copy
-    case calendar,clock,globe
-    case database,card,cloud,webhook,stream,warehouse
-    case edit,branch,tag,stash
-    case phone,person,chevronLeft
-    case sun,moon,keyboard,sliders,panel,monitor
+    case pin, pinFilled, openInPane, mapPin
+    case code, image, stackedPanes, copy
+    case calendar, clock, globe
+    case database, card, cloud, webhook, stream, warehouse
+    case edit, branch, tag, stash
+    case phone, person, chevronLeft
+    case sun, moon, keyboard, sliders, panel, monitor
 
 }

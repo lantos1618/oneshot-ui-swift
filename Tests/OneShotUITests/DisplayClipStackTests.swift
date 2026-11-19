@@ -1,5 +1,5 @@
-import Testing
 import OneShotUI
+import Testing
 
 struct DisplayClipStackTests {
     @Test func nestedClipsIntersectAndRestoreTheirParent() {
