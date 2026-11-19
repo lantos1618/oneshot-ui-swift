@@ -113,8 +113,7 @@ public struct UITagsOverTime:Sendable {
         guard view.isChart else { return [] };let legendKinds=kinds.filter{["water","snack","pushups","smoke"].contains($0.id) || (view == .dots && ["slouching","moving","lying","lunch"].contains($0.id))}
         var x=0.0,y=0.0,out:[LegendItem]=[];for k in legendKinds { let w=min(width,Double(k.label.count)*6+26);if x>0 && x+w>width { x=0;y+=22 };out.append(LegendItem(kind:k,x:x,y:y,width:w));x+=w+12 };return out
     }
-    public func height(at now:Double)->Double { guard let t=heightAt else { return heightTarget };return heightFrom+(heightTarget-heightFrom)*Self.ease((now-t)/0.22) }
-    private static func ease(_ raw:Double)->Double { let x=min(1,max(0,raw));if x<=0 { return 0 };if x>=1 { return 1 };func cubic(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t };var lo=0.0,hi=1.0;for _ in 0..<24 { let m=(lo+hi)/2;if cubic(m,0.22,0.36)<x { lo=m } else { hi=m } };return cubic((lo+hi)/2,1,1) }
+    public func height(at now:Double)->Double { guard let t=heightAt else { return heightTarget };return heightFrom+(heightTarget-heightFrom)*UIFeedbackCurve.easeOut.value((now-t)/0.22) }
     /// Call once before drawing and after input. Lifecycle unavailability settles all finite motion.
     public mutating func prepare(width:Double,at now:Double,visible:Bool,reducedMotion:Bool,coarse:Bool=false) {
         guard width.isFinite,now.isFinite else { return };let wasVisible=self.visible;self.visible=visible;self.reducedMotion=reducedMotion;coarseInput=coarse;lastTime=now;preparedWidth=max(0,width)

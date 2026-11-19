@@ -1,30 +1,40 @@
 import Foundation
 import CoreText
 
-/// Finite curves shared by feedback blocks. CSS springs are the source's exact
-/// 33 rounded linear() samples, prepared once rather than solved while drawing.
+/// The one CSS timing-function evaluator. Named cases are the source's tokens;
+/// `bezier` serves any other cubic-bezier(x1,y1,x2,y2).
 enum UIFeedbackCurve:Sendable {
-    case linear,ease,easeOut,easeInOut,standard,soft,spring,pop
-    private static let softSamples=samples(0.1),springSamples=samples(0.25),popSamples=samples(0.5)
-    private static func samples(_ bounce:Double)->[Double] {
-        let z=1-bounce
-        func envelope(_ w:Double)->Double { exp(-z*w)/sqrt(1-z*z) }
-        var lo=0.5,hi=200.0;for _ in 0..<40 { let mid=(lo+hi)/2;if envelope(mid)>0.001 { lo=mid } else { hi=mid } }
-        let w=hi,wd=w*sqrt(1-z*z)
-        return (0...32).map { i in if i==32 { return 1 };let t=Double(i)/32,x=1-exp(-z*w*t)*(cos(wd*t)+(z*w/wd)*sin(wd*t));return (x*1000).rounded()/1000 }
-    }
+    case linear,ease,easeOut,easeInOut,standard,soft,spring,pop,cssEaseOut,easeIn
+    private static let softCurve=UISpringCurve(0.1),springCurve=UISpringCurve(0.25),popCurve=UISpringCurve(0.5)
     func value(_ input:Double)->Double {
-        let x=min(1,max(0,input));if x==0 || x==1 { return x }
         switch self {
-        case .linear:return x
-        case .soft,.spring,.pop:
-            let samples=self == .soft ? Self.softSamples:(self == .spring ? Self.springSamples:Self.popSamples),f=x*32,i=Int(f);return samples[i]+(samples[i+1]-samples[i])*(f-Double(i))
-        default:
-            let a:Double,b:Double,c:Double,d:Double
-            switch self { case .ease:a=0.25;b=0.1;c=0.25;d=1;case .easeOut:a=0.22;b=1;c=0.36;d=1;case .standard:a=0.4;b=0;c=0.2;d=1;default:a=0.42;b=0;c=0.58;d=1 }
-            func cubic(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t }
-            var lo=0.0,hi=1.0;for _ in 0..<24 { let m=(lo+hi)/2;if cubic(m,a,c)<x { lo=m } else { hi=m } };return cubic((lo+hi)/2,b,d)
+        case .linear:return min(1,max(0,input))
+        case .soft:return Self.softCurve.value(input);case .spring:return Self.springCurve.value(input);case .pop:return Self.popCurve.value(input)
+        case .ease:return Self.bezier(input,0.25,0.1,0.25,1);case .easeOut:return Self.bezier(input,0.22,1,0.36,1);case .standard:return Self.bezier(input,0.4,0,0.2,1)
+        case .easeInOut:return Self.bezier(input,0.42,0,0.58,1);case .cssEaseOut:return Self.bezier(input,0,0,0.58,1);case .easeIn:return Self.bezier(input,0.4,0,1,1)
         }
+    }
+    /// Clamped input, exact endpoints, 24 bisection steps on x (t within 2^-25).
+    static func bezier(_ input:Double,_ x1:Double,_ y1:Double,_ x2:Double,_ y2:Double)->Double {
+        let x=min(1,max(0,input));if x==0 || x==1 { return x }
+        func cubic(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t }
+        var lo=0.0,hi=1.0;for _ in 0..<24 { let m=(lo+hi)/2;if cubic(m,x1,x2)<x { lo=m } else { hi=m } };return cubic((lo+hi)/2,y1,y2)
+    }
+}
+/// helpers.tsx springEasing(bounce): the 33 linear() samples, rounded to 3
+/// decimals as the source emits them, prepared once rather than solved while drawing.
+struct UISpringCurve:Sendable {
+    let samples:[Double]
+    init(_ bounce:Double,rounded:Bool=true) {
+        let z=1-bounce,w=Self.frequency(damping:z),wd=w*sqrt(1-z*z)
+        samples=(0...32).map { i in if i==32 { return 1 };let t=Double(i)/32,x=1-exp(-z*w*t)*(cos(wd*t)+(z*w/wd)*sin(wd*t));return rounded ? (x*1000).rounded()/1000:x }
+    }
+    func value(_ input:Double)->Double { Self.sample(samples,input) }
+    /// Linear interpolation over a 33-point table at clamped input; 1 lands on the last sample exactly.
+    static func sample(_ samples:[Double],_ input:Double)->Double { let f=min(1,max(0,input))*32;if f>=32 { return samples[32] };let i=Int(f);return samples[i]+(samples[i+1]-samples[i])*(f-Double(i)) }
+    /// Angular frequency (per unit duration) whose envelope falls to 0.001 at t=1; critical damping uses (1+w)e^-w.
+    static func frequency(damping z:Double)->Double {
+        var lo=0.5,hi=200.0;for _ in 0..<40 { let w=(lo+hi)/2;if (z<1 ? exp(-z*w)/sqrt(1-z*z):(1+w)*exp(-w))>0.001 { lo=w } else { hi=w } };return hi
     }
 }
 struct UIFeedbackValue:Sendable {

@@ -88,13 +88,6 @@ public struct UIAttachmentPresence:Sendable {
         entry.progressAt = !snap && value != nil && current.value != nil ? time:nil
     }
     // Pinned helpers.tsx springEasing(.4): the exact rounded linear() samples.
-    private static let springSamples:[Double] = {
-        let damping=0.6,root=sqrt(1-damping*damping);var low=0.5,high=200.0
-        for _ in 0..<40 {let frequency=(low+high)/2;if exp(-damping*frequency)/root>0.001 {low=frequency}else{high=frequency}}
-        return (0...32).map { index -> Double in
-            if index==32 {return 1};let t=Double(index)/32,oscillation=high*root
-            return ((1-exp(-damping*high*t)*(cos(oscillation*t)+damping*high/oscillation*sin(oscillation*t)))*1000).rounded()/1000
-        }
-    }()
-    static func spring(_ input:Double)->Double {let p=min(1,max(0,input));if p==1{return 1};let x=p*32,index=min(31,Int(x));return springSamples[index]+(springSamples[index+1]-springSamples[index])*(x-Double(index))}
+    private static let springCurve=UISpringCurve(0.4)
+    static func spring(_ input:Double)->Double {springCurve.value(input)}
 }

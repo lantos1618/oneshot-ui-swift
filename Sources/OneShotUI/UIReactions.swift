@@ -2,11 +2,7 @@ import Foundation
 
 /// Timings translated from oneshot-ui: 400 ms stars, 50 ms stagger, 600 ms digit rolls.
 public enum UIReactionMotion {
-    public static func easeOut(_ value:Double)->Double {
-        let x=min(1,max(0,value)); var lo=0.0,hi=1.0
-        for _ in 0..<16 { let t=(lo+hi)/2,position=1.74*t*t-0.74*t*t*t; if position<x { lo=t } else { hi=t } }
-        let t=(lo+hi)/2; return 3*t*t-2*t*t*t
-    }
+    public static func easeOut(_ value:Double)->Double { UIFeedbackCurve.cssEaseOut.value(value) }
     public static func ratingScale(_ index:Int,at time:Double,began:Double?,reduceMotion:Bool=false)->Double {
         guard !reduceMotion,let began,time.isFinite,began.isFinite,time>=began else { return 1 }
         let progress=(time-began-Double(max(0,index-1))*0.05)/0.4

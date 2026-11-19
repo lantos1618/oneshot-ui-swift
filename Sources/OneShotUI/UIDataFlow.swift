@@ -135,7 +135,7 @@ public struct UIDataFlow:Sendable {
             stepRemainder+=min(0.05,max(0,now-priorTime))
             while stepRemainder+1e-10>=1.0/60 {stepRemainder=max(0,stepRemainder-1.0/60);tick(at:now)}
             ringTime=now
-            if let pulseAt {let p=max(0,(now-pulseAt)/0.5);pulseOpacity=p>=1 ? 0.08:0.2-0.12*Self.cssEaseOut(p);if p>=1 {self.pulseAt=nil}}
+            if let pulseAt {let p=max(0,(now-pulseAt)/0.5);pulseOpacity=p>=1 ? 0.08:0.2-0.12*UIFeedbackCurve.cssEaseOut.value(p);if p>=1 {self.pulseAt=nil}}
         }
         if visible {
             if let deadline=statsDeadline,now>=deadline,!paused {sampleStats(at:now);statsDeadline=future(now,1)}
@@ -146,7 +146,6 @@ public struct UIDataFlow:Sendable {
             if let stageAt,now-stageAt>=0.36 {self.stageAt=nil}
         }
     }
-    private static func cssEaseOut(_ x:Double)->Double {var lo=0.0,hi=1.0;for _ in 0..<20 {let t=(lo+hi)/2,v=3*(1-t)*t*t*0.58+t*t*t;if v<x {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t}
     @discardableResult public mutating func setSpeed(_ value:Double,at now:Double)->Bool {
         guard accepts(now),value.isFinite else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion,inView:false)
         let next=sliderValue.setting(value).value;guard next != speed else{return false};speed=next

@@ -156,12 +156,7 @@ public struct UIOrgChart:Sendable {
         leftFade.reset(scrollX>2 ? 1:0);rightFade.reset(scrollX<p.maxX-2 ? 1:0)
         if !hasPresented {scaleMotion=Scalar(p.scale);poses=p.placements.map{Pose(x:Scalar($0.x+p.offset),y:Scalar($0.y),opacity:Scalar($0.shown ? 1:0))};targetsPending=false}else{targetsPending=true}
     }
-    private static let springSamples:[Double] = {
-        let z=0.85;var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}}
-        let w=hi,wd=w*sqrt(1-z*z)
-        return (0...32).map{i in if i==32 {return 1};let t=Double(i)/32;return (1000*(1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))).rounded()/1000}
-    }()
-    static func spring(_ value:Double)->Double {let t=min(1,max(0,value))*32,i=min(31,Int(t));return springSamples[i]+(springSamples[i+1]-springSamples[i])*(t-Double(i))}
-    static func edgeEase(_ value:Double)->Double {let x=min(1,max(0,value));if x==0 || x==1 {return x};var lo=0.0,hi=1.0;for _ in 0..<22 {let t=(lo+hi)/2;if 3*(1-t)*t*t*0.58+t*t*t<x {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t}
+    private static let springCurve=UISpringCurve(0.15)
+    static func spring(_ value:Double)->Double {springCurve.value(value)}
+    static func edgeEase(_ value:Double)->Double {UIFeedbackCurve.cssEaseOut.value(value)}
 }

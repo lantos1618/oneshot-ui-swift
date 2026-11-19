@@ -115,14 +115,8 @@ public struct UITabNavigation:Sendable {
         if let at=indicatorAt,now-at>=0.45 { indicatorAt=nil;indicatorFrom=indicatorTarget };if let at=panelAt,now-at>=(panelReduced ? 0.15:0.2) { panelAt=nil }
         refreshEdges(at:now)
     }
-    private static func easeOut(_ input:Double)->Double {
-        let x=min(1,max(0,input));if x==0 || x==1 { return x }
-        // CSS ease-out = cubic-bezier(0,0,.58,1), as authored on Tabs.Content.
-        var lo=0.0,hi=1.0;for _ in 0..<24 { let t=(lo+hi)/2,y=1.74*t*t-0.74*t*t*t;if y<x { lo=t } else { hi=t } };let t=(lo+hi)/2;return 3*t*t-2*t*t*t
-    }
-    private static func indicatorEase(_ input:Double)->Double {
-        let x=min(1,max(0,input));if x==0 || x==1 { return x };let f=x*32,i=Int(f);return springSamples[i]+(springSamples[i+1]-springSamples[i])*(f-Double(i))
-    }
-    // Exact helpers.tsx springEasing(.2,.45) rounded linear() data; no solver per frame.
-    private static let springSamples:[Double]=[0.0,0.036,0.123,0.236,0.358,0.478,0.588,0.685,0.767,0.834,0.887,0.928,0.959,0.981,0.996,1.006,1.011,1.014,1.015,1.015,1.013,1.012,1.01,1.008,1.006,1.005,1.004,1.003,1.002,1.001,1.001,1.0,1]
+    private static func easeOut(_ input:Double)->Double { UIFeedbackCurve.cssEaseOut.value(input) }
+    private static func indicatorEase(_ input:Double)->Double { indicatorCurve.value(input) }
+    // helpers.tsx springEasing(.2,.45): rounded linear() data, prepared once.
+    private static let indicatorCurve=UISpringCurve(0.2)
 }

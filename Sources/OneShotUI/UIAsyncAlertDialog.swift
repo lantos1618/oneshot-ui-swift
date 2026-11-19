@@ -157,18 +157,18 @@ public struct UIAsyncAlertDialog:Sendable {
     }
     public var geometry:UIAsyncAlertDialogLayout? { layout?.revealingError(errorProgress) }
     public var opacity:Double {
-        if let at=exitAt { return 1-Self.sourceTiming((lastTime-at)/(reducedMotion ? 0.1:0.15),0.4,0,1,1) }
+        if let at=exitAt { return 1-UIFeedbackCurve.bezier((lastTime-at)/(reducedMotion ? 0.1:0.15),0.4,0,1,1) }
         if let at=entryAt { return reducedMotion ? min(1,max(0,(lastTime-at)/0.15)):min(1,max(0,UIFeedbackCurve.spring.value((lastTime-at)/0.4))) }
         return 1
     }
     public var backdropOpacity:Double {
-        if let at=exitAt { return 1-Self.sourceTiming((lastTime-at)/(reducedMotion ? 0.1:0.2),0.4,0,1,1) }
+        if let at=exitAt { return 1-UIFeedbackCurve.bezier((lastTime-at)/(reducedMotion ? 0.1:0.2),0.4,0,1,1) }
         if let at=entryAt { return min(1,max(0,(lastTime-at)/(reducedMotion ? 0.15:0.2))) }
         return 1
     }
     public var scale:Double {
         guard !reducedMotion else { return 1 }
-        if let at=exitAt { return 1-0.04*Self.sourceTiming((lastTime-at)/0.15,0.4,0,1,1) }
+        if let at=exitAt { return 1-0.04*UIFeedbackCurve.bezier((lastTime-at)/0.15,0.4,0,1,1) }
         if let at=entryAt { return 0.94+0.06*UIFeedbackCurve.spring.value((lastTime-at)/0.4) };return 1
     }
     public var offsetY:Double {
@@ -176,15 +176,8 @@ public struct UIAsyncAlertDialog:Sendable {
     }
     public var shakeX:Double {
         guard !reducedMotion,let at=shakeAt else { return 0 }
-        let p=5*Self.sourceTiming((lastTime-at)/0.35,0,0,0.58,1),index=min(4,Int(p)),frames=[0.0,-6,6,-3,3,0]
+        let p=5*UIFeedbackCurve.bezier((lastTime-at)/0.35,0,0,0.58,1),index=min(4,Int(p)),frames=[0.0,-6,6,-3,3,0]
         return frames[index]+(frames[index+1]-frames[index])*(p-Double(index))
-    }
-    private static func sourceTiming(_ input:Double,_ a:Double,_ b:Double,_ c:Double,_ d:Double)->Double {
-        let x=min(1,max(0,input));if x==0 || x==1 { return x }
-        func cubic(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t }
-        var lo=0.0,hi=1.0
-        for _ in 0..<24 { let mid=(lo+hi)/2;if cubic(mid,a,c)<x { lo=mid } else { hi=mid } }
-        return cubic((lo+hi)/2,b,d)
     }
     public var spinnerRotation:Double { reducedMotion ? 0:lastTime*2*Double.pi/0.8 }
 }

@@ -156,11 +156,6 @@ public struct UIVirtualTree:Sendable {
         return hits.filter{hit in if hit.value==prefix || hit.value.hasPrefix(prefix+".line.") {return false};if hit.value.hasPrefix(prefix+".row.") {return hit.value==selected && hit.accessibilityHidden != true};return true}
     }
     func rotation(for id:String)->Double {guard let r=rotations[id] else{return expanded.contains(id) ? 1:0};let t=min(1,max(0,(lastTime-r.start)/0.25));return r.from+(r.to-r.from)*Self.spring(t)}
-    private static let springSamples:[Double] = {
-        let z=0.75;var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}}
-        let w=hi,d=w*sqrt(1-z*z)
-        return (0...32).map{i in if i==32 {return 1};let t=Double(i)/32;return (1000*(1-exp(-z*w*t)*(cos(d*t)+z*w/d*sin(d*t)))).rounded()/1000}
-    }()
-    static func spring(_ t:Double)->Double {let x=min(1,max(0,t))*32,i=min(31,Int(x));return springSamples[i]+(springSamples[i+1]-springSamples[i])*(x-Double(i))}
+    private static let springCurve=UISpringCurve(0.25)
+    static func spring(_ t:Double)->Double {springCurve.value(t)}
 }

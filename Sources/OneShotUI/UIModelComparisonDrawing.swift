@@ -47,12 +47,7 @@ extension UIModelComparison {
         guard let winnerAt else{return 1};let t=max(0,min(1,(motionTime-winnerAt)/0.35)),half=t<0.5 ? t*2:(t-0.5)*2
         let eased=Self.easeOut(half);return t<0.5 ? 1+0.02*eased:1.02-0.02*eased
     }
-    /// Cubic bezier(.22,1,.36,1), the source EASE_OUT.
-    static func easeOut(_ x:Double)->Double {
-        var lo=0.0,hi=1.0
-        for _ in 0..<16 {let t=(lo+hi)/2,u=1-t,px=3*u*u*t*0.22+3*u*t*t*0.36+t*t*t;if px<x {lo=t}else{hi=t}}
-        let t=(lo+hi)/2,u=1-t;return 3*u*u*t+3*u*t*t+t*t*t
-    }
+    static func easeOut(_ x:Double)->Double { UIFeedbackCurve.easeOut.value(x) }
     /// Outline thumbs-up, kept in the SDK's existing drawing vocabulary.
     static func thumb<L:ControlDrawing>(in r:Rect,ink:Ink,into list:inout L) {
         func p(_ x:Double,_ y:Double)->(Double,Double) {(r.x+x*r.width/24,r.y+y*r.height/24)}

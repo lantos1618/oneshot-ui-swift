@@ -153,9 +153,7 @@ struct UIMediaScalar:Sendable {
     mutating func set(_ value:Double,at time:Double,duration:Double,curve:Curve,snap:Bool=false) {sample(time);guard target != value else{if snap {reset(value)};return};from=self.value;target=value;self.duration=duration;self.curve=curve;start=time;if snap || duration<=0 {reset(value)}}
     mutating func sample(_ time:Double,snap:Bool=false) {guard let start else{return};if snap || time>=start+duration {reset(target);return};guard time>=start else{return};let x=max(0,min(1,(time-start)/duration));let progress:Double
         switch curve {case .easeOut:progress=UIFeedbackCurve.easeOut.value(x);case .standard:progress=UIFeedbackCurve.standard.value(x)
-        case .spring(let bounce):let z=1-bounce;var lo=0.5,hi=200.0;for _ in 0..<40 {let m=(lo+hi)/2;if exp(-z*m)/sqrt(1-z*z)>0.001 {lo=m}else{hi=m}};let w=hi,wd=w*sqrt(1-z*z)
-            func p(_ t:Double)->Double {if t>=1{return 1};return ((1-exp(-z*w*t)*(cos(wd*t)+(z*w/wd)*sin(wd*t)))*1000).rounded()/1000}
-            let f=x*32,i=floor(f);progress=p(i/32)+(p((i+1)/32)-p(i/32))*(f-i)
+        case .spring(let bounce):progress=UISpringCurve(bounce).value(x)
         };value=from+(target-from)*progress
     }
 }

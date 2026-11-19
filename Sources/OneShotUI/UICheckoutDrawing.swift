@@ -7,9 +7,7 @@ public extension UICheckout {
         guard field==shakeField,let at=shakeAt,!reducedMotion,visible else{return 0}
         let p=min(1,max(0,(lastTime-at)/0.35))
         // CSS ease-out timing over six evenly spaced WAAPI keyframes.
-        func cubic(_ t:Double,_ a:Double,_ b:Double)->Double {3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t}
-        var lo=0.0,hi=1.0;for _ in 0..<24 {let t=(lo+hi)/2;if cubic(t,0,0.58)<p {lo=t} else {hi=t}}
-        let f=cubic((lo+hi)/2,0,1)*5,index=min(4,Int(f)),values=[0.0,-5,5,-2.5,2.5,0]
+        let f=UIFeedbackCurve.cssEaseOut.value(p)*5,index=min(4,Int(f)),values=[0.0,-5,5,-2.5,2.5,0]
         return values[index]+(values[index+1]-values[index])*(f-Double(index))
     }
     func draw<L:ControlDrawing>(id:String="pages.checkout",in bounds:Rect,viewport:Rect?=nil,nativeInputs:Set<String>=[],focused:String?=nil,hovered:String?=nil,into list:inout L) {

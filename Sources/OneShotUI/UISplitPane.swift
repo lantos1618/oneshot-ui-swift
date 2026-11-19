@@ -71,14 +71,7 @@ public struct UISplitPane:Sendable {
         lastTime=time
     }
     /// The exact 32-segment, three-decimal springEasing curve in helpers.tsx.
-    static func easing(_ p:Double,bounce:Double)->Double {
-        if p<=0{return 0};if p>=1{return 1}
-        let z=1-bounce,root=sqrt(1-z*z)
-        var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/root>0.001 {lo=w}else{hi=w}}
-        func point(_ i:Int)->Double {if i==32{return 1};let t=Double(i)/32,w=hi,wd=w*root;return ((1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))*1000).rounded()/1000}
-        let x=p*32,i=Int(x),f=x-Double(i);return point(i)+(point(i+1)-point(i))*f
-    }
+    static func easing(_ p:Double,bounce:Double)->Double { UISpringCurve(bounce).value(p) }
     public mutating func prepare(in rect:Rect,viewport:Rect,at time:Double,available:Bool=true,reducedMotion:Bool=false,coarse:Bool=false,id:String="layout.split") {
         guard accepts(time),Self.valid(rect),Self.valid(viewport) else{return}
         self.reduced=reducedMotion;self.coarse=coarse;self.available=available;self.prefix=id

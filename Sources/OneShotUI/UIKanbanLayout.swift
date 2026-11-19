@@ -162,9 +162,8 @@ struct KanbanValue:Sendable {
     var animating:Bool {began != nil}
     mutating func retarget(_ target:Double,at now:Double,duration:Double=0.4,bounce:Double=0.18,snap:Bool=false){advance(at:now,snap:snap);guard target != self.target else{return};from=value;self.target=target;began=now;self.duration=duration;self.bounce=bounce;if snap{value=target;began=nil}}
     mutating func advance(at now:Double,snap:Bool=false){guard let began else{return};let t=min(1,max(0,(now-began)/duration));if snap || t>=1 {value=target;self.began=nil}else{value=from+(target-from)*Self.curve(t,bounce:bounce)}}
-    static let layoutSamples=samples(0.18),progressSamples=samples(0.2),collapseSamples=samples(0.1),countSamples=samples(0.5)
-    static func samples(_ bounce:Double)->[Double] {let z=1-bounce;var lo=0.5,hi=200.0;for _ in 0..<40 {let mid=(lo+hi)/2;if exp(-z*mid)/sqrt(1-z*z)>0.001 {lo=mid}else{hi=mid}};let wd=hi*sqrt(1-z*z);return (0...32).map{i in if i==32{return 1};let t=Double(i)/32,v=1-exp(-z*hi*t)*(cos(wd*t)+z*hi/wd*sin(wd*t));return (v*1000).rounded()/1000}}
-    static func curve(_ t:Double,bounce:Double)->Double {let samples=bounce==0.1 ? collapseSamples:bounce==0.5 ? countSamples:bounce==0.2 ? progressSamples:layoutSamples,x=min(1,max(0,t))*32,i=min(31,Int(x));return t>=1 ? 1:samples[i]+(samples[i+1]-samples[i])*(x-Double(i))}
+    static let layoutCurve=UISpringCurve(0.18),progressCurve=UISpringCurve(0.2),collapseCurve=UISpringCurve(0.1),countCurve=UISpringCurve(0.5)
+    static func curve(_ t:Double,bounce:Double)->Double {(bounce==0.1 ? collapseCurve:bounce==0.5 ? countCurve:bounce==0.2 ? progressCurve:layoutCurve).value(t)}
 }
 struct KanbanRectMotion:Sendable {
     var x,y,width,height:KanbanValue

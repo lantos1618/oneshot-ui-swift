@@ -28,9 +28,9 @@ public struct UIMediaCard:Sendable {
     public var isAnimating:Bool {visible && !reducedMotion && ((loading) || entranceAt != nil || hoverAt != nil || popAt != nil)}
     public var nextDeadline:Double? {guard visible,!reducedMotion else{return nil};return [entranceAt.map{$0+max(0.35,0.4+Double(index)*0.07)},hoverAt.map{$0+0.35},popAt.map{$0+0.4}].compactMap{$0}.min()}
     public var presentationOpacity:Double {guard let start=entranceAt else{return 1};return UIFeedbackCurve.easeOut.value((lastTime-start-Double(index)*0.07)/0.4)}
-    public var presentationY:Double {let entrance=entranceAt.map{10*(1-Self.sample(Self.liftCurve,(lastTime-$0)/0.35))} ?? 0;return entrance+hoverValue}
+    public var presentationY:Double {let entrance=entranceAt.map{10*(1-Self.liftCurve.value((lastTime-$0)/0.35))} ?? 0;return entrance+hoverValue}
     public var bookmarkScale:Double {
-        guard let start=popAt else{return 1};let value=Self.sample(Self.popCurve,(lastTime-start)/0.4)*2
+        guard let start=popAt else{return 1};let value=Self.popCurve.value((lastTime-start)/0.4)*2
         return value<=1 ? 0.7+0.45*value:1.15-0.15*(value-1)
     }
     private var ownBookmark:Bool,effects:[Effect]=[],hasPresented=false,entranceAt:Double?,hoverAt:Double?,popAt:Double?,hoverFrom=0.0,hoverValue=0.0,hoverTarget=0.0,shimmerTime=0.0
@@ -63,12 +63,10 @@ public struct UIMediaCard:Sendable {
         if !hasPresented {hasPresented=true;entranceAt=reducedMotion ? nil:now}
         if reducedMotion {entranceAt=nil;hoverAt=nil;popAt=nil;hoverValue=hoverTarget;return}
         if let start=entranceAt,now-start>=max(0.35,0.4+Double(index)*0.07) {entranceAt=nil}
-        if let start=hoverAt {if now-start>=0.35 {hoverValue=hoverTarget;hoverAt=nil}else{hoverValue=hoverFrom+(hoverTarget-hoverFrom)*Self.sample(Self.liftCurve,(now-start)/0.35)}}
+        if let start=hoverAt {if now-start>=0.35 {hoverValue=hoverTarget;hoverAt=nil}else{hoverValue=hoverFrom+(hoverTarget-hoverFrom)*Self.liftCurve.value((now-start)/0.35)}}
         if let start=popAt,now-start>=0.4 {popAt=nil}
     }
-    private static func samples(_ bounce:Double)->[Double] {let z=1-bounce;var lo=0.5,hi=200.0;for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}};let w=hi,wd=w*sqrt(1-z*z);return (0...32).map{i in if i==32{return 1};let t=Double(i)/32;return (1000*(1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))).rounded()/1000}}
-    private static let liftCurve=samples(0.3),popCurve=samples(0.5)
-    private static func sample(_ samples:[Double],_ input:Double)->Double {let t=min(1,max(0,input))*32,i=min(31,Int(t));return samples[i]+(samples[i+1]-samples[i])*(t-Double(i))}
+    private static let liftCurve=UISpringCurve(0.3),popCurve=UISpringCurve(0.5)
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     @discardableResult public mutating func measure(width:Double,coarse:Bool=false)->Double {
         guard width.isFinite,width>=0,width<=16384 else{return height}

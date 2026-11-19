@@ -52,7 +52,7 @@ public struct UICodeTabs:Sendable {
         self.tabs=tabs;controlledValue=value;ownValue=initial
         let selected=tabs.first(where:{$0.label == desired})?.label ?? tabs.first?.label
         navigation=UITabNavigation(ids:tabs.map(\.label),selectedID:selected)
-        _=Self.heightSamples;_=UIFeedbackCurve.pop.value(0.5)
+        _=Self.heightCurve;_=UIFeedbackCurve.pop.value(0.5)
         prepareContent()
         heightTarget=contentHeight;heightFrom=heightTarget
     }
@@ -236,13 +236,6 @@ public struct UICodeTabs:Sendable {
     }
     // Source motion.div uses Motion's default ease for the 220ms entrance.
     static func ease(_ p:Double)->Double { UIFeedbackCurve.ease.value(p) }
-    private static let heightSamples:[Double]={
-        let z=0.85;var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}}
-        let w=hi,d=w*sqrt(1-z*z)
-        return (0...32).map {i in if i==32{return 1};let p=Double(i)/32;return ((1-exp(-z*w*p)*(cos(d*p)+z*w/d*sin(d*p)))*1000).rounded()/1000}
-    }()
-    static func heightSpring(_ input:Double)->Double {
-        let p=min(1,max(0,input));if p==1{return 1};let at=p*32,i=Int(at);return heightSamples[i]+(heightSamples[i+1]-heightSamples[i])*(at-Double(i))
-    }
+    private static let heightCurve=UISpringCurve(0.15)
+    static func heightSpring(_ input:Double)->Double { heightCurve.value(input) }
 }
