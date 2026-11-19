@@ -26,12 +26,12 @@ import OneShotUI
         messages=UIAIStream.apply(.toolArgsDelta(id:"call",delta:"{\"minutes\":"),to:messages)
         messages=UIAIStream.apply(.toolArgsDelta(id:"call",delta:"30}"),to:messages)
         messages=UIAIStream.apply(.toolApproval(id:"call",summary:"Book review"),to:messages)
-        guard case .tool(var tool)=messages[0].parts[0] else{Issue.record("Missing tool");return}
+        guard case .tool(var tool)=messages.first?.parts.first else{Issue.record("Missing tool");return}
         #expect(tool.args == .object(["minutes":.number(30)]) && tool.state == .awaitingApproval)
         tool.approval?.approved=false;tool.state = .denied;messages[0].parts[0] = .tool(tool)
         messages=UIAIStream.apply(.toolResult(id:"call",result:.bool(true)),to:messages)
         messages=UIAIStream.apply(.toolApproval(id:"call",summary:"Ask again"),to:messages)
-        guard case .tool(let denied)=messages[0].parts[0] else{return}
+        guard case .tool(let denied)=messages.first?.parts.first else{Issue.record("Missing tool after denial");return}
         #expect(denied.state == .denied && denied.result==nil && denied.approval?.summary=="Book review")
     }
     @Test func sdkAliasesCustomDataAndUnknownMetadata(){
@@ -63,7 +63,8 @@ import OneShotUI
         for i in 0..<(UIAIStream.partsLimit+10){messages=UIAIStream.apply(.data(.init(name:"item",data:.number(Double(i)))),to:messages)}
         #expect(messages[0].parts.count==UIAIStream.partsLimit)
         messages=UIAIStream.apply(.error(String(repeating:"e",count:3000)),to:[])
-        guard case .error(let text)=messages[0].parts.last else{return};#expect(text.count==2000 && messages[0].status == .error)
+        guard case .error(let text)=messages.first?.parts.last else{Issue.record("Missing stream error part");return}
+        #expect(text.count==2000 && messages[0].status == .error)
         let full=(0..<2001).map{UIAIMessage(id:"m\($0)",role:.user,parts:[])}
         let capped=UIAIStream.apply(.start(messageID:"last"),to:full)
         #expect(capped.count==2000 && capped.first?.id=="m2")
