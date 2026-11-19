@@ -50,7 +50,10 @@ extension UIBinaryHexEditor {
         for row in preparedRows {let y=g.rows.y+Double(row.index)*g.rowHeight-logicalTop
             guard y+g.rowHeight>g.rows.y,y<g.rows.y+g.rows.height else{continue}
             for (column,cell) in row.cells.enumerated() {
-                let hex=Rect(g.grid.x+g.gutter+Double(column*3+column/8)*g.ch-horizontal,y,3*g.ch,g.rowHeight),text=Rect(g.grid.x+g.gutter+Double(bytesPerRow*3+(bytesPerRow-1)/8+2+column)*g.ch-horizontal,y,g.ch,g.rowHeight)
+                let hexColumn:Int=column*3+column/8
+                let textColumn:Int=bytesPerRow*3+(bytesPerRow-1)/8+2+column
+                let hex=Rect(g.grid.x+g.gutter+Double(hexColumn)*g.ch-horizontal,y,3*g.ch,g.rowHeight)
+                let text=Rect(g.grid.x+g.gutter+Double(textColumn)*g.ch-horizontal,y,g.ch,g.rowHeight)
                 let match=hasMatch(at:cell.offset),selected=selection?.contains(cell.offset)==true,highlight=highlights.first{$0.range.contains(cell.offset)},section=UIBinaryAlgorithms.section(at:cell.offset,in:sections)
                 var background:Ink?=selected ? .accent.opacity(0.22):match ? (currentMatch.map{cell.offset >= $0 && cell.offset<$0+matchLength}==true ? .warning.opacity(0.38):.warning.opacity(0.16)):highlight?.color.opacity(0.22)
                 if background==nil,coloring == .section,let section,let index=sections.firstIndex(of:section) {background=UIBinaryAlgorithms.sectionColor(index,sections:sections).opacity(0.16)}
@@ -58,7 +61,18 @@ extension UIBinaryHexEditor {
                 let ink:Ink=coloring == .class ? cell.kind == .null ? .muted:cell.kind == .ascii ? .success:cell.kind == .control ? .accent:.syntaxString:cell.kind == .null ? .muted:.text
                 list.commands.append(.centerText(hex,cell.hex,12,ink,true));if g.showText {list.commands.append(.centerText(text,cell.text,12,cell.edited && UIBinaryAlgorithms.printable(cell.byte) ? .accent:UIBinaryAlgorithms.printable(cell.byte) ? .text:.muted,true))}
                 if cell.edited {list.commands.append(.line(hex.x+g.ch/2,hex.y+g.rowHeight-3,hex.x+hex.width-g.ch/2,hex.y+g.rowHeight-3,2,.accent))}
-                if cell.offset==cursor {let active=pane == .hex ? hex:text,other=pane == .hex ? text:hex;list.commands.append(.roundedStroke(active.inset(0.75),3,self.focused ? 1.5:1,self.focused ? .accent:.muted));if g.showText {list.commands.append(.line(other.x,other.y+other.height-1,other.x+other.width,other.y+other.height-1,2,.muted))};if pane == .hex,nibble==1 {list.commands.append(.line(hex.x+hex.width/2,hex.y+hex.height-2,hex.x+hex.width/2+g.ch,hex.y+hex.height-2,2,.accent))}}
+                if cell.offset==cursor {
+                    let active=pane == .hex ? hex:text,other=pane == .hex ? text:hex
+                    list.commands.append(.roundedStroke(active.inset(0.75),3,self.focused ? 1.5:1,self.focused ? .accent:.muted))
+                    if g.showText {
+                        let bottom=other.y+other.height-1
+                        list.commands.append(.line(other.x,bottom,other.x+other.width,bottom,2,.muted))
+                    }
+                    if pane == .hex,nibble==1 {
+                        let x=hex.x+hex.width/2,y=hex.y+hex.height-2
+                        list.commands.append(.line(x,y,x+g.ch,y,2,.accent))
+                    }
+                }
             }
             // Sticky gutter masks horizontally scrolled byte glyphs.
             list.commands.append(.fill(Rect(g.grid.x,y,g.gutter,g.rowHeight),.panel));list.text(row.label,g.grid.x+12,y+(g.rowHeight-19.2)/2,max(0,g.gutter-20),size:12,ink:.muted,mono:true)
