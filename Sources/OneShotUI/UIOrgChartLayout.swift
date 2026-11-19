@@ -49,7 +49,7 @@ extension UIOrgChart {
         }
         var dots:[UIBatchMark]=[];let rows=max(0,Int(ceil(min(10_000,height)/18))),cols=max(0,Int(ceil(width/18)))
         if rows>0,cols>0 {for row in 0..<rows {for col in 0..<min(cols,65_536/max(1,rows)) {dots.append(.init(Double(col)*18+9,Double(row)*18+9,2))}}}
-        prepared=Prepared(width:width,viewportWidth:vw,controlHeight:coarse ? 36:30,scale:scale,treeWidth:treeW,innerWidth:innerW,innerHeight:innerH,offset:off,maxX:max(0,innerW*scale-contentWidth),maxY:max(0,innerH*scale-max(0,height-2)),fitWidth:max(measured("Actual size",12),measured("Fit to width",12))+24,expandWidth:measured("Expand all",12)+24,coarse:coarse,placements:placements,connectors:connectors,labels:labels,dots:dots)
+        prepared=Prepared(width:width,viewportWidth:vw,controlHeight:coarse ? 36:30,scale:scale,treeWidth:treeW,innerWidth:innerW,innerHeight:innerH,offset:off,maxX:max(0,innerW*scale-contentWidth),maxY:max(0,innerH*scale-max(0,height-2)),fitWidth:max(measured("Actual size",12),measured("Fit to width",12))+24,expandWidth:measured(UIStrings.Action.expandAll,12)+24,coarse:coarse,placements:placements,connectors:connectors,labels:labels,dots:dots)
         widthCache=widths;labelCache=fittedTexts;recordPreparation()
     }
     private static func integer(_ value:Int)->String {

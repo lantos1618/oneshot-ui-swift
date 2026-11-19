@@ -32,7 +32,7 @@ public extension UICodeTabs {
         if navigation.trailingFade>0,fadeWidth>0 {
             list.commands.append(.linearGradient(Rect(g.tabsViewport.x+g.tabsViewport.width-fadeWidth,g.tabsViewport.y,fadeWidth,g.tabsViewport.height),.init(0,0),.init(1,0),[.init(0,.panel.opacity(0)),.init(1,.panel.opacity(navigation.trailingFade))]))
         }
-        let copyID=id+".copy",label=feedback == .copied ? "Copied":(feedback == .failed ? "Couldn’t copy":"Copy")
+        let copyID=id+".copy",label=feedback == .copied ? UIStrings.Status.copied:(feedback == .failed ? UIStrings.Status.copyFailed:UIStrings.Action.copy)
         let state:UIControls.State = focused==copyID ? .focused:(hovered==copyID ? .hovered:.normal)
         UIControls.button("",in:g.copy,variant:.ghost,state:state,action:.choose,value:copyID,accessibilityLabel:label,into:&list)
         if let i=list.hits.indices.last,list.hits[i].value==copyID {list.hits[i].accessibility.busy=pendingCopy != nil;list.hits[i].keyboardID=copyID}

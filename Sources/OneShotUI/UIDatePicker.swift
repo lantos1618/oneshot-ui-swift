@@ -25,10 +25,10 @@ public struct UIDatePicker:Sendable {
     public var contentSize:(width:Double,height:Double) {(calendar.contentSize.width+24,calendar.contentSize.height+73)}
     public var validationMessage:String? {
         if let value {
-            if let min=calendar.minimum,value<min {return "Choose "+Self.long(min)+" or later"}
-            if let max=calendar.maximum,value>max {return "Choose "+Self.long(max)+" or earlier"}
-            if calendar.isUnavailable(value) {return "That date isn’t available"}
-        };return required && value==nil ? "Please fill out this field.":nil
+            if let min=calendar.minimum,value<min {return UIStrings.Validation.chooseOrLater(Self.long(min))}
+            if let max=calendar.maximum,value>max {return UIStrings.Validation.chooseOrEarlier(Self.long(max))}
+            if calendar.isUnavailable(value) {return UIStrings.Validation.dateUnavailable}
+        };return required && value==nil ? UIStrings.Validation.fillOutField:nil
     }
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     public mutating func setToday(_ today:UICalendarDate) {calendar.setToday(today)}
@@ -103,16 +103,16 @@ public struct UIDatePicker:Sendable {
         UIControls.field(in:bounds,state:disabled ? .disabled:(focused ? .focused:(hovered ? .hovered:.normal)),invalid:invalid || validationMessage != nil,into:&list)
         let icon=Rect(bounds.x+12,bounds.y+(bounds.height-15)/2,15,15);list.commands.append(.icon(icon,.calendar,.muted))
         list.text(display,bounds.x+35,bounds.y+(bounds.height-20)/2+(reducedMotion ? 0:4*(1-displayMotion.value)),max(0,bounds.width-47),size:13,ink:(value==nil || disabled ? Ink.muted:.text).opacity(min(1,max(0,displayMotion.value))))
-        var hit=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:(label.map{$0+", "} ?? "")+display,help:validationMessage ?? (readOnly ? "Read only":nil),role:.popup,enabled:!disabled,expanded:isOpen && !readOnly));if disabled {hit.accessibility.only=true};list.hits.append(hit)
+        var hit=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:(label.map{$0+", "} ?? "")+display,help:validationMessage ?? (readOnly ? UIStrings.Status.readOnly:nil),role:.popup,enabled:!disabled,expanded:isOpen && !readOnly));if disabled {hit.accessibility.only=true};list.hits.append(hit)
     }
     public func drawPopup<L:ControlDrawing>(id:String,anchor:Rect,viewport:Rect,focused:Focus?=nil,hovered:String?=nil,into list:inout L) {
         guard let p=popup(anchor:anchor,viewport:viewport) else{return};var local=DrawingList<L.Action>(width:viewport.width,height:viewport.height)
         local.commands.append(.backdrop(p.bounds,8,1));local.commands.append(.rounded(p.bounds,8,.panel));local.commands.append(.roundedStroke(p.bounds.inset(0.5),8,1,.line));local.commands.append(.clip(p.bounds))
-        let dialog=ControlRegion<L.Action>(p.bounds,.choose,id+".dialog",accessibility:.init(label:"Choose a date",role:.group,only:true));local.hits.append(dialog)
+        let dialog=ControlRegion<L.Action>(p.bounds,.choose,id+".dialog",accessibility:.init(label:UIStrings.Accessibility.chooseDate,role:.group,only:true));local.hits.append(dialog)
         let calendarFocus:UIDateCalendar.Control?;if case .calendar(let control)?=focused {calendarFocus=control} else{calendarFocus=nil}
         calendar.draw(id:id+".calendar",in:p.calendar,focused:calendarFocus,hovered:hovered,into:&local)
         local.commands.append(.line(p.bounds.x+12,p.calendar.y+p.calendar.height+8,p.bounds.x+p.bounds.width-12,p.calendar.y+p.calendar.height+8,1,.line))
-        for (value,label,rect,enabled,focus) in [(id+".today","Today",p.today,!calendar.isUnavailable(calendar.today),Focus.today),(id+".clear","Clear",p.clear,self.value != nil,Focus.clear)] {
+        for (value,label,rect,enabled,focus) in [(id+".today",UIStrings.Action.today,p.today,!calendar.isUnavailable(calendar.today),Focus.today),(id+".clear",UIStrings.Action.clear,p.clear,self.value != nil,Focus.clear)] {
             UIControls.button(label,in:rect,variant:.ghost,state:!enabled ? .disabled:(focused==focus ? .focused:(hovered==value ? .hovered:.normal)),action:.choose,value:value,into:&local)
             if !enabled {let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,enabled:false,only:true));local.hits.append(hit)}
         };local.commands.append(.unclip)

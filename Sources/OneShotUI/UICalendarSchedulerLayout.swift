@@ -3,7 +3,7 @@ import Foundation
 public extension UICalendarScheduler {
     // Source Button size="sm" uses an intrinsic12pt label plus px-3. Cache
     // that metric once, outside drawing, and share it with adjacent navigation.
-    private static let todayControlWidth=max(56,UIFeedbackText.width("Today",size:UIControls.fontSize)+24)
+    private static let todayControlWidth=max(56,UIFeedbackText.width(UIStrings.Action.today,size:UIControls.fontSize)+24)
     struct DayCell:Sendable {public let date:UICalendarDate,rect:Rect,outside:Bool,month:Bool}
     struct EventFrame:Sendable {public let event:Event,rect,resize:Rect,layer,overlaps:Int,chip:Bool}
     struct Layout:Sendable {

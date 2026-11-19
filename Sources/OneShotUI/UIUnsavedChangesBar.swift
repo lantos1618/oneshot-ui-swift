@@ -50,7 +50,7 @@ public struct UIUnsavedChangesBar:Sendable {
         bar.commands.append(.clip(g.message));bar.text(message,g.message.x,g.message.y,g.message.width,size:13,ink:.onPrimary.opacity(messageOpacity));bar.commands.append(.unclip)
         let region=ControlRegion<L.Action>(g.bounds,.choose,id+".region",accessibility:.init(label:"Unsaved changes",role:.group,only:true));bar.hits.append(region)
         let status=ControlRegion<L.Action>(g.message,.choose,id+".message",accessibility:.init(label:message,role:.staticText,only:true));bar.hits.append(status)
-        for (rect,key,title) in [(g.reset,"reset","Reset"),(g.save,"save",saveLabel)] {
+        for (rect,key,title) in [(g.reset,"reset",UIStrings.Action.reset),(g.save,"save",saveLabel)] {
             let value=id+"."+key,isSave=key=="save",disabled=saving || !available
             if isSave {bar.commands.append(.rounded(rect,6,.onPrimary))}else if hovered==value && !disabled {bar.commands.append(.rounded(rect,6,.onPrimary.opacity(0.12)))}
             bar.commands.append(.roundedStroke(rect.inset(0.5),6,1,.onPrimary.opacity(isSave ? 1:0.3)))

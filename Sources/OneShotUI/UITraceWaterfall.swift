@@ -202,7 +202,7 @@ public struct UITraceWaterfall:Sendable {
     }
     public var outcomeLabel:String {
         if !finished { return !playing && clock>0 ? "Paused":"Live" }
-        switch endOutcome { case .failed:return "Failed"; case .cancelled:return "Cancelled"; case .complete:let errors=statistics.errors; return errors>0 ? "Completed with \(errors) \(errors==1 ? "error":"errors")":"Complete" }
+        switch endOutcome { case .failed:return UIStrings.Status.failed; case .cancelled:return UIStrings.Status.cancelled; case .complete:let errors=statistics.errors; return errors>0 ? "Completed with \(errors) \(errors==1 ? "error":"errors")":"Complete" }
     }
     public var visibleRows:[Int] {
         var result:[Int]=[],i=0
@@ -302,7 +302,7 @@ public struct UITraceWaterfall:Sendable {
     private static func money(_ n:Double)->String { n.formatted(.currency(code:"USD").precision(.fractionLength(2...4))) }
     public func rowSummary(_ id:String)->String {
         guard let i=indices[id] else { return "" }; let s=entries[i].span,v=presentation(s)
-        return s.name+(s.meta.isEmpty ? "":", "+s.meta)+", "+v.status.rawValue+". Start "+Self.seconds(s.start)+", "+Self.seconds(v.elapsed)+(v.status == .running ? " so far":" of "+Self.seconds(s.duration))+", "+Self.money(s.cost)+", \(s.tokens) tokens."+(v.status == .failed ? " "+(s.error ?? "Failed"):"")
+        return s.name+(s.meta.isEmpty ? "":", "+s.meta)+", "+v.status.rawValue+". Start "+Self.seconds(s.start)+", "+Self.seconds(v.elapsed)+(v.status == .running ? " so far":" of "+Self.seconds(s.duration))+", "+Self.money(s.cost)+", \(s.tokens) tokens."+(v.status == .failed ? " "+(s.error ?? UIStrings.Status.failed):"")
     }
     public var summary:String {
         let s=statistics
@@ -431,7 +431,7 @@ public struct UITraceWaterfall:Sendable {
             list.commands.append(.rounded(Rect(rect.x+rect.width-4,y,3,h),1.5,.muted.opacity(0.4)))
         }
         var tooltip:(String,String,String)?
-        if let selected,let i=indices[selected] { let s=entries[i].span,v=presentation(s); if v.status != .waiting { tooltip=(s.name+(s.meta.isEmpty ? "":" · "+s.meta),"Start "+Self.seconds(s.start)+" · "+Self.seconds(v.elapsed)+(v.status == .running ? " so far":" · "+v.status.rawValue),"\(s.tokens) tokens · "+Self.money(s.cost)+(v.status == .failed ? " · "+(s.error ?? "Failed"):"")) } }
+        if let selected,let i=indices[selected] { let s=entries[i].span,v=presentation(s); if v.status != .waiting { tooltip=(s.name+(s.meta.isEmpty ? "":" · "+s.meta),"Start "+Self.seconds(s.start)+" · "+Self.seconds(v.elapsed)+(v.status == .running ? " so far":" · "+v.status.rawValue),"\(s.tokens) tokens · "+Self.money(s.cost)+(v.status == .failed ? " · "+(s.error ?? UIStrings.Status.failed):"")) } }
         if let selectedAnnotation,let a=annotations.first(where:{$0.id==selectedAnnotation}) { tooltip=(a.label,"At "+Self.seconds(a.at),a.detail) }
         if let tip=tooltip {
             let width=min(390,max(0,rect.width-16)),height=min(72,max(0,rect.height-16)),box=Rect(rect.x+rect.width-width-8,rect.y+rect.height-height-8,width,height)

@@ -91,7 +91,7 @@ public enum UIPolarAreaChart {
             let box=Rect(rect.x+4,rect.y+max(0,rect.height-41),max(0,rect.width-8),37),slice=data[chosen]
             list.commands.append(.rounded(box,5,.raised)); list.commands.append(.roundedStroke(box.inset(0.5),5,1,.line))
             list.text(slice.label+" · "+number(slice.value)+" · \(percent(slice.value,totals:total))%",box.x+8,box.y+10,box.width-16,size:11,ink:slice.color)
-        } else if data.isEmpty { list.commands.append(.centerText(rect.inset(8),"No data",11,.muted,false)) }
+        } else if data.isEmpty { list.commands.append(.centerText(rect.inset(8),UIStrings.Status.noData,11,.muted,false)) }
         list.commands.append(.unclip)
     }
 }

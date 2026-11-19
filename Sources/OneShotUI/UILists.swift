@@ -70,7 +70,7 @@ public enum UITaskList {
             buffer.commands.append(.rounded(box,7,.panel)); buffer.commands.append(.roundedStroke(box.inset(0.5),7,1,.line))
             UIControls.checkbox(item.title,checked:item.done,in:Rect(box.x+8,box.y,box.width-44,32),state:focused==id+".toggle."+item.id ? .focused:.normal,position:checks[item.id],value:id+".toggle."+item.id,into:&buffer)
             if item.done { buffer.commands.append(.line(box.x+36,box.y+16,box.x+36+min(box.width-80,Double(item.title.count)*6.1),box.y+16,1,.muted)) }
-            UIControls.button("",in:Rect(box.x+box.width-34,box.y,32,32),variant:.ghost,state:focused==id+".remove."+item.id ? .focused:.normal,icon:.close,action:.choose,value:id+".remove."+item.id,accessibilityLabel:"Remove "+item.title,into:&buffer)
+            UIControls.button("",in:Rect(box.x+box.width-34,box.y,32,32),variant:.ghost,state:focused==id+".remove."+item.id ? .focused:.normal,icon:.close,action:.choose,value:id+".remove."+item.id,accessibilityLabel:UIStrings.Accessibility.remove(item.title),into:&buffer)
             buffer.hits=buffer.hits.filter { layout.rows.contains($0.rect) }
             ListDrawing.append(buffer,opacity:p*(1-exit),interactive:removal==nil,into:&list)
         }

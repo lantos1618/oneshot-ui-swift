@@ -90,7 +90,7 @@ public struct UIOnboardingChecklist:Sendable {
         guard width.isFinite,width>=0 else{return contentHeight};guard width != preparedWidth || self.coarse != coarse else{return contentHeight};preparedWidth=width;self.coarse=coarse;metricRevision+=1
         titleLines=UIProfileChecklistMetrics.lines(title,width:max(1,width-68),size:14);headerHeight=max(56,Double(titleLines.count)*21+18)
         rows=[];var y=headerHeight+12
-        for task in tasks {let trailing=UIProfileChecklistMetrics.width(done.contains(task.id) ? "Done":task.estimate ?? "",size:12),lines=UIProfileChecklistMetrics.lines(task.label,width:max(1,width-24-18-20-trailing),size:13),height=max(41.5,Double(lines.count)*19.5+22);rows.append(Row(task:task,frame:Rect(0,y,width,height),lines:lines,lineWidths:lines.map{UIProfileChecklistMetrics.width($0,size:13)},estimateWidth:trailing));y+=height+8}
+        for task in tasks {let trailing=UIProfileChecklistMetrics.width(done.contains(task.id) ? UIStrings.Status.done:task.estimate ?? "",size:12),lines=UIProfileChecklistMetrics.lines(task.label,width:max(1,width-24-18-20-trailing),size:13),height=max(41.5,Double(lines.count)*19.5+22);rows.append(Row(task:task,frame:Rect(0,y,width,height),lines:lines,lineWidths:lines.map{UIProfileChecklistMetrics.width($0,size:13)},estimateWidth:trailing));y+=height+8}
         contentHeight=tasks.isEmpty ? headerHeight:y-8;roller.prepare(fontSize:12,mono:true,style:TextStyle(bold:true));return contentHeight
     }
     public mutating func advance(at now:Double,visible:Bool,reducedMotion:Bool=false) {
@@ -132,8 +132,8 @@ public struct UIOnboardingChecklist:Sendable {
             let mark=on ? UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.easeOut,(age ?? 0.3)/0.3):1-UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.easeOut,(age ?? 0.15)/0.15)
             if mark>0 {let first=min(1,mark/0.35),second=max(0,(mark-0.35)/0.65),cx=box.x+4*pulse,cy=box.y+9*pulse;list.commands.append(.line(cx,cy,cx+3*pulse*first,cy+3*pulse*first,1.8,.panel));if second>0{list.commands.append(.line(cx+3*pulse,cy+3*pulse,cx+3*pulse+7*pulse*second,cy+3*pulse-7*pulse*second,1.8,.panel))}}
             for (j,line) in row.lines.enumerated(){let y=r.y+10+Double(j)*19.5;list.text(line,r.x+40,y,max(0,r.width-52-row.estimateWidth-10),size:13,ink:on ? .muted:.text);if on{list.commands.append(.line(r.x+40,y+9,r.x+40+min(row.lineWidths[j],max(0,r.width-52-row.estimateWidth-10)),y+9,1,.muted))}}
-            list.commands.append(.rightText(Rect(r.x+r.width-12-row.estimateWidth,r.y+(r.height-18)/2,row.estimateWidth,18),on ? "Done":task.estimate ?? "",12,on ? .success:.muted,false))
-            list.hits.append(ControlRegion(r,.toggle,value,accessibility:.init(label:task.label+", "+(on ? "Done":task.estimate ?? ""),role:.checkbox,checked:on)))
+            list.commands.append(.rightText(Rect(r.x+r.width-12-row.estimateWidth,r.y+(r.height-18)/2,row.estimateWidth,18),on ? UIStrings.Status.done:task.estimate ?? "",12,on ? .success:.muted,false))
+            list.hits.append(ControlRegion(r,.toggle,value,accessibility:.init(label:task.label+", "+(on ? UIStrings.Status.done:task.estimate ?? ""),role:.checkbox,checked:on)))
         }
     }
     /// The source appends a viewport-fixed canvas. Hosts paint this after any

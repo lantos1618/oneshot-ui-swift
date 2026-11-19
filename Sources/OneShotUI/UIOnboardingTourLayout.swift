@@ -29,7 +29,7 @@ public extension UIOnboardingTour {
         let body=selected.body.flatMap{$0.isEmpty ? nil:$0}.map{UIFeedbackText.lines($0,width:inner,size:12)} ?? []
         let titleHeight=Double(max(1,title.count))*19.5,bodyHeight=Double(body.count)*18
         let footerY=13+titleHeight+(body.isEmpty ? 0:4+bodyHeight+12)
-        metrics=Metrics(width:tipWidth,height:footerY+(coarse ? 32:30)+13,title:title,body:body,titleHeight:titleHeight,bodyHeight:bodyHeight,footerY:footerY,buttonHeight:coarse ? 32:30,nextWidth:UIFeedbackText.width(step==steps.count-1 ? "Done":"Next",size:12)+26,skipWidth:UIFeedbackText.width("Skip",size:12)+26)
+        metrics=Metrics(width:tipWidth,height:footerY+(coarse ? 32:30)+13,title:title,body:body,titleHeight:titleHeight,bodyHeight:bodyHeight,footerY:footerY,buttonHeight:coarse ? 32:30,nextWidth:UIFeedbackText.width(step==steps.count-1 ? UIStrings.Action.done:UIStrings.Action.next,size:12)+26,skipWidth:UIFeedbackText.width("Skip",size:12)+26)
     }
     /// Targets are host-supplied global rectangles. The source observes wrapper
     /// and tooltip resize, then remeasures the current target. A missing target

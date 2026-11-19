@@ -26,7 +26,7 @@ public struct UICommandPalette:Sendable {
         public let generation:Int,loader:String,page:[String],query:String
         public init(generation:Int,loader:String,page:[String],query:String){self.generation=generation;self.loader=loader;self.page=page;self.query=query}
     }
-    public struct Failure:Error,Sendable,Equatable {public let message:String;public init(_ message:String){self.message=message.isEmpty ? "Couldn’t load results":message}}
+    public struct Failure:Error,Sendable,Equatable {public let message:String;public init(_ message:String){self.message=message.isEmpty ? UIStrings.Status.loadFailed:message}}
     public enum Key:Sendable {case up,down,enter,escape,backspace,tab,home,end,other}
     public enum Effect:Sendable,Equatable {
         case openChanged(Bool),load(Request),cancel(Request),persistRecents(key:String,ids:[String])
@@ -73,7 +73,7 @@ public struct UICommandPalette:Sendable {
     public var suggestedQuery:String {if let suggestion{return suggestion};return (commands.first(where:{!$0.keywords.isEmpty})?.keywords.first ?? commands.first?.label.components(separatedBy:" ").first ?? "").lowercased()}
     public var currentError:String? {loader != nil && errorPage==pageIDs ? error:nil}
     private static let sourceLocale=Locale(identifier:"en_GB")
-    public var resultAnnouncement:String {loading ? "":list.isEmpty ? "No results":list.count.formatted(.number.locale(Self.sourceLocale))+" "+(list.count==1 ? "result":"results")}
+    public var resultAnnouncement:String {loading ? "":list.isEmpty ? UIStrings.Status.noResults:list.count.formatted(.number.locale(Self.sourceLocale))+" "+(list.count==1 ? "result":"results")}
     public var emptyMessage:String {loading ? "Searching…":currentError != nil ? "":"Nothing matches “\(query)”."}
     public var nextLoadDeadline:Double? {debounceAt}
     public var nextDeadline:Double? {([debounceAt,closing.map{$0+(reducedMotion ? 0.1:0.2)},began.map{$0+(reducedMotion ? 0.15:0.35)}].compactMap{$0}).min()}

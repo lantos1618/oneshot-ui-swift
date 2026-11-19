@@ -17,7 +17,7 @@ public struct UIModelComparison:Sendable {
     public enum Phase:String,Sendable,Equatable {case idle,thinking,streaming,done}
     public struct Stream:Sendable,Equatable {
         public internal(set) var phase:Phase = .idle,words=0,text=""
-        public var status:String {phase == .thinking ? "Thinking…":(phase == .streaming ? "Streaming":"")}
+        public var status:String {phase == .thinking ? UIStrings.Status.thinking:(phase == .streaming ? "Streaming":"")}
     }
     public struct VoteRequest:Sendable,Equatable {public let generation:UInt64,model:Model,index:Int}
     public struct Toast:Sendable,Equatable {

@@ -132,7 +132,7 @@ public extension UIGantt {
             while let next=stack.popLast(){if excluded.insert(next).inserted {stack+=successors[next] ?? []}}
             var targets:[(Double,String)]=[]
             if magnets.tasks {for t in tasks where !excluded.contains(t.id) {if let s=g.at[t.id] {targets.append((s.start,"Start of "+t.name));if s.duration != 0 {targets.append((s.end,"End of "+t.name))}}}}
-            if magnets.today,let today {targets.append((today,"Today"))}
+            if magnets.today,let today {targets.append((today,UIStrings.Action.today))}
             for (day,label) in targets {for offset in mode == .size || slot.duration==0 ? [0]:[0,slot.duration] {g.marks.append(.point(day-offset,label:label));g.guides.append(day)}}
         }
         drag=g;draggingID=id;guide=nil;positions[id]?.start.reset(slot.start);positions[id]?.duration.reset(slot.duration);effects.append(.capturePointer(true));hideTooltip(at:now)

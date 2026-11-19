@@ -11,14 +11,14 @@ public extension UIAICanvas {
         list.commands.append(.roundedStroke(g.input.inset(0.5),g.input.height/2,1,focused==id+".input" ? .muted:.line))
         if !nativeInputs.contains(id+".input") {let text=draft.isEmpty ? (canRespond ? "Ask for a change":"No assistant connected"):draft;list.text(text,g.inputContent.x,g.inputContent.y+max(0,(g.inputContent.height-20)/2),g.inputContent.width,size:coarse ? 16:13,ink:draft.isEmpty ? .muted:.text)}
         let input=ControlRegion<L.Action>(g.inputContent,.choose,id+".input",accessibility:.init(label:"Ask for a change",role:.group,enabled:canRespond),keyboardID:id+".input");list.hits.append(input)
-        UIControls.button("",in:g.send,variant:.primary,state:busy || !canRespond || UICommandPalette.sourceTrim(draft).isEmpty ? .disabled:(focused==id+".send" ? .focused:.normal),icon:.send,action:.choose,value:id+".send",accessibilityLabel:"Send",into:&list)
+        UIControls.button("",in:g.send,variant:.primary,state:busy || !canRespond || UICommandPalette.sourceTrim(draft).isEmpty ? .disabled:(focused==id+".send" ? .focused:.normal),icon:.send,action:.choose,value:id+".send",accessibilityLabel:UIStrings.Action.send,into:&list)
         list.commands.append(.line(g.header.x,g.header.y+g.header.height,g.header.x+g.header.width,g.header.y+g.header.height,1,.line))
         if g.fileLabel.width>0 {list.commands.append(.icon(Rect(g.fileLabel.x,g.fileLabel.y+3,13,13),.artifact,.muted));list.text(file,g.fileLabel.x+19,g.fileLabel.y,max(0,g.fileLabel.width-19),size:13)}
         UIControls.segments(["Code","Preview"],selected:view == .code ? 0:1,in:g.modes,values:[id+".mode.code",id+".mode.preview"],focused:focused==id+".mode.code" ? 0:(focused==id+".mode.preview" ? 1:nil),into:&list)
         UIControls.button("",in:g.previous,variant:.ghost,state:current==0 || edit != nil ? .disabled:(focused==id+".previous" ? .focused:.normal),icon:.chevronLeft,action:.choose,value:id+".previous",accessibilityLabel:"Previous version",into:&list)
         list.commands.append(.centerText(g.version,"v\(current+1)",12,.muted,true))
         UIControls.button("",in:g.next,variant:.ghost,state:current+1==versions.count || edit != nil ? .disabled:(focused==id+".next" ? .focused:.normal),icon:.chevronRight,action:.choose,value:id+".next",accessibilityLabel:"Next version",into:&list)
-        UIControls.button("",in:g.copy,variant:.ghost,state:focused==id+".copy" ? .focused:.normal,icon:copyNote=="Copied" ? .check:.copy,action:.choose,value:id+".copy",accessibilityLabel:copyNote ?? "Copy code",into:&list)
+        UIControls.button("",in:g.copy,variant:.ghost,state:focused==id+".copy" ? .focused:.normal,icon:copyNote==UIStrings.Status.copied ? .check:.copy,action:.choose,value:id+".copy",accessibilityLabel:copyNote ?? "Copy code",into:&list)
         list.commands.append(.clip(g.documentBody))
         if shownCode.isEmpty,edit==nil {list.commands.append(.icon(Rect(g.documentBody.x+g.documentBody.width/2-12,g.documentBody.y+g.documentBody.height/2-42,24,24),.artifact,.muted));let text=canRespond ? "Nothing here yet. Ask for something and it will appear here.":"Nothing here yet.";let lines=Self.wrapped(text,width:max(0,g.documentBody.width-48));for (i,line) in lines.enumerated(){list.commands.append(.centerText(Rect(g.documentBody.x+24,g.documentBody.y+g.documentBody.height/2+Double(i)*20,g.documentBody.width-48,20),line,13,.muted,false))}}
         else if view == .code {drawCode(id:id,in:g.documentBody,focused:focused,into:&list)}
@@ -46,7 +46,7 @@ extension UIAICanvas {
             let rect=frame(row.frame);guard rect.clipped(to:g.log).height>0 else{continue}
             if message.role == .user {list.commands.append(.rounded(rect,14,.text));for (i,line) in row.lines.enumerated(){list.text(line,rect.x+12,rect.y+8+Double(i)*19.5,max(0,rect.width-24),size:13,ink:.onPrimary)}}
             else {
-                list.commands.append(.ellipse(Rect(rect.x,rect.y+5,8,8),.accent));list.text("Assistant",rect.x+14,rect.y,rect.width-14,size:12,ink:.muted)
+                list.commands.append(.ellipse(Rect(rect.x,rect.y+5,8,8),.accent));list.text(UIStrings.Accessibility.assistant,rect.x+14,rect.y,rect.width-14,size:12,ink:.muted)
                 if message.dots {let t=reducedMotion ? 0:lastTime;for i in 0..<3 {let wave=(sin(t*6-Double(i)*0.8)+1)/2;list.commands.append(.ellipse(Rect(rect.x+Double(i)*7,rect.y+27,4,4),.muted.opacity(reducedMotion ? 0.6:0.35+wave*0.65)))}}
                 if let tool=message.tool {
                     let toolRect=frame(row.toolFrame);list.commands.append(.rounded(toolRect,6,.raised));list.commands.append(.icon(Rect(toolRect.x+10,toolRect.y+10,12,12),tool.running ? .spinner:.check,tool.running ? .accent:.success));list.text((tool.running ? "Editing ":"Edited ")+file,toolRect.x+28,toolRect.y+7,max(0,toolRect.width-38),size:12,ink:.muted)
@@ -54,7 +54,7 @@ extension UIAICanvas {
                 }
                 let textY=rect.y+20+(message.tool==nil ? 0:row.toolFrame.height+8)
                 for (i,line) in row.lines.enumerated(){list.text(line,rect.x,textY+Double(i)*19.5,rect.width,size:13,ink:message.failure==nil ? .text:.danger)}
-                if message.failure != nil {UIControls.button("Retry",in:frame(row.retryFrame),variant:.ghost,state:busy ? .disabled:(focused==id+".retry.\(message.id)" ? .focused:.normal),action:.choose,value:id+".retry.\(message.id)",into:&list)}
+                if message.failure != nil {UIControls.button(UIStrings.Action.retry,in:frame(row.retryFrame),variant:.ghost,state:busy ? .disabled:(focused==id+".retry.\(message.id)" ? .focused:.normal),action:.choose,value:id+".retry.\(message.id)",into:&list)}
             }
         }
         list.commands.append(.unclip)

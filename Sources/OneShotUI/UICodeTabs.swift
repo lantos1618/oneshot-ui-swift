@@ -44,8 +44,8 @@ public struct UICodeTabs:Sendable {
     private var heightFrom=20.0,heightTarget=20.0,heightAt:Double?,panelAt:Double?,feedbackAt:Double?
     private var hasPrepared=false,hasEntered=false
     static let lineHeight=19.8
-    static let idleCopyWidth=measure("Copied",mono:false)+44
-    static let failedCopyWidth=measure("Couldn’t copy",mono:false)+44
+    static let idleCopyWidth=measure(UIStrings.Status.copied,mono:false)+44
+    static let failedCopyWidth=measure(UIStrings.Status.copyFailed,mono:false)+44
 
     public init(tabs:[Tab]=UICodeTabs.examples,value:String?=nil,defaultValue:String?=nil) {
         let initial=defaultValue ?? tabs.first?.label ?? "",desired=value ?? initial
@@ -196,7 +196,7 @@ public struct UICodeTabs:Sendable {
         guard accepts(now),pendingCopy?.generation==generation else{return}
         advance(at:now,visible:visible,reducedMotion:reducedMotion);pendingCopy=nil
         feedback=success ? .copied:.failed;feedbackDeadline=now+1.5;feedbackAt=visible && !reducedMotion ? now:nil
-        effects.append(.announcement(success ? "Copied":"Couldn’t copy"))
+        effects.append(.announcement(success ? UIStrings.Status.copied:UIStrings.Status.copyFailed))
     }
     public mutating func cancelCopy() {
         if let request=pendingCopy { effects.append(.cancelCopy(request.generation)) }

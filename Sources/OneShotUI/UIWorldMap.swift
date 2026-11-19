@@ -38,7 +38,7 @@ public struct UIWorldMap:Sendable {
         private static let compactOne:FloatingPointFormatStyle<Double> = .number.locale(Locale(identifier:"en_GB")).notation(.compactName).precision(.fractionLength(0...1)).rounded(rule:.toNearestOrAwayFromZero)
         private static let compactZero:FloatingPointFormatStyle<Double> = .number.locale(Locale(identifier:"en_GB")).notation(.compactName).precision(.fractionLength(0...0)).rounded(rule:.toNearestOrAwayFromZero)
         public func string(_ value:Double)->String {
-            guard value.isFinite else{return "No data"}
+            guard value.isFinite else{return UIStrings.Status.noData}
             func number(_ n:Double,_ digits:Int=3)->String {let f=NumberFormatter();f.locale=Locale(identifier:"en_GB");f.numberStyle = .decimal;f.roundingMode = .halfUp;f.maximumFractionDigits=digits;return f.string(from:NSNumber(value:n)) ?? "0"}
             func compact(_ n:Double,_ digits:Int=1)->String {n.formatted(digits==0 ? Self.compactZero:Self.compactOne)}
             switch self {case .number(let m,let suffix):return number(value*m)+suffix;case .compact(let m,let suffix):return compact(value*m)+suffix;case .currencyCompact(let m,let symbol):let n=value*m;return (n<0 ? "-":"")+symbol+compact(abs(n),0);case .percent:return (value>0 ? "+":"")+number(value,0)+"%"}

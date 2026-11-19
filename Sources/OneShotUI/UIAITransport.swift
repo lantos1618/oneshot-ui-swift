@@ -18,7 +18,7 @@ public extension UIAIStream {
         case "tool-args","tool-input-available":guard let id else{return nil};return .toolArgs(id:id,args:v["args"] ?? v["input"] ?? .null,name:s("name") ?? s("toolName"))
         case "tool-approval","tool-approval-request":guard let id else{return nil};return .toolApproval(id:id,summary:s("summary"))
         case "tool-result","tool-output-available":guard let id else{return nil};return .toolResult(id:id,result:v["result"] ?? v["output"] ?? .null)
-        case "tool-error","tool-output-error","tool-input-error":guard let id else{return nil};return .toolError(id:id,error:cap(s("error") ?? s("errorText") ?? "Tool failed",errorChars))
+        case "tool-error","tool-output-error","tool-input-error":guard let id else{return nil};return .toolError(id:id,error:cap(s("error") ?? s("errorText") ?? UIStrings.Status.toolFailed,errorChars))
         case "source","source-url":guard let url=s("url") else{return nil};return .source(.init(url:url,title:s("title"),snippet:s("snippet"),id:s("sourceId") ?? partID))
         case "file":guard let url=s("url") else{return nil};return .file(.init(name:s("name") ?? s("filename") ?? "file",mediaType:s("mediaType") ?? "application/octet-stream",url:url))
         case "data":guard let name=s("name") else{return nil};return .data(.init(name:name,data:v["data"] ?? .null,id:partID))

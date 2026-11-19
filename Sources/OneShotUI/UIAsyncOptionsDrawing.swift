@@ -1,8 +1,8 @@
 import Foundation
 
 public enum UIAsyncOptionsDrawing {
-    private static let loadingCaptionWidth=UIFeedbackText.width("Loading…",size:13)
-    private static let retryCaptionWidth=UIFeedbackText.width("Retry",size:12)+24
+    private static let loadingCaptionWidth=UIFeedbackText.width(UIStrings.Status.loading,size:13)
+    private static let retryCaptionWidth=UIFeedbackText.width(UIStrings.Action.retry,size:12)+24
     public struct InputPresentation:Sendable {public let editor,hit:Rect;public let fontSize:Double}
     private static func inputRegion(_ model:UIAsyncOptions,layout:UIAsyncOptionsLayout,in rect:Rect)->Rect {
         let input=layout.input,reserve=model.mode == .single && model.busy ? 20.0:0.0
@@ -55,7 +55,7 @@ public enum UIAsyncOptionsDrawing {
             if !model.locked,chip.exited==nil {
                 let value=id+".remove."+chip.value,button=Rect(r.x+r.width-22,r.y,22,r.height);part.commands.append(.icon(button.inset(5),.close,hovered==value ? .text:.muted));if focused==value {part.commands.append(.roundedStroke(button.inset(1),3,1.5,.accent))}
                 let target=layout.coarse ? Rect(button.x+(button.width-32)/2,button.y+(button.height-32)/2,32,32):button
-                let hit=ControlRegion<L.Action>(target,.choose,value,accessibility:.init(label:"Remove "+chip.title,role:.button),keyboardID:value);part.hits.append(hit)
+                let hit=ControlRegion<L.Action>(target,.choose,value,accessibility:.init(label:UIStrings.Accessibility.remove(chip.title),role:.button),keyboardID:value);part.hits.append(hit)
             }
             UIFeedbackDrawing.append(part,scale:layout.scale(chip),anchor:.init(r.x+r.width/2,r.y+r.height/2),opacity:opacity,interactive:chip.exited==nil,clip:rect,into:&body)
         }
@@ -65,7 +65,7 @@ public enum UIAsyncOptionsDrawing {
             let icon=Rect(rect.x+rect.width-26,rect.y+(rect.height-13)/2,13,13)
             if model.busy { spinner(in:icon,at:model.lastTime,reduced:model.reducedMotion,into:&body) } else { body.commands.append(.icon(icon,.search,.muted)) }
         }
-        var hit=ControlRegion<L.Action>(input,.choose,id+".input",accessibility:.init(label:label,role:.combobox,hidden:nativeInput));hit.keyboardID=hit.value;hit.accessibility.enabled = !model.disabled;hit.accessibility.expanded=model.open;hit.accessibility.controlsID=id+".list";hit.accessibility.activeDescendantID=model.open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil;hit.accessibility.busy=model.busy;hit.accessibility.help=(model.readOnly ? "Read-only. ":"")+"Editable search. Up and Down move through results. Enter chooses. Escape closes. Home and End move the text caret.";body.hits.append(hit)
+        var hit=ControlRegion<L.Action>(input,.choose,id+".input",accessibility:.init(label:label,role:.combobox,hidden:nativeInput));hit.keyboardID=hit.value;hit.accessibility.enabled = !model.disabled;hit.accessibility.expanded=model.open;hit.accessibility.controlsID=id+".list";hit.accessibility.activeDescendantID=model.open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil;hit.accessibility.busy=model.busy;hit.accessibility.help=(model.readOnly ? UIStrings.Accessibility.readOnly+" ":"")+"Editable search. Up and Down move through results. Enter chooses. Escape closes. Home and End move the text caret.";body.hits.append(hit)
         UIFeedbackDrawing.append(body,scale:model.fieldScale,anchor:.init(rect.x+rect.width/2,rect.y+rect.height/2),clip:rect.inset(-2),into:&list)
     }
     public static func drawPopup<L:ControlDrawing>(_ model:UIAsyncOptions,id:String,label:String,geometry g:PopupGeometry,viewport:Rect,focused:String?=nil,into list:inout L) {
@@ -79,7 +79,7 @@ public enum UIAsyncOptionsDrawing {
             if model.busy,!model.short {spinner(in:Rect(g.panel.x+g.panel.width/2-loadingCaptionWidth/2-20,y+4,13,13),at:model.lastTime,reduced:model.reducedMotion,into:&popup)}
             if failed {
                 let w=min(max(0,g.panel.width-24),retryCaptionWidth),r=Rect(g.panel.x+(g.panel.width-w)/2,y+model.statusHeight+6,w,26)
-                UIControls.button("Retry",in:r,state:focused==id+".retry" ? .focused:.normal,action:.choose,value:id+".retry",into:&popup)
+                UIControls.button(UIStrings.Action.retry,in:r,state:focused==id+".retry" ? .focused:.normal,action:.choose,value:id+".retry",into:&popup)
             }
         }
         popup.commands.append(.clip(g.content))

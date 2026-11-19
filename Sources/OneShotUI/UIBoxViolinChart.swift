@@ -123,7 +123,7 @@ public enum UIBoxViolinChart {
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),5,1.5,.accent)) }
         guard plot.width>0,plot.height>0,!snapshot.groups.isEmpty else {
-            list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),"No data",11,.muted,false)); list.commands.append(.unclip); return
+            list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),UIStrings.Status.noData,11,.muted,false)); list.commands.append(.unclip); return
         }
         for i in 0...4 {
             let value=mix(snapshot.domain.lowerBound,snapshot.domain.upperBound,Double(i)/4),py=y(value,domain:snapshot.domain,plot:plot)

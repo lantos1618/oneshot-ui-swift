@@ -195,7 +195,7 @@ private func arToolCalls(_ step: UIAgentRunJSON) -> [ARToolCall] {
     func index(_ p: UIAgentRunJSON) -> Int { let id = arString(arCoalesce(p["toolCallId"], p["id"], .string("t\(calls.count)"))!); if let i = indices[id] { return i }; let i = calls.count; indices[id] = i; calls.append(.init(id: id, name: p["toolName"]?.string ?? "tool", input: nil, output: nil, error: nil)); return i }
     for p in step["content"]?.array ?? [] { switch p["type"]?.string { case "tool-call": let i = index(p); calls[i].input = arCoalesce(p["input"], p["args"])
         case "tool-result": let i = index(p); calls[i].output = arCoalesce(p["output"], p["result"]); calls[i].done = true
-        case "tool-error": let i = index(p); calls[i].error = arText(arCoalesce(p["error"], .string("Tool failed"))); calls[i].done = true
+        case "tool-error": let i = index(p); calls[i].error = arText(arCoalesce(p["error"], .string(UIStrings.Status.toolFailed))); calls[i].done = true
         default: break } }
     for p in step["toolCalls"]?.array ?? [] { let i = index(p); if calls[i].input == nil { calls[i].input = arCoalesce(p["input"], p["args"]) } }
     for p in step["toolResults"]?.array ?? [] { let i = index(p); if !calls[i].done { calls[i].output = arCoalesce(p["output"], p["result"]); calls[i].done = true } }; return calls

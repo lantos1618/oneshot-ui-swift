@@ -107,7 +107,7 @@ public struct UIAgentComposer:Sendable {
     public var shownConnectors:[Connector] {connectors.filter{connectorQuery.isEmpty || ($0.name+" "+$0.description).localizedCaseInsensitiveContains(connectorQuery)}}
     public var fields:[FieldDescriptor] {
         guard visible,!disposed,let g=layout else{return []}
-        var result=[FieldDescriptor(id:prefix+".input",text:draft,label:"Message",placeholder:placeholder,frame:g.input,contentFrame:g.input,generation:generation,selection:inputSelection,opacity:1,multiline:true,fontSize:coarse ? 16:13,enabled:true)]
+        var result=[FieldDescriptor(id:prefix+".input",text:draft,label:UIStrings.Accessibility.message,placeholder:placeholder,frame:g.input,contentFrame:g.input,generation:generation,selection:inputSelection,opacity:1,multiline:true,fontSize:coarse ? 16:13,enabled:true)]
         if panel == .connectors,let search=g.search {result.append(.init(id:prefix+".connectorSearch",text:connectorQuery,label:"Search connectors",placeholder:"Search connectors and MCP servers",frame:search,contentFrame:search.inset(7),generation:generation,selection:connectorSelection,opacity:panelProgress,multiline:false,fontSize:coarse ? 16:12,enabled:true))}
         return result
     }
@@ -177,7 +177,7 @@ public struct UIAgentComposer:Sendable {
     mutating func finishMessage(_ index:Int,at time:Double) {messages[index].shownWords=messages[index].text.components(separatedBy:" ").count;messages[index].phase=messages[index].action==nil ? .done:.approval;streamNext=nil;effects.append(.announcement(messages[index].text+(messages[index].action.map{" Needs your approval: \($0.tool), \($0.summary)"} ?? "")));if messages[index].phase == .done {next(at:time)}}
     mutating func next(at time:Double) {guard !queue.isEmpty,!busy else{return};let next=queue.removeFirst();run(next,at:time)}
     @discardableResult public mutating func fail(generation:UInt64,message:String,at time:Double)->Bool {
-        guard accepts(time),let request=pending,request.generation==generation,let i=messages.firstIndex(where:{$0.id==request.messageID}) else{return false};tick(time);pending=nil;messages[i].phase = .error;messages[i].error=message.isEmpty ? "Something went wrong":String(message.prefix(300));effects.append(.error(message));effects.append(.announcement("The reply failed"));next(at:time);return true
+        guard accepts(time),let request=pending,request.generation==generation,let i=messages.firstIndex(where:{$0.id==request.messageID}) else{return false};tick(time);pending=nil;messages[i].phase = .error;messages[i].error=message.isEmpty ? UIStrings.Status.somethingWentWrong:String(message.prefix(300));effects.append(.error(message));effects.append(.announcement("The reply failed"));next(at:time);return true
     }
     @discardableResult public mutating func retry(messageID:UInt64,at time:Double)->Bool {
         guard accepts(time),!busy,let i=messages.firstIndex(where:{$0.id==messageID && $0.phase == .error}) else{return false};tick(time);messages[i].phase = .waiting;messages[i].error=nil;messages[i].text="";begin(messages[i].draft,messageID:messageID,at:time);return true

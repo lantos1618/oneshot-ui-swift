@@ -39,7 +39,7 @@ extension UIImageLightbox {
         for control in [Control.zoom,.close,.previous,.next] {guard let rect=g.controls[control] else{continue};let value=id(for:control,id:prefix),icon:IconName=control == .close ? .close:control == .previous ? .chevronLeft:control == .next ? .chevronRight:.search
             list.commands.append(.ellipse(rect,white.opacity((hovered==value ? 0.2:control == .zoom && zoom>1 ? 0.25:0.1)*alpha)));list.commands.append(.icon(Rect(rect.x+(rect.width-18)/2,rect.y+(rect.height-18)/2,18,18),icon,white.opacity(alpha)))
             if focused==value {list.commands.append(.roundedStroke(rect.inset(-2),rect.width/2+2,2,white.opacity(alpha)))}
-            let label=control == .close ? "Close":control == .previous ? "Previous":control == .next ? "Next":zoom>1 ? "Zoom out":"Zoom in"
+            let label=control == .close ? UIStrings.Action.close:control == .previous ? UIStrings.Action.previous:control == .next ? UIStrings.Action.next:zoom>1 ? UIStrings.Action.zoomOut:UIStrings.Action.zoomIn
             var hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,role:control == .zoom ? .toggleButton:.button));if control == .zoom {hit.accessibility.pressed=zoom>1};list.hits.append(hit)
         }
         for (i,line) in captionLines.enumerated() {let width=min(g.caption.width,line.1);list.commands.append(.styledText(Rect(g.caption.x+(g.caption.width-width)/2,g.caption.y+Double(i)*20,width,22),[StyledTextRun(line.0,white.opacity(alpha),style:TextStyle(bold:true))],13,false))};if !captionMeta.isEmpty {list.commands.append(.centerText(Rect(g.caption.x,g.caption.y+Double(captionLines.count)*20,g.caption.width,20),captionMeta,12,white.opacity(alpha*0.65),false))}

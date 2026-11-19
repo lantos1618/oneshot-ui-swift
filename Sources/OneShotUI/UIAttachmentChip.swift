@@ -63,7 +63,7 @@ public enum UIAttachmentChipDrawing {
             let progress=ControlRegion<List.Action>(destination,.choose,id+".upload",accessibility:.init(label:"Uploading "+file.name,role:.progressbar,value:(normalized(uploading)*100).rounded(),minimum:0,maximum:100,only:true));list.hits.append(progress)
         }
         if let removeValue,available {
-            let hit=ControlRegion<List.Action>(target(remove),.choose,removeValue,accessibility:.init(label:"Remove "+file.name,role:.button,enabled:!disabled));list.hits.append(hit)
+            let hit=ControlRegion<List.Action>(target(remove),.choose,removeValue,accessibility:.init(label:UIStrings.Accessibility.remove(file.name),role:.button,enabled:!disabled));list.hits.append(hit)
         }
     }
     static func normalized(_ value:Double)->Double {value.isFinite ? min(1,max(0,value)):0}

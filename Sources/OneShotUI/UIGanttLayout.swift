@@ -40,11 +40,11 @@ extension UIGantt {
         if needs {
             let fixed=viewportWidth<640,ratio=viewportWidth<=700 ? 0.38:0.30,minimum=(fixed ? 118:width*ratio)+Double(days)*(fixed ? 15:10),total=max(width,minimum),gutter=fixed ? 118:total*ratio,lane=max(1,total-gutter),buttonHeight=coarse ? 36.0:30.0
             var controls:[Control:Rect]=[:],lines:[[(Control,Double)]]=[[]],lineWidth=0.0
-            for (control,label) in Overlay.allCases.map{(Control.overlay($0),$0.label)}+[(.reset,"Reset")] {let w=measure(label,size:12)+24;if lineWidth>0,lineWidth+8+w>width {lines.append([]);lineWidth=0};lines[lines.count-1].append((control,min(width,w)));lineWidth+=(lineWidth>0 ? 8:0)+min(width,w)}
+            for (control,label) in Overlay.allCases.map{(Control.overlay($0),$0.label)}+[(.reset,UIStrings.Action.reset)] {let w=measure(label,size:12)+24;if lineWidth>0,lineWidth+8+w>width {lines.append([]);lineWidth=0};lines[lines.count-1].append((control,min(width,w)));lineWidth+=(lineWidth>0 ? 8:0)+min(width,w)}
             for (i,line) in lines.enumerated() {let w=line.map(\.1).reduce(0,+)+Double(max(0,line.count-1))*8;var x=max(0,width-w);for (control,w) in line {controls[control]=Rect(x,Double(i)*(buttonHeight+8),w,buttonHeight);x+=w+8}}
             let toolbarHeight=Double(lines.count)*buttonHeight+Double(max(0,lines.count-1))*8
             var footer:[Footer]=[],fx=0.0,fy=0.0
-            let legend:[(String,Int)]=[("Phase",0),("Milestone",1),("Today",2),(coarse ? "Tap a task for its links · hold a bar to move it, drag its grip to resize":"Hover a task to see its links",3)]+(overlays.contains(.critical) ? [("Critical path",4),("Slack",5)]:[])+(overlays.contains(.baseline) ? [("Baseline",6)]:[])
+            let legend:[(String,Int)]=[("Phase",0),("Milestone",1),(UIStrings.Action.today,2),(coarse ? "Tap a task for its links · hold a bar to move it, drag its grip to resize":"Hover a task to see its links",3)]+(overlays.contains(.critical) ? [("Critical path",4),("Slack",5)]:[])+(overlays.contains(.baseline) ? [("Baseline",6)]:[])
             for (text,kind) in legend {let wrapped=measuredLines(text,width:max(1,width-(kind==3 ? 0:24)),size:12);for (i,line) in wrapped.enumerated() {let w=min(width,measure(line,size:12)+(kind==3 ? 0:24));if fx>0,fx+w>width {fx=0;fy+=24};footer.append(.init(text:line,frame:Rect(fx,fy,w,18),kind:i==0 ? kind:3));fx+=w+16}}
             let summary=summaryText,summaryWidth=min(width,measure(summary,size:12)),summaryLines=measuredLines(summary,width:max(1,width),size:12)
             if fx>0,summaryLines.count>1 || fx+summaryWidth>width {fy+=24}

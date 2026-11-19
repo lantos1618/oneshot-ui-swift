@@ -17,7 +17,7 @@ public struct UIShortcutSheetDialogContent:UIOverlayPartsContent {
         titleLines=TextTypography.chunks(runs:[.init(title,.text,style:.init(bold:true))],width:max(1,inner),size:16,mono:false).map(\.text)
         let layout=sheet.measure(width:inner,viewportWidth:viewportWidth);sheetLayout=layout
         sheetY=20+Double(titleLines.count)*24+8
-        let buttonHeight=coarse ? 32.0:30.0,buttonWidth=min(inner,max(56,UIFeedbackText.width("Close",size:12)+24))
+        let buttonHeight=coarse ? 32.0:30.0,buttonWidth=min(inner,max(56,UIFeedbackText.width(UIStrings.Action.close,size:12)+24))
         close=Rect(20+inner-buttonWidth,sheetY+layout.height+16,buttonWidth,buttonHeight)
         height=close.y+buttonHeight+20;return height
     }
@@ -25,7 +25,7 @@ public struct UIShortcutSheetDialogContent:UIOverlayPartsContent {
         var list=DrawingList<ControlAction>(width:context.bounds.width,height:context.bounds.height)
         for (index,line) in titleLines.enumerated() {list.commands.append(.styledText(Rect(20,20+Double(index)*24,max(0,context.bounds.width-40),24),[.init(line,.text,style:.init(bold:true))],16,false))}
         if let layout=sheetLayout {sheet.draw(layout:layout,id:id,in:Rect(20,sheetY,layout.width,layout.height),into:&list)}
-        UIControls.button("Close",in:close,action:.choose,value:id+".close",into:&list)
+        UIControls.button(UIStrings.Action.close,in:close,action:.choose,value:id+".close",into:&list)
         if let last=list.hits.indices.last {list.hits[last].accessibility.role = .button}
         return list
     }

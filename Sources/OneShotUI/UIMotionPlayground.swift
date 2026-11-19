@@ -278,7 +278,7 @@ public struct UIMotionPlayground:Sendable {
         buffer.commands.append(.rounded(geometry.code,8,.background))
         buffer.commands.append(.roundedStroke(geometry.code.inset(0.5),8,1,.line))
         buffer.text("usage.swift",geometry.code.x+12,geometry.code.y+10,max(0,geometry.code.width-132),size:11,ink:.muted,mono:true)
-        let copyLabel=copyFeedback == .copied ? "Copied":(copyFeedback == .failed ? "Couldn’t copy":"Copy")
+        let copyLabel=copyFeedback == .copied ? UIStrings.Status.copied:(copyFeedback == .failed ? UIStrings.Status.copyFailed:UIStrings.Action.copy)
         UIControls.button(copyLabel,in:geometry.copy,variant:.ghost,state:focused==id+".copy" ? .focused:.normal,
                           action:.choose,value:id+".copy",accessibilityLabel:copyLabel+" motion code",into:&buffer)
         let codeText=Rect(geometry.code.x+12,geometry.code.y+34,max(0,geometry.code.width-24),geometry.code.height-40)

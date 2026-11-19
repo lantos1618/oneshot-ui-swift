@@ -24,7 +24,7 @@ public struct UIForm:Sendable {
             guard willValidate else{return nil}
             if let validityMessage,!validityMessage.isEmpty {return validityMessage}
             guard required && !(filled ?? entries.contains{!$0.value.isEmpty}) else{return nil}
-            return kind == .checkbox ? "Please check this box if you want to proceed.":"Please fill out this field."
+            return kind == .checkbox ? "Please check this box if you want to proceed.":UIStrings.Validation.fillOutField
         }
     }
     public enum Effect:Sendable,Equatable {

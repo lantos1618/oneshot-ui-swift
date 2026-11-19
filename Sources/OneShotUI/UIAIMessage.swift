@@ -14,7 +14,7 @@ public enum UIAIRole:String,Sendable,Codable {case user,assistant,system}
 public enum UIAIMessageStatus:String,Sendable,Codable {case streaming,done,error}
 public enum UIAIPartState:String,Sendable,Codable {case streaming,done}
 public enum UIAIToolState:String,Sendable,Codable {case pending,running,awaitingApproval="awaiting-approval",approved,denied,done,error
-    public var label:String{switch self{case .pending:return "Preparing";case .running:return "Running";case .awaitingApproval:return "Needs approval";case .approved:return "Approved";case .denied:return "Denied";case .done:return "Done";case .error:return "Failed"}}
+    public var label:String{switch self{case .pending:return "Preparing";case .running:return "Running";case .awaitingApproval:return UIStrings.Status.needsApproval;case .approved:return UIStrings.Status.approved;case .denied:return UIStrings.Status.denied;case .done:return UIStrings.Status.done;case .error:return UIStrings.Status.failed}}
 }
 public struct UIAITextPart:Sendable,Equatable,Codable {public var text:String,id:String?,state:UIAIPartState?;public init(text:String,id:String?=nil,state:UIAIPartState?=nil){self.text=text;self.id=id;self.state=state}}
 public struct UIAIApproval:Sendable,Equatable,Codable {public var summary:String?,approved:Bool?;public init(summary:String?=nil,approved:Bool?=nil){self.summary=summary;self.approved=approved}}

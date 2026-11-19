@@ -64,7 +64,7 @@ public struct UIAgentRunLangGraphMapper: Sendable {
             var attrs: [String: UIAgentRunJSON] = [:]; if !calls.isEmpty { attrs["toolCalls"] = .array(calls) }; attrs["finishReason"] = reason
             out.append(.spanEnd(id: id, endMs: t, status: err == nil ? .ok : .error, patch: .init(model: model, tokens: usage, costUsd: UIAgentRun.spanCost(model: model, tokens: usage, pricing: options.pricing), error: err.map { arText($0) }, attributes: attrs)))
         } else {
-            let tm = k.kind == .tool ? arLCMessage(output) : nil, toolError = tm?["status"]?.string == "error" ? arText(arCoalesce(tm?["content"], .string("Tool failed"))) : nil
+            let tm = k.kind == .tool ? arLCMessage(output) : nil, toolError = tm?["status"]?.string == "error" ? arText(arCoalesce(tm?["content"], .string(UIStrings.Status.toolFailed))) : nil
             var attrs: [String: UIAgentRunJSON] = [:]
             if k.kind == .tool, let output { attrs["output"] = arCoalesce(tm?["content"], output) }
             if k.kind == .retrieval, let documents = output?["documents"]?.array ?? output?.array { attrs["documents"] = .number(Double(documents.count)) }
@@ -80,7 +80,7 @@ public struct UIAgentRunLangGraphMapper: Sendable {
             for _ in 0..<UIAgentRun.Limits.depth { guard let p = next, seen.insert(p).inserted else { break }; if p == parent { under = true; break }; next = kept[p]?.parent }
             guard under else { continue }; let error = messages.first { $0["status"]?.string == "error" && ($0["name"] == nil || $0["name"]?.string == k.name) }
             k.open = false; kept[id] = k
-            if let error { let text = arText(arCoalesce(error["content"], .string("Tool failed"))).split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? ""; out.append(.spanEnd(id: id, endMs: time, status: .error, patch: .init(error: text.trimmingCharacters(in: .whitespacesAndNewlines)))) }
+            if let error { let text = arText(arCoalesce(error["content"], .string(UIStrings.Status.toolFailed))).split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? ""; out.append(.spanEnd(id: id, endMs: time, status: .error, patch: .init(error: text.trimmingCharacters(in: .whitespacesAndNewlines)))) }
             else { out.append(.spanEnd(id: id, endMs: time, status: .cancelled)) }
         }; return out
     }

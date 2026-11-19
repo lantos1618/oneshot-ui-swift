@@ -75,9 +75,9 @@ public struct UIZonedDateTime:Sendable {
         cachedParts=cachedInstant.flatMap{UIZonedClock.zonedParts(at:$0,timeZone:timeZone)}
         cachedMinimum=UIZonedClock.instant(minimum,timeZone:timeZone);cachedMaximum=UIZonedClock.instant(maximum,timeZone:timeZone);cachedRangeMessage=nil
         if let at=cachedInstant {
-            if let lo=cachedMinimum,at<lo {cachedRangeMessage="Choose "+formatBound(lo)+" or later"}
-            else if let hi=cachedMaximum,at>hi {cachedRangeMessage="Choose "+formatBound(hi)+" or earlier"}
-            else if let day=cachedParts?.date,unavailable?(day)==true {cachedRangeMessage="That date isn’t available"}
+            if let lo=cachedMinimum,at<lo {cachedRangeMessage=UIStrings.Validation.chooseOrLater(formatBound(lo))}
+            else if let hi=cachedMaximum,at>hi {cachedRangeMessage=UIStrings.Validation.chooseOrEarlier(formatBound(hi))}
+            else if let day=cachedParts?.date,unavailable?(day)==true {cachedRangeMessage=UIStrings.Validation.dateUnavailable}
         }
         let labelAt=cachedInstant ?? Date(timeIntervalSince1970:hour*3600)
         zoneLabel=granularity == .day || !showTimeZone ? "":UIZonedClock.shortZoneName(timeZone,at:labelAt)
@@ -248,7 +248,7 @@ public struct UIZonedDateTime:Sendable {
         let fieldWidth=max(0,width-(preparedWide ? 258:0)),zoneWidth=preparedWide ? min(250,width):width
         let fieldHeight=coarse ? 40.0:36.0
         contentHeight=hasTimeZonePicker && !preparedWide ? fieldHeight+8+36:fieldHeight
-        let showError=invalid || (segments.focused==nil && (validationMessage != nil && validationMessage != "Enter a complete date"))
+        let showError=invalid || (segments.focused==nil && (validationMessage != nil && validationMessage != UIStrings.Validation.enterCompleteDate))
         segments.configure(disabled:disabled,readOnly:readOnly,required:required,invalid:showError,at:now)
         refreshDerived()
         let at=instant ?? self.referenceInstant
