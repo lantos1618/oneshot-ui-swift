@@ -86,6 +86,12 @@ From this repository's root:
 swift test --jobs 2 --no-parallel
 ```
 
+Code is formatted with `swift format` using the checked-in `.swift-format`; CI runs the lint. To reformat:
+
+```sh
+swift format format --in-place --parallel --recursive Sources Tests Examples Package.swift
+```
+
 The default tests are headless: they exercise public models, geometry, statistics, chart selection, motion, workflow behavior and editing state without opening windows, moving the cursor or changing focus. In Sting, `bash scripts/checks/check-ui-library.sh` also tests the catalog drawing code headlessly.
 
 The separate native editing executable requires an explicit interactive-testing request, preferably on an isolated test machine. It refuses before creating an application or window unless passed `--allow-desktop`. That flag alone is not authorization to run it on the user's Mac. OS focus and native IME integration are separate from the headless checks.
