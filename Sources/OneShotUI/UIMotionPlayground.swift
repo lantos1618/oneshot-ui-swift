@@ -164,13 +164,7 @@ public struct UIMotionPlayground:Sendable {
         init(from:Double,to:Double,velocity:Double,at time:Double,type:TransitionType,bounce:Double,duration:Double) {
             self.from=from;self.to=to;self.velocity=velocity;start=time;self.type=type;self.duration=duration
             damping=1-bounce
-            var low=0.5,high=200.0
-            for _ in 0..<40 {
-                let middle=(low+high)/2
-                let envelope=damping<1 ? exp(-damping*middle)/sqrt(1-damping*damping):(1+middle)*exp(-middle)
-                if envelope>0.001 { low=middle } else { high=middle }
-            }
-            frequency=high/duration
+            frequency=UISpringCurve.frequency(damping:damping)/duration
         }
         func sample(at time:Double)->(value:Double,velocity:Double) {
             let elapsed=max(0,time-start)
@@ -189,16 +183,7 @@ public struct UIMotionPlayground:Sendable {
             return (to+envelope*(displacement*cosine+coefficient*sine),
                     envelope*(velocity*cosine-(decay*coefficient+oscillation*displacement)*sine))
         }
-        static func ease(_ fraction:Double)->Double {
-            let x=min(1,max(0,fraction))
-            func cubic(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t }
-            var low=0.0,high=1.0
-            for _ in 0..<24 {
-                let middle=(low+high)/2
-                if cubic(middle,0.22,0.36)<x { low=middle } else { high=middle }
-            }
-            return cubic((low+high)/2,1,1)
-        }
+        static func ease(_ fraction:Double)->Double { UIFeedbackCurve.easeOut.value(fraction) }
     }
 
     public struct Layout:Sendable {

@@ -82,14 +82,8 @@ extension UIOnboardingTour {
     enum Curve:Sendable {
         case linear,spring,easeIn,easeOut
         func value(_ p:Double)->Double {
-            let x=min(1,max(0,p));if x==0 || x==1 {return x}
-            switch self {case .linear:return x;case .spring:return UIFeedbackCurve.spring.value(x);default:break}
-            // CSS `ease-out` (not the library's custom --ui-ease-out), and
-            // theme's --ui-ease-in: cubic-bezier(.4,0,1,1).
-            let a=self == .easeIn ? 0.4:0.0,c=self == .easeIn ? 1.0:0.58
-            var lo=0.0,hi=1.0
-            for _ in 0..<24 {let t=(lo+hi)/2,z=1-t,u=3*z*z*t*a+3*z*t*t*c+t*t*t;if u<x {lo=t}else{hi=t}}
-            let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t
+            // CSS `ease-out` (not the library's custom --ui-ease-out), and theme's --ui-ease-in.
+            switch self {case .linear:return min(1,max(0,p));case .spring:return UIFeedbackCurve.spring.value(p);case .easeIn:return UIFeedbackCurve.easeIn.value(p);case .easeOut:return UIFeedbackCurve.cssEaseOut.value(p)}
         }
     }
     struct Scalar:Sendable {

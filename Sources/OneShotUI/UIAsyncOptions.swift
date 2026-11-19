@@ -194,10 +194,8 @@ public struct UIAsyncOptions:Sendable {
     public mutating func reveal(center:Bool) { guard rows.indices.contains(active),viewportHeight>0 else { return };let top=rows[active],bottom=top+rowHeight;if center { scrollOffset=min(maximumScroll,max(0,top-(viewportHeight-rowHeight)/2)) } else if top<scrollOffset { scrollOffset=top } else if bottom>scrollOffset+viewportHeight { scrollOffset=min(maximumScroll,bottom-viewportHeight) } }
     @discardableResult public mutating func scroll(by delta:Double)->Bool { guard delta.isFinite else { return false };let next=min(maximumScroll,max(0,scrollOffset+delta));defer{scrollOffset=next};return next != scrollOffset }
     public func rowPresentation(_ index:Int)->(opacity:Double,y:Double) { guard let at=rowBirth[index],list.count<=100 else { return (1,0) };let p=max(0,min(1,(lastTime-at-min(Double(index),8)*0.018)/(reducedMotion ? 0.15:0.18))),e=reducedMotion ? p:Self.easeOut(p);return(e,reducedMotion ? 0:-3*(1-e)) }
-    static func easeOut(_ input:Double)->Double { let x=max(0,min(1,input));if x==0 || x==1{return x};var lo=0.0,hi=1.0;for _ in 0..<24 { let t=(lo+hi)/2;if 1.74*t*t-0.74*t*t*t<x { lo=t } else { hi=t } };let t=(lo+hi)/2;return 3*t*t-2*t*t*t }
-    static func easeIn(_ input:Double)->Double {let x=min(1,max(0,input));if x==0 || x==1{return x};var lo=0.0,hi=1.0;for _ in 0..<24 {let t=(lo+hi)/2;if 1.2*t+0.6*t*t-0.8*t*t*t<x {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*t*t-2*t*t*t}
-    private static let springCoefficients:[Double:(Double,Double,Double)]=Dictionary(uniqueKeysWithValues:[0.3,0.4].map { bounce in
-        let z=1-bounce;var lo=0.5,hi=200.0;for _ in 0..<40 { let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w} };return (bounce,(z,hi,hi*sqrt(1-z*z)))
-    })
+    static func easeOut(_ input:Double)->Double { UIFeedbackCurve.cssEaseOut.value(input) }
+    static func easeIn(_ input:Double)->Double { UIFeedbackCurve.easeIn.value(input) }
+    private static let springCoefficients:[Double:(Double,Double,Double)]=Dictionary(uniqueKeysWithValues:[0.3,0.4].map { bounce in let z=1-bounce,w=UISpringCurve.frequency(damping:z);return (bounce,(z,w,w*sqrt(1-z*z))) })
     static func spring(_ input:Double,bounce:Double)->Double { let p=min(1,max(0,input));if p==1 {return 1};guard let (z,w,d)=springCoefficients[bounce] else{return p};return 1-exp(-z*w*p)*(cos(d*p)+z*w/d*sin(d*p)) }
 }

@@ -132,15 +132,6 @@ public struct UICollapsibleSidebar:Sendable {
             value=from+(to-from)*(spring ? UICollapsibleSidebar.softSpring(p,bounce:bounce):(duration==0.15 ? UICollapsibleSidebar.bezier(p,x1:0.4,x2:0.2):p))
         }
     }
-    static func bezier(_ p:Double,x1:Double,x2:Double)->Double {
-        if p<=0{return 0};if p>=1{return 1};var lo=0.0,hi=1.0
-        for _ in 0..<24 {let t=(lo+hi)/2,z=1-t,x=3*z*z*t*x1+3*z*t*t*x2+t*t*t;if x<p {lo=t}else{hi=t}}
-        let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t
-    }
-    static func softSpring(_ p:Double,bounce:Double=0.1)->Double {
-        let z=1-bounce,root=sqrt(1-z*z);var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/root>0.001 {lo=w}else{hi=w}}
-        func point(_ i:Int)->Double {if i==32{return 1};let t=Double(i)/32,w=hi,wd=w*root;return ((1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))*1000).rounded()/1000}
-        let x=p*32,i=Int(x),f=x-Double(i);return point(i)+(point(i+1)-point(i))*f
-    }
+    static func bezier(_ p:Double,x1:Double,x2:Double)->Double {UIFeedbackCurve.bezier(p,x1,0,x2,1)}
+    static func softSpring(_ p:Double,bounce:Double=0.1)->Double {UISpringCurve(bounce).value(p)}
 }

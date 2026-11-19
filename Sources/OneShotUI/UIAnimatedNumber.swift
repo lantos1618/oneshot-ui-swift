@@ -56,7 +56,7 @@ public struct UIAnimatedNumber:Sendable {
             // previous logical start and shortening factor across reversals.
             // https://www.w3.org/TR/css-transitions/#reversing
             if let began=old.began,Double(target)==old.reverseStart {
-                let p=Self.ease(min(1,max(0,(now-began)/old.duration)))
+                let p=UIFeedbackCurve.easeOut.value(min(1,max(0,(now-began)/old.duration)))
                 next[i].reverseFactor=min(1,max(0,abs(p*old.reverseFactor+1-old.reverseFactor)))
                 next[i].duration=0.6*next[i].reverseFactor
                 next[i].reverseStart=Double(old.target ?? target)
@@ -78,7 +78,7 @@ public struct UIAnimatedNumber:Sendable {
             if !visible || reducedMotion || now>=began+cells[i].duration {
                 cells[i].position=Double(target);cells[i].began=nil
             } else {
-                cells[i].position=cells[i].from+(Double(target)-cells[i].from)*Self.ease(max(0,p))
+                cells[i].position=cells[i].from+(Double(target)-cells[i].from)*UIFeedbackCurve.easeOut.value(max(0,p))
             }
         }
     }
@@ -161,15 +161,5 @@ public struct UIAnimatedNumber:Sendable {
     private static func separator(_ s:String)->Bool {
         guard let u=s.unicodeScalars.first?.value else { return false }
         return [0x2E,0x2C,0x27,0x2019,0xA0,0x202F,0x9,0xB,0xC,0x20,0xFEFF,0xA,0xD,0x2028,0x2029,0x1680,0x205F,0x3000].contains(u) || (0x2000...0x200A).contains(u)
-    }
-    private static func ease(_ x:Double)->Double {
-        guard x>0 else { return 0 };guard x<1 else { return 1 }
-        var lo=0.0,hi=1.0
-        for _ in 0..<24 {
-            let t=(lo+hi)/2,v=1-t,b=3*0.22*v*v*t+3*0.36*v*t*t+t*t*t
-            if b<x { lo=t } else { hi=t }
-        }
-        let t=(lo+hi)/2
-        return 1-pow(1-t,3)
     }
 }

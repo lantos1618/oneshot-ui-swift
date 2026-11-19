@@ -21,11 +21,7 @@ public struct UITagGlyphMotion:Sendable {
     public var isAnimating:Bool { entries.values.contains{$0.moving} }
     public init() {}
     /// `ease` is CSS's default cubicBezier(.25,.1,.25,1).
-    private static func ease(_ x:Double)->Double {
-        if x<=0 { return 0 };if x>=1 { return 1 }
-        func curve(_ t:Double,_ a:Double,_ b:Double)->Double { 3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t }
-        var lo=0.0,hi=1.0;for _ in 0..<24 { let m=(lo+hi)/2;if curve(m,0.25,0.25)<x { lo=m } else { hi=m } };return curve((lo+hi)/2,0.1,1)
-    }
+    private static func ease(_ x:Double)->Double { UIFeedbackCurve.ease.value(x) }
     public mutating func prepare(_ targets:[String:Frame],at now:Double,snap:Bool) {
         var next:[String:Flight]=[:]
         for (key,target) in targets {

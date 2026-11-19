@@ -36,10 +36,7 @@ public struct UIDateSegments:Sendable {
     public var locked:Bool {disabled || readOnly}
     public var isAnimating:Bool {shakeAt != nil}
     public var nextDeadline:Double? {nil}
-    public var shakeOffset:Double {guard let start=shakeAt else{return 0};let t=min(1,max(0,(lastTime-start)/0.35)),p=Self.cssEaseOut(t)*5,i=min(4,Int(p)),a=[0.0,-6,6,-3,3,0];return a[i]+(a[i+1]-a[i])*(p-Double(i))}
-    /// Web Animations play() uses CSS ease-out (0,0,.58,1), distinct from
-    /// the design system's spring/panel ease-out curve.
-    private static func cssEaseOut(_ x:Double)->Double {if x<=0 || x>=1{return x};var lo=0.0,hi=1.0;for _ in 0..<24 {let t=(lo+hi)/2,value=3*(1-t)*t*t*0.58+t*t*t;if value<x {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t}
+    public var shakeOffset:Double {guard let start=shakeAt else{return 0};let t=min(1,max(0,(lastTime-start)/0.35)),p=UIFeedbackCurve.cssEaseOut.value(t)*5,i=min(4,Int(p)),a=[0.0,-6,6,-3,3,0];return a[i]+(a[i+1]-a[i])*(p-Double(i))}
     public var wall:Wall? {Self.wall(from:values,configuration:configuration)}
     public var validationMessage:String? {if wall != nil || !shown.contains(where:{values[$0] != nil}) {return nil};if shown.contains(where:{values[$0]==nil}) || (configuration.showDate && (values.year ?? 0)<1000) {return configuration.showDate ? "Enter a complete date":"Enter a complete time"};return "Enter a valid date"}
     public func range(for t:Segment)->ClosedRange<Int> {Self.range(t,values:values,configuration:configuration)}

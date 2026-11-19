@@ -113,29 +113,20 @@ public extension UIOverlayParts {
                 }
             }
         }
-        /// CSS ease-out is (0,0,.58,1), distinct from the library's named
-        /// --ui-ease-out (.22,1,.36,1). Exit uses --ui-ease-in (.4,0,1,1).
-        private static func timing(_ input:Double,_ a:Double,_ b:Double,_ c:Double,_ d:Double)->Double {
-            let x=min(1,max(0,input));if x==0 || x==1 {return x}
-            func cubic(_ t:Double,_ p:Double,_ q:Double)->Double {3*(1-t)*(1-t)*t*p+3*(1-t)*t*t*q+t*t*t}
-            var lo=0.0,hi=1.0
-            for _ in 0..<24 {let mid=(lo+hi)/2;if cubic(mid,a,c)<x {lo=mid}else{hi=mid}}
-            return cubic((lo+hi)/2,b,d)
-        }
         private func pose(at time:Double)->Pose {
             let from:Pose,to:Pose,elapsed:Double,progress:Double
             if let exitAt {
                 from=motionFrom;to=hiddenPose(entering:false);elapsed=max(0,time-exitAt)
-                progress=Self.timing(elapsed/exitDuration,0.4,0,1,1)
+                progress=UIFeedbackCurve.bezier(elapsed/exitDuration,0.4,0,1,1)
             } else if let entryAt {
                 from=freshEntrance ? hiddenPose(entering:true):motionFrom;to=Pose();elapsed=max(0,time-entryAt)
                 let fraction=elapsed/entryDuration
                 if reducedMotion {progress=min(1,fraction)}
-                else if kind == .tooltip {progress=Self.timing(fraction,0,0,0.58,1)}
+                else if kind == .tooltip {progress=UIFeedbackCurve.bezier(fraction,0,0,0.58,1)}
                 else {progress=(kind == .sheet ? UIFeedbackCurve.soft:UIFeedbackCurve.spring).value(fraction)}
             } else {return Pose()}
             var result=Pose.mix(from,to,progress)
-            let scrimProgress=exitAt != nil ? Self.timing(elapsed/scrimDuration,0.4,0,1,1):min(1,elapsed/scrimDuration)
+            let scrimProgress=exitAt != nil ? UIFeedbackCurve.bezier(elapsed/scrimDuration,0.4,0,1,1):min(1,elapsed/scrimDuration)
             result.scrim=from.scrim+(to.scrim-from.scrim)*scrimProgress
             result.opacity=min(1,max(0,result.opacity));result.scrim=min(1,max(0,result.scrim))
             if reducedMotion {result.scale=1;result.x=0;result.y=0;result.travel=0}

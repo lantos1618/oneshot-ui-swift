@@ -182,11 +182,6 @@ public struct UIAvatarCropper:Sendable {
     public mutating func dispose(at time:Double) {
         guard accepts(time) else{return};lastTime=time;cancelPointers(at:time);cancelExport();if let pendingChoice {effects.append(.cancelChoose(pendingChoice))};pendingChoice=nil;entranceAt=nil;visible=false;disposed=true
     }
-    private static let springSamples:[Double] = {
-        let z=0.6;var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}}
-        let w=hi,wd=w*sqrt(1-z*z)
-        return (0...32).map{i in if i==32 {return 1};let t=Double(i)/32;return ((1-exp(-z*w*t)*(cos(wd*t)+(z*w/wd)*sin(wd*t)))*1000).rounded()/1000}
-    }()
-    static func spring(_ t:Double)->Double {let x=min(1,max(0,t));if x==1 {return 1};let f=x*32,i=Int(f);return springSamples[i]+(springSamples[i+1]-springSamples[i])*(f-Double(i))}
+    private static let springCurve=UISpringCurve(0.4)
+    static func spring(_ t:Double)->Double {springCurve.value(t)}
 }

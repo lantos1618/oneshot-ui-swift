@@ -144,10 +144,7 @@ public struct UIMobileTabBar:Sendable {
         guard let at=actionAt else { return 1 };let p=Self.easeOut((lastTime-at)/0.35);return p<0.5 ? 1-0.2*p:0.8+0.2*p
     }
     /// CSS ease-out (0,0,.58,1), as used by the source's 350ms play().
-    private static func easeOut(_ input:Double)->Double {
-        let x=min(1,max(0,input));var lo=0.0,hi=1.0
-        for _ in 0..<24 { let t=(lo+hi)/2;if 1.74*t*t-0.74*t*t*t<x { lo=t } else { hi=t } };let t=(lo+hi)/2;return 3*t*t-2*t*t*t
-    }
+    private static func easeOut(_ input:Double)->Double { UIFeedbackCurve.cssEaseOut.value(input) }
     public func layout(in rect:Rect)->Layout {
         guard !disposed,prepared,rect.width==width,[rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return Layout(bounds:Rect(0,0,0,0),tabs:[],action:nil,indicator:nil) }
         let bounds=Rect(rect.x,rect.y,rect.width,min(rect.height,preferredHeight)),n=items.count+(hasAction ? 1:0),cell=rect.width/Double(max(1,n)),bodyHeight=max(0,bounds.height-max(6,safeAreaBottom))

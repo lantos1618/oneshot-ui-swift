@@ -182,17 +182,12 @@ public struct UIPricingTable:Sendable {
 private struct PricingHover:Sendable {
     var value=0.0,target=0.0,from=0.0,began:Double?
     var isAnimating:Bool { began != nil }
-    static let samples:[Double] = {
-        let z=0.7,k=sqrt(1-z*z);var lo=0.5,hi=200.0
-        for _ in 0..<40 { let m=(lo+hi)/2;if exp(-z*m)/k>0.001 { lo=m } else { hi=m } }
-        let w=hi,wd=w*k
-        return (0...32).map { i in if i==32 { return 1 };let t=Double(i)/32;return ((1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))*1000).rounded()/1000 }
-    }()
+    static let curve=UISpringCurve(0.3)
     mutating func retarget(_ value:Double,at now:Double,snap:Bool) {
         advance(at:now,snap:snap);guard value != target else { return };from=self.value;target=value;began=now;if snap { self.value=value;began=nil }
     }
     mutating func advance(at now:Double,snap:Bool) {
         guard let at=began else { return };let progress=(now-at)/0.3
-        if snap || progress>=1 { value=target;began=nil;return };let f=max(0,progress)*32,i=min(31,Int(f)),p=Self.samples[i]+(Self.samples[i+1]-Self.samples[i])*(f-Double(i));value=from+(target-from)*p
+        if snap || progress>=1 { value=target;began=nil;return };value=from+(target-from)*Self.curve.value(progress)
     }
 }

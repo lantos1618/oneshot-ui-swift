@@ -79,7 +79,7 @@ public struct UICommandPalette:Sendable {
     public var panelY:Double {if reducedMotion{return 0};if let closing{return exitYFrom*(1-Self.easeIn((lastTime-closing)/0.12))};guard let began else{return 0};return entryYFrom*(1-UIFeedbackCurve.spring.value((lastTime-began)/0.35))}
     public var backdropOpacity:Double {guard mounted else{return 0};if let closing{return max(0,1-(lastTime-closing)/(reducedMotion ? 0.1:0.2))};guard let began else{return 1};return min(1,max(0,(lastTime-began)/(reducedMotion ? 0.15:0.2)))}
     public var activeIndicatorY:Double {virtualized ? indicatorTarget:indicator.value}
-    private static func easeIn(_ t:Double)->Double {let x=min(1,max(0,t));var lo=0.0,hi=1.0;for _ in 0..<24 {let m=(lo+hi)/2,v=3*(1-m)*(1-m)*m*0.4+3*(1-m)*m*m+m*m*m;if v<x {lo=m}else{hi=m}};let m=(lo+hi)/2;return 3*(1-m)*m*m+m*m*m}
+    private static func easeIn(_ t:Double)->Double {UIFeedbackCurve.easeIn.value(t)}
     public mutating func takeEffects()->[Effect] {defer{effects=[]};return effects}
     /// Controlled requests do not mutate open. The owner acknowledges via synchronizeOpen.
     public mutating func setOpen(_ value:Bool,at now:Double) {guard accepts(now),value != open else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);effects.append(.openChanged(value));if !controlled {synchronizeOpen(value,at:now)}}

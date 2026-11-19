@@ -125,7 +125,7 @@ public struct UIAnchoredComments:Sendable {
         if var p=prepared {for key in p.messageY.keys {p.messageY[key]?.advance(at:now,snap:!visible || reducedMotion)};prepared=p}
     }
     public func nudge(thread:String)->Double {guard let start=nudgeAt[thread] else{return 0};let p=UIFeedbackCurve.easeOut.value((lastTime-start)/0.32)*2;return p<1 ? -4*p:-4*(2-p)}
-    public func reactionScale(thread:String,emoji:String)->Double {guard let at=reactionAt[.reaction(thread:thread,emoji:emoji)] else{return 1};return 0.8+0.2*ReactionSpring.value((lastTime-at)/0.35)}
+    public func reactionScale(thread:String,emoji:String)->Double {guard let at=reactionAt[.reaction(thread:thread,emoji:emoji)] else{return 1};return 0.8+0.2*Self.reactionSpring.value((lastTime-at)/0.35)}
     struct MessageRecord:Sendable {
         enum Phase:Sendable {case stable,enter,exit}
         var message:Message,phase:Phase,began,duration,fromOpacity:Double
@@ -136,15 +136,9 @@ public struct UIAnchoredComments:Sendable {
             let q=phase == .enter ? UIFeedbackCurve.spring.value(p):Self.exitProgress(p)
             return phase == .enter ? min(1,max(0,fromOpacity+(1-fromOpacity)*q)):fromOpacity*(1-q)
         }
-        static func exitProgress(_ p:Double)->Double {
-            // Source ui-out: cubic-bezier(.4,0,1,1).
-            var lo=0.0,hi=1.0;for _ in 0..<20 {let t=(lo+hi)/2,x=3*(1-t)*(1-t)*t*0.4+3*(1-t)*t*t+t*t*t;if x<p {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t
-        }
+        static func exitProgress(_ p:Double)->Double {UIFeedbackCurve.easeIn.value(p)}
     }
-    private enum ReactionSpring {
-        static let samples:[Double] = {let z=0.4;var lo=0.5,hi=200.0;for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w} else {hi=w}};let w=hi,wd=w*sqrt(1-z*z);return (0...32).map {i in if i==32 {return 1};let t=Double(i)/32;return 1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t))}}()
-        static func value(_ p:Double)->Double {let f=min(1,max(0,p))*32,i=min(31,Int(f));return samples[i]+(samples[i+1]-samples[i])*(f-Double(i))}
-    }
+    private static let reactionSpring=UISpringCurve(0.6,rounded:false)
 }
 
 public extension UIAnchoredComments {

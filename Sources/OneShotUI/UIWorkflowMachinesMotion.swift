@@ -113,21 +113,7 @@ public struct UIWorkflowMachinesMotion: Sendable {
         logOrder = logs.prefix(5).map(\.sequence)+Array(exits)
         let keep = Set(logOrder); logRows = logRows.filter { keep.contains($0.key) }
     }
-    private static let queueSpring = samples(bounce:0.4), logSpring = samples(bounce:0.2)
-    private static func samples(bounce: Double) -> [Double] {
-        let z = 1-bounce, root = sqrt(1-z*z); var lo = 0.5, hi = 200.0
-        for _ in 0..<40 { let mid = (lo+hi)/2; if exp(-z*mid)/root > 0.001 { lo = mid } else { hi = mid } }
-        let w = hi, wd = w*root
-        return (0...32).map { i in if i == 32 { return 1 }; let t = Double(i)/32; return ((1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))*1000).rounded()/1000 }
-    }
-    static func spring(_ input: Double, bounce: Double) -> Double {
-        let p = min(1,max(0,input)); if p == 0 || p == 1 { return p }
-        let samples = bounce == 0.4 ? queueSpring:logSpring, position = p*32, index = Int(position)
-        return samples[index]+(samples[index+1]-samples[index])*(position-Double(index))
-    }
-    static func bezier(_ input: Double, x1: Double, y1: Double, x2: Double, y2: Double) -> Double {
-        let p = min(1,max(0,input)); if p == 0 || p == 1 { return p }; var lo = 0.0, hi = 1.0
-        for _ in 0..<24 { let t = (lo+hi)/2, u = 1-t, x = 3*u*u*t*x1+3*u*t*t*x2+t*t*t; if x < p { lo = t } else { hi = t } }
-        let t = (lo+hi)/2, u = 1-t; return 3*u*u*t*y1+3*u*t*t*y2+t*t*t
-    }
+    private static let queueSpring = UISpringCurve(0.4), logSpring = UISpringCurve(0.2)
+    static func spring(_ input: Double, bounce: Double) -> Double { (bounce == 0.4 ? queueSpring:logSpring).value(input) }
+    static func bezier(_ input: Double, x1: Double, y1: Double, x2: Double, y2: Double) -> Double { UIFeedbackCurve.bezier(input,x1,y1,x2,y2) }
 }

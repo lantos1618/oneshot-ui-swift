@@ -22,7 +22,7 @@ public struct UIChatMessageMotion:Sendable {
         let now=time.isFinite ? max(lastTime,time):lastTime
         guard now<start+Self.duration else{return (1,0)}
         let p=min(1,max(0,(now-start)/Self.duration))
-        let x=p*32,index=min(31,Int(x)),fraction=x-Double(index),value=Self.spring[index]+(Self.spring[index+1]-Self.spring[index])*fraction
+        let value=Self.spring.value(p)
         return (min(1,max(0,value)),10*(1-value))
     }
     /// New conversation ownership may explicitly release the remembered IDs.
@@ -30,13 +30,5 @@ public struct UIChatMessageMotion:Sendable {
     public mutating func reset() {seen=[];starts=[:]}
     // Pinned helpers.tsx springEasing(.25), sampled into the same 32-point
     // CSS linear() table. The 0.4s deadline settles exactly, without a tail timer.
-    private static let spring:[Double] = {
-        let damping=0.75,root=sqrt(1-damping*damping);var low=0.5,high=200.0
-        for _ in 0..<40 {let frequency=(low+high)/2;if exp(-damping*frequency)/root>0.001 {low=frequency}else{high=frequency}}
-        return (0...32).map{index in
-            if index==32 {return 1}
-            let t=Double(index)/32,frequency=high,oscillation=frequency*root
-            return ((1-exp(-damping*frequency*t)*(cos(oscillation*t)+damping*frequency/oscillation*sin(oscillation*t)))*1000).rounded()/1000
-        }
-    }()
+    private static let spring=UISpringCurve(0.25)
 }
