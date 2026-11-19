@@ -21,6 +21,30 @@ struct AdditionalChartTests {
         #expect(UIBubbleChart.nearest(x:-100,y:-100,marks:marks)==nil)
         #expect(UIBubbleChart.describe(data[0]).contains("size 10"))
     }
+    @Test func bubbleHitTargetsSitOnTheDrawnTicks() {
+        let rect=Rect(10,20,300,142),data=[UIPlotPoint("a","A",x:0,y:0),UIPlotPoint("b","B",x:10,y:10)]
+        var list=DrawingList<ControlAction>(width:320,height:170)
+        UIBubbleChart.draw(data,id:"bubbles",in:rect,into:&list)
+        let rows=list.commands.compactMap { if case .line(_,let y,_,_,_,_)=$0 { return y }; return nil }
+        let columns=list.commands.compactMap { if case .centerText(let box,_,_,_,_)=$0 { return box.x+box.width/2 }; return nil }
+        for (i,mark) in UIBubbleChart.marks(data,in:rect).enumerated() {
+            #expect(rows.contains { abs($0-mark.y)<1e-9 } && columns.contains { abs($0-mark.x)<1e-9 })
+            let hit=list.hits.first(where:{ $0.value=="bubbles.\(i)" })!.rect
+            #expect(rect.contains(mark.x,mark.y) && hit.contains(mark.x,mark.y))
+        }
+    }
+    @Test func calendarScrollLimitLandsTheLastWeekOnTheGridEdge() {
+        let calendar=Calendar(identifier:.gregorian),end=calendar.date(from:DateComponents(year:2026,month:11,day:3))!
+        let model=UICalendarHeatmap(values:[:],weeks:52,end:end,calendar:calendar),rect=Rect(10,20,300,160)
+        var list=DrawingList<ControlAction>(width:320,height:200)
+        model.draw(id:"heat",in:rect,into:&list)
+        let cell=model.cellSize(width:rect.width),last=model.days.indices.filter { model.days[$0].column==51 }
+        for i in last {
+            let hit=list.hits.first(where:{ $0.value=="heat.\(i)" })!.rect
+            #expect(abs(hit.x+hit.width-(rect.x+rect.width))<1e-9 && abs(hit.width-cell)<1e-9)
+        }
+        #expect(model.maximumScroll(width:rect.width)>0)
+    }
     @Test func rankedBarsKeepZeroValuesFiniteAndMirrorTheirWipe() {
         #expect(UIBarList.fractions([.init("a","Zero",0),.init("b","Bad",.infinity)])==[0,0])
         #expect(UIBarListItem("negative","Change",-5).value == -5)

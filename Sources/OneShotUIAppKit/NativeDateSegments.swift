@@ -115,6 +115,14 @@ import OneShotUI
         }
         cells.removeAll();clip.removeFromSuperview();removed=true;silentDepth-=1
     }
+    /// Cell callbacks hold the owner weakly and go quiet during silent model
+    /// transactions. The body receives the owner so it never captures `self`.
+    private func relay<each Argument,Result>(_ silent:Result,_ body:@escaping (NativeDateSegments,repeat each Argument)->Result)->(repeat each Argument)->Result {
+        {[weak self] (argument:repeat each Argument) in
+            guard let self,self.silentDepth==0 else{return silent}
+            return body(self,repeat each argument)
+        }
+    }
     private func makeCell(_ segment:UIDateSegments.Segment)->DateSegmentTextView {
         let cell=DateSegmentTextView(frame:.zero)
         cell.isHidden=true;cell.drawsBackground=false;cell.isRichText=false;cell.isFieldEditor=true;cell.allowsUndo=true
@@ -123,22 +131,21 @@ import OneShotUI
         cell.textContainerInset = .zero;cell.textContainer?.lineFragmentPadding=0;cell.textContainer?.maximumNumberOfLines=1
         cell.alignment = .center;cell.setAccessibilityRole(.textField)
         cell.readPasteboard=readPasteboard
-        cell.inserted={ [weak self] text,marked in guard let self,self.silentDepth==0 else{return};self.insert?(text,segment,marked) }
-        cell.pasted={ [weak self] text in guard let self,self.silentDepth==0 else{return};self.paste?(text,segment) }
-        cell.changed={ [weak self] text,marked in guard let self,self.silentDepth==0 else{return};self.nativeValueChanged?(text,segment,marked) }
-        cell.composition={ [weak self] marked in guard let self,self.silentDepth==0 else{return};self.compositionChanged?(segment,marked) }
-        cell.focused={ [weak self] focused in guard let self,self.silentDepth==0 else{return};self.focusChanged?(focused ? segment:nil) }
-        cell.command={ [weak self] code,flags,marked in
-            guard let self,self.silentDepth==0 else{return false}
-            if code==48,!marked,flags.intersection([.command,.control,.option]).isEmpty {self.navigate?(segment,flags.contains(.shift));return self.navigate != nil}
+        cell.inserted=relay((),{$0.insert?($1,segment,$2)})
+        cell.pasted=relay((),{$0.paste?($1,segment)})
+        cell.changed=relay((),{$0.nativeValueChanged?($1,segment,$2)})
+        cell.composition=relay((),{$0.compositionChanged?(segment,$1)})
+        cell.focused=relay((),{$0.focusChanged?($1 ? segment:nil)})
+        cell.command=relay(false,{owner,code,flags,marked in
+            if code==48,!marked,flags.intersection([.command,.control,.option]).isEmpty {owner.navigate?(segment,flags.contains(.shift));return owner.navigate != nil}
             let keys:[UInt16:UIDateSegments.Key]=[123:.left,124:.right,126:.up,125:.down,116:.pageUp,121:.pageDown,115:.home,119:.end,51:.backspace,117:.delete]
             guard let key=keys[code] else{return false}
             var modifiers:UICompositeModifiers=[]
             if flags.contains(.command){modifiers.insert(.command)};if flags.contains(.control){modifiers.insert(.control)}
             if flags.contains(.option){modifiers.insert(.option)};if flags.contains(.shift){modifiers.insert(.shift)}
-            return self.key?(key,segment,modifiers,marked) ?? false
-        }
-        cell.increment={ [weak self] positive in guard let self,self.silentDepth==0 else{return false};return self.key?(positive ? .up:.down,segment,[],false) ?? false }
+            return owner.key?(key,segment,modifiers,marked) ?? false
+        })
+        cell.increment=relay(false,{$0.key?($1 ? .up:.down,segment,[],false) ?? false})
         clip.addSubview(cell);cells[segment]=cell;return cell
     }
 }

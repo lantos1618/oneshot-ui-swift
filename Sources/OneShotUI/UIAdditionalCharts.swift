@@ -35,6 +35,9 @@ public struct UIPlotDomain:Sendable {
 }
 public enum UIBubbleChart {
     public struct Mark:Sendable { public let point:UIPlotPoint; public let x,y,radius:Double; public let color:Ink }
+    private static let left=36.0,top=16.0,right=12.0,bottom=50.0
+    /// Marks, hit targets, gridlines and axis labels all map through this area.
+    private static func plotArea(in rect:Rect)->Rect { Rect(rect.x+left,rect.y+top,max(0,rect.width-left-right),max(0,rect.height-top-bottom)) }
     public static func points(_ all:[UIPlotPoint],maximum:Int?=nil)->[UIPlotPoint] {
         let valid=all.filter { $0.x.isFinite && $0.y.isFinite && ($0.radius?.isFinite ?? true) }
         let sampled:[UIPlotPoint]
@@ -47,8 +50,8 @@ public enum UIBubbleChart {
     public static func marks(_ data:[UIPlotPoint],in rect:Rect,xDomain:ClosedRange<Double>?=nil,yDomain:ClosedRange<Double>?=nil)->[Mark] {
         let x=UIPlotDomain(data.map(\.x),range:xDomain),y=UIPlotDomain(data.map(\.y),includeZero:true,range:yDomain)
         var groups:[String]=[]; for p in data where !groups.contains(p.group) { groups.append(p.group) }
-        let colors:[Ink]=[.accent,.syntaxNumber,.syntaxString,.success,.warning]
-        return data.map { point in Mark(point:point,x:rect.x+36+x.fraction(point.x)*max(0,rect.width-48),y:rect.y+16+(1-y.fraction(point.y))*max(0,rect.height-66),radius:max(0,point.radius ?? 4),color:colors[(groups.firstIndex(of:point.group) ?? 0)%colors.count]) }
+        let colors:[Ink]=[.accent,.syntaxNumber,.syntaxString,.success,.warning],plot=plotArea(in:rect)
+        return data.map { point in Mark(point:point,x:plot.x+x.fraction(point.x)*plot.width,y:plot.y+(1-y.fraction(point.y))*plot.height,radius:max(0,point.radius ?? 4),color:colors[(groups.firstIndex(of:point.group) ?? 0)%colors.count]) }
     }
     public static func nearest(x:Double,y:Double,marks:[Mark],slop:Double=6)->Int? {
         var best:Int?,distance=Double.infinity
@@ -62,15 +65,15 @@ public enum UIBubbleChart {
         let data=points(input,maximum:maximum),marks=marks(data,in:rect,xDomain:xDomain,yDomain:yDomain),x=UIPlotDomain(data.map(\.x),range:xDomain),y=UIPlotDomain(data.map(\.y),includeZero:true,range:yDomain)
         let chosen=selected.flatMap { data.indices.contains($0) ? $0:nil }
         ChartDetail.group(rect,id:id,label:chosen.map { describe(data[$0],xLabel:xLabel,yLabel:yLabel) } ?? "Bubble chart, \(data.count) points. "+data.map(\.label).joined(separator:", "),focused:focused,into:&list)
-        let bottom=rect.y+rect.height-50
+        let plot=plotArea(in:rect),axis=rect.y+rect.height-bottom,labelWidth=rect.width-left-right
         for tick in y.ticks {
-            let py=rect.y+16+(1-y.fraction(tick))*max(0,rect.height-66)
-            list.commands.append(.line(rect.x+36,py,rect.x+rect.width-12,py,0.5,.line))
+            let py=plot.y+(1-y.fraction(tick))*plot.height
+            list.commands.append(.line(plot.x,py,rect.x+rect.width-right,py,0.5,.line))
             list.commands.append(.rightText(Rect(rect.x,py-7,28,14),ChartDetail.number(tick),9,.muted,false))
         }
-        for tick in x.ticks { let px=rect.x+36+x.fraction(tick)*max(0,rect.width-48); list.commands.append(.centerText(Rect(px-16,bottom+4,32,14),ChartDetail.number(tick),9,.muted,false)) }
-        list.text(yLabel,rect.x+36,rect.y,rect.width-48,size:9,ink:.muted)
-        list.commands.append(.rightText(Rect(rect.x+36,bottom+18,rect.width-48,14),xLabel,9,.muted,false))
+        for tick in x.ticks { let px=plot.x+x.fraction(tick)*plot.width; list.commands.append(.centerText(Rect(px-16,axis+4,32,14),ChartDetail.number(tick),9,.muted,false)) }
+        list.text(yLabel,plot.x,rect.y,labelWidth,size:9,ink:.muted)
+        list.commands.append(.rightText(Rect(plot.x,axis+18,labelWidth,14),xLabel,9,.muted,false))
         for (i,mark) in marks.enumerated() {
             let p=ChartDetail.unit(reveal*1.5-Double(i)*0.012),r=mark.radius*p*(1+0.35*(emphasis.indices.contains(i) ? emphasis[i]:(chosen==i ? 1:0))),box=Rect(mark.x-r,mark.y-r,2*r,2*r)
             list.commands.append(.ellipse(box,mark.color.opacity(mark.point.radius==nil ? 0.7:0.35)))
@@ -136,30 +139,31 @@ public struct UICalendarHeatmap:Sendable {
             }
         }; days=result.sorted { $0.row==($1.row) ? $0.column<$1.column:$0.row<$1.row }; monthLabels=months
     }
+    private static let gutter=34.0,header=18.0,gap=4.0
     public static func level(_ value:Int,maximum:Int)->Int { guard value>0,maximum>0 else { return 0 }; let t=Double(value)/Double(maximum); return t<=0.4 ? 1:(t<=0.7 ? 2:3) }
-    public func cellSize(width:Double)->Double { max(8,min(14,floor((width-34)/Double(weeks))-4)) }
-    public func maximumScroll(width:Double)->Double { max(0,Double(weeks)*(cellSize(width:width)+4)-4-max(0,width-34)) }
+    public func cellSize(width:Double)->Double { max(8,min(14,floor((width-Self.gutter)/Double(weeks))-Self.gap)) }
+    public func maximumScroll(width:Double)->Double { max(0,Double(weeks)*(cellSize(width:width)+Self.gap)-Self.gap-max(0,width-Self.gutter)) }
     public func draw<List:ControlDrawing>(id:String,in rect:Rect,selected:Int?=nil,focused:Bool=false,reveal:Double=1,scroll:Double?=nil,into list:inout List) {
-        let cell=cellSize(width:rect.width),stride=cell+4,available=max(0,rect.width-34),maximumScroll=maximumScroll(width:rect.width)
+        let cell=cellSize(width:rect.width),stride=cell+Self.gap,available=max(0,rect.width-Self.gutter),maximumScroll=maximumScroll(width:rect.width)
         var offset=min(maximumScroll,max(0,scroll ?? maximumScroll))
         if let selected,days.indices.contains(selected) { let x=Double(days[selected].column)*stride; offset=min(maximumScroll,max(0,min(offset,x),x+cell-available)) }
         let maxCount=days.map(\.count).max() ?? 0,chosen=selected.flatMap { days.indices.contains($0) ? days[$0]:nil }
         ChartDetail.group(rect,id:id,label:chosen.map { $0.label+", \($0.count) contributions" } ?? "Contribution history, \(weeks) weeks. Use arrows to explore dates.",focused:focused,into:&list)
-        for row in 0..<7 { list.text(weekdayLabels[row],rect.x,rect.y+18+Double(row)*stride,30,size:9,ink:.muted) }
-        let grid=Rect(rect.x+34,rect.y,available,18+7*stride)
+        for row in 0..<7 { list.text(weekdayLabels[row],rect.x,rect.y+Self.header+Double(row)*stride,30,size:9,ink:.muted) }
+        let grid=Rect(rect.x+Self.gutter,rect.y,available,Self.header+7*stride)
         list.commands.append(.clip(grid))
         var lastLabel = -100
         for column in 0..<weeks { let x=grid.x+Double(column)*stride-offset; if !monthLabels[column].isEmpty,x>=grid.x,x<grid.x+grid.width,column-lastLabel>=Int(ceil(30/stride)) { list.text(monthLabels[column],x,rect.y,40,size:9,ink:.muted); lastLabel=column } }
         let shades=[0.0,0.35,0.6,1.0]
         for (i,day) in days.enumerated() {
-            let x=grid.x+Double(day.column)*stride-offset,box=Rect(x,rect.y+18+Double(day.row)*stride,cell,cell),level=Self.level(day.count,maximum:maxCount),p=ChartDetail.unit(reveal*1.5-Double(day.column)*0.012-Double(day.row)*0.02)
+            let x=grid.x+Double(day.column)*stride-offset,box=Rect(x,rect.y+Self.header+Double(day.row)*stride,cell,cell),level=Self.level(day.count,maximum:maxCount),p=ChartDetail.unit(reveal*1.5-Double(day.column)*0.012-Double(day.row)*0.02)
             guard box.x+box.width>grid.x,box.x<grid.x+grid.width else { continue }
             list.commands.append(.rounded(box,2,.raised)); if level>0 { list.commands.append(.rounded(box,2,.syntaxNumber.opacity(shades[level]*p))) }
             if selected==i { list.commands.append(.roundedStroke(box.inset(-1),3,1.5,.text)) }
             let target=box.clipped(to:grid); list.hits.append(ControlRegion(target,.choose,id+".\(i)",accessibilityHidden:true))
         }
         list.commands.append(.unclip)
-        let footer=rect.y+18+7*stride+4
+        let footer=rect.y+Self.header+7*stride+4
         list.text(chosen.map { "\($0.key) · \($0.count) contributions" } ?? "Explore contribution history.",rect.x,footer,rect.width,size:10,ink:.muted)
         let legendY=footer+17,start=rect.x+rect.width-108
         list.text("Less",start,legendY,28,size:9,ink:.muted)
