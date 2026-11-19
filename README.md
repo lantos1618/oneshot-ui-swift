@@ -2,7 +2,7 @@
 
 Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
 
-The shared package can be consumed independently. The complete **177-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+The shared package can be consumed independently. The complete **178-card catalog**, its window, and its app-specific input, accessibility, and rendering integration live in the Sting checkout at `impl/swift/Examples/OneShotUICatalog`. Building `scripts/previews/build-ui-library.sh` there produces `dist/OneShot UI Catalog.app`. This package includes the standalone native editing check at `Examples/EditingCheck`; it does not include the full catalog application.
 
 ## Requirements and products
 
@@ -12,10 +12,13 @@ Swift **6.2**. The package declares **macOS 14+** and **iOS 17+**.
 | --- | --- | --- |
 | `OneShotUI` | Core geometry, state, motion, drawing commands, hit targets, typography, controls, charts, navigation, hierarchy, and workflow models | Shared Apple-platform core |
 | `OneShotUIMetal` | Metal renderer with host-supplied color resolution | macOS |
-| `OneShotUIAppKit` | Native formatted text editing, hover deadlines, context-menu windows, and window-close observation | macOS |
+| `OneShotUIAppKit` | Native plain and formatted text editing, hover deadlines, context-menu windows, and window-close observation | macOS |
+| `OneShotUIUIKit` | Floating-sheet container for a host-owned native/Metal surface | iOS |
 | `OneShotUIEditingCheck` | Executable consumer of the public editing API | macOS desktop session |
 
-The core is separated from AppKit and accepts generic drawing buffers. Some typography and measurement use CoreText. A complete iOS renderer/editor adapter stack and Linux support are not included.
+The UIKit product and floating-sheet example describe the local working tree; they are not included in the currently published `565a3eb` snapshot. The published macOS products are `OneShotUI`, `OneShotUIMetal`, and `OneShotUIAppKit`.
+
+The core is separated from AppKit and accepts generic drawing buffers. Some typography and measurement use CoreText. OneShotUIUIKit supplies the iOS floating-sheet container; a complete iOS renderer/editor adapter stack and Linux support are not included.
 
 ## Install with Swift Package Manager
 
@@ -62,6 +65,9 @@ UICandlestickChart.draw(
 
 The buffer contains drawing commands and hit regions. The host presents those commands, dispatches input, and updates selection. Native editing belongs to the main actor. Components that animate accept host-supplied time, reveal values, or snapshots; the host owns frame scheduling, reduced-motion settings, layout, theme, and accessibility integration.
 
+Hosts must filter pointer and ordinary keyboard navigation through ControlRegion.acceptsInput. Keep raw hit records for accessibility, including toolbar/radio-group containers and disabled controls. accessibilityOnly removes a record from pointer and Tab routing; enabled offscreen controls can still receive accessibility actions, while accessibilityEnabled governs whether those actions are allowed. UICompositeNavigation.collapsing builds a separate keyboard collection with one stop per composite; do not substitute that collection for the native accessibility tree. New link URL, pressed-toggle and container roles supply transport metadata; native accessibility adapters remain host-owned.
+
+
 Shared behavior includes selection controls, reaction animations, sheets and drawers, tooltips, menus, lists, status indicators, scroll-linked navigation, data cards, ordered JSON trees, financial and statistical charts, squarified treemaps, forecast bands, dual-axis combo charts, standalone sparklines and ticker tables, guarded statecharts, process/network canvases, queued workflows, and phone/currency input state.
 
 The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a synthetic map/train with queues, approvals and six authored workflow fixtures; `UITraceWaterfall` for nested spans, annotations and replay; and `UISubscriptionDiagram` for a guarded subscription lifecycle with history. Hosts provide time, input, visibility and accessibility presentation. These models do not connect to an agent provider or ingest telemetry. Arbitrary workflow-machine definitions remain outside the fixed simulation fixtures.
@@ -80,7 +86,7 @@ UICitation supplies numbered inline triggers, metadata previews, delayed hover/f
 
 UISourcesPanel links inline references to independently expandable source cards, with cached bidirectional glyph layout and host-requested nearest scrolling. UIMotionPlayground exposes the authored spring/ease controls, full bounce range, presets and finite caller-clocked previews. UICarousel supports wrapping arrows/dots, horizontal snapping, keyboard navigation, controlled native content and visibility-aware finite motion; it does not autoplay.
 
-From this repository's root:
+From the standalone package root (`Packages/OneShotUI` in the Sting checkout):
 
 ```sh
 swift test --jobs 2 --no-parallel
@@ -90,9 +96,24 @@ The default tests are headless: they exercise public models, geometry, statistic
 
 The separate native editing executable requires an explicit interactive-testing request, preferably on an isolated test machine. It refuses before creating an application or window unless passed `--allow-desktop`. That flag alone is not authorization to run it on the user's Mac. OS focus and native IME integration are separate from the headless checks.
 
+## Package and host boundary
+
+Sting and independent consumers use one implementation of each shared component.
+`OneShotUI` owns generic state, layout, drawing and input metadata;
+`OneShotUIMetal` renders its commands with host-supplied appearance;
+`OneShotUIAppKit` owns reusable native adapters. None should depend on Sting
+workspace models, provider requests, account state or preference singletons.
+Hosts translate typed effects into app actions and acknowledge actual results.
+
+Sting-specific composition and the full catalog still live outside this package.
+The [native control and form guidance](../../docs/ARCHITECTURE.md#native-controls-and-forms)
+records the remaining production adapters and their ownership requirements.
+An importable package, matching screenshots or a headless test pass does not
+establish native focus, IME, VoiceOver or physical-input parity.
+
 ## Remaining work
 
-The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional full-form date/time variants and asynchronous selection flows; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity. The reference library's wider variants, formatter/locale behavior, table/export features and chart annotations still require separate verification.
+The native port does not yet match every contract in the original library. The full catalog host remains in Sting, and broader Sting adoption is unfinished. Locale-specific time ordering, translated calendar/field/validation labels, other calendar systems and RTL layout remain incomplete. Native focus, IME, Undo, VoiceOver and physical input require manual or isolated-machine verification. Component coverage does not imply complete behavioral, browser-variant or visual parity.
 
 Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source comments. A license file is not yet included with this package.
 
@@ -100,13 +121,48 @@ Month/year fields now include native month and twelve-year grids, constrained ke
 
 UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
 
+## Floating sheets on iOS
+
+`OneShotUIUIKit` adds `UIFloatingSheetView`, a non-modal container for a cached
+native or Metal surface. `UIFloatingSheetLayout` and `UIFloatingSheetMotion` live
+in the core product and can also drive another host.
+
+The default layout has a small 92-point composer pill, a half-height stop, and a
+full-height stop. It keeps a 12-point gap above the bottom safe area. The
+`accessoryView` stays immediately above the tray and fades before the half-height
+stop. Put stationary workspace controls in the parent view instead.
+
+```swift
+import OneShotUI
+import OneShotUIUIKit
+
+let sheet = UIFloatingSheetView()
+sheet.contentView.addSubview(editorSurface)
+sheet.configure(
+    layout: UIFloatingSheetLayout(safe: usableBounds),
+    width: usableBounds.width - 16,
+    detent: .minimized
+)
+sheet.setDetent(.expanded)
+```
+
+Populate `contentView` in its fixed expanded bounds. The host supplies background,
+border and grabber colors. While `isInteracting` is true, defer expensive content
+rebuilding; the container changes only the cached surface's transform, clipping
+bounds, header offset, and accessory opacity. Release motion uses an analytic
+spring sampled by a display link at the screen's supported refresh rate.
+`onSettled` synchronizes model state; `onSample` is an optional timing hook.
+Reduce Motion skips settling animation. Removing the view stops its display link.
+
+Context menus also accept `minimumRowHeight` and an optional `scrollOffset` in
+`UIMenuPanelLayout`. Defaults preserve desktop sizing; touch hosts can request
+44-point rows without duplicating menu drawing or selection semantics.
+
 UIUpgradePrompt separates request-only consumer effects from its explicit local showcase preview, with quota feedback, offer transitions and bounded confetti. UICookieConsent exposes controlled decisions and custom category drafts without storage or tracker side effects. UIOfflineIndicator takes real connectivity as host data and emits retry intents without inventing request success; its logical deadlines and finite effects pause when unavailable.
 
 UITabNavigation adds horizontal or vertical roving focus, automatic or manual activation, selected-tab reveal and bounded indicator/panel effects. UITabPanels owns active-only, lazy or kept-mounted panel values, including per-panel force mounting. The reusable UITab, UITabStripLayout and generic UITabs.draw renderer now live in this standalone package; scroll-only layouts omit the workspace chooser. Default drawing intents use choose to select, reset to close and toggle to open the chooser, with explicit host action overrides available. Sting retains its production tab action defaults through a thin drawing adapter.
 
 UIToolbar shares one keyboard stop across buttons, toggles, groups and links; arrows move focus without changing toolbar selection. Standalone UIToggleGroup provides radio or independent pressed-button behavior. UILinkButton and UILinkButtonGroup preserve destinations, router requests, modified/middle activation and deferred link menus without opening a browser or writing a clipboard. Their host owns actual navigation, focus, URL handling and clipboard effects.
-
-Hosts must filter pointer and ordinary keyboard navigation through ControlRegion.acceptsInput. Keep raw hit records for accessibility, including toolbar/radio-group containers and disabled controls. accessibilityOnly removes a record from pointer and Tab routing; enabled offscreen controls can still receive accessibility actions, while accessibilityEnabled governs whether those actions are allowed. UICompositeNavigation.collapsing builds a separate keyboard collection with one stop per composite; do not substitute that collection for the native accessibility tree. New link URL, pressed-toggle and container roles supply transport metadata; native accessibility adapters remain host-owned.
 
 Inline Metal popup materials use DrawCommand.backdrop(rect, cornerRadius, opacity) before the ordinary tint fill. Hosts opt in by setting MetalRenderer.backdropBlurRadius from their Glass and Reduce Transparency policy; its default is zero. The effect reads only pixels already composed by that renderer, never captures the desktop or other windows, and leaves the existing tint/alpha and rounded clip stack in place. Native window backdrops, system focus, accessibility and IME behavior remain separate host integration boundaries.
 
@@ -199,7 +255,7 @@ The same `UIAgentRunView` supports `.waterfall`, `.transit` and `.lanes`, shared
 
 Bundled geography and `UIAgentRunFixtures` are embedded data decoded by Swift, with no JavaScript/TypeScript runtime, SwiftPM resource bundle, filesystem dependency or network provider. The recorded OpenTelemetry, AI SDK and LangGraph payloads and illustrative pricing are examples, not telemetry collection or current provider quotes. These map/globe/run models emit typed host intents; they do not open connections, run tools, collect telemetry, create windows or post input. Sting owns the exact Map/Globe/Live agent run controls and gallery cards 139–141 outside this package.
 
-Sting records batch-15 headless tests, offscreen image review and publication evidence under `dist/component-batch-15/verification`; the APIs and provenance above describe implementation scope. Native focus, IME, VoiceOver and physical/OS input remain manual or isolated-machine checks. Complete reference variants, arbitrary React composition and browser pixel equivalence are not claimed.
+Historical batch-15 evidence was recorded under `dist/component-batch-15/verification`; archived output directories are not required to use the APIs above. Native focus, IME, VoiceOver and physical/OS input remain manual or isolated-machine checks. Complete reference variants, arbitrary React composition and browser pixel equivalence are not claimed.
 
 ## Kanban, calendar scheduler and org chart (batch 16)
 
@@ -227,7 +283,7 @@ Cache identity includes intrinsic/pixel dimensions, the resolved semantic palett
 
 At batch 16, Sting supplied exact `LAYOUT_BOARD`, `layoutEvents()` and `LAYOUT_ORG` gallery fixtures, their source captions, native editors, pointer/responder integration, feedback queue and deadline scheduling in its **145-card host** (layout cards 142–144). These helpers and the gallery application remain outside the standalone package. Native draft/selection/undo/IME, actual focus acceptance, accessibility announcements and system input remain host responsibilities. Headless model/command checks do not establish those runtime behaviors or browser-pixel parity.
 
-Batch-16 provenance uses OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`. In Sting, `.build/reference-oneshot-v0.13/BATCH16-SOURCE.json` records 16 pinned blobs, mirrored by `dist/component-batch-16/verification/reference-source-proof.json`; the verification directory holds promotion and validation evidence as it is produced. See [NOTICE.md](NOTICE.md) for source paths. This historical section describes batch-16 scope; batch-17 validation and publication status is recorded separately.
+Batch-16 provenance uses OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`. The historical Sting manifests `.build/reference-oneshot-v0.13/BATCH16-SOURCE.json` and `dist/component-batch-16/verification/reference-source-proof.json` recorded 16 pinned blobs; these generated outputs may have been archived. See [NOTICE.md](NOTICE.md) for source paths. This historical section describes batch-16 scope; batch-17 validation and publication status is recorded separately.
 
 ## Masonry gallery, Media cards and Avatar upload (batch 17)
 
@@ -253,7 +309,7 @@ Prepare immutable pixels outside drawing, call `MetalRenderer.prepareImage(_:key
 
 Sting owns the exact source fixtures and native adapters outside this package: 16 initial gallery items plus batches of eight up to 40, local 350 ms save completion, the four original Media cards gated by image readiness and 900 ms after once-20%-visible, and city artwork seed 44/palette 2 for Avatar upload. Its worker actor prepares/cache-bounds CPU artwork once per recipe; its native host uploads immutable pixels, opens a genuine single-image sheet only for a Choose effect, validates headers, retains one accepted full original and optionally encodes PNG away from drawing. The worker cache and host pixel store each bound retained artwork to 64 entries/64 MiB; selected originals, returned Data and GPU/in-flight references have separate lifetimes. At batch 17, the gallery contained **148 cards**: Masonry gallery 145, Media cards 146 and Avatar upload 147. These fixtures/adapters perform no network upload or provider request.
 
-Batch 17 uses OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`. The focused manifest has **17 pinned blobs**, including `src/lib/icons.tsx`; see [NOTICE.md](NOTICE.md). Sting records evidence in [dist/component-batch-17/verification](https://github.com/lambda-run/sting-swift/tree/main/dist/component-batch-17/verification) as it is produced. This section does not assert final tests, image review or publication completion. Native focus, IME, VoiceOver, file sheets and physical input remain manual or isolated-machine checks; headless/offscreen checks do not establish full browser-pixel parity.
+Batch 17 uses OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`. The focused manifest has **17 pinned blobs**, including `src/lib/icons.tsx`; see [NOTICE.md](NOTICE.md). Historical Sting evidence was recorded under `dist/component-batch-17/verification`; that generated output may have been archived. This section does not assert final tests, image review or publication completion. Native focus, IME, VoiceOver, file sheets and physical input remain manual or isolated-machine checks; headless/offscreen checks do not establish full browser-pixel parity.
 
 
 
@@ -265,7 +321,7 @@ Inject `Options.searchClock` or fixture/server `searchClock` to enforce the 120 
 
 `UIBinaryBuffer`, `UIBinaryAlgorithms`, `UIBinaryHexEditor`, `UIByteMap`, `UIEntropyMap` and `UIBinaryView` provide immutable original bytes, sparse overwrite patches, nibble/ASCII editing, Undo/Redo/Revert, wildcard/text search, addresses, copy formats, endian inspection,70-bit LEB128/zigzag and Hilbert/entropy views. Original-data maps/entropy remain independent of patches; inspection/search/copy use effective edited bytes. Compact layouts use Map/Entropy/Hex tabs. `UIBinaryScrollbar` supplies physical thumb geometry/drawing/hits; `UIBinaryHexEditor.scrollbars`, `isDraggingScrollbar` and `scrollPhysical(to:at:)` connect it to the existing pointer host. The scaled physical scrollbar preserves byte-exact logical wheel/key scrolling beyond 8,000,000 px.
 
-The 100 MiB synthetic specimen is a generation-guarded local CPU job; installation checks ownership. No file is opened or executed. Models use caller time and effects; native text/IME, focus, capture, clipboard writes, context menus and CSV panels belong to the host. Batch 18 maps gallery cards 148/149/150 (151 total). Final headless evidence: `dist/component-batch-18/verification/validation.json`. The repository commit containing these files identifies the published revision. Routine package/catalog checks and optional offscreen rendering create no application/window or desktop input. Native responder/IME/OS interaction and full browser/variant parity remain separate limits.
+The 100 MiB synthetic specimen is a generation-guarded local CPU job; installation checks ownership. No file is opened or executed. Models use caller time and effects; native text/IME, focus, capture, clipboard writes, context menus and CSV panels belong to the host. Batch 18 maps gallery cards 148/149/150 (151 total). Historical batch-18 headless evidence: `dist/component-batch-18/verification/validation.json` (generated output may be archived). Published at `386a3dfeae58a1a78cdd7684dd2cf779b7458476`; proof: `dist/component-batch-18/verification/publication.json`. Routine package/catalog checks and optional offscreen rendering create no application/window or desktop input. Native responder/IME/OS interaction and full browser/variant parity remain separate limits.
 
 
 ## Address autocomplete, mega menus and AI canvas
@@ -276,7 +332,7 @@ The 100 MiB synthetic specimen is a generation-guarded local CPU job; installati
 
 `UIAICanvas` owns document versions, line questions, generation-checked provider requests, reply streaming, edit diffs, draft input, retries and copy intent. Inject monotonic time and random samples; drawing never samples random values. Read-only code lines retain a normal keyboard stop without an assistant; `prepareFocus(id:at:)` prepares their reveal before genuine responder acknowledgment. The source showcase uses exact whole pricing documents and a 700 ms local scripted provider; the shared component performs no network requests or timers. `UIAICanvasHighlight` is the bounded HTML/CSS lexer. `UIAICanvasPreview` prepares sanitized arbitrary HTML/CSS, theme variables and CSP. `UIAICanvasPreviewHost` in OneShotUIAppKit is an isolated, nonpersistent, script-disabled platform content provider. Native Metal draws the component chrome, chat, code and diff; the platform provider renders only authored HTML/CSS content. It supplies no React or TypeScript runtime and does not create a window or activate an app. Actual platform preview, CSS-radio behavior, focus, IME and physical scroll checks remain manual or isolated-machine checks; CPU tests validate the document/security/state contract without instantiating WebKit.
 
-Sting owns catalog mounts 151/152/153, shared card heights, native editor/preview adapters and host effects outside this package. Final headless evidence: `dist/component-batch-19/verification/validation.json`. The repository commit containing these files identifies the published revision. Presence does not certify complete browser/variant or native OS parity.
+Sting owns catalog mounts 151/152/153, shared card heights, native editor/preview adapters and host effects outside this package. Historical batch-19 headless evidence: `dist/component-batch-19/verification/validation.json` (generated output may be archived). Published at `1f52389d9c6c1381520d298af44cf924f21b04e0`; proof: `dist/component-batch-19/verification/publication.json`. Presence does not certify complete browser/variant or native OS parity.
 
 The native Solutions menu stacks categories when its three 150-point columns cannot fit. Canvas badges use the same monospaced metrics as their drawing. The gallery keeps reply sampling deterministic; callers can inject random samples for the source skipped-word rhythm.
 
@@ -311,72 +367,63 @@ These components translate OneShot UI 0.13.0 at `83a885a0c3893547752ca8f33aea8c3
 
 ## Form submission and unsaved drafts
 
-`UIForm` registers ordered native field values, including repeated names, tracks required/custom validity, emits first-invalid focus/reveal intents, and produces ordered `Entry` records for submission. Registration preserves the latest defaults for Reset. The host supplies actual values and native focus acknowledgments; the model performs no network request.
+`UIForm` registers ordered field values, including repeated names, tracks required/custom validity, emits first-invalid focus/reveal intents and produces ordered `Entry` records. Hosts supply actual values, acknowledge native focus and perform submission. Registration retains defaults for Reset.
 
-`UIFormDraft<Value>` captures a save request's value snapshot and acknowledges it by generation/token. Edits made while that snapshot is saving remain dirty after acknowledgment. Reset and disposal reject stale work. `UIProfileDraft` provides the authored profile fixture and validation; `UIUnsavedChangesBar` supplies finite caller-clocked entry/exit, message fade, validation shake and reduced-motion settlement. The gallery's 800ms save is an explicit local demonstration, not remote persistence.
-
-The native catalog now exposes Form submission, Form with unsaved changes and the basic `UIDataGridFixtures.basic()` example as cards 162–164. The existing reusable grid engine supplies sorting, filtering, grouping, selection, native editing and export intents. Native editors, providers, frame scheduling and real IME/VoiceOver validation remain host responsibilities. Scoped example coverage does not establish every browser/platform variant.
-
-Mega-menu chrome and panel raster revisions use sorted command encoding, so independently prepared equivalent content retains identical GPU cache identity.
+`UIFormDraft<Value>` snapshots each save and acknowledges it by generation/token, so newer edits remain dirty. Reset and disposal reject stale work. `UIProfileDraft` supplies the profile fixture; `UIUnsavedChangesBar` supplies caller-clocked presence, message fade, validation shake and reduced-motion settlement. Catalog saves are local demonstrations. The basic grid composition is available through `UIDataGridFixtures.basic()`.
 
 ## Composed navigation and overlays
 
-`UICollapsibleSidebar` owns controlled/default selection and collapse, responsive icon rails, narrow-frame overlay navigation, source width/label/page motion, moving selection, count badges, and delayed animated tooltips. Hosts supply arbitrary page content through the drawing closure and acknowledge real focus separately. A visible sidebar can handle the bracket hotkey while preserving editable/IME input.
+`UICollapsibleSidebar` provides controlled/default selection and collapse, responsive icon rails, narrow overlay navigation, width/label/page motion, badges and delayed tooltips. Hosts draw arbitrary page content and acknowledge actual focus; the bracket hotkey preserves editable/IME input.
 
-`UIMobileTabBar` is independent of device previews: arbitrary items, controlled/default value, optional raised action, safe-area geometry, current-page accessibility, indicator/icon/badge/action motion and caller-clocked reduced-motion settlement. Its action emits an intent; the gallery displays the authored local toast without creating a post.
+`UIMobileTabBar` supports arbitrary items, controlled/default values, an optional raised action, safe-area geometry, current-page accessibility and caller-clocked motion. Actions emit intents rather than creating content.
 
-`UIOverlayParts.Root<Content>` supplies composable triggers, semantic title/description/header/footer/close/action parts and caller-owned content. Dialog, Sheet, AlertDialog, Popover, Tooltip and HoverCard keep controlled ownership, event veto, placement, nested admission, focus requests with genuine acknowledgment, scroll/reveal and disposal. Per-kind source motion retains continuous poses during interrupted entry/exit; scrims have their own timing. The catalog's 700ms archive provider is explicitly local. Native text clients, actual window focus, IME, VoiceOver, OS input and provider I/O remain host responsibilities.
+`UIOverlayParts.Root<Content>` composes triggers, titles, descriptions, headers, footers, close/actions and caller-owned content for Dialog, Sheet, AlertDialog, Popover, Tooltip and HoverCard. It retains controlled ownership, event veto, nested admission, placement, scroll/reveal and disposal. Focus requests require actual host acknowledgment; interrupted presence and scrim motion retain their sampled poses. Providers, native text clients and OS interaction remain host-owned.
 
-The native catalog has 168 examples; source fixture coverage is scoped and does not establish every browser/platform/locale variant. The full catalog application still lives in Sting.
+## Native editors and caller-defined workflows
 
-## Native editors and caller-defined workflow machines
+`UIMentionsInput` and `UIMentionsDocument` retain authenticated mention/command runs, UTF-16 selections, queries, typed sends and lifecycle generations. `UIMentionsLayout` supplies chip layout; `NativeMentionsInput` supplies AppKit attachments, IME, selection, plain foreign input and undo.
 
-`UIMentionsInput` and `UIMentionsDocument` preserve authenticated mention/command runs, UTF16 selections, list queries, typed sends and lifecycle generations. `UIMentionsLayout` and finite motion drive CPU/Metal chips; `NativeMentionsInput` supplies real AppKit attachments, IME, selection, plain foreign input and undo. Hosts own actual focus and provider callbacks.
+`UIWorkflowMachinesGraph`, `UIWorkflowMachinesEngine` and `UIWorkflowMachinesState` accept ordered caller definitions, guards, fork/join, capacity queues, human approvals, emissions, metering and graph replacement. Cached layout, bounded reversible motion, queue/log presentation and copy-on-write ownership support arbitrary workflows beyond the fixed `UITransitSimulation` fixtures.
 
-`UIWorkflowMachinesGraph`, `UIWorkflowMachinesEngine` and `UIWorkflowMachinesState` accept ordered caller definitions, guards, fork/join, capacity queues, HITL, emissions, metering and graph replacement. Cached source layout, reversible bounded presentation motion, source queue/log, finite clocks, clipped panning and COW view ownership replace the earlier fixed-fixture limitation.
-
-`UIRichTextEditor` and `UIRichTextNativeEditor` add genuine native WYSIWYG formatting, selection bubble/link, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked save intents. Paragraph style and stable quote/list/item ancestry now survive supported native attributed edits and formatting. Foundation-only storage conversion tests nested edits and Return/outdent. Native focus, IME and Undo runtime still require manual or isolated-machine checks.
-
-The native catalog has 177 cards. Tests/rendering are scoped, headless evidence; actual AppKit focus/IME/VoiceOver/Undo runtime remains a manual or isolated-machine boundary. The full native catalog host still lives in Sting.
+`UIRichTextEditor` and `UIRichTextNativeEditor` provide WYSIWYG formatting, selection bubble/link editing, toolbar/Markdown shortcuts, inert HTML sanitization, plain paste/sanitized external drop and revision-checked saves. Supported native edits retain paragraph styles and stable quote/list/item ancestry. Native focus, IME and Undo runtime still require manual or isolated-machine checks.
 
 ## Settings and keyboard shortcuts
 
-`UISettingsPage` provides typed settings sections and rows, per-row save sequences, text debounce, failure rollback, and caller prop reconciliation. Its layout/drawing/motion helpers implement responsive roving navigation and finite directional entry. Hosts own actual persistence and theme changes. `UIShortcutSheet` and `UIShortcutSheetDialog` provide inline grouped keycaps and a controlled modal using shared `UIOverlayParts` presence, keyboard handling, and focus effects. Displayed bindings never execute implicitly.
+`UISettingsPage` provides typed sections/rows, per-row save sequences, text debounce, failure rollback and caller-prop reconciliation, with responsive roving navigation and finite directional entry. Hosts perform persistence and theme changes. `UIShortcutSheet` and `UIShortcutSheetDialog` display grouped keycaps inline or in a controlled `UIOverlayParts` modal; displayed bindings never execute implicitly.
 
-## AI conversations, composer and supplied voice text
+## AI conversations and message presentation
 
-`UIAIChatState`, `UIAIChatCoordinator` and `UIAIChatExecution` separate typed stream reduction from real AsyncSequence execution and generation-tagged delivery. `UIAIStreamDecoder` supports source SSE/NDJSON framing, with limits and termination diagnostics. `UIConversation`, `UIChatMessage` and `UIPromptInput` provide reusable virtualized conversations, message parts and prompt attachments. `UIAssistantChat` and `UIAgentComposer` provide scripted or host-driven replies, rich content and a configurable queued composer. `UIVoiceInput` visualizes supplied speech text and listening state; it does not capture a microphone. `UIAITextInput` supplies plain native AppKit editing, readonly selection, file paste/drop and exact wheel remainders.
+`UIAIChatState`, `UIAIChatCoordinator` and `UIAIChatExecution` separate stream reduction from AsyncSequence execution and generation-tagged delivery. `UIAIStreamDecoder` handles bounded SSE/NDJSON framing and termination diagnostics. `UIConversation`, `UIChatMessage` and `UIPromptInput` supply virtualized conversations, message parts and attachments. `UIAssistantChat` and `UIAgentComposer` support scripted/host-driven replies, rich content and queued composition. `UIVoiceInput` visualizes supplied text/listening state without capturing a microphone; `UIAITextInput` supplies AppKit editing, read-only selection, file paste/drop and exact wheel remainders. Catalog providers and tool approvals are local fixtures.
 
-Gallery providers and tool approvals are local fixtures, not external service operations. Native focus/IME/clipboard/file interaction remains a manual validation boundary. Full Sting adoption and the standalone catalog host remain separate work.
+`UIChatMessage.Header` and the avatar drawing callback configure names/avatars; `UIConversation` caches their measurements. `UIAttachmentChip`/`UIAttachmentChipDrawing` share preview, filename, decimal byte size, removal and upload progress between draft/sent files. `UIAttachmentPresence` provides finite entry/exit/progress; `UIPromptInput` retains outgoing presentation without resubmitting removed files. Hosts supply visibility, Reduce Motion and actual files/URLs.
 
-## Message presentation and attachment presence
+## Numeric dates and localized 12-hour markers
 
-`UIChatMessage.Header` and the drawing avatar callback configure native assistant names and avatar content. `UIConversation` keeps per-message header metrics in its virtualized measurement cache. `UIAttachmentChip`/`UIAttachmentChipDrawing` share prepared preview, name, decimal byte size, remove and upload-progress presentation between draft and sent files. `UIAttachmentPresence` provides finite host-clocked entry/exit/progress, and `UIPromptInput` retains outgoing presentation without resubmitting removed files. Hosts pass visibility and Reduce Motion and own native files/URLs.
+`UIDateSegmentsPresentation(localeIdentifier:)` resolves Gregorian date order, literal separators, decimal digits and AM/PM symbols once. Pass it to typed date/time fields or segment configuration; serialized dates/times remain canonical. Unicode decimal insertion, paste and committed-text/undo reconciliation share one engine. Existing `.source` defaults retain day/month/year, Latin digits and `am` / `pm`; older Codable payloads retain these defaults.
 
-## Numeric Gregorian date presentation
+```swift
+let presentation = UIDateSegmentsPresentation(localeIdentifier: "ja_JP")
+let seed = UICalendarDate(year: 2026, month: 11, day: 13)!
+var time = UITypedTimeField(
+    defaultValue: "13:05",
+    seed: seed,
+    hourCycle: 12,
+    presentation: presentation
+)
+```
 
-`UIDateSegmentsPresentation(localeIdentifier:)` resolves date order, literal separators and decimal digits once. Pass it to typed date/time fields or segment configuration; internal values and serialized ISO dates/time stay canonical. Unicode decimal insertion, paste and full native undo/committed-text reconciliation share one engine. Existing defaults remain day/month/year with Latin digits. This numeric Gregorian presentation does not imply translated labels/validation, alternate calendar systems or RTL navigation.
+`UITypedTimeField` and `UIZonedDateTime` accept full committed period symbols and unambiguous prefixes; shared prefixes remain drafts. Complete paste prefers the longest canonical symbol over overlapping symbols and English aliases. Period values remain 0/1 and serialized time remains ASCII ISO. Both symbol widths are measured once to avoid geometry changes. Translated calendar/field/validation labels, locale-specific time ordering, other calendar systems and full RTL navigation remain unfinished.
 
 ## Independent timeline views
 
-`UISwimlanes`, `UIStateRibbon`, `UITagJournal` and `UIChartWithJournal` accept arbitrary tags, kinds and ranges. `UITimelineLink` shares active annotation state without moving focus. Call lanes.prepare(in:), journal.prepare()/synchronize and ribbon.prepare before drawing; cached arrays survive scrolling and linkage updates. Hosts own actions, data mutation, frame clocks and wheel remainder propagation. ChartWithJournal accepts a native chart drawing callback and stacks below640px.
+`UISwimlanes`, `UIStateRibbon`, `UITagJournal` and `UIChartWithJournal` accept arbitrary tags, kinds and ranges; `UITimelineLink` shares active annotation state without moving focus. Prepare layouts before drawing (`lanes.prepare(in:)`, journal preparation/synchronization and ribbon preparation). Cached arrays survive scrolling/linkage updates. Hosts own data mutations, drawing callbacks, clocks and wheel remainders; chart/journal composition stacks below 640 points.
 
-## Shared native math layout
+Call `UISwimlanes.advance`, `UITagJournal.advance`, `UIStateRibbon.prepare` or `UIChartWithJournal.advance` to sample finite 150 ms selection feedback. `isAnimating`/`nextDeadline` bound frame work. Visibility and Reduce Motion settle mounting/hiding/reentry; semantic colors, input regions and accessibility selection remain immediate.
 
-On CoreText platforms, `MathTypesetting` lays out offline TeX expressions and appends shared draw commands to any `ControlDrawing` buffer. `ascent`, `descent`, `width` and `height` let a host align inline formulas with text; height includes six points of vertical padding. Fractions, scripts, roots, boxes and common matrix/aligned environments preserve the native Sting layout. Unsupported syntax retains its literal source. Hosts retain ownership of Markdown delimiters, wrapping, selection and copy actions.
+## Shared math, appearance and text
 
-## Shared presentation values and text
+On CoreText platforms, `MathTypesetting` lays out offline TeX into any `ControlDrawing` buffer. Its ascent/descent/width/height support inline alignment; height includes six points of padding. Fractions, scripts, roots, boxes and common matrix/aligned environments use the shared native layout; unsupported syntax retains its literal source. Hosts own Markdown delimiters, wrapping, selection and copy.
 
-`UIAppearanceValues` owns palettes, glass material values and saved appearance fields; applications can keep their own strict settings validation. `DrawCommand.resolvingColors(with:)` bakes a `UIColorTheme` into immutable commands and layers. `UIInlineMarkdown`, `UIInlineMathMarkup` and `UILinkTarget` retain inline styles, exact formula delimiters and the existing link policy.
+`UIAppearanceValues` supplies palettes, glass/material values and saved fields while apps retain strict settings validation. `DrawCommand.resolvingColors(with:)` bakes a `UIColorTheme` into immutable commands/layers. `UIInlineMarkdown`, `UIInlineMathMarkup` and `UILinkTarget` preserve inline styles, exact formula delimiters and link policy.
 
-`UISourceTextRenderer` draws into any `UISelectableDrawing`, including `UISelectableDrawingList<Action>`, with the caller’s action vocabulary. `UISelectableLine`, `UISelectableDocument` and `UITextSelection` preserve logical UTF-16 offsets, tabs and streaming selection reconciliation. Applications retain resource projection, window handling and input dispatch.
-
-## Timeline selection feedback
-
-Call `UISwimlanes.advance`, `UITagJournal.advance`, `UIStateRibbon.prepare`, or `UIChartWithJournal.advance` before drawing to sample finite 150ms selection feedback. `isAnimating` and `nextDeadline` let hosts stop idle frames. Pass visibility and reduced-motion settings; mounting, hiding and reentry settle immediately. Rings and journal backgrounds preserve semantic colors, input regions and immediate accessibility state.
-
-### Localized 12-hour markers
-
-`UIDateSegmentsPresentation(localeIdentifier:)` resolves locale AM/PM symbols alongside numeric date order and digits. Pass the presentation to `UITypedTimeField` or `UIZonedDateTime`. Full committed symbols and unambiguous prefixes work in the period segment; shared prefixes remain drafts until distinguished. Complete paste prefers the longest canonical symbol over overlapping symbols and English aliases. Values remain canonical 0/1 and ASCII ISO time strings. The source presentation still uses `am` / `pm`; older Codable payloads decode with those defaults.
-
-Both period widths are measured once, so changing between them does not shift editor geometry. Calendar language, translated validation/field labels, locale-specific time ordering and full RTL layout are not provided by this change.
+`UISourceTextRenderer` draws into any `UISelectableDrawing`, including `UISelectableDrawingList<Action>`. `UISelectableLine`, `UISelectableDocument` and `UITextSelection` preserve logical UTF-16 offsets, tabs and streaming selection reconciliation. Applications retain resource projection, window handling and input dispatch.

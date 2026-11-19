@@ -14,13 +14,9 @@ No license text is included with this package. This notice records attribution a
 
 UIUpgradePrompt adapts the local upgrade showcase in src/showcase/FeedbackSection.tsx; UICookieConsent adapts src/blocks/cookie-consent.tsx; UIOfflineIndicator adapts src/lib/feedback.tsx. UIFeedbackMotion transcribes bounded spring samples from src/lib/helpers.tsx. These are native component models and rendering; no purchase, storage, tracker or network operation is performed by the ports.
 
-At OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92, UITabNavigation and UITabPanels adapt the Tabs parts in src/lib/navigation.tsx; UIToolbar, UIToggleGroup and UIRovingToolbar adapt its toolbar/toggle-group behavior. UILinkButton and UILinkButtonGroup adapt Button/asChild composition in src/lib/primitives.tsx and src/lib/slot.tsx, menu behavior in src/lib/overlay.tsx, and router-link usage in src/showcase/NavigationSection.tsx. UITabs extracts Sting's native tab model, layout and drawing into generic standalone SDK code. UICompositeNavigation and ControlRegion accessibility metadata provide native host integration without adding navigation, clipboard, storage or network side effects.
-
-Inline backdrop material support is native Swift/Metal integration for the existing popup surfaces. DrawCommand.backdrop and UIBackdropLayout describe rounded, clipped scene sampling; OneShotUIMetal uses the system Metal Performance Shaders Gaussian filter with bounded snapshot crops and GPU texture caches. The ordinary component provenance above is unchanged. This implementation samples only its own composed scene and adds no desktop capture, window inspection, clipboard, storage or network operation. Its isotropic blur is approximate and does not assert browser or native window material parity.
-
 At OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92, UIAsyncOptions and its layout/drawing adapt src/lib/select.tsx with chip behavior from src/lib/formkit.tsx and finite motion/navigation helpers from src/lib/helpers.tsx. UIChoiceMenu, SearchQuery, ListScrollState and ChoiceListLayout extract Sting's existing reusable menu implementation into the SDK. The authored async catalog data and fake provider remain in Sting and derive from src/showcase/FormsSection.tsx and src/examples/latency.ts. UIEmojiCatalog, UIEmojiPicker and UIEmojiInput adapt the curated data, sparse search, grids, UTF-16 insertion, Recent and reaction behavior in src/lib/editor.tsx; popup placement/motion derives from src/lib/overlay.tsx and src/lib/theme.tsx, and roving/grid behavior from src/lib/hooks.tsx and src/lib/helpers.tsx. Native Swift drawing, finite clocks, edit/provider effects and optional accessibility transport replace browser/React mechanisms; no TypeScript runtime, network, storage, clipboard or desktop-capture operation is added. Native editor, focus, IME, undo and accessibility integration remain host-owned and are not established by model/command tests.
 
-Batch 10 date components translate the Calendar/Constraints, typed date/time and zoned date/time contracts from OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92. Reference: src/lib/pickers.tsx (Git blob 76c3b1d0bf5a0d859ea09b46dd61882f1279fdc2), src/showcase/InputsSection.tsx (Git blob 49e402dad35281a73ae9e1eef6320ec3ca66e9a9). New Swift civil arithmetic, native text clients and Foundation timezone integration adapt browser primitives to the existing shared drawing architecture.
+Batch 10 date components use OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92, src/lib/pickers.tsx and src/showcase/InputsSection.tsx. Calendar/Constraints, segmented typed dates and zoned date/time are translated into shared Swift models and native AppKit text clients; Foundation supplies IANA rules. Source fixture labels remain en-GB/Monday.
 
 At OneShot UI 0.13.0, commit 83a885a0c3893547752ca8f33aea8c3add2ede92, UIGantt adapts src/lib/gantt.tsx and the authored DiagramsSection.tsx fixture; UIDataFlow adapts src/lib/network.tsx. UILaneLayout/UILaneGraph adapt src/lib/lanes.tsx and viewport behavior from src/lib/virtual.tsx; UIGitGraph/UIGitGraphView adapt src/lib/gitgraph.tsx. UIGitSample, UIRowGraphSamples, UIChatBranches and UIAstGraph adapt src/examples/git.tsx, src/examples/graphs.tsx and the five Graphs as rows variants in src/showcase/CodeSection.tsx. Native semantic palette roles, injected clocks, host callbacks and private-texture rendering replace browser runtime mechanisms. Exact pinned source blobs are recorded with the batch evidence; these ports perform no Git, network or clipboard I/O.
 
@@ -68,14 +64,14 @@ Sting's exact fixtures, bounded CPU artwork cache, native single-photo sheet, me
 
 `UIBinaryBuffer`, `UIBinaryAlgorithms`, `UIBinaryHexEditor`, `UIBinaryScrollbar`, `UIByteMap`, `UIEntropyMap`, `UIBinaryPalette` and `UIBinaryView` derive from the same pinned reference's `src/lib/binary.tsx`, `src/examples/binary.ts` and Binary explorer in `src/showcase/CodeSection.tsx`. The sample is synthetic and is not an executable. The source files are design/behavior references; this Swift package embeds no TypeScript/React runtime and does not execute the reference source.
 
-Native adapters express focus, IME, pointer capture, clipboard/save acknowledgments and local worker cancellation explicitly. Native ICU regex/locale behavior and bounded shared drawing-layer limits are documented implementation boundaries, not claims of browser pixel or runtime equivalence. Reference byte hashes and fixture anchors are retained in the host repository. Final headless evidence: `dist/component-batch-18/verification/validation.json`. The repository commit containing these files identifies the published revision. This attribution does not certify full native/runtime/variant parity.
+Native adapters express focus, IME, pointer capture, clipboard/save acknowledgments and local worker cancellation explicitly. Native ICU regex/locale behavior and bounded shared drawing-layer limits are documented implementation boundaries, not claims of browser pixel or runtime equivalence. Reference byte hashes and fixture anchors are retained in the host repository. Final headless evidence: `dist/component-batch-18/verification/validation.json`. Published at `386a3dfeae58a1a78cdd7684dd2cf779b7458476`; proof: `dist/component-batch-18/verification/publication.json`. This attribution does not certify full native/runtime/variant parity.
 
 
 ## Address, mega menu and canvas port
 
 Native translations and adaptations follow OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33aea8c3add2ede92`, tree `a46cb1a8340a3c3b3a0f3b52a28a43c42bad2beb`: `src/lib/editor.tsx`, `src/lib/navigation.tsx`, `src/lib/aiagent.tsx`, `src/showcase/FormsSection.tsx`, `src/showcase/NavigationSection.tsx`, `src/showcase/AISection.tsx`, `src/examples/canvas.tsx` and `src/examples/canvas-demo.ts`. These pinned sources were read as reference data; their TypeScript/React was not executed or introduced as a runtime dependency. Per-file hashes and source acquisition evidence remain in the host repository.
 
-The local address fixture, native arbitrary measured mega panels, and canvas version/provider/diff/stream behavior preserve the recorded contracts. The interactive mega gallery deliberately corrects its upstream pinned controlled showcase. HTML/CSS canvas content uses a separate script-disabled platform provider; component UI remains native drawing. Native typography, safe effects, caller-clock jobs, bounded drawing and platform integration are explicit adaptations. Final headless evidence: `dist/component-batch-19/verification/validation.json`. The repository commit containing these files identifies the published revision. This attribution does not assert browser pixel, locale, IME or OS-interaction equivalence.
+The local address fixture, native arbitrary measured mega panels, and canvas version/provider/diff/stream behavior preserve the recorded contracts. The interactive mega gallery deliberately corrects its upstream pinned controlled showcase. HTML/CSS canvas content uses a separate script-disabled platform provider; component UI remains native drawing. Native typography, safe effects, caller-clock jobs, bounded drawing and platform integration are explicit adaptations. Final headless evidence: `dist/component-batch-19/verification/validation.json`. Published at `1f52389d9c6c1381520d298af44cf924f21b04e0`; proof: `dist/component-batch-19/verification/publication.json`. This attribution does not assert browser pixel, locale, IME or OS-interaction equivalence.
 
 
 ## Tabbed code and inline date compositions
@@ -89,27 +85,3 @@ The native ports derive from OneShot UI 0.13.0 commit `83a885a0c3893547752ca8f33
 
 
 Batch22 layout compositions adapt the pinned v0.13.0 SplitPane, virtual TreeView, Accordion parts and their LayoutSection/DataSection fixtures into native Swift models and drawing. Source magnet, helper, feedback, primitives and theme dependencies are recorded in the Sting checkout's batch22 source proof. The reference is data for a native translation; no React/TypeScript runtime is included.
-
-Batch23 translates pinned OneShot UI v0.13.0 FormSubmissionDemo/ProfileForm and shared form registration/draft/save-bar contracts into Swift. Native platform input and presentation are adapted to AppKit/Metal. Basic DataGrid uses the previously ported shared engine and exact authored fixture. Reference commit83a885a0c3893547752ca8f33aea8c3add2ede92; upstream attribution and licensing above remain in force.
-
-Batch24 ports CollapsibleSidebar, MobileTabBar and composable overlay contracts from OneShot UI v0.13.0 reference commit83a885a0c3893547752ca8f33aea8c3add2ede92, including their authored navigation/overlay fixtures and finite source motion. Native platform focus/editing stays in the host. Upstream attribution and licensing above remain in force.
-
-Batch25 ports editor.tsx, statechart.tsx and authored editor/workflow examples from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit text clients. Rich text nested edited HTML hierarchy remains partial. Upstream attribution and licensing above remain in force.
-
-Batch26 ports SettingsPage and ShortcutSheet from OneShot UI v0.13.0 at 83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift and extends supported nested rich-text editing. Upstream attribution above remains in force.
-
-Batch27 ports AISection, aichat, aistream and VoiceInput from OneShot UI v0.13.0 at83a885a0c3893547752ca8f33aea8c3add2ede92 into native Swift models/drawing and AppKit input. Upstream attribution above remains in force.
-
-Batch28 completes message presentation and AttachmentChip presence contracts from pinned OneShot UI v0.13.0, including helpers spring samples and locale decimal byte formatting. Attribution above remains in force.
-
-Batch29 extends native typed Gregorian fields with Foundation-resolved numeric locale presentation; source reference date editing and attribution above remain in force.
-
-Batch30 extracts the independent timeline.tsx views from pinned OneShot UI v0.13.0 into native Swift; attribution above remains in force.
-
-Batch31 extracts Sting’s native offline math layout into the reusable OneShotUI package.
-
-Batch32 extracts Sting’s native appearance values, inline markup, source rendering and selectable-text models into the shared package.
-
-Batch33 implements native finite timeline active-ring and journal-background transitions from the pinned OneShot UI v0.13 timeline reference.
-
-Batch 34 extends the native date/time presentations with locale AM/PM symbols, canonical paste/input and stable marker measurements. Calendar/interaction reference remains OneShot UI v0.13.0 commit 83a885a0c3893547752ca8f33aea8c3add2ede92; locale symbols come from the platform Foundation data.

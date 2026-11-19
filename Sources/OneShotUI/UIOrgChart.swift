@@ -3,165 +3,441 @@ import CoreText
 
 /// scheduler.tsx OrgChart at oneshot-ui0.13 commit83a885a. The source has
 /// uncontrolled folds, a Fit/Actual-size toggle and scrolling, not free zoom.
-public struct UIOrgChart:Sendable {
-    public struct Node:Sendable,Equatable {
-        public let id,name,role:String,children:[Node]
-        public init(_ id:String,_ name:String,role:String,children:[Node]=[]) {self.id=id;self.name=name;self.role=role;self.children=children}
+public struct UIOrgChart: Sendable {
+    public struct Node: Sendable, Equatable {
+        public let id, name, role: String, children: [Node]
+        public init(_ id: String, _ name: String, role: String, children: [Node] = []) {
+            self.id = id
+            self.name = name
+            self.role = role
+            self.children = children
+        }
     }
-    public enum Control:Sendable,Equatable {case fit,expandAll,node(String),canvas}
-    public enum Effect:Sendable,Equatable {case capturePointer(Bool)}
-    public enum Key:Sendable {case enter,space}
-    public enum Issue:Sendable,Equatable {case duplicateID(String),depthLimit(String),nodeLimit}
-    public struct ScrollResult:Sendable,Equatable {
-        public let consumedVertical,consumedHorizontal,remainderVertical,remainderHorizontal,containedHorizontal:Double
-        public var handled:Bool {consumedVertical != 0 || consumedHorizontal != 0 || containedHorizontal != 0}
-        public init(consumedVertical:Double=0,consumedHorizontal:Double=0,remainderVertical:Double=0,remainderHorizontal:Double=0,containedHorizontal:Double=0) {self.consumedVertical=consumedVertical;self.consumedHorizontal=consumedHorizontal;self.remainderVertical=remainderVertical;self.remainderHorizontal=remainderHorizontal;self.containedHorizontal=containedHorizontal}
+    public enum Control: Sendable, Equatable {
+        case fit, expandAll
+        case node(String)
+        case canvas
     }
-    public struct Placement:Sendable,Equatable {public let id:String,parentID:String?;public let x,y:Double,shown:Bool}
-    public struct Layout:Sendable {
-        public let bounds,controls,canvas,viewport,content:Rect,fitButton:Rect?,expandAll:Rect
-        public let nodes,badges:[String:Rect],scale,targetScale:Double
+    public enum Effect: Sendable, Equatable { case capturePointer(Bool) }
+    public enum Key: Sendable { case enter, space }
+    public enum Issue: Sendable, Equatable {
+        case duplicateID(String)
+        case depthLimit(String)
+        case nodeLimit
     }
-    struct Entry:Sendable {let node:Node,parent:Int?,depth:Int;var children:[Int]=[],descendants=0}
-    struct Label:Sendable {let name,role,initials:String,avatar:Ink;let badge:String,badgeLabel:String,badgeWidth,badgeTextWidth:Double}
-    struct Connector:Sendable {let child:String,points:[UIChartVertex],lengths:[Double],length:Double}
-    struct Prepared:Sendable {
-        let width,viewportWidth,controlHeight,scale,treeWidth,innerWidth,innerHeight,offset,maxX,maxY,fitWidth,expandWidth:Double,coarse:Bool
-        let placements:[Placement],connectors:[Connector],labels:[Label],dots:[UIBatchMark]
+    public struct ScrollResult: Sendable, Equatable {
+        public let consumedVertical, consumedHorizontal, remainderVertical, remainderHorizontal,
+            containedHorizontal: Double
+        public var handled: Bool {
+            consumedVertical != 0 || consumedHorizontal != 0 || containedHorizontal != 0
+        }
+        public init(
+            consumedVertical: Double = 0, consumedHorizontal: Double = 0,
+            remainderVertical: Double = 0, remainderHorizontal: Double = 0,
+            containedHorizontal: Double = 0
+        ) {
+            self.consumedVertical = consumedVertical
+            self.consumedHorizontal = consumedHorizontal
+            self.remainderVertical = remainderVertical
+            self.remainderHorizontal = remainderHorizontal
+            self.containedHorizontal = containedHorizontal
+        }
     }
-    struct Scalar:Sendable {
-        var value,target,from:Double,started:Double?
-        init(_ value:Double) {self.value=value;target=value;from=value}
-        mutating func sample(at now:Double,snap:Bool) {guard let start=started else{return};let t=(now-start)/0.45;if snap || t>=1 {value=target;started=nil}else{value=from+(target-from)*UIOrgChart.spring(t)}}
-        mutating func set(_ next:Double,at now:Double,snap:Bool) {sample(at:now,snap:snap);guard next != target else{return};from=value;target=next;started=snap ? nil:now;if snap {value=next}}
+    public struct Placement: Sendable, Equatable {
+        public let id: String, parentID: String?
+        public let x, y: Double, shown: Bool
     }
-    struct Pose:Sendable {var x,y,opacity:Scalar}
-    struct Pan:Sendable {let x,y,startX,startY:Double}
-    public static let maximumNodes=4096,maximumDepth=64,nodeWidth=170.0,nodeHeight=54.0,gapX=22.0,gapY=56.0
-    public private(set) var root:Node,closed:Set<String>,fit=true,scrollX=0.0,scrollY=0.0,touched=false,focusedID:String?,lastTime=0.0,visible=false,reducedMotion=false,hasPresented=false,geometryRevision=0,metricRevision=0,version=0,issues:[Issue]=[]
-    public let height:Double
-    var contentSeed:UInt64=0
-    var entries:[Entry]=[],index:[String:Int]=[:],prepared:Prepared?,poses:[Pose]=[],scaleMotion=Scalar(1),targetsPending=false,edgeStarted:Double?,panState:Pan?,effects:[Effect]=[],didCenter=false,centerPending=false
+    public struct Layout: Sendable {
+        public let bounds, controls, canvas, viewport, content: Rect, fitButton: Rect?,
+            expandAll: Rect
+        public let nodes, badges: [String: Rect], scale, targetScale: Double
+    }
+    struct Entry: Sendable {
+        let node: Node, parent: Int?, depth: Int
+        var children: [Int] = [], descendants = 0
+    }
+    struct Label: Sendable {
+        let name, role, initials: String, avatar: Ink
+        let badge: String, badgeLabel: String, badgeWidth, badgeTextWidth: Double
+    }
+    struct Connector: Sendable {
+        let child: String, points: [UIChartVertex], lengths: [Double], length: Double
+    }
+    struct Prepared: Sendable {
+        let width, viewportWidth, controlHeight, scale, treeWidth, innerWidth, innerHeight, offset,
+            maxX, maxY, fitWidth, expandWidth: Double, coarse: Bool
+        let placements: [Placement], connectors: [Connector], labels: [Label], dots: [UIBatchMark]
+    }
+    struct Scalar: Sendable {
+        var value, target, from: Double, started: Double?
+        init(_ value: Double) {
+            self.value = value
+            target = value
+            from = value
+        }
+        mutating func sample(at now: Double, snap: Bool) {
+            guard let start = started else { return }
+            let t = (now - start) / 0.45
+            if snap || t >= 1 {
+                value = target
+                started = nil
+            } else {
+                value = from + (target - from) * UIOrgChart.spring(t)
+            }
+        }
+        mutating func set(_ next: Double, at now: Double, snap: Bool) {
+            sample(at: now, snap: snap)
+            guard next != target else { return }
+            from = value
+            target = next
+            started = snap ? nil : now
+            if snap { value = next }
+        }
+    }
+    struct Pose: Sendable { var x, y, opacity: Scalar }
+    struct Pan: Sendable { let x, y, startX, startY: Double }
+    public static let maximumNodes = 4096, maximumDepth = 64, nodeWidth = 170.0, nodeHeight = 54.0,
+        gapX = 22.0, gapY = 56.0
+    public private(set) var root: Node, closed: Set<String>, fit = true, scrollX = 0.0,
+        scrollY = 0.0, touched = false, focusedID: String?, lastTime = 0.0, visible = false,
+        reducedMotion = false, hasPresented = false, geometryRevision = 0, metricRevision = 0,
+        version = 0, issues: [Issue] = []
+    public let height: Double
+    var contentSeed: UInt64 = 0
+    var entries: [Entry] = [], index: [String: Int] = [:], prepared: Prepared?, poses: [Pose] = [],
+        scaleMotion = Scalar(1), targetsPending = false, edgeStarted: Double?, panState: Pan?,
+        effects: [Effect] = [], didCenter = false, centerPending = false
     // Names/roles are shaped only once per root, badge metrics once per mode/fold.
-    var labelCache:[String:String]=[:],widthCache:[String:Double]=[:],leftFade=UIFeedbackValue(0),rightFade=UIFeedbackValue(0)
-    public init(root:Node,defaultCollapsed:Set<String>=[],height:Double=420) {
-        self.root=root;closed=defaultCollapsed;self.height=height.isFinite ? min(10_000,max(0,height)):420;indexRoot()
+    var labelCache: [String: String] = [:], widthCache: [String: Double] = [:],
+        leftFade = UIFeedbackValue(0), rightFade = UIFeedbackValue(0)
+    public init(root: Node, defaultCollapsed: Set<String> = [], height: Double = 420) {
+        self.root = root
+        closed = defaultCollapsed
+        self.height = height.isFinite ? min(10_000, max(0, height)) : 420
+        indexRoot()
     }
     private mutating func indexRoot() {
-        entries=[];index=[:];issues=[];var stack:[(Node,Int?,Int)]=[(root,nil,0)]
-        while let (node,parent,depth)=stack.popLast() {
-            if entries.count>=Self.maximumNodes {issues.append(.nodeLimit);break}
-            guard depth<=Self.maximumDepth else{issues.append(.depthLimit(node.id));continue}
-            guard index[node.id]==nil else{issues.append(.duplicateID(node.id));continue}
-            let i=entries.count;index[node.id]=i;entries.append(Entry(node:node,parent:parent,depth:depth));if let parent {entries[parent].children.append(i)}
-            for child in node.children.reversed() {stack.append((child,i,depth+1))}
+        entries = []
+        index = [:]
+        issues = []
+        var stack: [(Node, Int?, Int)] = [(root, nil, 0)]
+        while let (node, parent, depth) = stack.popLast() {
+            if entries.count >= Self.maximumNodes {
+                issues.append(.nodeLimit)
+                break
+            }
+            guard depth <= Self.maximumDepth else {
+                issues.append(.depthLimit(node.id))
+                continue
+            }
+            guard index[node.id] == nil else {
+                issues.append(.duplicateID(node.id))
+                continue
+            }
+            let i = entries.count
+            index[node.id] = i
+            entries.append(Entry(node: node, parent: parent, depth: depth))
+            if let parent { entries[parent].children.append(i) }
+            for child in node.children.reversed() { stack.append((child, i, depth + 1)) }
         }
-        for i in entries.indices.reversed() {entries[i].descendants=entries[i].children.reduce(0){$0+1+entries[$1].descendants}}
+        for i in entries.indices.reversed() {
+            entries[i].descendants = entries[i].children.reduce(0) {
+                $0 + 1 + entries[$1].descendants
+            }
+        }
         // Indexed content determines every retained node's pixels. Compute once
         // per root replacement, independent of layout/motion counter resets.
-        var fingerprint=UIContentFingerprint("OneShotUI.OrgChart.root.v1")
+        var fingerprint = UIContentFingerprint("OneShotUI.OrgChart.root.v1")
         fingerprint.append(UInt64(entries.count))
         for entry in entries {
-            fingerprint.append(entry.node.id);fingerprint.append(entry.node.name);fingerprint.append(entry.node.role)
-            fingerprint.append(UInt64((entry.parent ?? -1)+1));fingerprint.append(UInt64(entry.children.count))
+            fingerprint.append(entry.node.id)
+            fingerprint.append(entry.node.name)
+            fingerprint.append(entry.node.role)
+            fingerprint.append(UInt64((entry.parent ?? -1) + 1))
+            fingerprint.append(UInt64(entry.children.count))
         }
-        contentSeed=fingerprint.value
+        contentSeed = fingerprint.value
     }
-    public var allNodeIDs:[String] {entries.map{$0.node.id}}
-    public var visibleNodeIDs:[String] {prepared?.placements.filter(\.shown).map(\.id) ?? []}
-    public var placements:[Placement] {prepared?.placements ?? []}
-    public var contentSize:(width:Double,height:Double) {(prepared?.width ?? 0,(prepared?.controlHeight ?? 30)+8+height)}
-    public var treeWidth:Double {prepared?.treeWidth ?? 0}
-    public var targetScale:Double {prepared?.scale ?? 1}
-    public var scale:Double {scaleMotion.value}
-    public var maximumScroll:(x:Double,y:Double) {(prepared?.maxX ?? 0,prepared?.maxY ?? 0)}
-    public var isPanning:Bool {panState != nil}
-    public var canExpandAll:Bool {!closed.isEmpty}
-    public var showsFitControl:Bool {targetScale<1 || !fit}
-    public var nextDeadline:Double? {nil}
-    public var isAnimating:Bool {visible && (edgeStarted != nil || leftFade.isAnimating || rightFade.isAnimating || scaleMotion.started != nil || poses.contains{$0.x.started != nil || $0.y.started != nil || $0.opacity.started != nil})}
-    public var connectorProgress:Double {guard let start=edgeStarted else{return hasPresented ? 1:0};return Self.edgeEase(min(1,max(0,(lastTime-start-0.1)/0.5)))}
-    public func directReportCount(_ id:String)->Int {index[id].map{entries[$0].children.count} ?? 0}
-    public func descendantCount(_ id:String)->Int {index[id].map{entries[$0].descendants} ?? 0}
-    public func name(_ id:String)->String? {index[id].map{entries[$0].node.name}}
-    public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
-    func accepts(_ now:Double)->Bool {now.isFinite && now>=lastTime}
-    public mutating func advance(at now:Double,visible:Bool,reducedMotion:Bool=false) {
-        guard accepts(now) else{return};lastTime=now;self.visible=visible;self.reducedMotion=reducedMotion
-        if targetsPending {retarget(at:now,snap:!visible || reducedMotion || !hasPresented);targetsPending=false}
-        if visible,prepared != nil,!hasPresented {hasPresented=true;edgeStarted=reducedMotion ? nil:now}
-        if !visible || reducedMotion {edgeStarted=nil}
-        if let start=edgeStarted,now-start>=0.6 {edgeStarted=nil}
-        leftFade.advance(at:now,snap:!visible || reducedMotion);rightFade.advance(at:now,snap:!visible || reducedMotion)
-        scaleMotion.sample(at:now,snap:!visible || reducedMotion)
-        for i in poses.indices {poses[i].x.sample(at:now,snap:!visible || reducedMotion);poses[i].y.sample(at:now,snap:!visible || reducedMotion);poses[i].opacity.sample(at:now,snap:!visible || reducedMotion)}
-        if !visible,panState != nil {panState=nil;effects.append(.capturePointer(false))}
+    public var allNodeIDs: [String] { entries.map { $0.node.id } }
+    public var visibleNodeIDs: [String] { prepared?.placements.filter(\.shown).map(\.id) ?? [] }
+    public var placements: [Placement] { prepared?.placements ?? [] }
+    public var contentSize: (width: Double, height: Double) {
+        (prepared?.width ?? 0, (prepared?.controlHeight ?? 30) + 8 + height)
     }
-    private mutating func retarget(at now:Double,snap:Bool) {
-        guard let p=prepared else{return};scaleMotion.set(p.scale,at:now,snap:snap)
-        if poses.count != entries.count {poses=p.placements.map{Pose(x:Scalar($0.x+p.offset),y:Scalar($0.y),opacity:Scalar($0.shown ? 1:0))};return}
-        for i in poses.indices {let t=p.placements[i];poses[i].x.set(t.x+p.offset,at:now,snap:snap);poses[i].y.set(t.y,at:now,snap:snap);poses[i].opacity.set(t.shown ? 1:0,at:now,snap:snap)}
+    public var treeWidth: Double { prepared?.treeWidth ?? 0 }
+    public var targetScale: Double { prepared?.scale ?? 1 }
+    public var scale: Double { scaleMotion.value }
+    public var maximumScroll: (x: Double, y: Double) { (prepared?.maxX ?? 0, prepared?.maxY ?? 0) }
+    public var isPanning: Bool { panState != nil }
+    public var canExpandAll: Bool { !closed.isEmpty }
+    public var showsFitControl: Bool { targetScale < 1 || !fit }
+    public var nextDeadline: Double? { nil }
+    public var isAnimating: Bool {
+        visible
+            && (edgeStarted != nil || leftFade.isAnimating || rightFade.isAnimating
+                || scaleMotion.started != nil
+                || poses.contains {
+                    $0.x.started != nil || $0.y.started != nil || $0.opacity.started != nil
+                })
     }
-    @discardableResult public mutating func toggle(_ id:String,at now:Double)->Bool {
-        guard accepts(now),let i=index[id],!entries[i].children.isEmpty,prepared?.placements[i].shown==true else{return false}
-        advance(at:now,visible:visible,reducedMotion:reducedMotion);if closed.contains(id) {closed.remove(id)}else{closed.insert(id)};version+=1;rebuildAfterChange(at:now,edges:true);return true
+    public var connectorProgress: Double {
+        guard let start = edgeStarted else { return hasPresented ? 1 : 0 }
+        return Self.edgeEase(min(1, max(0, (lastTime - start - 0.1) / 0.5)))
     }
-    @discardableResult public mutating func expandAll(at now:Double)->Bool {
-        guard accepts(now),!closed.isEmpty else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion);closed=[];version+=1;rebuildAfterChange(at:now,edges:true);return true
+    public func directReportCount(_ id: String) -> Int {
+        index[id].map { entries[$0].children.count } ?? 0
     }
-    @discardableResult public mutating func toggleFit(at now:Double)->Bool {
-        guard accepts(now),showsFitControl else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion);fit.toggle();centerPending=true;rebuildAfterChange(at:now,edges:false);return true
+    public func descendantCount(_ id: String) -> Int {
+        index[id].map { entries[$0].descendants } ?? 0
     }
-    private mutating func rebuildAfterChange(at now:Double,edges:Bool) {
-        if let p=prepared {prepared=nil;prepare(width:p.width,viewportWidth:p.viewportWidth,coarse:p.coarse);retarget(at:now,snap:!visible || reducedMotion);targetsPending=false}
-        if edges {edgeStarted=visible && !reducedMotion ? now:nil};metricRevision+=1
+    public func name(_ id: String) -> String? { index[id].map { entries[$0].node.name } }
+    public mutating func takeEffects() -> [Effect] {
+        defer { effects.removeAll(keepingCapacity: true) }
+        return effects
+    }
+    func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
+    public mutating func advance(at now: Double, visible: Bool, reducedMotion: Bool = false) {
+        guard accepts(now) else { return }
+        lastTime = now
+        self.visible = visible
+        self.reducedMotion = reducedMotion
+        if targetsPending {
+            retarget(at: now, snap: !visible || reducedMotion || !hasPresented)
+            targetsPending = false
+        }
+        if visible, prepared != nil, !hasPresented {
+            hasPresented = true
+            edgeStarted = reducedMotion ? nil : now
+        }
+        if !visible || reducedMotion { edgeStarted = nil }
+        if let start = edgeStarted, now - start >= 0.6 { edgeStarted = nil }
+        leftFade.advance(at: now, snap: !visible || reducedMotion)
+        rightFade.advance(at: now, snap: !visible || reducedMotion)
+        scaleMotion.sample(at: now, snap: !visible || reducedMotion)
+        for i in poses.indices {
+            poses[i].x.sample(at: now, snap: !visible || reducedMotion)
+            poses[i].y.sample(at: now, snap: !visible || reducedMotion)
+            poses[i].opacity.sample(at: now, snap: !visible || reducedMotion)
+        }
+        if !visible, panState != nil {
+            panState = nil
+            effects.append(.capturePointer(false))
+        }
+    }
+    private mutating func retarget(at now: Double, snap: Bool) {
+        guard let p = prepared else { return }
+        scaleMotion.set(p.scale, at: now, snap: snap)
+        if poses.count != entries.count {
+            poses = p.placements.map {
+                Pose(x: Scalar($0.x + p.offset), y: Scalar($0.y), opacity: Scalar($0.shown ? 1 : 0))
+            }
+            return
+        }
+        for i in poses.indices {
+            let t = p.placements[i]
+            poses[i].x.set(t.x + p.offset, at: now, snap: snap)
+            poses[i].y.set(t.y, at: now, snap: snap)
+            poses[i].opacity.set(t.shown ? 1 : 0, at: now, snap: snap)
+        }
+    }
+    @discardableResult public mutating func toggle(_ id: String, at now: Double) -> Bool {
+        guard accepts(now), let i = index[id], !entries[i].children.isEmpty,
+            prepared?.placements[i].shown == true
+        else { return false }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        if closed.contains(id) { closed.remove(id) } else { closed.insert(id) }
+        version += 1
+        rebuildAfterChange(at: now, edges: true)
+        return true
+    }
+    @discardableResult public mutating func expandAll(at now: Double) -> Bool {
+        guard accepts(now), !closed.isEmpty else { return false }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        closed = []
+        version += 1
+        rebuildAfterChange(at: now, edges: true)
+        return true
+    }
+    @discardableResult public mutating func toggleFit(at now: Double) -> Bool {
+        guard accepts(now), showsFitControl else { return false }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        fit.toggle()
+        centerPending = true
+        rebuildAfterChange(at: now, edges: false)
+        return true
+    }
+    private mutating func rebuildAfterChange(at now: Double, edges: Bool) {
+        if let p = prepared {
+            prepared = nil
+            prepare(width: p.width, viewportWidth: p.viewportWidth, coarse: p.coarse)
+            retarget(at: now, snap: !visible || reducedMotion)
+            targetsPending = false
+        }
+        if edges { edgeStarted = visible && !reducedMotion ? now : nil }
+        metricRevision += 1
     }
     /// Source root prop replacement preserves the uncontrolled closed Set.
-    public mutating func replaceRoot(_ root:Node,at now:Double) {
-        guard accepts(now) else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);self.root=root;indexRoot();poses=[];labelCache=[:];widthCache=[:];focusedID=nil;rebuildAfterChange(at:now,edges:true)
+    public mutating func replaceRoot(_ root: Node, at now: Double) {
+        guard accepts(now) else { return }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        self.root = root
+        indexRoot()
+        poses = []
+        labelCache = [:]
+        widthCache = [:]
+        focusedID = nil
+        rebuildAfterChange(at: now, edges: true)
     }
-    public func id(for control:Control,id:String="orgchart")->String {switch control {case .fit:return id+".fit";case .expandAll:return id+".expand";case .node(let n):return id+".node."+n;case .canvas:return id+".canvas"}}
-    public func control(for value:String,id:String="orgchart")->Control? {
-        if value==id+".fit" {return .fit};if value==id+".expand" {return .expandAll};if value==id+".canvas" {return .canvas};let prefix=id+".node."
-        guard value.hasPrefix(prefix),let i=index[String(value.dropFirst(prefix.count))],!entries[i].children.isEmpty,prepared?.placements[i].shown==true else{return nil};return .node(entries[i].node.id)
+    public func id(for control: Control, id: String = "orgchart") -> String {
+        switch control {
+        case .fit: return id + ".fit"
+        case .expandAll: return id + ".expand"
+        case .node(let n): return id + ".node." + n
+        case .canvas: return id + ".canvas"
+        }
     }
-    @discardableResult public mutating func activate(_ value:String,id:String="orgchart",at now:Double)->Bool {
-        guard accepts(now),let control=control(for:value,id:id) else{return false};switch control {case .fit:return toggleFit(at:now);case .expandAll:return expandAll(at:now);case .node(let n):return toggle(n,at:now);case .canvas:return false}
+    public func control(for value: String, id: String = "orgchart") -> Control? {
+        if value == id + ".fit" { return .fit }
+        if value == id + ".expand" { return .expandAll }
+        if value == id + ".canvas" { return .canvas }
+        let prefix = id + ".node."
+        guard value.hasPrefix(prefix), let i = index[String(value.dropFirst(prefix.count))],
+            !entries[i].children.isEmpty, prepared?.placements[i].shown == true
+        else { return nil }
+        return .node(entries[i].node.id)
     }
-    @discardableResult public mutating func key(_ key:Key,focused:String,id:String="orgchart",at now:Double,modifiers:UICompositeModifiers=[])->Bool {guard accepts(now),!modifiers.reservesNavigation else{return false};return activate(focused,id:id,at:now)}
-    public mutating func focus(_ value:String?,id:String="orgchart",in bounds:Rect,at now:Double) {
-        guard accepts(now),value==nil || control(for:value!,id:id) != nil,layout(in:bounds) != nil else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);focusedID=value
-        guard let value,let control=control(for:value,id:id),case .node(let n)=control,let r=layout(in:bounds)?.badges[n],let g=layout(in:bounds) else{return}
-        var dx=0.0,dy=0.0;if r.x<g.viewport.x {dx=r.x-g.viewport.x}else if r.x+r.width>g.viewport.x+g.viewport.width {dx=r.x+r.width-g.viewport.x-g.viewport.width};if r.y<g.viewport.y {dy=r.y-g.viewport.y}else if r.y+r.height>g.viewport.y+g.viewport.height {dy=r.y+r.height-g.viewport.y-g.viewport.height}
-        setScroll(x:scrollX+dx,y:scrollY+dy)
+    @discardableResult public mutating func activate(
+        _ value: String, id: String = "orgchart", at now: Double
+    ) -> Bool {
+        guard accepts(now), let control = control(for: value, id: id) else { return false }
+        switch control {
+        case .fit: return toggleFit(at: now)
+        case .expandAll: return expandAll(at: now)
+        case .node(let n): return toggle(n, at: now)
+        case .canvas: return false
+        }
     }
-    private mutating func setScroll(x:Double,y:Double) {guard x.isFinite,y.isFinite,let p=prepared else{return};scrollX=min(p.maxX,max(0,x));scrollY=min(p.maxY,max(0,y));if scrollX>2 {touched=true};leftFade.retarget(scrollX>2 ? 1:0,at:lastTime,duration:0.2,curve:.ease,snap:!visible || reducedMotion);rightFade.retarget(scrollX<p.maxX-2 ? 1:0,at:lastTime,duration:0.2,curve:.ease,snap:!visible || reducedMotion)}
-    public mutating func scrollResult(by vertical:Double,horizontal:Double=0,in bounds:Rect,at now:Double)->ScrollResult {
-        guard accepts(now),visible,vertical.isFinite,horizontal.isFinite,layout(in:bounds) != nil else{return .init(remainderVertical:vertical.isFinite ? vertical:0,remainderHorizontal:horizontal.isFinite ? horizontal:0)}
-        advance(at:now,visible:visible,reducedMotion:reducedMotion);let oldX=scrollX,oldY=scrollY;setScroll(x:oldX+horizontal,y:oldY+vertical);let dx=scrollX-oldX,dy=scrollY-oldY
-        return .init(consumedVertical:dy,consumedHorizontal:dx,remainderVertical:vertical-dy,remainderHorizontal:0,containedHorizontal:horizontal-dx)
+    @discardableResult public mutating func key(
+        _ key: Key, focused: String, id: String = "orgchart", at now: Double,
+        modifiers: UICompositeModifiers = []
+    ) -> Bool {
+        guard accepts(now), !modifiers.reservesNavigation else { return false }
+        return activate(focused, id: id, at: now)
     }
-    @discardableResult public mutating func beginPan(x:Double,y:Double,in bounds:Rect,at now:Double,touch:Bool=false,button:Int=0)->Bool {
-        guard accepts(now),visible,!touch,button==0,x.isFinite,y.isFinite,let g=layout(in:bounds),g.viewport.contains(x,y),!g.badges.contains(where:{prepared?.placements[index[$0.key] ?? 0].shown==true && $0.value.contains(x,y)}) else{return false}
-        advance(at:now,visible:visible,reducedMotion:reducedMotion);if panState != nil {effects.append(.capturePointer(false))};panState=Pan(x:x,y:y,startX:scrollX,startY:scrollY);effects.append(.capturePointer(true));return true
+    public mutating func focus(
+        _ value: String?, id: String = "orgchart", in bounds: Rect, at now: Double
+    ) {
+        guard accepts(now), value == nil || control(for: value!, id: id) != nil,
+            layout(in: bounds) != nil
+        else { return }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        focusedID = value
+        guard let value, let control = control(for: value, id: id), case .node(let n) = control,
+            let r = layout(in: bounds)?.badges[n], let g = layout(in: bounds)
+        else { return }
+        var dx = 0.0, dy = 0.0
+        if r.x < g.viewport.x {
+            dx = r.x - g.viewport.x
+        } else if r.x + r.width > g.viewport.x + g.viewport.width {
+            dx = r.x + r.width - g.viewport.x - g.viewport.width
+        }
+        if r.y < g.viewport.y {
+            dy = r.y - g.viewport.y
+        } else if r.y + r.height > g.viewport.y + g.viewport.height {
+            dy = r.y + r.height - g.viewport.y - g.viewport.height
+        }
+        setScroll(x: scrollX + dx, y: scrollY + dy)
     }
-    @discardableResult public mutating func pan(x:Double,y:Double,at now:Double)->Bool {
-        guard accepts(now),x.isFinite,y.isFinite,let p=panState,(p.startX-(x-p.x)).isFinite,(p.startY-(y-p.y)).isFinite else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion);setScroll(x:p.startX-(x-p.x),y:p.startY-(y-p.y));return true
+    private mutating func setScroll(x: Double, y: Double) {
+        guard x.isFinite, y.isFinite, let p = prepared else { return }
+        scrollX = min(p.maxX, max(0, x))
+        scrollY = min(p.maxY, max(0, y))
+        if scrollX > 2 { touched = true }
+        leftFade.retarget(
+            scrollX > 2 ? 1 : 0, at: lastTime, duration: 0.2, curve: .ease,
+            snap: !visible || reducedMotion)
+        rightFade.retarget(
+            scrollX < p.maxX - 2 ? 1 : 0, at: lastTime, duration: 0.2, curve: .ease,
+            snap: !visible || reducedMotion)
     }
-    public mutating func endPan(at now:Double,cancelled:Bool=false) {guard accepts(now),panState != nil else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);panState=nil;effects.append(.capturePointer(false))}
+    public mutating func scrollResult(
+        by vertical: Double, horizontal: Double = 0, in bounds: Rect, at now: Double
+    ) -> ScrollResult {
+        guard accepts(now), visible, vertical.isFinite, horizontal.isFinite,
+            layout(in: bounds) != nil
+        else {
+            return .init(
+                remainderVertical: vertical.isFinite ? vertical : 0,
+                remainderHorizontal: horizontal.isFinite ? horizontal : 0)
+        }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        let oldX = scrollX, oldY = scrollY
+        setScroll(x: oldX + horizontal, y: oldY + vertical)
+        let dx = scrollX - oldX, dy = scrollY - oldY
+        return .init(
+            consumedVertical: dy, consumedHorizontal: dx, remainderVertical: vertical - dy,
+            remainderHorizontal: 0, containedHorizontal: horizontal - dx)
+    }
+    @discardableResult public mutating func beginPan(
+        x: Double, y: Double, in bounds: Rect, at now: Double, touch: Bool = false, button: Int = 0
+    ) -> Bool {
+        guard accepts(now), visible, !touch, button == 0, x.isFinite, y.isFinite,
+            let g = layout(in: bounds), g.viewport.contains(x, y),
+            !g.badges.contains(where: {
+                prepared?.placements[index[$0.key] ?? 0].shown == true && $0.value.contains(x, y)
+            })
+        else { return false }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        if panState != nil { effects.append(.capturePointer(false)) }
+        panState = Pan(x: x, y: y, startX: scrollX, startY: scrollY)
+        effects.append(.capturePointer(true))
+        return true
+    }
+    @discardableResult public mutating func pan(x: Double, y: Double, at now: Double) -> Bool {
+        guard accepts(now), x.isFinite, y.isFinite, let p = panState,
+            (p.startX - (x - p.x)).isFinite, (p.startY - (y - p.y)).isFinite
+        else { return false }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        setScroll(x: p.startX - (x - p.x), y: p.startY - (y - p.y))
+        return true
+    }
+    public mutating func endPan(at now: Double, cancelled: Bool = false) {
+        guard accepts(now), panState != nil else { return }
+        advance(at: now, visible: visible, reducedMotion: reducedMotion)
+        panState = nil
+        effects.append(.capturePointer(false))
+    }
     mutating func recordPreparation() {
-        guard let p=prepared else{return};geometryRevision+=1
-        if !didCenter || centerPending {scrollX=p.maxX/2;didCenter=p.width>0;centerPending=false}
-        scrollX=min(p.maxX,max(0,scrollX));scrollY=min(p.maxY,max(0,scrollY));if scrollX>2 {touched=true}
-        leftFade.reset(scrollX>2 ? 1:0);rightFade.reset(scrollX<p.maxX-2 ? 1:0)
-        if !hasPresented {scaleMotion=Scalar(p.scale);poses=p.placements.map{Pose(x:Scalar($0.x+p.offset),y:Scalar($0.y),opacity:Scalar($0.shown ? 1:0))};targetsPending=false}else{targetsPending=true}
+        guard let p = prepared else { return }
+        geometryRevision += 1
+        if !didCenter || centerPending {
+            scrollX = p.maxX / 2
+            didCenter = p.width > 0
+            centerPending = false
+        }
+        scrollX = min(p.maxX, max(0, scrollX))
+        scrollY = min(p.maxY, max(0, scrollY))
+        if scrollX > 2 { touched = true }
+        leftFade.reset(scrollX > 2 ? 1 : 0)
+        rightFade.reset(scrollX < p.maxX - 2 ? 1 : 0)
+        if !hasPresented {
+            scaleMotion = Scalar(p.scale)
+            poses = p.placements.map {
+                Pose(x: Scalar($0.x + p.offset), y: Scalar($0.y), opacity: Scalar($0.shown ? 1 : 0))
+            }
+            targetsPending = false
+        } else {
+            targetsPending = true
+        }
     }
-    private static let springSamples:[Double] = {
-        let z=0.85;var lo=0.5,hi=200.0
-        for _ in 0..<40 {let w=(lo+hi)/2;if exp(-z*w)/sqrt(1-z*z)>0.001 {lo=w}else{hi=w}}
-        let w=hi,wd=w*sqrt(1-z*z)
-        return (0...32).map{i in if i==32 {return 1};let t=Double(i)/32;return (1000*(1-exp(-z*w*t)*(cos(wd*t)+z*w/wd*sin(wd*t)))).rounded()/1000}
-    }()
-    static func spring(_ value:Double)->Double {let t=min(1,max(0,value))*32,i=min(31,Int(t));return springSamples[i]+(springSamples[i+1]-springSamples[i])*(t-Double(i))}
-    static func edgeEase(_ value:Double)->Double {let x=min(1,max(0,value));if x==0 || x==1 {return x};var lo=0.0,hi=1.0;for _ in 0..<22 {let t=(lo+hi)/2;if 3*(1-t)*t*t*0.58+t*t*t<x {lo=t}else{hi=t}};let t=(lo+hi)/2;return 3*(1-t)*t*t+t*t*t}
+    private static let springSamples: [Double] = UISourceSpring.samples(bounce: 0.15)
+    static func spring(_ value: Double) -> Double {
+        let t = min(1, max(0, value)) * 32, i = min(31, Int(t))
+        return springSamples[i] + (springSamples[i + 1] - springSamples[i]) * (t - Double(i))
+    }
+    static func edgeEase(_ value: Double) -> Double {
+        let x = min(1, max(0, value))
+        if x == 0 || x == 1 { return x }
+        return UICubicBezier.value(x, x1: 0, y1: 0, x2: 0.58, y2: 1, iterations: 22)
+    }
 }
