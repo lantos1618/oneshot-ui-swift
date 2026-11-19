@@ -3,7 +3,8 @@ import Testing
 
 struct PublicStateSurfaceTests {
     static let sources=URL(fileURLWithPath:#filePath).deletingLastPathComponent().appendingPathComponent("../../Sources/OneShotUI").standardized
-    static let bookkeeping=try! NSRegularExpression(pattern:"^(lastTime|visible|reducedMotion|coarse|disposed|generation|revision|layout|\\w+(?<!announcement|haptic|snap|send)Revision|\\w+BuildCount|\\w*[pP]reparationCount)$")
+    static let bookkeeping=try! NSRegularExpression(pattern:"^(lastTime|visible|reducedMotion|coarse|disposed|generation|revision|\\w+(?<!announcement|haptic|snap|send)Revision|\\w+BuildCount|\\w*[pP]reparationCount)$")
+    static let hostFacing:Set=["UIAddressAutocomplete.swift: generation","UIMentionsInput.swift: generation","UIProfileDraft.swift: generation"]
     static let hexEditorInternals:Set=["query","goToText","goToBad","copyNote","badQuery","matchIndex","preparedRows","rowVersions","generation"]
 
     static func publicSettableNames(in source:String)->[String] {
@@ -28,7 +29,7 @@ struct PublicStateSurfaceTests {
         var leaks:[String]=[]
         for file in files {
             let names=Self.publicSettableNames(in:try String(contentsOf:file,encoding:.utf8))
-            for name in names where Self.bookkeeping.firstMatch(in:name,range:NSRange(name.startIndex...,in:name)) != nil {leaks.append(file.lastPathComponent+": "+name)}
+            for name in names where Self.bookkeeping.firstMatch(in:name,range:NSRange(name.startIndex...,in:name)) != nil && !Self.hostFacing.contains(file.lastPathComponent+": "+name) {leaks.append(file.lastPathComponent+": "+name)}
             if file.lastPathComponent=="UIBinaryHexEditor.swift" {leaks+=names.filter(Self.hexEditorInternals.contains).map{"UIBinaryHexEditor.swift: "+$0}}
         }
         #expect(leaks.isEmpty,"\(leaks.sorted())")

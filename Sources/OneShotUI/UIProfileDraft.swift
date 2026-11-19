@@ -20,7 +20,8 @@ public struct UIProfileDraft:Sendable {
     public private(set) var draft:UIFormDraft<Values>,bar=UIUnsavedChangesBar(),bad=false
     private(set) var shake:UInt64=0
     public private(set) var focused:Field?,pendingFocus:Field?
-    private(set) var generation:UInt64=1,disposed=false,available=true,visible=false,reducedMotion=false,lastTime=0.0
+    public private(set) var generation:UInt64=1
+    private(set) var disposed=false,available=true,visible=false,reducedMotion=false,lastTime=0.0
     public private(set) var nextDeadline:Double?
     private(set) var notifyPosition=1.0,notifyScale=1.0
     private var localGeneration:UInt64?,mailShakeAt:Double?,effects:[Effect]=[],toggle=UIFeedbackValue(1),toggleAt:Double?

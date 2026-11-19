@@ -27,7 +27,8 @@ public struct UIAddressAutocomplete:Sendable {
     public private(set) var matches:[Record]=[],active=0,term="",open=false,shown=false,mounted=false
     public private(set) var focused:Field?,pendingFocus:Field?
     private(set) var available=true,visible=false,reducedMotion=false,disposed=false,lastTime=0.0
-    private(set) var generation:UInt64=1,revision:UInt64=0,queryBuildCount=0
+    public private(set) var generation:UInt64=1
+    private(set) var revision:UInt64=0,queryBuildCount=0
     public private(set) var presentedMatches:[Record]=[],presentedTerm="",presentedActive=0
     private(set) var scrollOffset=0.0,viewportHeight=0.0,rowHeight=36.8
     public var label:String,placeholder:String

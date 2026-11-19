@@ -10,7 +10,8 @@ public struct UIAsyncOptionsLayout:Sendable {
         public fileprivate(set) var entered,exited,moved:Double?
         public fileprivate(set) var initialOpacity=1.0,initialScale=1.0
     }
-    private(set) var chips:[Chip]=[],fieldHeight=36.0,input=Rect(32,0,0,36),revision=0
+    public private(set) var chips:[Chip]=[],fieldHeight=36.0
+    private(set) var input=Rect(32,0,0,36),revision=0
     private(set) var lastTime=0.0,visible=false,reducedMotion=false,coarse=false
     public var inputFontSize:Double {coarse ? 16:13}
     private var key="",initialized=false,targetHeight=36.0

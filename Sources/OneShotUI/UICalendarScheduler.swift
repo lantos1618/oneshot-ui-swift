@@ -31,7 +31,8 @@ public struct UICalendarScheduler:Sendable {
     var coarse=false
     public internal(set) var width=0.0
     var viewportWidth=0.0,viewportHeight=0.0,vertical=0.0,horizontal=0.0,revision=0,metricRevision=0
-    var nowDay:UICalendarDate?,nowHour:Double?,prepared:Layout?,editorFieldRect:Rect?
+    var nowDay:UICalendarDate?,nowHour:Double?,prepared:Layout?
+    public internal(set) var editorFieldRect:Rect?
     public var newEvent:(@Sendable(Event)->Event)?
     var chosen=false,effects:[Effect]=[],sequence:UInt64=0,byDay:[UICalendarDate:[Event]]=[:]
     var newDraftIDs=Set<String>()

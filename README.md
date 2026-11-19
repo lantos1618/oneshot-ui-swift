@@ -68,7 +68,7 @@ The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a sy
 
 ## Read component state
 
-A component's public read-only properties are the state a host app acts on: the user's values and selection, open and focus state, accessibility announcements, errors, pending host requests, and the frame-scheduling properties `nextDeadline` and `isAnimating`. Mutate state through the component's methods, which also return or queue effects.
+A component's public read-only properties are the state a host app acts on: the user's values and selection, open and focus state, accessibility announcements, errors, pending host requests, generations a host must echo to native-input callbacks, frames where the host mounts native views or children, and the frame-scheduling properties `nextDeadline` and `isAnimating`. Mutate state through the component's methods, which also return or queue effects.
 
 Implementation state is internal. This covers host values the component echoes back (`lastTime`, `visible`, `reducedMotion`, `coarse`), cache keys and counters (`revision`, `generation`, `*Revision`, `*BuildCount`), prepared layout, scroll and viewport geometry, hover and drag state, and motion progress. Tests that check this state use `@testable import OneShotUI`.
 
