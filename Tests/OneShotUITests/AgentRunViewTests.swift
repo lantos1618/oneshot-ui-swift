@@ -4,7 +4,6 @@ import OneShotUI
 
 struct AgentRunViewTests {
     @Test func recordedSourcePayloadsAndAdapterContractsMatchPinnedRuns() throws {
-        #expect(UIAgentRunFixtures.commit=="83a885a0c3893547752ca8f33aea8c3add2ede92")
         #expect(UIAgentRunFixtures.Source.allCases.map(\.rawValue)==["otel","ai-sdk","langgraph"])
         #expect(UIAgentRunFixtures.Source.allCases.map(\.label)==["OpenTelemetry","AI SDK","LangGraph"])
         #expect(UIAgentRunFixtures.otel["resourceSpans"]?.array?.first?["scopeSpans"]?.array?.first?["spans"]?.array?.count==13)

@@ -201,6 +201,15 @@ Bundled geography and `UIAgentRunFixtures` are embedded data decoded by Swift, w
 
 Sting records batch-15 headless tests, offscreen image review and publication evidence under `dist/component-batch-15/verification`; the APIs and provenance above describe implementation scope. Native focus, IME, VoiceOver and physical/OS input remain manual or isolated-machine checks. Complete reference variants, arbitrary React composition and browser pixel equivalence are not claimed.
 
+Maintainers: the map, globe, and recorded-run payloads come from [OneShot UI for React](https://github.com/lantos1618/oneshot-ui) at the commit in [Scripts/shared-data-source.txt](Scripts/shared-data-source.txt). To update them, change the pin, then regenerate with Node 24 and a React checkout containing that commit:
+
+```sh
+npm ci --prefix Scripts --ignore-scripts
+node Scripts/sync-shared-data.mjs ../oneshot-ui --write
+```
+
+Use `--check` to verify the checked-in output without rewriting it. SwiftPM uses the generated Swift file directly and does not run these tools.
+
 ## Kanban, calendar scheduler and org chart (batch 16)
 
 `UIKanban` owns rich cards, column/card reordering, checklist disclosure and completion, add-card drafts, WIP feedback and controlled or default values. Pass `value` for controlled operation and acknowledge `.change` proposals through `synchronize(value:at:)`; `defaultValue` retains local edits. Card handles support arrow navigation, Option/Alt+arrows move cards, and Option/Alt+Shift+left/right reorders columns. Pointer input uses `pointerDown`, `pointerMove`, `pointerUp` and cancellation; touch/pen pickup uses a 350 ms hold with 8-point cancellation slop. WIP limits warn after source add/drop operations rather than blocking a move. The host provides the real add textarea, unique new-card ID, capture, focus, haptics, toast presentation and outer edge scrolling. Enter adds and clears the draft while keeping it open; empty Enter, Escape and genuine blur close it, while Shift+Enter inserts a newline. Host code must preserve marked text and validate the editor generation before applying callbacks.
