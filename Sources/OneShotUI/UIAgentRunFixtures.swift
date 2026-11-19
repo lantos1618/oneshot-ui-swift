@@ -4,7 +4,9 @@ import Foundation
 /// Prices are illustrative samples, not provider price quotes.
 public enum UIAgentRunFixtures {
     public enum Source: String, CaseIterable, Sendable {
-        case otel, aiSDK = "ai-sdk", langgraph
+        case otel
+        case aiSDK = "ai-sdk"
+        case langgraph
         public var label: String {
             switch self {
             case .otel: return "OpenTelemetry"

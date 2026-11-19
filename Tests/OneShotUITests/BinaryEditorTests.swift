@@ -59,7 +59,7 @@ struct BinaryEditorTests {
         m.jumpMatch(at: 0.48)
         #expect(m.cursor == 0)
     }
-    @Test func IMECompositionDoesNotScheduleIncompleteSearchOrConsumeGridKeys() {
+    @Test func imeCompositionDoesNotScheduleIncompleteSearchOrConsumeGridKeys() {
         var m = prepared([65, 66])
         m.setQuery("41", at: 0)
         m.setQuery("4", isComposing: true, at: 0.1)

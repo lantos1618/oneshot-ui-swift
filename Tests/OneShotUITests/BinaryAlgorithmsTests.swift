@@ -80,7 +80,7 @@ struct BinaryAlgorithmsTests {
         #expect(strings.contains { $0.offset == 1 && $0.length == 8 && $0.encoding == .utf16le && $0.text == "ABC" })
         #expect(strings.contains { $0.offset == 11 && $0.length == 6 && $0.encoding == .ascii && $0.text == "ABC" })
     }
-    @Test func UTF16RunFlushesAtExactEOFInEitherPhaseAndBoundedRange() {
+    @Test func utf16RunFlushesAtExactEOFInEitherPhaseAndBoundedRange() {
         let even = UIBinaryAlgorithms.findStrings(UIBinaryBuffer([65, 0, 66, 0, 67, 0, 68, 0]), encodings: [.utf16le])
         #expect(even.count == 1 && even[0].text == "ABCD" && even[0].length == 8)
         let odd = UIBinaryAlgorithms.findStrings(

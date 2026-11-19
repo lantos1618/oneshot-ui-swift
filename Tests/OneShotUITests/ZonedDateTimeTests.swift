@@ -165,7 +165,7 @@ struct ZonedDateTimeTests {
         let local = picker.paste("2026-11-12T09:30", at: 0)
         #expect(local && picker.value == "2026-11-12T09:30:00+09:00")
     }
-    @Test func DSTGapReadbackUpdatesValueAndNativeHourEditTogether() {
+    @Test func dstGapReadbackUpdatesValueAndNativeHourEditTogether() {
         var picker = model(value: nil)
         let pasted = picker.paste("2026-03-29T02:30", at: 0)
         #expect(pasted && picker.value == "2026-03-29T03:30:00+02:00" && picker.segments.values.hour == 3)

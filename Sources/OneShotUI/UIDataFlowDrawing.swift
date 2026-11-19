@@ -53,31 +53,34 @@ extension UIDataFlow {
             }
             return
         }
-        let W = tall ? 320.0 : 960
+        let modelWidth = tall ? 320.0 : 960
         let nh = 44.0
         let nw = tall ? 148.0 : 150
         let er = tall ? 46.0 : 62
         let sourceRows = ceil(Double(sources.count) / 2)
         let targetRows = ceil(Double(targets.count) / 2)
-        let ex = W / 2
+        let ex = modelWidth / 2
         let ey = tall ? 8 + sourceRows * 54 + 40 + er : 190
         let dTop = ey + er + 52
-        let H = tall ? dTop + targetRows * 54 : 380
+        let modelHeight = tall ? dTop + targetRows * 54 : 380
         let canvasWidth = tall ? min(420, width) : max(width, coarse ? 960 : 640)
-        let scale = canvasWidth / W
+        let scale = canvasWidth / modelWidth
         func columns(_ count: Int, _ i: Int, _ top: Double) -> Rect {
             let solo = i == count - 1 && count % 2 == 1
-            return Rect(solo ? (W - nw) / 2 : 8 + Double(i % 2) * (nw + 8), top + Double(i / 2) * 54, nw, nh)
+            return Rect(solo ? (modelWidth - nw) / 2 : 8 + Double(i % 2) * (nw + 8), top + Double(i / 2) * 54, nw, nh)
         }
         let sr = sources.indices.map { i in
             tall
                 ? columns(sources.count, i, 8)
-                : Rect(20, 34 + Double(i) * ((H - 68 - nh) / Double(max(1, sources.count - 1))), nw, nh)
+                : Rect(20, 34 + Double(i) * ((modelHeight - 68 - nh) / Double(max(1, sources.count - 1))), nw, nh)
         }
         let tr = targets.indices.map { i in
             tall
                 ? columns(targets.count, i, dTop)
-                : Rect(W - 20 - nw, 70 + Double(i) * ((H - 140 - nh) / Double(max(1, targets.count - 1))), nw, nh)
+                : Rect(
+                    modelWidth - 20 - nw,
+                    70 + Double(i) * ((modelHeight - 140 - nh) / Double(max(1, targets.count - 1))), nw, nh
+                )
         }
         func mid(_ count: Int, _ i: Int) -> Double { Double(i) - Double(count - 1) / 2 }
         let incoming = sr.enumerated().map { i, r -> Route in
@@ -118,8 +121,9 @@ extension UIDataFlow {
         measure("Pause", 12)
         measure("Resume", 12)
         prepared = Prepared(
-            width: width, viewportWidth: vw, canvasWidth: canvasWidth, canvasHeight: H * scale, modelWidth: W,
-            modelHeight: H, scale: scale, engineRadius: er, tall: tall, coarse: coarse, sourceRects: sr,
+            width: width, viewportWidth: vw, canvasWidth: canvasWidth, canvasHeight: modelHeight * scale,
+            modelWidth: modelWidth,
+            modelHeight: modelHeight, scale: scale, engineRadius: er, tall: tall, coarse: coarse, sourceRects: sr,
             targetRects: tr, incoming: incoming, outgoing: outgoing, engine: .init(ex, ey), labelWidths: widths,
             controlsHeight: coarse ? 36 : 30, displayRevision: metricsRevision, sourceSubs: sourceSubtitles(),
             targetSubs: targetSubtitles())

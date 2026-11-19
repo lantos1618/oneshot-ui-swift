@@ -62,7 +62,7 @@ struct DiffTests {
                 == true)
     }
 
-    @Test func LCSTiesAndBoundedFallbackRetainCommonEndsWithoutQuadraticAllocation() {
+    @Test func lcsTiesAndBoundedFallbackRetainCommonEndsWithoutQuadraticAllocation() {
         let ties = UIDiff.lineDiff(before: ["A", "B"], after: ["B", "A"])
         #expect(ties.map(\.kind) == [.removed, .equal, .added])
         let before = ["start", "A", "B", "tail"]

@@ -230,7 +230,7 @@ struct SignaturePadTests {
     }
 
     #if canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
-        @Test func PNGExportHasTransparentBackgroundSourceScaleAndNoCanvasChrome() throws {
+        @Test func pngExportHasTransparentBackgroundSourceScaleAndNoCanvasChrome() throws {
             var model = UISignaturePad()
             _ = model.beginPointer(x: 60, y: 50, in: Rect(0, 0, 120, 100), at: 1)
             model.endPointer()
@@ -258,7 +258,7 @@ struct SignaturePadTests {
                 model.snapshot, width: 120, height: 100, scale: 2, ink: Ink(0.8, 0.2, 0.1))
             #expect(url == "data:image/png;base64," + data.base64EncodedString())
         }
-        @Test func PNGExportRejectsCoordinateOverflowBeforeCallingCoreGraphics() throws {
+        @Test func pngExportRejectsCoordinateOverflowBeforeCallingCoreGraphics() throws {
             var model = UISignaturePad()
             let canvas = Rect(0, 0, 100, 100)
             _ = model.beginPointer(x: 50, y: 50, in: canvas, at: 1)
@@ -269,7 +269,7 @@ struct SignaturePadTests {
                 try UISignaturePNG.data(model.snapshot, width: 4096, height: 100, scale: 1)
             }
         }
-        @Test func PNGExportRejectsUnboundedSizesAndNormalizesPositionsAtExportSize() throws {
+        @Test func pngExportRejectsUnboundedSizesAndNormalizesPositionsAtExportSize() throws {
             var model = UISignaturePad()
             _ = model.beginPointer(x: 25, y: 25, in: Rect(0, 0, 100, 100), at: 1)
             model.endPointer()

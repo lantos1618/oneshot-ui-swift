@@ -23,9 +23,14 @@ public enum UIOverlayParts {
         }
     }
     public enum Part: Sendable, Equatable {
-        case title(id: String, text: String), description(id: String, text: String), header(id: String), footer(
-            id: String)
-        case close(id: String), cancel(id: String), action(id: String), custom(id: String)
+        case title(id: String, text: String)
+        case description(id: String, text: String)
+        case header(id: String)
+        case footer(id: String)
+        case close(id: String)
+        case cancel(id: String)
+        case action(id: String)
+        case custom(id: String)
         public var id: String {
             switch self {
             case .title(let id, _), .description(let id, _), .header(let id), .footer(let id), .close(let id),
@@ -83,9 +88,12 @@ public enum UIOverlayParts {
     }
     public struct FocusRequest: Sendable, Equatable { public let token: UInt64, id: String }
     public enum Effect: Sendable, Equatable {
-        case openChanged(owner: String, open: Bool), focus(FocusRequest), restoreFocus(FocusRequest)
-        case requestConfirm(owner: String, request: UIAsyncAlertDialog.Request), announce(String), exitComplete(
-            owner: String)
+        case openChanged(owner: String, open: Bool)
+        case focus(FocusRequest)
+        case restoreFocus(FocusRequest)
+        case requestConfirm(owner: String, request: UIAsyncAlertDialog.Request)
+        case announce(String)
+        case exitComplete(owner: String)
     }
     /// Explicit ancestry lets the top modal admit its own nested nonmodal parts.
     public struct Stack: Sendable {
