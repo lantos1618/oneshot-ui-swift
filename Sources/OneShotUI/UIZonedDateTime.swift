@@ -21,12 +21,14 @@ public struct UIZonedDateTime:Sendable {
             Rect(bounds.x+(rect.x-bounds.x)*scale,bounds.y+(rect.y-bounds.y)*scale+offsetY,rect.width*scale,rect.height*scale)
         }
     }
-    public private(set) var value:String?,timeZone:String,controlled:Bool,timeZoneControlled:Bool
+    public private(set) var value:String?,timeZone:String
+    private(set) var controlled:Bool,timeZoneControlled:Bool
     public private(set) var segments:UIDateSegments,timeSegments:UIDateSegments,calendar:UIDateCalendar,zonePicker:UITimeZonePicker
     public private(set) var granularity:Granularity,hourCycle:Int,numberOfMonths:Int
     public private(set) var minimum,maximum:String?,disabled=false,readOnly=false,required=false,invalid=false
-    public private(set) var open=false,mounted=false,lastTime=0.0,visible=false,reducedMotion=false
-    public private(set) var referenceInstant:Date
+    public private(set) var open=false,mounted=false
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var referenceInstant:Date
     public let hasPicker,hasTimeZonePicker,submitTimeZone,showTimeZone:Bool
     public private(set) var contentHeight=36.0,zoneLabel=""
     private let defaultValue:String?,defaultTimeZone:String
@@ -39,7 +41,7 @@ public struct UIZonedDateTime:Sendable {
         let value,minimum,maximum:String?,zone:String,granularity:Granularity,hourCycle:Int,referenceHour:Double,configurationRevision:Int
     }
     private var derivedKey:DerivedKey?,configurationRevision=0,cachedInstant:Date?,cachedParts:UIZonedParts?,cachedMinimum:Date?,cachedMaximum:Date?,cachedRangeMessage:String?
-    public private(set) var derivationRevision=0
+    private(set) var derivationRevision=0
     public init(value:String?=nil,controlled:Bool=false,timeZone:String="UTC",timeZoneControlled:Bool=false,granularity:Granularity = .minute,hourCycle:Int=24,picker:Bool=true,timeZonePicker:Bool=true,numberOfMonths:Int=1,minimum:String?=nil,maximum:String?=nil,isDateUnavailable:(@Sendable(UICalendarDate)->Bool)?=nil,submitTimeZone:Bool=false,showTimeZone:Bool=true,today:UICalendarDate,referenceInstant:Date,presentation:UIDateSegmentsPresentation = .source) {
         let initialValue=value.flatMap{$0.isEmpty ? nil:$0},timeZone=UIZonedClock.effectiveTimeZone(timeZone)
         self.value=initialValue;defaultValue=initialValue;self.controlled=controlled;self.timeZone=timeZone;defaultTimeZone=timeZone;self.timeZoneControlled=timeZoneControlled

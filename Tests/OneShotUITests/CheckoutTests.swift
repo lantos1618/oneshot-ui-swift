@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct CheckoutTests {
     func model(promo:Bool=true)->UICheckout {

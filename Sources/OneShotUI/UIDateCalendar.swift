@@ -12,8 +12,8 @@ public struct UIDateCalendar:Sendable {
     public enum Effect:Sendable,Equatable { case selected(UICalendarDate),rangeChanged(Range),monthChanged(UICalendarDate),focus(Control),capturePointer(Bool) }
     public private(set) var selected:UICalendarDate?,range:Range?,month,today,dayFocus:UICalendarDate
     public private(set) var minimum,maximum:UICalendarDate?,numberOfMonths:Int,quick:UIMonthYearPicker?
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false,revision=0
-    public internal(set) var layoutRevision=0
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,revision=0
+    var layoutRevision=0
     public private(set) var announcement="",keyboardMode=false,wantsFocus:Bool
     public private(set) var controlFocus:Control?
     var unavailable:(@Sendable(UICalendarDate)->Bool)?

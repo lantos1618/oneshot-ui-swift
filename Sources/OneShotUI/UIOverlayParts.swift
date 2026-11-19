@@ -74,11 +74,13 @@ public extension UIOverlayParts {
     struct Root<Panel:UIOverlayPartsContent>:Sendable {
         public let id:String,kind:Kind,controlled:Bool
         public var trigger:Trigger
-        public private(set) var content:Panel,open:Bool,mounted:Bool,alive=true,lastTime=0.0
+        public private(set) var content:Panel,open:Bool,mounted:Bool,alive=true
+        private(set) var lastTime=0.0
         public private(set) var panel=Rect(0,0,0,0),viewport=Rect(0,0,0,0),anchor=Rect(0,0,0,0)
-        public private(set) var actualFocus:String?,pendingFocus:FocusRequest?,available=false,reducedMotion=false
+        public private(set) var actualFocus:String?,pendingFocus:FocusRequest?
+        private(set) var available=false,reducedMotion=false
         public private(set) var resolvedSide:UIFloatingSide = .bottom
-        public private(set) var scrollOffset=0.0,maximumScroll=0.0
+        private(set) var scrollOffset=0.0,maximumScroll=0.0
         private var entryAt:Double?,exitAt:Double?,focusOnPrepare=false,initialOpen=false,serial:UInt64=0
         private var effects:[Effect]=[],drawing=DrawingList<ControlAction>(width:0,height:0)
         private var focusIDs:[String]=[],lockedSide:UIFloatingSide?,hoverIntent:UIHoverIntent

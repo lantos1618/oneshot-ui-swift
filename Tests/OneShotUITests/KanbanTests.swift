@@ -1,5 +1,5 @@
 import Foundation
-import OneShotUI
+@testable import OneShotUI
 import Testing
 
 struct KanbanTests {

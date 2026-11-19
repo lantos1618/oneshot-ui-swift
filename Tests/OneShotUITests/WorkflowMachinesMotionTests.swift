@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct WorkflowMachinesMotionTests {
     private func log(_ n: Int) -> UIWorkflowMachinesState.Log { .init(sequence:n,jobID:n,name:"Caller",text:"Event \(n)") }

@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 #if canImport(CoreText)
 import CoreText
 #endif

@@ -8,7 +8,10 @@ public struct UIEntropyMap:Sendable {
     public struct Bucket:Sendable,Equatable {public let range:UIByteRange,mean,maximum:Double}
     public struct Layout:Sendable {public let bounds,plot,ruler,bands,readout,list:Rect}
     public let entropy:[Float],length:Int,windowSize:Int,step:Int,threshold:Double,sections:[UIBinarySection],regions:[UIBinaryAlgorithms.EntropyRegion],orientation:Orientation
-    public private(set) var lastTime=0.0,visible=false,cursor:Int?,selection:UIByteRange?,preview:UIByteRange?,buckets:[Bucket]=[],layout:Layout?,geometryRevision:UInt64=0,palette:UIBinaryPalette,active:Int?
+    private(set) var lastTime=0.0,visible=false
+    public private(set) var cursor:Int?,selection:UIByteRange?,preview:UIByteRange?,buckets:[Bucket]=[]
+    private(set) var layout:Layout?,geometryRevision:UInt64=0,palette:UIBinaryPalette
+    public private(set) var active:Int?
     public var isCapturing:Bool {dragFrom != nil && !touch}
     public var isAnimating:Bool {false};public var nextDeadline:Double? {nil}
     public var shownOffset:Int? {hover ?? active.flatMap{buckets.indices.contains($0) ? buckets[$0].range.start:nil}}

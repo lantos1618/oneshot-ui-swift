@@ -19,11 +19,12 @@ public struct UISplitPane:Sendable {
     }
     public let direction:Direction,defaultSize,minimum,maximum,stackBelow:Double,label:String
     public let magnets:[UIMagnet.Mark]
-    public private(set) var size,shownSize:Double
-    public private(set) var layout:Layout?
-    public private(set) var lastTime=0.0,revision:UInt64=0,metricRevision:UInt64=0
+    public private(set) var size:Double
+    private(set) var shownSize:Double
+    private(set) var layout:Layout?
+    private(set) var lastTime=0.0,revision:UInt64=0,metricRevision:UInt64=0
     public private(set) var focusedID:String?
-    public private(set) var snapLabel:String?
+    private(set) var snapLabel:String?
     public var isCapturing:Bool {pointer != nil}
     public var isAnimating:Bool {visible && !reduced && (motion != nil || bubbleMotion != nil)}
     public var nextDeadline:Double? {

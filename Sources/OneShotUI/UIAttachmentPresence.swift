@@ -12,7 +12,7 @@ public struct UIAttachmentPresence:Sendable {
         var progress:Double?,progressFrom:Double?,progressAt:Double?,alpha=1.0,alphaFrom=1.0
     }
     private var entries:[String:Entry]=[:],order:[String]=[]
-    public private(set) var lastTime=0.0,visible=true,reducedMotion=false
+    private(set) var lastTime=0.0,visible=true,reducedMotion=false
     public init(files:[UIAIFilePart]=[]) {
         for file in files where entries[file.id]==nil {entries[file.id]=Entry(file:file,from:.init());order.append(file.id)}
     }

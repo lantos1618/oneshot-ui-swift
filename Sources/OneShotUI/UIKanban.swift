@@ -41,9 +41,12 @@ public struct UIKanban:Sendable {
     /// local pixels across model resets and stays fixed during pointer frames.
     public struct DragPreview:Sendable {public let commands:[DrawCommand],sourceBounds,destinationRect:Rect,angle,opacity:Double,generation,contentRevision:UInt64}
     public struct Ghost:Sendable,Equatable {public let control:Control,rect:Rect,scale,rotationRadians,opacity:Double}
-    public internal(set) var columns:[Column],controlled:Bool,doneColumn:String?,openChecklists=Set<String>(),editor:Editor?,focused:Control?,hovered:Control?
-    public internal(set) var scrollTouched=false
-    public internal(set) var horizontalScroll=0.0,lastTime=0.0,visible=false,reducedMotion=false,coarse=false,revision=0,geometryRevision=0,metricRevision=0
+    public internal(set) var columns:[Column]
+    var controlled:Bool
+    public internal(set) var doneColumn:String?,openChecklists=Set<String>(),editor:Editor?,focused:Control?
+    var hovered:Control?
+    var scrollTouched=false
+    var horizontalScroll=0.0,lastTime=0.0,visible=false,reducedMotion=false,coarse=false,revision=0,geometryRevision=0,metricRevision=0
     public var newCard:(@Sendable(String)->Card)?
     var reference:[Column],inner:[Column],effects:[Effect]=[],editorGeneration:UInt64=0
     var cacheRevision = -1,countTargets:[String:Double]=[:]

@@ -50,7 +50,8 @@ public struct UIComposableAccordion<Panel:UIComposableAccordionPanel>:Sendable {
     }
     public struct Layout:Sendable,Equatable {public let bounds:Rect,rows:[Row]}
     public let mode:Mode,isControlled:Bool
-    public private(set) var items:[Item],open:[String],disabled:Bool,focusedID:String?,layout:Layout?,lastTime=0.0,visible=false
+    public private(set) var items:[Item],open:[String],disabled:Bool,focusedID:String?
+    private(set) var layout:Layout?,lastTime=0.0,visible=false
     public private(set) var mounted:Set<String>=[]
     public var height:Double {layout?.bounds.height ?? measuredHeight}
     public var isAnimating:Bool {visible && !reducedMotion && (!transitions.isEmpty || !opacityTransitions.isEmpty || !chevronTransitions.isEmpty || !sizeTransitions.isEmpty)}

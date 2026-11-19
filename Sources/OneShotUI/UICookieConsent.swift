@@ -22,7 +22,7 @@ public struct UICookieConsent:Sendable {
     }
     public let categories:[UICookieCategory],title,description:String
     public private(set) var open=false,custom=false,allowed:[String:Bool],lastDecision:UICookieChoice?
-    public private(set) var visible=false,reducedMotion=false,scroll=0.0,lastTime=0.0,layoutRevision=0
+    private(set) var visible=false,reducedMotion=false,scroll=0.0,lastTime=0.0,layoutRevision=0
     private var displayed=false,exitAt:Double?,exitFrom=1.0,exitYFrom=0.0,entryOpacityFrom=0.0,entryYFrom=40.0,entry=UIFeedbackValue(1),collapse=UIFeedbackValue(0)
     private var switchFill:[String:UIFeedbackValue]=[:]
     private var switchMotion:[String:UIFeedbackValue]=[:],flips:[String:Double]=[:]

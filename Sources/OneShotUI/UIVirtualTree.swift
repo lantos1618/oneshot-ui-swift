@@ -44,9 +44,12 @@ public struct UIVirtualTree:Sendable {
         public init(consumedVertical:Double=0,consumedHorizontal:Double=0,remainderVertical:Double=0,remainderHorizontal:Double=0,containedVertical:Double=0,containedHorizontal:Double=0) {self.consumedVertical=consumedVertical;self.consumedHorizontal=consumedHorizontal;self.remainderVertical=remainderVertical;self.remainderHorizontal=remainderHorizontal;self.containedVertical=containedVertical;self.containedHorizontal=containedHorizontal}
     }
     public let document:Document,compact:Bool,lines:Bool,ariaLabel:String
-    public private(set) var expanded:Set<String>,selectedID:String?,focusedID:String?,hotOwner:String?,lastTime=0.0,visible=false,reducedMotion=false,isDisposed=false,scrollY=0.0,rowHeight:Double,flattenRevision=0,prefixRevision=0,mountRevision=0
-    public private(set) var visibleIndices:[Int]=[],visibleIndex:[String:Int]=[:],starts:[Double]=[0],mountedPositions:[Int]=[]
-    public private(set) var bounds=Rect(0,0,0,0),clip=Rect(0,0,0,0),pageViewportHeight=0.0
+    public private(set) var expanded:Set<String>,selectedID:String?,focusedID:String?
+    private(set) var hotOwner:String?,lastTime=0.0,visible=false,reducedMotion=false,isDisposed=false,scrollY=0.0
+    public private(set) var rowHeight:Double
+    private(set) var flattenRevision=0,prefixRevision=0,mountRevision=0
+    private(set) var visibleIndices:[Int]=[],visibleIndex:[String:Int]=[:],starts:[Double]=[0],mountedPositions:[Int]=[]
+    private(set) var bounds=Rect(0,0,0,0),clip=Rect(0,0,0,0),pageViewportHeight=0.0
     var effects:[Effect]=[]
     private struct Rotation:Sendable {let from,to,start:Double}
     private var rotations:[String:Rotation]=[:]

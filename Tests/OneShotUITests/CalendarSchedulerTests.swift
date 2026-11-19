@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct CalendarSchedulerTests {
     private let today=UICalendarDate(year:2026,month:11,day:12)!

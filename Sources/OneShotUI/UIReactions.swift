@@ -40,7 +40,7 @@ public struct UILikeState:Sendable {
     private let initiallyLiked:Bool
     public private(set) var liked:Bool
     public private(set) var previousCount:Int
-    public private(set) var changedAt:Double?
+    private(set) var changedAt:Double?
     public var count:Int { baseline+(liked ? 1:0)-(initiallyLiked ? 1:0) }
     public init(count:Int,liked:Bool=false) { baseline=max(liked ? 1:0,min(999_999_998,count)); initiallyLiked=liked; self.liked=liked; previousCount=baseline }
     public mutating func toggle(at time:Double?=nil) { previousCount=count; liked.toggle(); changedAt=time.flatMap { $0.isFinite ? $0:nil } }

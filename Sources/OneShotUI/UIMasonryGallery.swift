@@ -15,7 +15,12 @@ public struct UIMasonryGallery:Sendable {
     public enum Effect:Sendable,Equatable {case saveRequested(SaveRequest),saveCancelled(UInt64),loadMore,toast(title:String,description:String,tone:ToastTone),lightbox(UIImageLightbox.Effect)}
     public struct Tile:Sendable {public let id:ID,image,author,save:Rect;public let delay:Double,column:Int}
     public struct Layout:Sendable {public let bounds,filters,gallery,loadMore:Rect,categories:[String:Rect],tiles:[Tile],columns:Int,columnWidth,gap,height,targetHeight:Double}
-    public internal(set) var items:[Item],categories:[String],filter="All",saved:[ID],controlledSaved:Bool,saving:[ID:SaveRequest]=[:],hasMore:Bool,hasEntered=false,lastTime=0.0,visible=false,available=false,reducedMotion=false,coarse=false,revision:UInt64=0,metricRevision=0,lightbox=UIImageLightbox(),layout:Layout?
+    public internal(set) var items:[Item],categories:[String],filter="All",saved:[ID]
+    var controlledSaved:Bool
+    public internal(set) var saving:[ID:SaveRequest]=[:],hasMore:Bool
+    var hasEntered=false,lastTime=0.0,visible=false,available=false,reducedMotion=false,coarse=false,revision:UInt64=0,metricRevision=0
+    public internal(set) var lightbox=UIImageLightbox()
+    var layout:Layout?
     public let minColumn:Double,savingEnabled,loadMoreEnabled:Bool
     var defaultSaved:[ID],categoryOverride:[String]?,saveGeneration:UInt64=0,effects:[Effect]=[],poses:[ID:Pose]=[:],previousIDs=Set<ID>(),tiles:[Tile]=[],localCategories:[String:Rect]=[:],body=Rect(0,0,0,0),viewport=Rect(0,0,0,0),width = -1.0,measuredCoarse=false,measuredRevision:UInt64=UInt64.max,filtersHeight=0.0,targetHeight=240.0,prefix="masonry",hovered:String?,focused:String?,userResize=false
     var heightMotion=UIMediaScalar(240),metrics:[ID:Metrics]=[:],tileCommands:[ID:[DrawCommand]]=[:],overlayCommands:[ID:[DrawCommand]]=[:],saveCommands:[ID:[DrawCommand]]=[:],commandRevisions:[ID:UInt64]=[:],commandSignatures:[ID:String]=[:],thumbnailKeys:[ID:String]=[:],retainedTiles:[ID:Tile]=[:],paintOrder:[ID]=[],commandGeneration:UInt64=0

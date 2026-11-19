@@ -81,8 +81,8 @@ public struct UIWizardState:Sendable {
     public private(set) var current:Int
     public private(set) var previous:Int
     public private(set) var direction=1
-    public private(set) var revision=0
-    public private(set) var changedAt:Double?
+    private(set) var revision=0
+    private(set) var changedAt:Double?
     public var last:Bool { current==steps.count-1 }
     public init(_ steps:[UIWizardStep],current:Int=0) { self.steps=steps; self.current=min(max(0,current),max(0,steps.count-1)); previous=self.current }
     public mutating func next(at time:Double?=nil) { guard !steps.isEmpty else { return }; go(last ? 0:current+1,at:time) }

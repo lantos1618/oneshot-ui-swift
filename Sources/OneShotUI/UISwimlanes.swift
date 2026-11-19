@@ -20,11 +20,11 @@ public struct UISwimlanes:Sendable {
     public var options:Options {didSet{if options != oldValue {prepared=nil}}}
     private struct Prepared:Sendable {var width,height:Double,layout:Layout}
     private var prepared:Prepared?
-    public private(set) var preparationCount:UInt64=0
+    private(set) var preparationCount:UInt64=0
     public private(set) var start,end:Double
-    public private(set) var scroll=0.0
+    private(set) var scroll=0.0
     public private(set) var focusedID:String?
-    public private(set) var highlightMotion=UITimelineHighlightMotion()
+    private(set) var highlightMotion=UITimelineHighlightMotion()
     public var isAnimating:Bool {highlightMotion.isAnimating}
     public var nextDeadline:Double? {highlightMotion.nextDeadline}
     public init(tags:[UITimeTag],kinds:[UITimeTagKind]=[],start:Double,end:Double,options:Options = .init()) { self.tags=tags;self.kinds=kinds;let range=UITimelineSupport.range(start,end);self.start=range.0;self.end=range.1;self.options=options }

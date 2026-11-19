@@ -95,10 +95,11 @@ public struct UIGitGraph:Sendable {
     public enum LoadState:Sendable {case idle,loading,loaded([UIGitFileChange]),failed(String)}
     public enum Effect:Sendable {case selectionChanged(String?),branchesChanged([String]),checkout(String,branch:String?),createBranch(String),cherryPick(String),revert(String),copyHash(String),compared(String,String),focusSearch(selectAll:Bool),focusRow(String),announce(String),contextMenu(String),load(Request),cancel(Int)}
     public private(set) var commits:[UIGitCommit],graph:UILaneGraph<UIGitCommit>,filter:UIGitHistory.Filter,query="",matches:[Int]=[],matchHash:String?,selectedHash:String?,comparison:(older:String,newer:String)?,range=Set<Int>(),detailsOpen=false
-    public private(set) var loadState:LoadState = .idle,request:Request?,pickedFile=0,copiedHash:String?,lastTime=0.0,visible=false,reducedMotion=false
+    public private(set) var loadState:LoadState = .idle,request:Request?,pickedFile=0,copiedHash:String?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
     public let controlledSelection,controlledBranches:Bool,actions:Actions,loadsCommit,loadsDiff:Bool,pin:[String]?
-    public private(set) var now:Double
-    public private(set) var allLanes=false,dataRevision=0,detailRevision=0,matchSet=Set<Int>()
+    private(set) var now:Double
+    private(set) var allLanes=false,dataRevision=0,detailRevision=0,matchSet=Set<Int>()
     private var generation=0,effects:[Effect]=[],copyUntil:Double?,searchText:[String]=[],detailLoadKey:String?,headIndex:Int?
     public init(commits:[UIGitCommit],pin:[String]?=nil,selected:String?=nil,controlledSelection:Bool=false,branches:[String]=[],controlledBranches:Bool=false,firstParent:Bool=false,hideMerged:Bool=false,actions:Actions=[],loadsCommit:Bool=false,loadsDiff:Bool=false,now:Double) {
         self.commits=commits;self.pin=pin;selectedHash=selected;self.controlledSelection=controlledSelection;self.controlledBranches=controlledBranches;filter = .init(branches:branches,firstParent:firstParent,hideMerged:hideMerged);self.actions=actions;self.loadsCommit=loadsCommit;self.loadsDiff=loadsDiff;self.now=now

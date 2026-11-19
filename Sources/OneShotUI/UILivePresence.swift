@@ -20,7 +20,7 @@ public struct UILivePresence:Sendable {
     public enum PointerKind:Sendable {case mouse,touch,pen}
     public enum Effect:Sendable,Equatable {case cursorMoved(Point?)}
     public private(set) var cursors:[Cursor],me:Collaborator?,label:String
-    public private(set) var lastTime=0.0,geometryRevision=0,metricRevision=0
+    private(set) var lastTime=0.0,geometryRevision=0,metricRevision=0
     public private(set) var contentSize=Rect(0,0,0,240)
     public private(set) var mine:Point?
     private var displayedMine:Point?,ownOpacity=UIFeedbackValue(0)

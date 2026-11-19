@@ -63,7 +63,8 @@ public struct UIAstGraph:Sendable {
     public struct Mark:Sendable {public let range:NSRange,ink:Ink,wavy:Bool,kind:String,label:String?}
     public enum Origin:Sendable {case row,code}
     public let source:String,root:UIAstNode
-    public private(set) var graph:UILaneGraph<UIAstLaneNode>,selected:String?,hot:(id:String,origin:Origin)?
+    public private(set) var graph:UILaneGraph<UIAstLaneNode>,selected:String?
+    private(set) var hot:(id:String,origin:Origin)?
     public init(source:String)throws {self.source=source;root=try UIRowAst.parse(source);graph=UILaneGraph(layout:UILaneLayout(UIAstLaneNode.nodes(root),options:.init(order:.input,direction:.up)),activation:.intent)}
     public var shownRow:Int? {if let hot {return graph.layout.index[hot.id]};if graph.focused {return graph.active};return selected.flatMap{graph.layout.index[$0]}}
     public var mark:Mark? {guard let index=shownRow,graph.layout.rows.indices.contains(index) else{return nil};let row=graph.layout.rows[index],node=row.node.ast;return .init(range:node.range,ink:graph.layout.palette[(row.color%graph.layout.palette.count+graph.layout.palette.count)%graph.layout.palette.count],wavy:hot != nil || graph.focused,kind:node.kind,label:node.label)}

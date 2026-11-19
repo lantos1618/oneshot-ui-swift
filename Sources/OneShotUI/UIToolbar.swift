@@ -11,8 +11,10 @@ public struct UIToolbar:Sendable {
     public enum Effect:Sendable,Equatable { case action(String),toggle(String,Bool),group(String,[String]),link(UILinkEffect) }
     public struct Cell:Sendable { public let id:String,rect:Rect }
     public let label:String,orientation:UICompositeOrientation,loop:Bool
-    public private(set) var items:[Item],groups:[String:UIToggleGroup],pressed:Set<String>,focused:String?
-    public private(set) var layoutRevision=0
+    public private(set) var items:[Item],groups:[String:UIToggleGroup]
+    private(set) var pressed:Set<String>
+    public private(set) var focused:String?
+    private(set) var layoutRevision=0
     private var activeIndex=0,hovered:String?,pressing:String?,motion=UIToolbarCellMotion()
     private var preparedWidth = -1.0,preparedCoarse=false,frames:[Rect]=[],height=0.0
     public init(_ label:String,items:[Item],groups:[String:UIToggleGroup]=[:],pressed:Set<String>=[],orientation:UICompositeOrientation = .horizontal,loop:Bool=true) {

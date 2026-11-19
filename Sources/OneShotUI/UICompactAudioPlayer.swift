@@ -7,8 +7,9 @@ public struct UICompactAudioPlayer:Sendable {
     public enum Effect:Equatable,Sendable {case capturePointer(Int,Bool),focus(String)}
     public struct Layout:Sendable {public let bounds,play,seek,track,title,time,speed:Rect}
     public let style:Style,title:String
-    public private(set) var track:UIAudioTrack,layout:Layout?,lastTime=0.0,metricRevision=0,visible=false,coarse=false,reducedMotion=false
-    public private(set) var pointerID:Int?,hover:Double?
+    public private(set) var track:UIAudioTrack
+    private(set) var layout:Layout?,lastTime=0.0,metricRevision=0,visible=false,coarse=false,reducedMotion=false
+    private(set) var pointerID:Int?,hover:Double?
     public var isCapturing:Bool {pointerID != nil && dragging}
     public var isAnimating:Bool {visible && !reducedMotion && (introAt != nil || pressAt != nil)}
     private static let introStep=4.8/(34.0*8),introDuration=0.4+33*(4.8/(34.0*8))

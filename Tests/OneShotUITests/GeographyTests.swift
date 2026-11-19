@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct GeographyTests {
     private func smallWorld()->UIWorldMap.WorldData {.init(width:20,height:10,countries:[.init(id:"a",name:"Alpha",path:"M0,0L10,0L10,10L0,10Z"),.init(id:"b",name:"Beta",path:"M10,0L20,0L20,10L10,10Z")])}

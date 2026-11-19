@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-import OneShotUI
+@testable import OneShotUI
 
 struct MonthYearPickerTests {
     private let today=UIYearMonth(year:2026,month:11)!

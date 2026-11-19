@@ -8,7 +8,8 @@ public struct UIDatePicker:Sendable {
     public struct Popup:Sendable {public let bounds,calendar,today,clear:Rect;public let opacity,scale,offsetY:Double,needsPageReveal:Bool}
     public private(set) var value:UICalendarDate?,calendar:UIDateCalendar
     public let placeholder:String,controlled:Bool
-    public private(set) var isOpen=false,isPresented=false,lastTime=0.0,visible=false,reducedMotion=false
+    public private(set) var isOpen=false,isPresented=false
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
     public var disabled=false,readOnly=false,required=false,invalid=false
     private var effects:[Effect]=[],closeAt:Double?,presence=UIFeedbackValue(0),travel=UIFeedbackValue(0),displayMotion=UIFeedbackValue(1),sideIsTop:Bool?,needsReveal=false,requestedOpen=false
     private var coarse=false,stacked=false,availableWidth=0.0,displayCache:String

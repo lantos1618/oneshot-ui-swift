@@ -22,7 +22,7 @@ public struct UIPhoneInputState:Sendable {
     public private(set) var digits=""
     public private(set) var prefixDraft:String?
     public private(set) var message:String?
-    public private(set) var revision=0
+    private(set) var revision=0
     public init(country:UIPhoneCountry=UIPhoneCountry.examples[0],digits:String="") { self.country=country; self.digits=String(UIEditingText.digits(digits).prefix(64)) }
     public var internationalValue:String { prefixDraft != nil || digits.isEmpty ? "":country.dial+digits }
     public var placeholder:String { country.mask.replacingOccurrences(of:"X",with:"0") }

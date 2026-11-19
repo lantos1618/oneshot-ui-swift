@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct MasonryGalleryTests {
     private var items:[UIMasonryGallery.Item] {(0..<4).map{.init(id:.number(Double($0)),thumbnailKey:"thumb\($0)",fullKey:"full\($0)",title:"Image \($0)",category:$0%2==0 ? "Nature":"City",author:"Alex Lee",likes:$0,ratio:$0==1 ? 2:1)}}

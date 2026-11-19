@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 private actor AIChatProbe {
     var terminated=false,entered=false,continuation:AsyncThrowingStream<UIAIChunk,any Error>.Continuation?

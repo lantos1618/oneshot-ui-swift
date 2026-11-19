@@ -19,9 +19,13 @@ public struct UIBinaryHexEditor:Sendable {
     public struct Row:Sendable {public let index:Int,label:String,cells:[Cell],version:UInt64}
     public struct Layout:Sendable {public let bounds,toolbar,grid,rows,inspector,status,search,goTo:Rect,contentWidth,gutter,ch,rowHeight,viewHeight,maximumTop,physicalExtent,scrollRatio:Double;public let inspectorSide,inspectorShown,showText:Bool}
     public static let maximumUndo=10_000,maximumCopy=4*1024*1024,maximumPhysicalScroll=8_000_000.0
-    public internal(set) var buffer:UIBinaryBuffer,sections:[UIBinarySection],cursor:Int,selection:UIByteRange?,offsets:Offsets,pane=Pane.hex,nibble=0,littleEndian=true,readOnly:Bool,coloring:Coloring,bytesPerRow:Int,inspector:Inspector
-    public internal(set) var lastTime=0.0,visible=false,reducedMotion=false,coarse=false,focused=false,disposed=false,generation:UInt64=1,revision:UInt64=0,logicalTop=0.0,horizontal=0.0
-    public internal(set) var patch:[Int:UInt8]=[:],rowVersions:[Int:UInt64]=[:],preparedRows:[Row]=[],layout:Layout?,fields:[FieldDescriptor]=[],query="",searchMode=SearchMode.hex,matches:[Int]=[],matchLength=0,matchIndex = -1,badQuery=false,goToText="",goToBad=false,copyNote:String?,menu:Menu?
+    public internal(set) var buffer:UIBinaryBuffer,sections:[UIBinarySection],cursor:Int,selection:UIByteRange?,offsets:Offsets,pane=Pane.hex
+    var nibble=0
+    public internal(set) var littleEndian=true,readOnly:Bool,coloring:Coloring,bytesPerRow:Int,inspector:Inspector
+    var lastTime=0.0,visible=false,reducedMotion=false,coarse=false,focused=false,disposed=false,generation:UInt64=1,revision:UInt64=0,logicalTop=0.0,horizontal=0.0
+    var patch:[Int:UInt8]=[:],rowVersions:[Int:UInt64]=[:],preparedRows:[Row]=[],layout:Layout?
+    public internal(set) var fields:[FieldDescriptor]=[]
+    var query="",searchMode=SearchMode.hex,matches:[Int]=[],matchLength=0,matchIndex = -1,badQuery=false,goToText="",goToBad=false,copyNote:String?,menu:Menu?
     public var nextDeadline:Double? {[searchAt,copyNoteAt].compactMap{$0}.min()}
     public var isAnimating:Bool {false}
     public var isCapturing:Bool {dragAnchor != nil || scrollbarDrag != nil}

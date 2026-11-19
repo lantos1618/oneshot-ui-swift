@@ -1,7 +1,7 @@
 import Foundation
 import CoreText
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct LivePresenceTests {
     func cursor(_ x:Double,_ y:Double,id:String?="bea",name:String="Bea Kim")->UILivePresence.Cursor {.init(id:id,name:name,color:.accent,x:x,y:y)}

@@ -22,7 +22,8 @@ public struct UIMediaCard:Sendable {
         public let titleLines,descriptionLines:[String]
         public let dateY,titleY,descriptionY,authorY:Double
     }
-    public private(set) var content:Content,loading:Bool,index:Int,controlledBookmark:Bool?,lastTime=0.0,height=0.0,metricRevision=0,visible=false,reducedMotion=false,coarse=false
+    public private(set) var content:Content,loading:Bool,index:Int
+    private(set) var controlledBookmark:Bool?,lastTime=0.0,height=0.0,metricRevision=0,visible=false,reducedMotion=false,coarse=false
     public var bookmarked:Bool {controlledBookmark ?? ownBookmark}
     public var bookmarkLabel:String {content.title.map{"Bookmark "+$0} ?? "Bookmark"}
     public var isAnimating:Bool {visible && !reducedMotion && ((loading) || entranceAt != nil || hoverAt != nil || popAt != nil)}

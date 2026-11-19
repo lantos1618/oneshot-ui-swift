@@ -3,7 +3,8 @@ import Foundation
 /// Finite host-clock motion. The active pill retargets from its sampled pose;
 /// panel entry follows the direction of section travel along the nav axis.
 public struct UISettingsPageMotion:Sendable {
-    public private(set) var indicator:Rect?,panelOpacity=1.0,panelX=0.0,panelY=0.0,savedOpacity=0.0,savedY=0.0
+    public private(set) var indicator:Rect?
+    private(set) var panelOpacity=1.0,panelX=0.0,panelY=0.0,savedOpacity=0.0,savedY=0.0
     private var from:Rect?,target:Rect?,indicatorAt:Double?,panelAt:Double?,section:String?,flashAt:Double?,horizontal=false,lastTime=0.0
     public init(){}
     public var isAnimating:Bool {indicatorAt != nil || panelAt != nil || (flashAt.map{lastTime<$0+0.2 || (lastTime>=$0+1.5 && lastTime<$0+1.8)} ?? false)}

@@ -23,9 +23,10 @@ public struct UIAsyncAlertDialog:Sendable {
     public let tone:Tone
     public let controlled:Bool
     public private(set) var open:Bool,mounted:Bool,pending=false,alive=true
-    public private(set) var error:String?,announcement="",lastTime=0.0
-    public private(set) var visible=false,reducedMotion=false,scrollOffset=0.0
-    public private(set) var layoutRevision=0
+    public private(set) var error:String?,announcement=""
+    private(set) var lastTime=0.0
+    private(set) var visible=false,reducedMotion=false,scrollOffset=0.0
+    private(set) var layoutRevision=0
     public var modalBounds:Rect { geometry?.panel ?? Rect(0,0,0,0) }
     private var generation:UInt64=0,request:Request?,awaitingResult=false
     private var effects:[Effect]=[],entryAt:Double?,exitAt:Double?,shakeAt:Double?,errorAt:Double?

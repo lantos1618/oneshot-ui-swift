@@ -8,9 +8,9 @@ public struct UICommandPaletteLayout:Sendable {
     public struct Row:Sendable {public let kind:RowKind,y,height:Double}
     public let viewport,panel,header,input,list,footer:Rect
     public let safeAreaTop,contentHeight,maximumScroll,rowHeight:Double
-    public private(set) var scrollOffset:Double
+    private(set) var scrollOffset:Double
     public let rows:[Row],optionRows:[Int:Int],breadcrumbs:[Rect],titleWidths:[Int:Double]
-    public private(set) var renderedRows:[Int]=[]
+    private(set) var renderedRows:[Int]=[]
     /// Number of text-run measurements/line plans performed by this construction.
     public let measurementCount:Int
     private var windowActive:Int?,windowVirtualized:Bool?

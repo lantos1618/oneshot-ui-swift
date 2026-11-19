@@ -53,12 +53,12 @@ public struct UIDiff:Sendable {
     public private(set) var filename,hunk:String?
     public private(set) var language:Language?
     public private(set) var selectedMode:Mode
-    public private(set) var rows:[Row]=[]
-    public private(set) var pairs:[Pair]=[]
+    private(set) var rows:[Row]=[]
+    private(set) var pairs:[Pair]=[]
     public private(set) var additions=0,deletions=0
-    public private(set) var changedAt:Double?
-    public private(set) var feedbackDeadline:Double?
-    public private(set) var offsets:[Pane:Double]=[:]
+    private(set) var changedAt:Double?
+    private(set) var feedbackDeadline:Double?
+    private(set) var offsets:[Pane:Double]=[:]
     private var prepared:[Pane:[PreparedRow]]=[:]
     private var widths:[Pane:Double]=[:]
     private var accessibilityText:[Pane:String]=[:]

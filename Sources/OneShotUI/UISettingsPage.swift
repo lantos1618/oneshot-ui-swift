@@ -22,7 +22,9 @@ public struct UISettingsPage:Sendable {
     public enum Effect:Sendable,Equatable {case save(Save),section(String),action(String)}
     private struct Kept:Sendable {let value,base:Value}
     private struct Pending:Sendable {let value:Value,deadline:Double}
-    public private(set) var sections:[Section],sectionID:String?,direction=0,lastTime=0.0,flashAt:Double?,failure:Failure?
+    public private(set) var sections:[Section],sectionID:String?,direction=0
+    private(set) var lastTime=0.0,flashAt:Double?
+    public private(set) var failure:Failure?
     public private(set) var draft:[String:Value]=[:]
     private var kept:[String:Kept]=[:],pending:[String:Pending]=[:],sequences:[String:UInt64]=[:],effects:[Effect]=[]
     private var mounted=true

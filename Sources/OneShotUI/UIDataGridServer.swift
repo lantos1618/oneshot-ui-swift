@@ -14,7 +14,7 @@ public struct UIDataGridServer:Sendable {
     public private(set) var mode:Mode = .pages
     public private(set) var fail=false
     public private(set) var trips=0
-    public private(set) var lastTime:Double?
+    private(set) var lastTime:Double?
     public private(set) var activeRequest:Request?
     public var nextDeadline:Double? {let a=activeRequest?.deadline,b=grid.nextDeadline;if let a,let b{return min(a,b)};return a ?? b}
     public var loading:Bool{grid.loading};public var error:String?{grid.error}

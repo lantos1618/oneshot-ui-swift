@@ -1,7 +1,7 @@
 import Foundation
 import CoreText
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ToolbarLinksTests {
     @Test func coarseLinkMenuUsesFortyPointRowsAndVerticallyCenteredCaptions() {

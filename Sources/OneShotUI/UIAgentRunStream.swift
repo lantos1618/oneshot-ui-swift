@@ -64,7 +64,8 @@ public struct UIAgentRunStreamState: Sendable {
     public enum Status: String, Sendable { case idle, connecting, live, done, error }
     public enum Failure: Error, Sendable, Equatable { case closedEarly(UIAgentRun), source(String) }
     public enum Effect: Sendable, Equatable { case cancelSource(UInt64), requestCommit, poll(source: UInt64, deadlineMs: Double), reportError(Failure) }
-    public private(set) var reducer: UIAgentRunReducer, status: Status = .idle, error: Failure?, closedEarly = false, generation: UInt64 = 0
+    public private(set) var reducer: UIAgentRunReducer,status: Status = .idle,error: Failure?,closedEarly = false
+    private(set) var generation: UInt64 = 0
     public var run: UIAgentRun? { reducer.run }
     public var endOnClose: Bool
     private var effects: [Effect] = [], active = false, commitPending = false, pollMisses = 0

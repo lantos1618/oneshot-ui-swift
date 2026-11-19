@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("Settings page source contract") struct SettingsPageTests {
     private func requests(_ model:inout UISettingsPage)->[UISettingsPage.Save]{model.takeEffects().compactMap{if case .save(let request)=$0{return request};return nil}}

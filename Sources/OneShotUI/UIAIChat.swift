@@ -9,7 +9,9 @@ public struct UIAIChatState:Sendable {
     public struct Request:Sendable,Equatable {public let generation:UInt64,messages:[UIAIMessage],resume:Bool}
     public struct ApprovalRequest:Sendable,Equatable {public let generation:UInt64,messageID:String,tool:UIAIToolPart,approved:Bool}
     public enum Effect:Sendable,Equatable {case send(Request),cancel(UInt64),approval(ApprovalRequest),finished(UIAIMessage),error(String)}
-    public private(set) var messages:[UIAIMessage],status:UIAIChatStatus = .ready,error:String?,generation:UInt64=0,mounted=true
+    public private(set) var messages:[UIAIMessage],status:UIAIChatStatus = .ready,error:String?
+    private(set) var generation:UInt64=0
+    public private(set) var mounted=true
     public var input="",continueAfterApproval=true
     private var effects:[Effect]=[],deciding:Set<String>=[]
     public init(messages:[UIAIMessage]=[]){self.messages=Array(messages.suffix(UIAIStream.messagesLimit))}

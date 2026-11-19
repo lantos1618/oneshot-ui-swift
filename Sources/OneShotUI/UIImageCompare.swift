@@ -28,10 +28,10 @@ public struct UIImageCompare:Sendable {
     public let before,after:Image
     public let aspectRatio:Double
     public private(set) var position:Double
-    public private(set) var isDragging=false
-    public private(set) var hasEntered=false
-    public private(set) var hasInteracted=false
-    public private(set) var introElapsed=0.0
+    private(set) var isDragging=false
+    private(set) var hasEntered=false
+    private(set) var hasInteracted=false
+    private(set) var introElapsed=0.0
     private var lastTime:Double?
     private var wasVisible=false
     private var touchOrigin:UIChartVertex?

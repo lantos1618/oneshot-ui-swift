@@ -12,7 +12,11 @@ public struct UIGitGraphView:Sendable {
     /// Optional prepared rich-body extent. A host can supply its own Markdown
     /// renderer without adding that renderer as a dependency of this SDK view.
     public var bodyHeightOverride:Double?
-    public private(set) var layout:Layout?,rows:[String:RowText]=[:],branchChoices:[String]=[],detailLines:[String]=[],detailBody:[String]=[],detailHeight=0.0,diff:UIDiff?,detailOffset=0.0
+    private(set) var layout:Layout?
+    public private(set) var rows:[String:RowText]=[:]
+    private(set) var branchChoices:[String]=[],detailLines:[String]=[],detailBody:[String]=[],detailHeight=0.0
+    public private(set) var diff:UIDiff?
+    private(set) var detailOffset=0.0
     private var preparedDataRevision = -1,detailKey="",detailWidth = -1.0,coarse=false,detailDiffY=0.0
     /// Reference cache preserves pure geometry callers while sharing measured
     /// immutable title widths across value snapshots. Mutable state is locked.

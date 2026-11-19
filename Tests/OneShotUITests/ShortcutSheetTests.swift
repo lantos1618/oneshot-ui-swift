@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("ShortcutSheet pinned display and dialog contracts") struct ShortcutSheetTests {
     let groups:[UIShortcutGroup]=[

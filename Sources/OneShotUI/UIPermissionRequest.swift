@@ -90,7 +90,7 @@ public struct UIPermissionRequest:Sendable {
     public private(set) var confirmed=false
     public private(set) var settled=false
     public private(set) var progress:DeliveryProgress?
-    public private(set) var changedAt:Double?
+    private(set) var changedAt:Double?
     public private(set) var announcement=""
     private var generation:UInt64=0
     private var pending:Request?

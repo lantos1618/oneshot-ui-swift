@@ -15,9 +15,10 @@ public struct UINotificationBell:Sendable {
     private struct Digit:Sendable {var value,from,target,began:Double}
     private var digits:[Digit]=[],countText=""
     private struct Row:Sendable {var item:Item,entered:Double,exit:Double?,dot:UIFeedbackValue}
-    public private(set) var items:[Item],maximum:Int,isOpen=false,mounted=false,lastTime=0.0
-    public private(set) var geometryRevision=0,metricRevision=0,popup:Rect?,rows:[RowLayout]=[]
-    public private(set) var panelOpacity=0.0,panelScale=0.97,panelOffsetY = -4.0
+    public private(set) var items:[Item],maximum:Int,isOpen=false,mounted=false
+    private(set) var lastTime=0.0
+    private(set) var geometryRevision=0,metricRevision=0,popup:Rect?,rows:[RowLayout]=[]
+    private(set) var panelOpacity=0.0,panelScale=0.97,panelOffsetY = -4.0
     private var rowStates:[Row]=[],effects:[Effect]=[],width = -1.0,metricsItems:[Item]=[]
     private var measuredRows:[RowLayout]=[]
     private var visible=false,reduced=false,above=false,sideLocked=false,needsReveal=false

@@ -20,8 +20,9 @@ public struct UINetworkGraph:Sendable {
     private struct Particle:Sendable { var x,y:Double; var vx=0.0,vy=0.0 }
     public let nodes:[Node],edges:[Edge]
     public private(set) var width,height:Double
-    public private(set) var selectedID:String?,hoveredID:String?,draggingID:String?
-    public private(set) var temperature=1.0
+    public private(set) var selectedID:String?
+    private(set) var hoveredID:String?,draggingID:String?
+    private(set) var temperature=1.0
     private var particles:[Particle]
     private let indices:[String:Int]
     private var accumulator=0.0

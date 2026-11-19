@@ -17,7 +17,7 @@ public struct UIAddressAutocompleteLayout:Sendable {
         public func row(_ index:Int,scroll:Double)->Rect {Rect(content.x,content.y+Double(index)*rowHeight-scroll,content.width,rowHeight)}
     }
     public private(set) var body=Rect(0,0,0,0),fields:[FieldDescriptor]=[],popup:Popup?
-    public private(set) var coarse=false,revision=0,metricRevision=0,inlineTitleWidths:[Double]=[]
+    private(set) var coarse=false,revision=0,metricRevision=0,inlineTitleWidths:[Double]=[]
     public static let height=206.0
     private var metricKey:[[UInt16]]=[]
     public init() {}

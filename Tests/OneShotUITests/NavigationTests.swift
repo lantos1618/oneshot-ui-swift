@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct NavigationTests {
     @Test func pageTokensClampAndHandleLargeTotalsWithoutIteration() {

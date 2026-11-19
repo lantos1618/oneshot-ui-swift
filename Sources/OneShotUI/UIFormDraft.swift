@@ -9,7 +9,8 @@ public struct UIFormDraft<Value:Sendable>:Sendable {
     }
     public enum SaveResult:Sendable,Equatable {case saved,failed(String)}
     public private(set) var saved:Value,values:Value
-    public private(set) var pending:SaveRequest?,generation:UInt64=0,disposed=false
+    public private(set) var pending:SaveRequest?
+    private(set) var generation:UInt64=0,disposed=false
     private let equals:@Sendable (Value,Value)->Bool
     public init(_ initial:Value,equals:@escaping @Sendable (Value,Value)->Bool) {saved=initial;values=initial;self.equals=equals}
     public init(_ initial:Value) where Value:Equatable {self.init(initial,equals:{$0 == $1})}

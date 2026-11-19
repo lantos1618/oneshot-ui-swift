@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("Assistant message name and avatar")
 struct AIMessageHeaderTests {

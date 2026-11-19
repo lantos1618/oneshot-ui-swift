@@ -21,12 +21,12 @@ public struct UISignaturePad:Sendable {
     public struct Pose:Sendable {public let offset,scale:Double}
     public let canvasHeight:Double
     public private(set) var strokes:[Stroke]=[]
-    public private(set) var meshes:[[UIChartVertex]]=[]
+    private(set) var meshes:[[UIChartVertex]]=[]
     public private(set) var isDrawing=false
     public private(set) var confirmed=false
     public private(set) var announcement=""
-    public private(set) var rejectionAt:Double?
-    public private(set) var confirmationAt:Double?
+    private(set) var rejectionAt:Double?
+    private(set) var confirmationAt:Double?
     private var preparedWidth=0.0,preparedHeight=0.0
     private var lastTime:Double?
     private var guideFrom=1.0,guideTo=1.0

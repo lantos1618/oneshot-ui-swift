@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ChatInboxTests {
     func conversation(_ id:String="a",unread:Int?=nil,messages:[UIInboxMessage]=[])->UIInboxConversation {.init(id:id,name:id=="a" ? "Alex":"Bea",role:"Engineer",location:"London",timeZone:"Europe/London",online:true,last:"11:42",unread:unread,messages:messages)}

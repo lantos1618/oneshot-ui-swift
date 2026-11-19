@@ -38,7 +38,11 @@ public struct UIOrgChart:Sendable {
     struct Pose:Sendable {var x,y,opacity:Scalar}
     struct Pan:Sendable {let x,y,startX,startY:Double}
     public static let maximumNodes=4096,maximumDepth=64,nodeWidth=170.0,nodeHeight=54.0,gapX=22.0,gapY=56.0
-    public private(set) var root:Node,closed:Set<String>,fit=true,scrollX=0.0,scrollY=0.0,touched=false,focusedID:String?,lastTime=0.0,visible=false,reducedMotion=false,hasPresented=false,geometryRevision=0,metricRevision=0,version=0,issues:[Issue]=[]
+    public private(set) var root:Node,closed:Set<String>,fit=true
+    private(set) var scrollX=0.0,scrollY=0.0,touched=false
+    public private(set) var focusedID:String?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,hasPresented=false,geometryRevision=0,metricRevision=0,version=0
+    public private(set) var issues:[Issue]=[]
     public let height:Double
     var contentSeed:UInt64=0
     var entries:[Entry]=[],index:[String:Int]=[:],prepared:Prepared?,poses:[Pose]=[],scaleMotion=Scalar(1),targetsPending=false,edgeStarted:Double?,panState:Pan?,effects:[Effect]=[],didCenter=false,centerPending=false

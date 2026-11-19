@@ -39,11 +39,12 @@ public struct UIPricingTable:Sendable {
         public let columns:Int,cards:[CardLayout]
     }
     public private(set) var plans:[UIPricingPlan],currency:String,yearlyDiscount:Double
-    public private(set) var yearly=false,displayedYearly=false,visible=false,reducedMotion=false,lastTime=0.0
-    public private(set) var layoutRevision=0,formatRevision=0
-    public private(set) var monthlyPrices:[Price]=[],yearlyPrices:[Price]=[]
-    public private(set) var discountHint=""
-    public private(set) var numbers:[UIAnimatedNumber]=[]
+    public private(set) var yearly=false
+    private(set) var displayedYearly=false,visible=false,reducedMotion=false,lastTime=0.0
+    private(set) var layoutRevision=0,formatRevision=0
+    private(set) var monthlyPrices:[Price]=[],yearlyPrices:[Price]=[]
+    private(set) var discountHint=""
+    private(set) var numbers:[UIAnimatedNumber]=[]
     private var layouts:[Bool:Layout]=[:],preparedWidth = -1.0,preparedCoarse=false
     private var hoverValues:[PricingHover]=[]
     private var periodNavigation=UITabNavigation(ids:["monthly","yearly"],selectedID:"monthly")

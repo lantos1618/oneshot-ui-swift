@@ -14,8 +14,10 @@ public struct UIEmojiPicker:Sendable {
         public let maximumScroll:Double
     }
     public private(set) var category=0,query="",recent:[String],results:[String]
-    public private(set) var focused:Focus?,announcement="",mainScroll=0.0,layoutRevision=0,lastTime=0.0
-    public private(set) var visible=false,reducedMotion=false,isComposing=false
+    public private(set) var focused:Focus?,announcement=""
+    private(set) var mainScroll=0.0,layoutRevision=0,lastTime=0.0
+    private(set) var visible=false,reducedMotion=false
+    public private(set) var isComposing=false
     private var recentStop=0,mainStop=0,revision=0,preparedRevision = -1,preparedWidth = -1.0,preparedHeight = -1.0,coarse=false
     private var cached:Layout?,indicator=ControlSpring(0,style:.init(response:0.4,damping:0.8))
     public init(recent:[String]=[]) { self.recent=recent;results=UIEmojiCatalog.categories[0].emoji }

@@ -10,7 +10,8 @@ public struct UIInlineDatePicker:Sendable {
     public enum Effect:Sendable,Equatable {case changed(Range),calendar(UIDateCalendar.Effect),focusMode(Mode),announce(String)}
     public internal(set) var value:Range,mode:Mode,from:UITypedDateField,to:UITypedDateField,calendar:UIDateCalendar
     public let defaultValue:Range,controlled:Bool
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false,disabled=false,readOnly=false
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    public private(set) var disabled=false,readOnly=false
     public private(set) var toPresented:Bool
     var effects:[Effect]=[],toPresence:UIFeedbackValue,toTravel:UIFeedbackValue,modePosition:UIFeedbackValue
     var preparedWidth = -1.0,coarse=false

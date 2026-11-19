@@ -21,9 +21,10 @@ public struct UICollapsibleSidebar:Sendable {
     public let title:String,user:User?,hotkey:String?
     public private(set) var entries:[Entry],value:String?,collapsed:Bool
     public let controlledSelection,controlledCollapse:Bool
-    public internal(set) var layout:Layout?,panel:Panel?,focusedID:String?,tooltip:Tooltip?
-    public private(set) var lastTime=0.0,revision=0,visible=false,available=false,reducedMotion=false,coarse=false
-    public private(set) var panelPhase:PanelPhase = .stable
+    var layout:Layout?
+    public internal(set) var panel:Panel?,focusedID:String?,tooltip:Tooltip?
+    private(set) var lastTime=0.0,revision=0,visible=false,available=false,reducedMotion=false,coarse=false
+    private(set) var panelPhase:PanelPhase = .stable
     public var items:[Item] {entries.compactMap{if case .item(let item)=$0{return item};return nil}}
     public var current:Item? {items.first{$0.value==value} ?? items.first}
     public var isAnimating:Bool {visible && (widthMotion.active || labelMotion.active || indicatorMotion.active || shieldMotion.active || tooltipMotion != nil || panelPhase != .stable)}

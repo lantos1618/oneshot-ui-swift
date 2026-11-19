@@ -30,9 +30,12 @@ public struct UIModelComparison:Sendable {
     }
     public let prompt:String,models:[Model],autoRun:Bool,canVote:Bool
     public internal(set) var streams:[Stream],winner:Int?,pendingVote:VoteRequest?
-    public internal(set) var generation:UInt64=0,voteGeneration:UInt64=0,revision:UInt64=0,lastTime=0.0
-    public internal(set) var visible=false,seen=false,ranAutomatically=false,reducedMotion=false,coarse=false,focusedID:String?
-    public internal(set) var layout:Layout?
+    var generation:UInt64=0,voteGeneration:UInt64=0,revision:UInt64=0,lastTime=0.0
+    var visible=false
+    public internal(set) var seen=false
+    var ranAutomatically=false,reducedMotion=false,coarse=false
+    public internal(set) var focusedID:String?
+    var layout:Layout?
     public var isRunning:Bool {deadlines.contains{$0 != nil}}
     public var runLabel:String {streams.contains{$0.phase != .idle} ? "Run again":"Run"}
     public var isAnimating:Bool {visible && !reducedMotion && (visibleColumns.contains{deadlines[$0] != nil && (streams[$0].phase == .thinking || streams[$0].phase == .streaming)} || (winnerMotionRemaining && winner.map{visibleColumns.contains($0)} == true))}

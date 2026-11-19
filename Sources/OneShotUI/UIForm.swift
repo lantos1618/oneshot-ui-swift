@@ -38,8 +38,10 @@ public struct UIForm:Sendable {
     public var validationBehavior:ValidationBehavior
     public var externalErrors:[String:String]=[:]
     public private(set) var fields:[Field]=[],nativeErrors:[String:String]=[:]
-    public private(set) var failedOnce=false,recheckQueued=false,disposed=false
-    public private(set) var pendingFocusID:String?,focusedID:String?,lastTime=0.0
+    public private(set) var failedOnce=false,recheckQueued=false
+    private(set) var disposed=false
+    public private(set) var pendingFocusID:String?,focusedID:String?
+    private(set) var lastTime=0.0
     private var effects:[Effect]=[]
     public init(validationBehavior:ValidationBehavior = .aria) {self.validationBehavior=validationBehavior}
     private func accepts(_ now:Double)->Bool {!disposed && now.isFinite && now>=lastTime}

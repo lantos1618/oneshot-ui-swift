@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ProfileChecklistRegressionTests {
     @Test func wrappedProfileStatsUseTheSourceTwentyPointVerticalGap() throws {

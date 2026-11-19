@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct NotificationBellTests {
     let viewport=Rect(0,0,600,800),anchor=Rect(260,40,32,32)

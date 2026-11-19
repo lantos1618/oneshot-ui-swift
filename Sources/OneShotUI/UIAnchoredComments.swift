@@ -18,10 +18,14 @@ public struct UIAnchoredComments:Sendable {
     }
     public enum Control:Sendable,Hashable {case anchor(paragraph:Int,run:Int),input(String),reply(String),reaction(thread:String,emoji:String),resolve(String),reopen(String)}
     public enum Effect:Sendable {case changed([Thread]),focusReply(String),revealThread(String,smooth:Bool),resolved(String),announcement(String)}
-    public private(set) var doc:[[Run]],threads:[Thread],me:String,reactions:[String],controlled:Bool
-    public private(set) var drafts:[String:String]=[:],composing=Set<String>(),hot:String?,focused:Control?,lastTime=0.0,visible=false,reducedMotion=false
-    public internal(set) var metricRevision=0,layoutRevision=0
-    public private(set) var dataRevision=0,referenceTime=0.0
+    public private(set) var doc:[[Run]],threads:[Thread],me:String,reactions:[String]
+    private(set) var controlled:Bool
+    public private(set) var drafts:[String:String]=[:],composing=Set<String>()
+    private(set) var hot:String?
+    public private(set) var focused:Control?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    var metricRevision=0,layoutRevision=0
+    private(set) var dataRevision=0,referenceTime=0.0
     var entries:[String:[MessageRecord]]=[:],cardAlpha:[String:UIFeedbackValue]=[:],hotMotion:[String:UIFeedbackValue]=[:],reactionAt:[Control:Double]=[:],nudgeAt:[String:Double]=[:]
     var prepared:Prepared?,preparedRevision = -1,measuredWidth = -1.0,measuredCoarse=false,metricsInvalid=true
     private var effects:[Effect]=[]

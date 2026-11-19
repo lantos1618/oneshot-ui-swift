@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ImageLightboxTests {
     private var items:[UIImageLightbox.Item] {[.init(id:.string("a"),thumbnailKey:"a.thumb",fullKey:"a.full",title:"A",meta:"Alex · Nature",ratio:2),.init(id:.number(1),thumbnailKey:"b.thumb",fullKey:"b.full",title:"B",ratio:0.75)]}

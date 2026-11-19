@@ -27,7 +27,8 @@ public struct UIChatBranchGraph:Sendable {
     public static func fork(_ messages:[UIChatBranchMessage],of id:String,with message:UIChatBranchMessage)->[UIChatBranchMessage] {guard let original=messages.first(where:{$0.id==id}) else{return messages};var message=message;message.parents=original.parents;message.parentID=original.parentID;return messages+[message]}
 }
 public struct UIChatBranches:Sendable {
-    public private(set) var messages:[UIChatBranchMessage],leaf:String,branches:UIChatBranchGraph,graph:UILaneGraph<UIChatBranchNode>,collapseOthers=false,revision=0
+    public private(set) var messages:[UIChatBranchMessage],leaf:String,branches:UIChatBranchGraph,graph:UILaneGraph<UIChatBranchNode>,collapseOthers=false
+    private(set) var revision=0
     public init(messages:[UIChatBranchMessage]) {self.messages=messages;leaf=messages.last?.id ?? "";branches=UIChatBranchGraph(messages:messages,leaf:leaf);let leaf=leaf;graph=UILaneGraph(layout:UILaneLayout(branches.nodes,options:.init(order:.input,direction:.up,pin:["active"],pinStart:{_,_ in leaf})),selected:leaf.isEmpty ? []:[leaf],activation:.intent,anchor:.end)}
     private mutating func rebuild(at time:Double) {revision+=1;branches=UIChatBranchGraph(messages:messages,leaf:leaf);let leaf=leaf;graph.replace(layout:UILaneLayout(branches.nodes,options:.init(order:.input,direction:.up,pin:["active"],pinStart:{_,_ in leaf})),at:time);graph.synchronizeSelection(leaf.isEmpty ? []:[leaf])}
     public mutating func continueBranch(_ id:String,at time:Double) {guard time.isFinite,time>=graph.lastTime,messages.contains(where:{$0.id==id}) else{return};leaf=branches.leaf(below:id);rebuild(at:time)}

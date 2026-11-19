@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct WorkflowMachinesTests {
     /// Test callbacks run synchronously on the same owner executor.

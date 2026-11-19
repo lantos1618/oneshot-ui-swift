@@ -6,7 +6,7 @@ public struct UILinkButtonGroup:Sendable {
     public struct Layout:Sendable { public let bounds:Rect,buttons:[Rect],trigger:Rect,status:Rect,statusLines:[String] }
     public let links,menuLinks:[UILinkButton]
     public private(set) var routeMessage="",open=false,menu:UIMenuState
-    public private(set) var layoutRevision=0,lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var layoutRevision=0,lastTime=0.0,visible=false,reducedMotion=false
     private var width = -1.0,coarse=false,layout:Layout?,displayed=false,flightAt:Double?,flightFrom=0.0,alpha=0.0
     public init(links:[UILinkButton],menuLinks:[UILinkButton]=[]) { self.links=links;self.menuLinks=menuLinks;menu=UIMenuState(menuLinks.map{UIMenuItem($0.id,$0.label.accessibilityLabel,enabled:$0.enabled && !$0.loading && $0.destination != nil)}) }
     public var announcement:String { routeMessage }

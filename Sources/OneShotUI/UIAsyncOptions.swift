@@ -12,26 +12,34 @@ public struct UIAsyncOptions:Sendable {
         case load(Request),cancel(Int),inputChanged(String),selectionChanged([String]),created(UIChoice),loadFailed(String)
     }
     public let mode:Mode
-    public private(set) var options:[UIChoice],defaultOptions:[UIChoice],selection:[String]
-    public private(set) var controlled:Bool,hasLoader:Bool,creatable:Bool,minChars:Int,debounce:Double
+    public private(set) var options:[UIChoice]
+    private(set) var defaultOptions:[UIChoice]
+    public private(set) var selection:[String]
+    private(set) var controlled:Bool,hasLoader:Bool,creatable:Bool,minChars:Int,debounce:Double
     public private(set) var disabled=false,readOnly=false,required=false,invalid=false
-    public private(set) var open=false,mounted=false,visible=false,reducedMotion=false,lastTime=0.0
-    public private(set) var draft:String?,status:LoadStatus = .idle,loadedQuery="",error:String?
-    public private(set) var list:[UIChoice]=[],menu=UIChoiceMenu([]),revision=0
-    public private(set) var active=0,scrollOffset=0.0,viewportHeight=0.0
-    public private(set) var generation=0,issuedRequest:Request?
+    public private(set) var open=false,mounted=false
+    private(set) var visible=false,reducedMotion=false,lastTime=0.0
+    public private(set) var draft:String?,status:LoadStatus = .idle
+    private(set) var loadedQuery=""
+    public private(set) var error:String?
+    public private(set) var list:[UIChoice]=[],menu=UIChoiceMenu([])
+    private(set) var revision=0
+    public private(set) var active=0
+    private(set) var scrollOffset=0.0,viewportHeight=0.0
+    private(set) var generation=0
+    public private(set) var issuedRequest:Request?
     private let emptyMessage:(@Sendable(String)->String)?,createLabel:(@Sendable(String)->String)?
-    public private(set) var statusLines:[String]=[],statusHeight=22.0,statusMetricRevision=0
+    private(set) var statusLines:[String]=[],statusHeight=22.0,statusMetricRevision=0
     private var statusKey="",inlineMetricKey=""
     private var inlineTitleWidths:[Int:Double]=[:]
-    public private(set) var inlineMetricRevision=0
+    private(set) var inlineMetricRevision=0
     public func inlineTitleWidth(at index:Int)->Double? {inlineTitleWidths[index]}
     private var known:[String:UIChoice]=[:],created:[UIChoice]=[],remote:[UIChoice],effects:[Effect]=[]
     private var cancellationGeneration:Int?
     private var pending:Request?,debounceAt:Double?,exitAt:Double?,pickAt:Double?,rowBirth:[Int:Double]=[:],checkboxFlights:[String:(Double,Double,Double)]=[:]
     private var exitFrom=1.0,exitYFrom=0.0,exitScaleFrom=1.0,entryYFrom = -4.0,entryScaleFrom=0.97
     private var popup=UIFeedbackValue(0),geometryKey:String?,rows:[Double]=[],groupRows:[(String,Double)]=[],contentExtent=0.0,rowHeight=34.0
-    public private(set) var metricRevision=0
+    private(set) var metricRevision=0
     public init(mode:Mode = .single,options:[UIChoice]=[],defaultOptions:[UIChoice]=[],value:[String]=[],controlled:Bool=false,hasLoader:Bool=true,creatable:Bool=false,minChars:Int=0,debounce:Double=0.2,emptyMessage:(@Sendable(String)->String)?=nil,createLabel:(@Sendable(String)->String)?=nil) {
         self.emptyMessage=emptyMessage;self.createLabel=createLabel;self.mode=mode;self.options=options;self.defaultOptions=defaultOptions;selection=mode == .single ? Array(value.prefix(1)):value;self.controlled=controlled;self.hasLoader=hasLoader;self.creatable=creatable;self.minChars=max(0,minChars);self.debounce=debounce.isFinite ? max(0,debounce):0.2;remote=defaultOptions
         for o in defaultOptions+options where known[o.value]==nil { known[o.value]=o };draft=mode == .multiple ? "":nil;rebuild(at:0)

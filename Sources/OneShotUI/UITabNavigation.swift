@@ -8,8 +8,8 @@ public struct UITabNavigation:Sendable {
     public enum Key:Sendable { case left,right,up,down,home,end,enter,space }
     public private(set) var ids:[String],disabled:Set<String>,selectedID:String?,focusedID:String?
     public private(set) var orientation:Orientation,activation:Activation
-    public private(set) var visible=false,reducedMotion=false,lastTime=0.0,layoutRevision=0
-    public private(set) var maximumScroll=0.0,viewportLength=0.0
+    private(set) var visible=false,reducedMotion=false,lastTime=0.0,layoutRevision=0
+    private(set) var maximumScroll=0.0,viewportLength=0.0
     private var switched=false,scrollEndsAt:Double?
     private var rects:[Rect]=[],indicatorFrom:Rect?,indicatorTarget:Rect?,indicatorAt:Double?,panelAt:Double?,panelReduced=false,panelFromOpacity=0.0
     private var scroll=UIFeedbackValue(0),leftFade=UIFeedbackValue(0),rightFade=UIFeedbackValue(0)

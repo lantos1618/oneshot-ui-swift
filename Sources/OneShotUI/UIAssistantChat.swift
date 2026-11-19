@@ -10,10 +10,11 @@ public struct UIAssistantChat:Sendable {
         public init(tool:[String]=[],versions:[String],part:RichPart?=nil,followUps:[String]=[]){self.tool=Array(tool.prefix(3));self.versions=versions.isEmpty ? [""]:versions;self.part=part;self.followUps=followUps}
     }
     public enum Phase:String,Sendable {case dots,tool,stream,done}
-    public struct Turn:Sendable {public let id:Int,question:String,script:Script;public internal(set) var phase:Phase,version=0,run=0,stopped=false,shown="",rating=0,toolOpen=false;public var answer:String{script.versions[version]};public var text:String{stopped || phase == .stream ? shown:answer}}
+    public struct Turn:Sendable {public let id:Int,question:String,script:Script;public internal(set) var phase:Phase;var version=0;public internal(set) var run=0,stopped=false,shown="",rating=0,toolOpen=false;public var answer:String{script.versions[version]};public var text:String{stopped || phase == .stream ? shown:answer}}
     public struct CopyRequest:Sendable,Equatable {public let generation:UInt64,text:String}
     public enum Effect:Sendable,Equatable {case announcement(String),clipboardWrite(CopyRequest),cancelCopy(UInt64),approval(turn:Int,approved:Bool),openDataGrid}
-    public private(set) var turns:[Turn],text="",popupOpen=true,commandIndex=0,lastTime=0.0,revision:UInt64=0,visible=false,reducedMotion=false,disposed=false
+    public private(set) var turns:[Turn],text="",popupOpen=true,commandIndex=0
+    private(set) var lastTime=0.0,revision:UInt64=0,visible=false,reducedMotion=false,disposed=false
     public let starters:[String],commands:[Command],placeholder:String
     public var busy:Bool{turns.contains{$0.phase != .done}}
     public var matches:[Command]{guard text.hasPrefix("/") else{return []};let word=String(text.split(whereSeparator:{$0.isWhitespace}).first ?? "").lowercased();return commands.filter{$0.cmd.lowercased().hasPrefix(word)}}
@@ -22,7 +23,8 @@ public struct UIAssistantChat:Sendable {
     public var isAnimating:Bool{visible && !reducedMotion && (busy || motionEnds.contains{$0>motionTime})}
     public var nextDeadline:Double?{guard !disposed else{return nil};return [deadline,copyDeadline].compactMap{$0}.min()}
     public var latestFollowUps:[String]{guard let last=turns.last,last.phase == .done,!last.stopped else{return []};return last.script.followUps}
-    public private(set) var copyFeedback:[Int:Bool]=[:],approvalDecisions:[Int:Bool]=[:]
+    private(set) var copyFeedback:[Int:Bool]=[:]
+    public private(set) var approvalDecisions:[Int:Bool]=[:]
     private let respond:@Sendable (String)->Script
     private var entered:[Int:Double]=[:],partEntered:[Int:Double]=[:]
     private var deadline:Double?,streamStart=0.0,sequence=0,effects:[Effect]=[],motionTime=0.0,motionEnds:[Double]=[],copySequence:UInt64=0,pendingCopy:CopyRequest?,pendingCopyTurn:Int?,copyDeadline:Double?

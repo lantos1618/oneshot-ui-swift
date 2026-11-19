@@ -7,7 +7,10 @@ public struct UIByteMap:Sendable {
     public enum Effect:Sendable,Equatable {case select(Int),hover(Int?),modeChange(Mode),announcement(String)}
     public struct Layout:Sendable {public let bounds,canvas,readout,legend,tools:Rect,cell,pad:Double}
     public let buffer:UIBinaryBuffer,sections:[UIBinarySection],order:Int,side:Int
-    public private(set) var mode:Mode,zoom:UIByteRange?,cursor:Int?,selection:UIByteRange?,lastTime=0.0,visible=false,layout:Layout?,bytesPerCell=1,used=0,metrics:[Float]=[],metricRevision:UInt64=0,geometryRevision:UInt64=0,palette:UIBinaryPalette
+    public private(set) var mode:Mode,zoom:UIByteRange?,cursor:Int?,selection:UIByteRange?
+    private(set) var lastTime=0.0,visible=false,layout:Layout?
+    public private(set) var bytesPerCell=1,used=0
+    private(set) var metrics:[Float]=[],metricRevision:UInt64=0,geometryRevision:UInt64=0,palette:UIBinaryPalette
     public var isAnimating:Bool {false};public var nextDeadline:Double? {nil}
     public var viewRange:UIByteRange {zoom ?? .init(0,buffer.count)}
     public var activeOffset:Int? {active.map{viewRange.start+$0*bytesPerCell}}

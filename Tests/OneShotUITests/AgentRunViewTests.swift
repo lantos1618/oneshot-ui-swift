@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct AgentRunViewTests {
     @Test func recordedSourcePayloadsAndAdapterContractsMatchPinnedRuns() throws {

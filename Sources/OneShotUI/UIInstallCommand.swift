@@ -35,9 +35,9 @@ public struct UIInstallCommand:Sendable {
 
     public private(set) var package:String
     public private(set) var manager:PackageManager
-    public private(set) var commandScroll=0.0
-    public private(set) var changedAt:Double?
-    public private(set) var feedbackDeadline:Double?
+    private(set) var commandScroll=0.0
+    private(set) var changedAt:Double?
+    private(set) var feedbackDeadline:Double?
     private var copyFeedback:Feedback = .idle
     private var feedbackCommand:String?
     private var feedbackStartedAt:Double?

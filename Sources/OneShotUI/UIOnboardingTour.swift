@@ -9,9 +9,10 @@ public struct UIOnboardingTour:Sendable {
     }
     public enum Control:String,Sendable {case next,skip}
     public enum Effect:Sendable,Equatable {case stepChanged(Int),focusNext}
-    public private(set) var steps:[Step],step:Int,controlled:Bool
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false
-    public internal(set) var metricRevision=0,layoutRevision=0
+    public private(set) var steps:[Step],step:Int
+    private(set) var controlled:Bool
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    var metricRevision=0,layoutRevision=0
     public var open:Bool {steps.indices.contains(step)}
     public var ready:Bool {open && geometry != nil}
     public var isAnimating:Bool {visible && (spotlightMotion.isAnimating || tooltipMotion.isAnimating || spotlightAlpha.isAnimating || tooltipAlpha.isAnimating || contentAlpha.isAnimating)}

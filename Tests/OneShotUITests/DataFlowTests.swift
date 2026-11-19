@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct DataFlowTests {
     func flow(rate:Double=480,share:Double=1,simulate:Bool=false,seed:UInt64=7)->UIDataFlow {

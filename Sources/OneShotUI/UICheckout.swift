@@ -46,18 +46,19 @@ public struct UICheckout:Sendable {
         public let opacity:Double,uppercase:Bool
     }
     public let currency:String,vatRate:Double,countries:[String],promoEnabled:Bool
-    public private(set) var currentYear:Int,currentMonth:Int
+    private(set) var currentYear:Int,currentMonth:Int
     public private(set) var items:[UICheckoutItem],details:UICheckoutDetails
-    public private(set) var step:Step = .cart,displayedStep:Step = .cart,direction=1
+    public private(set) var step:Step = .cart
+    private(set) var displayedStep:Step = .cart,direction=1
     public private(set) var code="",card="",expiry="",cvc=""
     public private(set) var promo:Promo?,promoMessage:Message?,emailError=false,paymentErrors:[String:String]=[:],paymentFailure:String?
     public private(set) var checking=false,paying=false,mounted=true
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
     public private(set) var subtotal=0.0,discount=0.0,tax=0.0,total=0.0
-    public private(set) var subtotalText="",discountText="",taxText="",totalText="",paidText="",vatText=""
-    public private(set) var metricRevision=0,layoutRevision=0
-    public private(set) var confettiBegan:Double?,confettiSeed:UInt64=0
-    public private(set) var countryMenu:UIChoiceMenu?
+    private(set) var subtotalText="",discountText="",taxText="",totalText="",paidText="",vatText=""
+    private(set) var metricRevision=0,layoutRevision=0
+    private(set) var confettiBegan:Double?,confettiSeed:UInt64=0
+    private(set) var countryMenu:UIChoiceMenu?
     let initialItems:[UICheckoutItem],blankDetails:UICheckoutDetails
     var effects:[Effect]=[],requestSerial:UInt64=0,promoRequest:(id:UInt64,code:String)?,paymentRequest:(id:UInt64,order:UICheckoutOrder)?
     var exitAt:Double?,enterAt:Double?,confettiAt:Double?,shakeAt:Double?,shakeField:String?,brandAt:Double?,stepPulseAt:Double?

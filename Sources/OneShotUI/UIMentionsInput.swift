@@ -17,11 +17,12 @@ public struct UIMentionsInput:Sendable {
         public let trigger:Trigger,term:String,range:NSRange
     }
     public private(set) var people:[UIMentionPerson],commands:[UIMentionCommand],document=UIMentionsDocument()
-    public private(set) var selection=NSRange(location:0,length:0),query:Query?,active=0,generation:UInt64=1
+    public private(set) var selection=NSRange(location:0,length:0),query:Query?,active=0
+    private(set) var generation:UInt64=1
     public private(set) var isComposing=false,focused=false,lastSent:[UIMentionSegment]?,sendRevision:UInt64=0
     /// Changes for every native mutation. `generation` is the native callback
     /// lease and changes only when a model edit replaces native editor content.
-    public private(set) var documentRevision:UInt64=0
+    private(set) var documentRevision:UInt64=0
     public var customPlaceholder:String?
     private var effects:[Effect]=[]
     public init(people:[UIMentionPerson]=[],commands:[UIMentionCommand]=[],placeholder:String?=nil) {self.people=people;self.commands=commands;customPlaceholder=placeholder}

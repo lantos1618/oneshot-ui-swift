@@ -22,7 +22,7 @@ public struct UIMobileTabBar:Sendable {
     struct BadgeMotion:Sendable { var count:Int,from=0.0,target=1.0,value=0.0,at:Double?,duration=0.35 }
     public private(set) var items:[Item]
     public private(set) var actionLabel:String,actionIcon:IconName,hasAction:Bool,safeAreaBottom:Double
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false,layoutRevision=0
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,layoutRevision=0
     public private(set) var focusedTarget:String?
     private var ownValue:String,controlledValue:String?,effects:[Effect]=[]
     private var width=0.0,indicator=UIFeedbackValue(0),hasIndicator=false
