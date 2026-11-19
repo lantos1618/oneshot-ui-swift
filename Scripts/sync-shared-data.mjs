@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
+import { validateGeography } from './validate-geography.mjs'
 
 const [reactRepo, mode, ...rest] = process.argv.slice(2)
 if (!reactRepo || rest.length || (mode !== '--write' && mode !== '--check')) {
@@ -40,10 +41,12 @@ function loadSource(path, imports = []) {
 
 function json(value) {
   // Keep arrays in source order; object key order is not part of the payload.
-  return JSON.stringify(value, (_, entry) =>
-    entry && typeof entry === 'object' && !Array.isArray(entry)
+  return JSON.stringify(value, (key, entry) => {
+    assert(typeof entry !== 'number' || Number.isFinite(entry), 'Non-finite number in source data: ' + key)
+    return entry && typeof entry === 'object' && !Array.isArray(entry)
       ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]]))
-      : entry)
+      : entry
+  })
 }
 
 function rawJSON(name, data) {
@@ -56,8 +59,8 @@ function rawJSON(name, data) {
 
 const { WORLD_MAP } = loadSource('src/lib/geoworld.tsx')
 const { GLOBE_LAND } = loadSource('src/lib/geoland.tsx')
+validateGeography(WORLD_MAP, GLOBE_LAND)
 const runs = loadSource('src/examples/runs.tsx', ['react', '../lib/core', '../lib/lanes', '../lib/agentrun'])
-assert(WORLD_MAP?.countries?.length && GLOBE_LAND?.length, 'Expected map countries and globe points')
 assert(runs.OTEL_TRACE_SAMPLE?.resourceSpans?.length && runs.AI_SDK_RESULT_SAMPLE?.steps?.length &&
   runs.LANGGRAPH_EVENTS_SAMPLE?.length, 'Expected all three recorded runs')
 assert(Number.isFinite(runs.AI_SDK_RESULT_ENDED), 'Expected the recorded AI SDK end time')

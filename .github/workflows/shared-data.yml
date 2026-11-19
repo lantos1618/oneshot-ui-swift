@@ -34,4 +34,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix Scripts --ignore-scripts
+      - run: node --test Scripts/validate-geography.test.mjs
       - run: node Scripts/sync-shared-data.mjs .build/oneshot-ui --check
