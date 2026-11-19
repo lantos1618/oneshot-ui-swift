@@ -1,0 +1,22 @@
+name: Swift format
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: swift format lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: swift:6.3.3-noble@sha256:1ba0416be43dc57ba6ff7d02114356cad1ab17364024b7669385e3fe41a224aa
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift format --version
+      - run: swift format lint --strict --parallel --recursive Sources Tests Examples Package.swift
