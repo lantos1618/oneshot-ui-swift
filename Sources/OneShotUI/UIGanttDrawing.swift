@@ -96,8 +96,8 @@ private extension UIGantt {
     /// Display-list text atoms have uniform font scale. Reveal bar geometry
     /// horizontally while clipping its cached label; do not stretch native fonts.
     static func revealBar<L:ControlDrawing>(_ source:DrawingList<L.Action>,progress:Double,bar:Rect,opacity:Double,clip:Rect,into list:inout L) {let progress=max(0,progress),shown=Rect(bar.x,bar.y,bar.width*progress,bar.height);var transformed=source
-        func r(_ a:Rect)->Rect {Rect(bar.x+(a.x-bar.x)*progress,a.y,a.width*progress,a.height)}
-        transformed.commands=source.commands.map {command in switch command {case .rounded(let a,let radius,let ink):return .rounded(r(a),radius,ink);case .roundedStroke(let a,let radius,let width,let ink):return .roundedStroke(r(a),radius,width,ink);case .fill(let a,let ink):return .fill(r(a),ink);case .clipRounded(let a,let radius):return .clipRounded(r(a),radius);default:return command}}
+        func x(_ x:Double)->Double {bar.x+(x-bar.x)*progress}
+        transformed.commands=source.commands.map {command in switch command {case .text,.rightText,.centerText,.styledText,.wordmark:return command;default:return command.mapRects({Rect(x($0.x),$0.y,$0.width*progress,$0.height)},point:{.init(x($0.x),$0.y)},length:{$0})}}
         list.commands.append(.clip(shown));UIFeedbackDrawing.append(transformed,opacity:opacity,interactive:false,clip:clip,into:&list);list.commands.append(.unclip)
     }
     static func connection<L:ControlDrawing>(_ c:ConnectionFlight,x:Double,y:Double,ink:Ink,width:Double,into list:inout L) {

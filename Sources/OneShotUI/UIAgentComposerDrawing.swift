@@ -87,7 +87,7 @@ public extension UIAgentComposer {
                 }
             }
             list.commands.append(.unclip)
-            if panelProgress<1 {for index in commandStart..<list.commands.count {list.commands[index]=Self.faded(list.commands[index],opacity:panelProgress)}}
+            if panelProgress<1 {for index in commandStart..<list.commands.count {list.commands[index]=list.commands[index].opacity(panelProgress)}}
             for index in list.hits.indices.reversed() where index>=hitStart {list.hits[index].accessibilityParentID=id+".panel";if list.hits[index].value != id+".panel" && list.hits[index].value != id+".connectorSearch" {list.hits[index].rect=list.hits[index].rect.clipped(to:body)};if list.hits[index].rect.width<=0 || list.hits[index].rect.height<=0 {list.hits.remove(at:index)}}
         }
         if g.selection.width>0 {UIControls.button("Add to chat",in:g.selection,variant:.primary,state:focused==id+".addSelection" ? .focused:.normal,action:.choose,value:id+".addSelection",into:&list)}
@@ -143,20 +143,5 @@ extension UIAgentComposer {
         if labels.count>1 {for index in labels.indices {let markX=layout.x(for:Double(index)/Double(labels.count-1));list.commands.append(.ellipse(Rect(markX-2,layout.track.y+1,4,4),.muted))}}
         let thumb=Rect(x-8,rect.y+rect.height/2-8,16,16);list.commands.append(.ellipse(thumb,.panel));list.commands.append(.roundedStroke(thumb,8,1,.line));if focused=="slider:"+id {list.commands.append(.roundedStroke(thumb.inset(-3),11,2,.accent))}
         var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.spinbutton);hit.slider=value;hit.keyboardID="slider:"+id;hit.accessibilityValue=value.value;hit.accessibilityMinimum=value.minimum;hit.accessibilityMaximum=value.maximum;hit.accessibilityValueDescription=labels.indices.contains(Int(value.value)) ? labels[Int(value.value)]:String(format:"%.1f",value.value);list.hits.append(hit)
-    }
-    static func faded(_ command:DrawCommand,opacity:Double)->DrawCommand {
-        switch command {
-        case .backdrop(let r,let radius,let alpha):.backdrop(r,radius,alpha*opacity)
-        case .fill(let r,let ink):.fill(r,ink.opacity(opacity))
-        case .rounded(let r,let radius,let ink):.rounded(r,radius,ink.opacity(opacity))
-        case .roundedStroke(let r,let radius,let stroke,let ink):.roundedStroke(r,radius,stroke,ink.opacity(opacity))
-        case .text(let r,let text,let size,let ink,let mono):.text(r,text,size,ink.opacity(opacity),mono)
-        case .centerText(let r,let text,let size,let ink,let mono):.centerText(r,text,size,ink.opacity(opacity),mono)
-        case .rightText(let r,let text,let size,let ink,let mono):.rightText(r,text,size,ink.opacity(opacity),mono)
-        case .icon(let r,let icon,let ink):.icon(r,icon,ink.opacity(opacity))
-        case .ellipse(let r,let ink):.ellipse(r,ink.opacity(opacity))
-        case .line(let x,let y,let x2,let y2,let width,let ink):.line(x,y,x2,y2,width,ink.opacity(opacity))
-        default:command
-        }
     }
 }
