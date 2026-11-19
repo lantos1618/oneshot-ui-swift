@@ -59,7 +59,7 @@ public extension UIAgentComposer {
     }
     @discardableResult mutating func key(_ key:String,focused:String?,at time:Double,modifiers:UICompositeModifiers=[],isEditing:Bool=false,isComposing:Bool=false)->Bool {
         guard accepts(time),visible,!isComposing,!self.isComposing else{return false};tick(time)
-        let key=key.lowercased(),enter=["enter","return","\r","\n"].contains(key),space=key==" " || key=="space"
+        let key=key.lowercased(),enter=["enter","return","\r","\n"].contains(key),space=key == .space || key=="space"
         if key=="escape" || key=="esc" {if panel != nil {closePanel(at:time);return true};if !selectionText.isEmpty {selectionText="";return true};return false}
         if focused==prefix+".input" {if enter,!modifiers.contains(.shift),!modifiers.contains(.option) {return commitField(prefix+".input",at:time)};return false}
         if let focused,focused.hasPrefix("slider:"+prefix+"."),!modifiers.reservesNavigation {

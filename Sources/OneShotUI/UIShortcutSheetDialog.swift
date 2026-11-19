@@ -68,7 +68,7 @@ public struct UIShortcutSheetDialog:Sendable {
         if hotkey,key=="?",!isEditing {
             return root.open ? root.outside(at:time):root.activate(root.trigger.id,at:time)
         }
-        if isEditing,key=="Enter" || key==" " {return false}
+        if isEditing,key == .enter || key == .space {return false}
         let handled=root.key(key,focused:focused,shift:modifiers.contains(.shift),at:time)
         refresh(at:time);return handled
     }

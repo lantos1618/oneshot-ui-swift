@@ -60,8 +60,8 @@ public struct UIProfileCard:Sendable {
     }
     @discardableResult public mutating func key(_ key:String,focused:String?,at now:Double)->Bool {
         guard accepts(now),let focused,focused.hasPrefix("tab."),navigation.ids.contains(String(focused.dropFirst(4))) else{return false}
-        let map:[String:UITabNavigation.Key]=["ArrowLeft":.left,"ArrowRight":.right,"Home":.home,"End":.end,"Enter":.enter," ":.space]
-        guard let k=map[key] else{return false};navigation.focus(String(focused.dropFirst(4)));let handled=navigation.key(k,at:now);lastTime=now;if handled{synchronizePanels()};return handled
+        let map:[UIKey:UITabNavigation.Key]=[.arrowLeft:.left,.arrowRight:.right,.home:.home,.end:.end,.enter:.enter,.space:.space]
+        guard let k=UIKey(rawValue:key).flatMap({map[$0]}) else{return false};navigation.focus(String(focused.dropFirst(4)));let handled=navigation.key(k,at:now);lastTime=now;if handled{synchronizePanels()};return handled
     }
     private mutating func synchronizePanels() {let source=tabs;panels.synchronize(ids:source.map(\.id),selectedID:navigation.selectedID){id in source.first{$0.id==id}?.parts ?? []}}
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}

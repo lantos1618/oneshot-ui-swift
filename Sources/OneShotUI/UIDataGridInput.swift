@@ -128,37 +128,37 @@ extension UIDataGridView {
         guard accepts(time),visible,!isComposing else{return false};lastTime=time
         let value=focused ?? focusedID,control=value.flatMap{self.control(for:$0)},shift=modifiers.contains(.shift),mod = !modifiers.intersection([.command,.control]).isEmpty
         if let popup {
-            if key=="Escape" {self.popup=nil;refresh();focus(popup.anchor);return true}
-            if ["ArrowDown","ArrowUp","Home","End"].contains(key) {let enabled=popup.items.filter(\.enabled);guard !enabled.isEmpty else{return true};let current=enabled.firstIndex{self.id(for:$0.control)==value} ?? 0,index=key=="Home" ? 0:key=="End" ? enabled.count-1:(current+(key=="ArrowDown" ? 1:enabled.count-1))%enabled.count;focus(enabled[index].control);return true}
-            if key=="Enter" || key==" " {guard let control else{return true};return activate(control,at:time)}
+            if key == .escape {self.popup=nil;refresh();focus(popup.anchor);return true}
+            if [UIKey.arrowDown,.arrowUp,.home,.end].contains{key == $0} {let enabled=popup.items.filter(\.enabled);guard !enabled.isEmpty else{return true};let current=enabled.firstIndex{self.id(for:$0.control)==value} ?? 0,index=key == .home ? 0:key == .end ? enabled.count-1:(current+(key == .arrowDown ? 1:enabled.count-1))%enabled.count;focus(enabled[index].control);return true}
+            if key == .enter || key == .space {guard let control else{return true};return activate(control,at:time)}
         }
         if let value,let field=field(value),isEditing {
-            if key=="Escape" {return cancelField(id:value,at:time)}
-            if key=="Enter",field.kind == .cell {return commitField(id:value,at:time)}
-            if field.kind == .search,key=="ArrowDown",!modifiers.contains(.option) {jumpToRows();return true}
+            if key == .escape {return cancelField(id:value,at:time)}
+            if key == .enter,field.kind == .cell {return commitField(id:value,at:time)}
+            if field.kind == .search,key == .arrowDown,!modifiers.contains(.option) {jumpToRows();return true}
             let toolbar=field.kind == .filterValue || field.kind == .filterQuery
-            if !toolbar || !(key=="ArrowLeft" && caretAtStart || key=="ArrowRight" && caretAtEnd) {return false}
+            if !toolbar || !(key == .arrowLeft && caretAtStart || key == .arrowRight && caretAtEnd) {return false}
         }
         guard let control else{return false}
-        if control.kind == .header,mod,shift,key=="ArrowLeft" || key=="ArrowRight" {_=model.moveColumn(control.column,step:key=="ArrowLeft" ? -1:1);refresh();focus(control);return true}
+        if control.kind == .header,mod,shift,key == .arrowLeft || key == .arrowRight {_=model.moveColumn(control.column,step:key == .arrowLeft ? -1:1);refresh();focus(control);return true}
         if control.kind == .cell,let row=control.row {
             let nav=model.projection.navigationKeys,cols=model.visibleColumns
             guard !nav.isEmpty,!cols.isEmpty else{return false}
             var ri=navigationMap[row] ?? 0,ci=cols.firstIndex{$0.key==control.column} ?? 0
             let page=max(1,Int((layout?.rowsViewport.height ?? 0)/actualRowHeight)-1)
-            switch key {case "ArrowDown":ri+=1;case "ArrowUp":ri-=1;case "ArrowLeft":ci-=1;case "ArrowRight":ci+=1
-            case "Home":ci=0;if mod {ri=0};case "End":ci=cols.count-1;if mod {ri=nav.count-1}
-            case "PageDown":ri+=page;case "PageUp":ri-=page
-            case "Enter","F2":return beginEdit(row:row,column:control.column,at:time)
-            case " ":model.toggleRow(row,on:!model.isSelected(row),shift:shift);refresh();return true
+            switch key {case .arrowDown:ri+=1;case .arrowUp:ri-=1;case .arrowLeft:ci-=1;case .arrowRight:ci+=1
+            case .home:ci=0;if mod {ri=0};case .end:ci=cols.count-1;if mod {ri=nav.count-1}
+            case .pageDown:ri+=page;case .pageUp:ri-=page
+            case .enter,"F2":return beginEdit(row:row,column:control.column,at:time)
+            case .space:model.toggleRow(row,on:!model.isSelected(row),shift:shift);refresh();return true
             default:return false}
             revealCell(row:nav[min(nav.count-1,max(0,ri))],column:cols[min(cols.count-1,max(0,ci))].key);return true
         }
-        if control.kind.rawValue.hasPrefix("filter"),!modifiers.reservesNavigation,["ArrowLeft","ArrowRight","Home","End"].contains(key) {
-            let ids=toolbarIDs,at=ids.firstIndex(of:value ?? "") ?? 0;guard !ids.isEmpty else{return false};let index=key=="Home" ? 0:key=="End" ? ids.count-1:(at+(key=="ArrowRight" ? 1:ids.count-1))%ids.count
+        if control.kind.rawValue.hasPrefix("filter"),!modifiers.reservesNavigation,[UIKey.arrowLeft,.arrowRight,.home,.end].contains{key == $0} {
+            let ids=toolbarIDs,at=ids.firstIndex(of:value ?? "") ?? 0;guard !ids.isEmpty else{return false};let index=key == .home ? 0:key == .end ? ids.count-1:(at+(key == .arrowRight ? 1:ids.count-1))%ids.count
             if let c=self.control(for:ids[index]) {focus(c)};return true
         }
-        if key=="Enter" || key==" " {return activate(control,at:time)}
+        if key == .enter || key == .space {return activate(control,at:time)}
         return false
     }
     var toolbarIDs:[String] {buttons.filter{$0.control.kind.rawValue.hasPrefix("filter") && $0.enabled}.map{id(for:$0.control)}+fields.filter{$0.kind == .filterValue || $0.kind == .filterQuery}.map(\.id)}

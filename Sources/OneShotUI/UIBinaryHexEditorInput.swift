@@ -4,9 +4,9 @@ extension UIBinaryHexEditor {
     @discardableResult public mutating func key(_ key:String,focused:String?,at now:Double,modifiers:UICompositeModifiers=[],isEditing:Bool=false,isComposing:Bool=false)->Bool {
         guard accepts(now),!isComposing else{return false};let mod=modifiers.contains(.command) || modifiers.contains(.control),shift=modifiers.contains(.shift),alt=modifiers.contains(.option)
         if isEditing {
-            if focused==prefix+".search",key=="Enter" {jumpMatch(backward:shift,at:now);return true}
-            if focused==prefix+".goto",key=="Enter" {return commitGoTo(at:now)}
-            if (focused==prefix+".search" || focused==prefix+".goto"),key=="Escape" {effects.append(.focus(id:prefix+".grid",selectAll:false));return true};return false
+            if focused==prefix+".search",key == .enter {jumpMatch(backward:shift,at:now);return true}
+            if focused==prefix+".goto",key == .enter {return commitGoTo(at:now)}
+            if (focused==prefix+".search" || focused==prefix+".goto"),key == .escape {effects.append(.focus(id:prefix+".grid",selectAll:false));return true};return false
         }
         if scrollbarKey(key,focused:focused,at:now,modifiers:modifiers) {return true}
         guard focused==prefix+".grid",visible else{return false}
@@ -18,18 +18,18 @@ extension UIBinaryHexEditor {
         }
         var next:Int?
         switch key {
-        case "ArrowLeft":next=cursor-1;case "ArrowRight":next=cursor+1
-        case "ArrowUp":next=cursor>=bytesPerRow ? cursor-bytesPerRow:cursor
-        case "ArrowDown":next=cursor+bytesPerRow<buffer.count ? cursor+bytesPerRow:cursor
-        case "PageUp":next=cursor-max(1,Int(floor((layout?.viewHeight ?? gridHeight)/Double(coarse ? 28:20)))-1)*bytesPerRow
-        case "PageDown":next=cursor+max(1,Int(floor((layout?.viewHeight ?? gridHeight)/Double(coarse ? 28:20)))-1)*bytesPerRow
-        case "Home":next=mod ? 0:cursor-cursor%bytesPerRow;case "End":next=mod ? buffer.count-1:min(buffer.count-1,cursor-cursor%bytesPerRow+bytesPerRow-1)
-        case "Backspace":next=cursor-(nibble==1 ? 0:1)
-        case "Tab":guard showText,!alt,!mod else{return false};if !shift,pane == .hex {lastTime=now;pane = .text;nibble=0;reveal(cursor);return true};if shift,pane == .text {lastTime=now;pane = .hex;reveal(cursor);return true};return false
-        case "Escape":guard selection != nil else{return false};lastTime=now;selectionTo(nil);return true
+        case .arrowLeft:next=cursor-1;case .arrowRight:next=cursor+1
+        case .arrowUp:next=cursor>=bytesPerRow ? cursor-bytesPerRow:cursor
+        case .arrowDown:next=cursor+bytesPerRow<buffer.count ? cursor+bytesPerRow:cursor
+        case .pageUp:next=cursor-max(1,Int(floor((layout?.viewHeight ?? gridHeight)/Double(coarse ? 28:20)))-1)*bytesPerRow
+        case .pageDown:next=cursor+max(1,Int(floor((layout?.viewHeight ?? gridHeight)/Double(coarse ? 28:20)))-1)*bytesPerRow
+        case .home:next=mod ? 0:cursor-cursor%bytesPerRow;case .end:next=mod ? buffer.count-1:min(buffer.count-1,cursor-cursor%bytesPerRow+bytesPerRow-1)
+        case .backspace:next=cursor-(nibble==1 ? 0:1)
+        case .tab:guard showText,!alt,!mod else{return false};if !shift,pane == .hex {lastTime=now;pane = .text;nibble=0;reveal(cursor);return true};if shift,pane == .text {lastTime=now;pane = .hex;reveal(cursor);return true};return false
+        case .escape:guard selection != nil else{return false};lastTime=now;selectionTo(nil);return true
         default:break
         }
-        if let next {goTo(next,extend:shift && key != "Backspace",at:now);announceCursor();return true}
+        if let next {goTo(next,extend:shift && key != .backspace,at:now);announceCursor();return true}
         guard !mod,!alt,key.utf8.count==1,buffer.count>0,let code=key.utf8.first else{return false}
         if readOnly {if code>=32 && code<=126 {effects.append(.announcement(UIStrings.Status.readOnly))};return false}
         if pane == .hex {guard let digit=UIBinaryAlgorithms.hexDigit(code),let previous=byte(at:cursor) else{return false};let value=nibble==0 ? UInt8(digit<<4)|(previous&15):(previous&240)|UInt8(digit);_=overwrite([(cursor,value)],at:now);selectionTo(nil);if nibble==0 {nibble=1}else{nibble=0;if cursor<buffer.count-1 {anchor=cursor+1;cursorTo(cursor+1);reveal(cursor)}}}

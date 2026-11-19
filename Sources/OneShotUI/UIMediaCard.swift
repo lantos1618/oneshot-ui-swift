@@ -52,7 +52,7 @@ public struct UIMediaCard:Sendable {
         guard accepts(now),!loading else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion);let next = !bookmarked;ownBookmark=next;effects.append(.bookmarkChange(next));popAt=visible && !reducedMotion ? now:nil;return true
     }
     @discardableResult public mutating func activate(_ value:String,id:String,at now:Double)->Bool {guard value==id+".bookmark" else{return false};return toggleBookmark(at:now)}
-    @discardableResult public mutating func key(_ key:String,focused:String?,id:String,at now:Double,modifiers:UICompositeModifiers=[])->Bool {guard modifiers.isEmpty,focused==id+".bookmark",key=="Enter" || key==" " else{return false};return toggleBookmark(at:now)}
+    @discardableResult public mutating func key(_ key:String,focused:String?,id:String,at now:Double,modifiers:UICompositeModifiers=[])->Bool {guard modifiers.isEmpty,focused==id+".bookmark",key == .enter || key == .space else{return false};return toggleBookmark(at:now)}
     public mutating func hover(_ value:Bool,at now:Double) {
         guard accepts(now) else{return};advance(at:now,visible:visible,reducedMotion:reducedMotion);let target=value && !loading ? -4.0:0
         guard target != hoverTarget else{return};hoverFrom=hoverValue;hoverTarget=target;hoverAt=visible && !reducedMotion ? now:nil;if hoverAt==nil {hoverValue=target}

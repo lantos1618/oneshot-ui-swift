@@ -111,13 +111,13 @@ public struct UIAsyncAlertDialog:Sendable {
     @discardableResult public mutating func key(_ key:String,focused:Focus?=nil,shift:Bool=false,defaultPrevented:Bool=false,at now:Double)->Bool {
         guard accepts(now),open,!defaultPrevented else { return false };lastTime=now
         switch key {
-        case "Escape":_ = activate(.cancel,at:now);return true
-        case "Tab":
+        case .escape:_ = activate(.cancel,at:now);return true
+        case .tab:
             let candidates=focusCandidates
             let index=focused.flatMap{candidates.firstIndex(of:$0)}
             let next=index.map{($0+(shift ? candidates.count-1:1))%candidates.count} ?? (shift ? candidates.count-1:0)
             effects.append(.focus(candidates[next]));return true
-        case "Enter"," ":
+        case .enter,.space:
             if focused == .cancel { return activate(.cancel,at:now) }
             if focused == .confirm { return activate(.confirm,at:now) }
             return false

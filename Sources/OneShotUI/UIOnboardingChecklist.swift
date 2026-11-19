@@ -64,7 +64,7 @@ public struct UIOnboardingChecklist:Sendable {
         }
         return true
     }
-    @discardableResult public mutating func key(_ key:String,id:String,at now:Double)->Bool {guard key==" " || key=="Enter" else{return false};return toggle(id,at:now)}
+    @discardableResult public mutating func key(_ key:String,id:String,at now:Double)->Bool {guard key == .space || key == .enter else{return false};return toggle(id,at:now)}
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     private mutating func refresh(previous:[String],at now:Double) {
         let oldRing=ringProgress,wasAll=all,oldProgress=progress,oldOpacity=statusOpacity,oldY=statusY

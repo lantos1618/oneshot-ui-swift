@@ -17,7 +17,7 @@ public extension UIComposableAccordionPanel {
     mutating func unmount() {}
     mutating func activate(_ value:String,at time:Double)->Bool {false}
     mutating func key(_ key:String,focused:String,at time:Double,modifiers:UICompositeModifiers,isEditing:Bool,isComposing:Bool)->Bool {
-        guard !isEditing,!isComposing,!modifiers.reservesNavigation,key=="Enter" || key==" " || key=="Space" else{return false}
+        guard !isEditing,!isComposing,!modifiers.reservesNavigation,key == .enter || key == .space || key == .spaceName else{return false}
         return activate(focused,at:time)
     }
 }
@@ -224,9 +224,9 @@ public struct UIComposableAccordion<Panel:UIComposableAccordionPanel>:Sendable {
         guard accepts(time),let focused,interactive(focused) else{return false};lastTime=time
         if let i=items.firstIndex(where:{triggerID($0.value)==focused}) {
             guard !isEditing,!isComposing,!modifiers.reservesNavigation else{return false}
-            if key=="Enter" || key==" " || key=="Space" {return toggle(items[i].value,at:time)}
+            if key == .enter || key == .space || key == .spaceName {return toggle(items[i].value,at:time)}
             let enabled=items.filter{!$0.disabled}.map{triggerID($0.value)},direction:UICompositeKey
-            switch key {case "ArrowUp","Up":direction = .up;case "ArrowDown","Down":direction = .down;case "Home":direction = .home;case "End":direction = .end;default:return false}
+            switch key {case .arrowUp,"Up":direction = .up;case .arrowDown,"Down":direction = .down;case .home:direction = .home;case .end:direction = .end;default:return false}
             if let target=UIRovingToolbar.destination(direction,items:enabled.map{.init($0)},focused:focused,orientation:.vertical) {effects.append(.focus(id:target));return true};return false
         }
         for i in items.indices where open.contains(items[i].value) && buffers[i].hits.contains(where:{($0.keyboardID ?? $0.value)==focused}) {

@@ -229,14 +229,14 @@ public extension UIOverlayParts {
         }
         @discardableResult public mutating func key(_ key:String,focused:String?=nil,shift:Bool=false,defaultPrevented:Bool=false,at time:Double,topmost:Bool=true)->Bool {
             guard accepts(time),open,topmost,!defaultPrevented else{return false};lastTime=time
-            if key=="Escape" {hoverIntent.dismiss(at:time);if !busy {requestOpen(false,at:time)};return true}
-            if key=="Tab",kind.modal {
+            if key == .escape {hoverIntent.dismiss(at:time);if !busy {requestOpen(false,at:time)};return true}
+            if key == .tab,kind.modal {
                 let candidates=focusCandidates.isEmpty ? [id+".panel"]:focusCandidates
                 let index=focused.flatMap{candidates.firstIndex(of:$0)}
                 let next=index.map{($0+(shift ? candidates.count-1:1))%candidates.count} ?? (shift ? candidates.count-1:0)
                 focus(candidates[next]);return true
             }
-            if key=="Enter" || key==" " {return focused.map{activate($0,at:time)} ?? false};return false
+            if key == .enter || key == .space {return focused.map{activate($0,at:time)} ?? false};return false
         }
         public mutating func hover(inside:Bool,at time:Double,touch:Bool=false){
             guard accepts(time),kind == .tooltip || kind == .hoverCard,!touch else{return};lastTime=time
