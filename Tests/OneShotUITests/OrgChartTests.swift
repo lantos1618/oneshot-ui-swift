@@ -1,7 +1,7 @@
 import Foundation
 import CoreText
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct OrgChartTests {
     private func root()->UIOrgChart.Node {.init("root","Root Person",role:"CEO",children:[.init("manager","Team Lead",role:"Manager",children:[.init("a","A Person",role:"Engineer"),.init("b","B Person",role:"Designer")]),.init("solo","Solo Person",role:"Specialist")])}

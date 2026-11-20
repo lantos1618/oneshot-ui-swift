@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct SplitPaneTests {
     private let box=Rect(10,20,1000,400),viewport=Rect(0,0,1400,1000)

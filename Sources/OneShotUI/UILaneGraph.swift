@@ -9,12 +9,19 @@ public struct UILaneGraph<Node:UILaneNode>:Sendable {
     public enum Activation:Sendable {case select,intent}
     public enum Effect:Sendable {case selected(String?),activated(String,shift:Bool),active(Int),hovered(String?),focusRow(String),contextMenu(String),fresh(Set<String>),scrolled(Double)}
     public struct RowState:Sendable {public let active,selected,lit,dimmed,fresh:Bool;public let opacity:Double}
-    public private(set) var layout:UILaneLayout<Node>,active=0,selected=Set<String>(),hover:Int?,focused=false
-    public private(set) var scrollOffset=0.0,horizontalOffset=0.0,viewportHeight=0.0,width=0.0,totalHeight=0.0
-    public private(set) var highlight:Set<Int>?,lastTime=0.0,visible=false,reducedMotion=false,metricRevision=0
+    private(set) var layout:UILaneLayout<Node>
+    public private(set) var active=0,selected=Set<String>()
+    private(set) var hover:Int?
+    public private(set) var focused=false
+    private(set) var scrollOffset=0.0,horizontalOffset=0.0,viewportHeight=0.0,width=0.0,totalHeight=0.0
+    public private(set) var highlight:Set<Int>?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,metricRevision=0
     public let anchor:Anchor,controlledSelection,controlledActive:Bool,activation:Activation
     public var highlightAncestry=true
-    public private(set) var headerHeight=0.0,laneWidth=14.0,maxLanes=Int.max,contentMinimumWidth=0.0,automaticRows=false
+    private(set) var headerHeight=0.0,laneWidth=14.0
+    public private(set) var maxLanes=Int.max
+    private(set) var contentMinimumWidth=0.0
+    public private(set) var automaticRows=false
     private struct SizeKey:Equatable,Sendable {let fixed:Double?,estimate,header:Double;let layoutRevision,measurementRevision:Int}
     private var sizeKey:SizeKey?,layoutRevision=0,measurementRevision=0,fixedRowHeight:Double?=32,estimateHeight=72.0
     private var sizes:[Double]=[],starts:[Double]=[],measured:[String:Double]=[:],fresh=Set<String>(),freshAt:Double?,effects:[Effect]=[],pinnedToEnd:Bool,prepared=false

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct BinaryMapsTests {
     private let bounds=Rect(0,0,300,700),viewport=Rect(0,0,1200,1200)

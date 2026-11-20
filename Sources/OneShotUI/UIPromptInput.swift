@@ -10,7 +10,7 @@ public struct UIPromptInput:Sendable {
     public struct Layout:Sendable {public let bounds:Rect,input:Rect,add:Rect,model:Rect,send:Rect,files:[Rect],note:Rect}
     public var files:[UIAIFilePart] {didSet{synchronizeAttachments()}}
     public var text:String,models:[Model],model:String?,selection:NSRange,disabled=false,attachments=true,maxFiles:Int,maxFileSize:Int,accept:String,placeholder="Ask anything…",maxHeight=168.0
-    public private(set) var note="",noteDeadline:Double?,dragDepth=0
+    private(set) var note="",noteDeadline:Double?,dragDepth=0
     public private(set) var previewKeys:[String:String]=[:]
     private var attachmentPresence:UIAttachmentPresence
     public var uploadProgress:[String:Double]=[:] {didSet{synchronizeAttachments()}}

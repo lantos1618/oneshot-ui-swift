@@ -11,8 +11,10 @@ public struct UIGlobe:Sendable {
     struct Prepared:Sendable {let width,viewportWidth,height,globeWidth,globeHeight,controlHeight,rowHeight,listHeight,toggleWidth,headerHeight:Double,stacked,coarse:Bool,labels,latencies:[String],labelLines:[[String]],rowHeights,latencyWidths:[Double],headerLines:[String]}
     struct Drag:Sendable {var x,y,time:Double,touch:Bool}
     public let hubs:[Hub],routes:[Route],landVectors:[UIGeographyProjection.Vector],arcs:[[UIGeographyProjection.Vector]],hubVectors:[UIGeographyProjection.Vector],height:Double
-    public private(set) var yaw = -10.0*Double.pi/180,pitch = -20.0*Double.pi/180,velocityYaw=0.0,velocityPitch=0.0,heads:[Double],autoRotate=true,highlightedRoute:Int?,focusedRoute:Int?
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false,hasRevealed=false,animationTime=0.0,geometryRevision=0,metricRevision=0
+    public private(set) var yaw = -10.0*Double.pi/180,pitch = -20.0*Double.pi/180
+    private(set) var velocityYaw=0.0,velocityPitch=0.0,heads:[Double]
+    public private(set) var autoRotate=true,highlightedRoute:Int?,focusedRoute:Int?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,hasRevealed=false,animationTime=0.0,geometryRevision=0,metricRevision=0
     var prepared:Prepared?,dragState:Drag?,entranceAt:Double?,initialized=false,effects:[Effect]=[]
     public init(hubs:[Hub],routes:[Route],land:[Double]?=nil,height:Double=440) {
         self.hubs=hubs;self.height=height.isFinite ? max(0,height):440

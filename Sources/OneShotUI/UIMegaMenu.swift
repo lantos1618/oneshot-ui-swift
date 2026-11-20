@@ -21,8 +21,11 @@ public struct UIMegaMenu:Sendable {
     public var actionRegions:[String:Rect]=[:],emitActions=false
     /// Caller DOM/reading order. Unlisted custom regions follow prepared geometry.
     public var actionOrder:[String]=[]
-    public internal(set) var current:Int?,shown:Int?,lastTime=0.0,available=false,visible=false,reducedMotion=false,coarse=false,focused:String?,pendingFocus:String?,topScroll=0.0,panelScroll=0.0,metricRevision=0
-    public internal(set) var bounds=Rect(0,0,0,0),viewport=Rect(0,0,0,0),topRects:[Rect]=[],navRect=Rect(0,0,0,0),panelRect=Rect(0,0,0,0),panelTarget=Rect(0,0,0,0)
+    public internal(set) var current:Int?,shown:Int?
+    var lastTime=0.0,available=false,visible=false,reducedMotion=false,coarse=false
+    public internal(set) var focused:String?,pendingFocus:String?
+    var topScroll=0.0,panelScroll=0.0,metricRevision=0
+    var bounds=Rect(0,0,0,0),viewport=Rect(0,0,0,0),topRects:[Rect]=[],navRect=Rect(0,0,0,0),panelRect=Rect(0,0,0,0),panelTarget=Rect(0,0,0,0)
     var topWidths:[Double]=[],topMetricKey="",topTotal=0.0,hovered:String?,hoverZone:String?,suppressOpenForFocus:String?,chromeGeneration:UInt64=0,preparedChromeGeneration:UInt64?,chromeRevisions:[String:UInt64]=[:]
     var topMotion:[String:UIFeedbackValue]=[:]
     var controlled:Bool,closeDelay:Double,openedAt=0.0,closeAt:Double?,dropAt:Double?,alphaFrom=1.0,alphaTarget=1.0,alphaAt=0.0,alphaDuration=0.0,rectFrom=Rect(0,0,0,0),rectAt=0.0,morph=false,slideAt=0.0,direction=1.0,outgoing:(index:Int,at:Double,offset:Double)?,content:[Int:Content]=[:],contentKeys:[Int:String]=[:],contentRevisions:[Int:UInt64]=[:],pendingEntry:(Int,Bool)?,pending:[Effect]=[],lastWidth=0.0,viewportWidth=0.0,disposed=false

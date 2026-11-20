@@ -119,7 +119,7 @@ public struct UIAgentPlan:Sendable {
 public struct UIAgentPlanDemo:Sendable {
     public static let labels=["Read the brief","Search 12 sources","Compare findings","Write summary"]
     public private(set) var current=2
-    public private(set) var isVisible=false
+    private(set) var isVisible=false
     private var stepStartedAt:Double?
     private var lastTime:Double?
 

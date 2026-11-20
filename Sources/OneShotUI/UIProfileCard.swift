@@ -18,7 +18,8 @@ public struct UIProfileCard:Sendable {
     public let name:String,bio:[Part],pro:Bool,following:Double,projects:Double,tabs:[Tab]
     public private(set) var followers:Double,defaultFollowing:Bool,on:Bool
     public private(set) var navigation:UITabNavigation,panels=UITabPanels<[Part]>()
-    public private(set) var contentHeight=0.0,metricRevision=0,lastTime=0.0
+    public private(set) var contentHeight=0.0
+    private(set) var metricRevision=0,lastTime=0.0
     public var height:Double {contentHeight}
     public var count:Double {followers+(on && !defaultFollowing ? 1:(!on && defaultFollowing ? -1:0))}
     public var countText:String {roller.text}

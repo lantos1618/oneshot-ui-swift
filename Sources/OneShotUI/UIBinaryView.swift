@@ -9,7 +9,8 @@ public struct UIBinaryView:Sendable {
     public typealias Effect=UIBinaryHexEditor.Effect
     public struct Layout:Sendable {public let bounds,map,sections,entropy,hex,summary,tabs:Rect;public let tabbed:Bool}
     public let buffer:UIBinaryBuffer,sections:[UIBinarySection],entropy:[Float],regions:[UIBinaryAlgorithms.EntropyRegion],highlights:[UIBinaryHighlight],presentation:Presentation
-    public private(set) var hex:UIBinaryHexEditor,map:UIByteMap,strip:UIEntropyMap,cursor:Int,selection:UIByteRange?,tab:Tab = .map,lastTime=0.0,visible=false,layout:Layout?,palette:UIBinaryPalette
+    public private(set) var hex:UIBinaryHexEditor,map:UIByteMap,strip:UIEntropyMap,cursor:Int,selection:UIByteRange?,tab:Tab = .map
+    private(set) var lastTime=0.0,visible=false,layout:Layout?,palette:UIBinaryPalette
     public var fields:[UIBinaryHexEditor.FieldDescriptor] {layout.map{!$0.tabbed || tab == .hex}==true ? hex.fields:[]}
     public var nextDeadline:Double? {hex.nextDeadline}
     public var isAnimating:Bool {visible && tabBegan != nil && !reducedMotion || hex.isAnimating || map.isAnimating || strip.isAnimating}

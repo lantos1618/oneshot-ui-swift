@@ -27,11 +27,11 @@ public struct UICarousel:Sendable {
     public let aspectRatio:Double
     private let slideLabels:[String]
     public var announcement:String {slideLabels.indices.contains(selectedIndex) ? slideLabels[selectedIndex]:"No slides"}
-    public private(set) var position=0.0
+    private(set) var position=0.0
     public private(set) var targetIndex=0
     public private(set) var selectedIndex=0
-    public private(set) var isDragging=false
-    public private(set) var hasEntered=false
+    private(set) var isDragging=false
+    private(set) var hasEntered=false
     public private(set) var nextDeadline:Double?
     private var spring=ControlSpring(0,style:.gentle)
     private var dots:[ControlSpring]

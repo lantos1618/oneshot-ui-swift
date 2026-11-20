@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct BinaryScrollbarTests {
     private func model(width:Double=294,large:Bool=true,coarse:Bool=false)->UIBinaryHexEditor {var m=UIBinaryHexEditor(buffer:UIBinaryBuffer(Data(repeating:0,count:large ? 8_000_000:4096)),bytesPerRow:32,inspector:.none,toolbar:false);m.prepare(id:"h",in:Rect(20,30,width,500),viewport:Rect(0,0,1200,1200),at:0,coarse:coarse);return m}

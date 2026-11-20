@@ -11,7 +11,7 @@ public struct UICurrencyInputState:Sendable {
     public private(set) var currency:UICurrency
     public private(set) var amount=""
     public private(set) var message:String?
-    public private(set) var revision=0
+    private(set) var revision=0
     public init(currency:UICurrency=UICurrency.examples[0]) { self.currency=currency }
     public mutating func choose(_ currency:UICurrency) { if self.currency != currency { revision += 1 }; self.currency=currency; message=nil }
     public var display:String {

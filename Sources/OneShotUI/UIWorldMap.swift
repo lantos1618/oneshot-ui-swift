@@ -52,8 +52,9 @@ public struct UIWorldMap:Sendable {
     public struct Layout:Sendable {public let bounds,controls,map,legend,list:Rect,metrics,rows:[Rect];public let stacked:Bool,scale:Double}
     struct Prepared:Sendable {var width,viewportWidth,controlHeight,rowHeight,height,mapWidth,mapHeight,listHeight,legendHeight,headerHeight,maximumValue:Double;var stacked,coarse:Bool;var metricWidths:[Double],ranked:[Ranked],tooltips:[String:String],rowTexts:[String],rowValueWidths:[Double],headerLines:[String],tooltipWidths:[String:Double]}
     public let world:WorldData,data:[String:[String:Double]],metrics:[Metric],hubs:[Hub],names:[String:String],top:Int
-    public private(set) var metric:String,hoveredCountry:String?,hoveredCountryIdentity:String?,spotlightCountry:String?,tooltip:Control?,lastTime=0.0,visible=false,reducedMotion=false,hasRevealed=false
-    public private(set) var geometryRevision=0,metricRevision=0,pulseTime=0.0
+    public private(set) var metric:String
+    private(set) var hoveredCountry:String?,hoveredCountryIdentity:String?,spotlightCountry:String?,tooltip:Control?,lastTime=0.0,visible=false,reducedMotion=false,hasRevealed=false
+    private(set) var geometryRevision=0,metricRevision=0,pulseTime=0.0
     var effects:[Effect]=[]
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     var prepared:Prepared?,entranceAt:Double?,barsAt:Double?,fills:[UIFeedbackValue],spot:[UIFeedbackValue],tooltipPoint=UIChartVertex(0,0),tooltipTouch=false,tooltipMotion=UIFeedbackValue(0),lastTooltip:Control?

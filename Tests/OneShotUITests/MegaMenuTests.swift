@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct MegaMenuTests {
     func menu(width:Double=900,viewportWidth:Double?=nil,controlled:UIMegaMenu.Controlled?=nil,reduced:Bool=true)->UIMegaMenu {

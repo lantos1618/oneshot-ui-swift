@@ -49,8 +49,8 @@ public struct UIProcessFlow: Sendable {
     public private(set) var running=false
     public private(set) var completed=false
     public private(set) var log: String
-    public private(set) var scale=1.0
-    public private(set) var offset=UIStatePoint(0,0)
+    private(set) var scale=1.0
+    private(set) var offset=UIStatePoint(0,0)
     public private(set) var elapsed=0.0
     public var isDragging:Bool { gesture != nil }
     public var isAnimating:Bool { running }

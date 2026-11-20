@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct GitRowGraphsTests {
     func commit(_ hash:String,_ parents:[String]=[],_ subject:String="Work",refs:[UIGitRef]=[],date:Double=0)->UIGitCommit {.init(hash:hash,parents:parents,subject:subject,author:.init("Ada",email:"ada@example.test"),date:date,refs:refs)}

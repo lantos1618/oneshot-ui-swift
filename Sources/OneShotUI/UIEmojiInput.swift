@@ -24,7 +24,8 @@ public struct UIEmojiInput:Sendable {
     }
     public private(set) var text="",selection=NSRange(location:0,length:0),isComposing=false
     public private(set) var recent:[String]=[],reactions:[Reaction]=[],picker=UIEmojiPicker()
-    public private(set) var isOpen=false,isPresented=false,visible=false,reducedMotion=false,lastTime=0.0,layoutRevision=0
+    public private(set) var isOpen=false,isPresented=false
+    private(set) var visible=false,reducedMotion=false,lastTime=0.0,layoutRevision=0
     public let placeholder:String
     private var presence=UIFeedbackValue(0),travel=UIFeedbackValue(0),press=UIFeedbackValue(1),chips:[String:Chip]=[:],exiting:[String]=[],targetHeight=36.0
     private var revision=0,preparedRevision = -1,preparedWidth = -1.0,coarse=false,cached:Layout?,side:Side?,pageReveal=false

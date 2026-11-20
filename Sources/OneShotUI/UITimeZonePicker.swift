@@ -5,12 +5,15 @@ import Foundation
 /// the legacy fuzzy menu search. Preparation alone builds all-IANA options.
 public struct UITimeZonePicker:Sendable {
     public enum Effect:Sendable,Equatable {case changed(String),focusInput(selectAll:Bool)}
-    public private(set) var value:String,model:UIAsyncOptions,layout=UIAsyncOptionsLayout()
-    public private(set) var controlled:Bool,typing=false,label:String,lastTime=0.0
+    public private(set) var value:String,model:UIAsyncOptions
+    private(set) var layout=UIAsyncOptionsLayout()
+    private(set) var controlled:Bool
+    public private(set) var typing=false,label:String
+    private(set) var lastTime=0.0
     public private(set) var disabled=false,readOnly=false
     public let zones:[String]?
     public struct InputPresentation:Sendable {public let editor,hit:Rect;public let fontSize:Double}
-    public private(set) var labelRevision=0
+    private(set) var labelRevision=0
     private var labelKey="",preparedWidth = -1.0
     private var hour:Double?,effects:[Effect]=[]
     public init(value:String="UTC",controlled:Bool=false,zones:[String]?=nil,at instant:Date) {

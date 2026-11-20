@@ -49,10 +49,10 @@ public struct UIMonthYearPicker:Sendable {
     public private(set) var minimum,maximum:UIYearMonth?
     public private(set) var isOpen=false
     public private(set) var view:View
-    public private(set) var shownYear:Int
-    public private(set) var yearPageStart:Int
+    private(set) var shownYear:Int
+    private(set) var yearPageStart:Int
     public private(set) var focus:Control
-    public private(set) var tiles:[Tile]=[]
+    private(set) var tiles:[Tile]=[]
     private var activeMonth=1,activeYear:Int
     private var monthNames:[String],shortMonthNames:[String]
     private var valueText=""

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("Rich text document and source policies") struct RichTextEditorTests {
     @Test func sanitizerDropsExecutableAndEmbeddedContentAndAttributes() {

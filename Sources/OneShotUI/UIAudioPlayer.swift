@@ -14,7 +14,9 @@ public struct UIAudioTrack:Sendable {
         public init(source:String,generation:UInt64,sequence:UInt64,operation:Operation) {self.source=source;self.generation=generation;self.sequence=sequence;self.operation=operation}
     }
     public enum Effect:Equatable,Sendable {case request(Request),failure(String)}
-    public private(set) var source:String,snapshot:Snapshot,lastTime=0.0,generation:UInt64=1,sequence:UInt64=0,acknowledgedSequence:UInt64=0,lastFailure:String?
+    public private(set) var source:String,snapshot:Snapshot
+    private(set) var lastTime=0.0,generation:UInt64=1
+    public private(set) var sequence:UInt64=0,acknowledgedSequence:UInt64=0,lastFailure:String?
     private var effects:[Effect]=[],loadRequested=false
     public init(source:String,duration:Double=0) {self.source=String(source.prefix(16384));snapshot=Snapshot(duration:duration.isFinite ? max(0,duration):0)}
     private func accepts(_ time:Double)->Bool {time.isFinite && time>=lastTime}

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct MobileTabBarTests {
     func items(_ count:Int=3)->[UIMobileTabBar.Item] { [.init("a","Home",icon:.home),.init("b","Inbox",icon:.inbox,count:count),.init("c","Profile",icon:.system(.person))] }

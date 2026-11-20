@@ -10,7 +10,8 @@ public struct UITerminal:Sendable {
     }
     public struct Shown:Sendable,Equatable {
         public let lineIndex:Int
-        public internal(set) var command:String?,typing:Bool,appearedAt:Double
+        public internal(set) var command:String?,typing:Bool
+        var appearedAt:Double
         var prefix:Int
     }
     public struct Layout:Sendable {public let bounds,header,replay,body:Rect}
@@ -19,8 +20,9 @@ public struct UITerminal:Sendable {
     enum Event:Sendable {case start(Int),type(Int,Int),pause(Int),finish(Int)}
     public let lines:[Line],title:String
     public private(set) var shown:[Shown]=[]
-    public private(set) var done=false,seen=false,visible=false,reducedMotion=false
-    public private(set) var lastTime=0.0,generation:UInt64=0,preparationRevision=0
+    public private(set) var done=false,seen=false
+    private(set) var visible=false,reducedMotion=false
+    private(set) var lastTime=0.0,generation:UInt64=0,preparationRevision=0
     public private(set) var reservedRowCount=1
     var prepared:[Prepared]=[],prompt:[Row]=[]
     var width = -1.0,coarse=false,cursorPhase=0.0,intersecting=false,disposed=false

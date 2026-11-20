@@ -10,7 +10,7 @@ public struct UIToggleGroup:Sendable {
     public struct Change:Sendable,Equatable { public let values:[String] }
     public let label:String,selection:Selection,orientation:UICompositeOrientation,loop:Bool,outline:Bool,iconSize:Bool
     public private(set) var items:[Item],values:[String],focused:String?,enabled:Bool
-    public private(set) var layoutRevision=0
+    private(set) var layoutRevision=0
     private var preparedWidth = -1.0,preparedCoarse=false,frames:[Rect]=[],extent=Rect(0,0,0,0),motion=UIToolbarCellMotion()
     public init(_ label:String,items:[Item],selection:Selection,values:[String]=[],enabled:Bool=true,orientation:UICompositeOrientation = .horizontal,loop:Bool=true,outline:Bool=false,iconSize:Bool=false) {
         self.label=label;self.items=items;self.selection=selection;self.values=values;self.enabled=enabled;self.orientation=orientation;self.loop=loop;self.outline=outline;self.iconSize=iconSize

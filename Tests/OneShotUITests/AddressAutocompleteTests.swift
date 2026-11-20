@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("Local address autocomplete") struct AddressAutocompleteTests {
     private func model()->UIAddressAutocomplete {UIAddressAutocompleteFixtures.make()}

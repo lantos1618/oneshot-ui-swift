@@ -20,10 +20,12 @@ public struct UIRichTextEditor:Sendable {
     public private(set) var selection=UIRichTextRange(),typingMarks=UIRichTextMarks()
     public private(set) var savedSelection=UIRichTextRange(),linkDraft:String?
     public private(set) var isComposing=false,focused=false,toolbarIndex=0
-    public private(set) var revision:UInt64=0,ownSaveState:SaveState = .idle
+    private(set) var revision:UInt64=0
+    public private(set) var ownSaveState:SaveState = .idle
     public var saveState:SaveState?
     public var placeholder:String,accessibilityLabel:String
-    public private(set) var nextDeadline:Double?,lastTime=0.0
+    public private(set) var nextDeadline:Double?
+    private(set) var lastTime=0.0
     private var pending:String?,deliveries:[Delivery]=[]
     private struct Undo:Sendable {let document:UIRichTextDocument,selection:UIRichTextRange,marks:UIRichTextMarks}
     private var undo:[Undo]=[],redo:[Undo]=[]

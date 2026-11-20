@@ -23,7 +23,9 @@ public struct UIAICanvas:Sendable {
     public struct Failure:Sendable,Equatable {public let prompt:String,context:Context}
     public struct Message:Sendable,Equatable {
         public let id:UInt64,role:Role
-        public internal(set) var text:String,shownUTF16:Int,dots:Bool,streaming:Bool,tool:Tool?,failure:Failure?
+        public internal(set) var text:String,shownUTF16:Int
+        var dots:Bool
+        public internal(set) var streaming:Bool,tool:Tool?,failure:Failure?
         public var shownText:String {String(decoding:Array(text.utf16.prefix(shownUTF16)),as:UTF16.self)}
     }
     public struct Edit:Sendable {
@@ -46,9 +48,12 @@ public struct UIAICanvas:Sendable {
     public let file:String,canRespond:Bool,canExplain:Bool,allowRemote:Bool,suggestions:[String]
     public internal(set) var versions:[String],current=0,view:View = .code,messages:[Message]=[],sent:[String]=[]
     public internal(set) var busy=false,draft="",selectedLine:Int?,activeLine=0,edit:Edit?,pending:Request?
-    public internal(set) var generation:UInt64=1,lastTime=0.0,revision:UInt64=0,visible=false,reducedMotion=false,coarse=false
-    public internal(set) var codeVertical=0.0,codeHorizontal=0.0,logVertical=0.0,focusedID:String?,copyNote:String?
-    public internal(set) var layout:Layout?,previewReady=false,previewError:String?
+    var generation:UInt64=1,lastTime=0.0,revision:UInt64=0,visible=false,reducedMotion=false,coarse=false
+    var codeVertical=0.0,codeHorizontal=0.0,logVertical=0.0
+    public internal(set) var focusedID:String?
+    var copyNote:String?
+    var layout:Layout?
+    public internal(set) var previewReady=false,previewError:String?
     public var fields:[FieldDescriptor] {guard visible,let g=layout else{return []};return [.init(id:prefix+".input",text:draft,placeholder:canRespond ? "Ask for a change":"No assistant connected",label:"Ask for a change",frame:g.input,contentFrame:g.inputContent,fontSize:coarse ? 16:13,generation:generation,enabled:canRespond)]}
     public var shownCode:String {versions[current]}
     public var shownLines:[String] {documentLines[current]}

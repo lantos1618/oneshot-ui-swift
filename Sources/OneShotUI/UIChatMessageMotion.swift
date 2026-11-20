@@ -5,7 +5,7 @@ import Foundation
 /// Repeated stream chunks, removals and later remounts never replay an entrance.
 public struct UIChatMessageMotion:Sendable {
     public static let duration=0.4
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
     private var seen=Set<String>(),starts:[String:Double]=[:]
     public init(){}
     public var isAnimating:Bool {visible && !reducedMotion && !starts.isEmpty}

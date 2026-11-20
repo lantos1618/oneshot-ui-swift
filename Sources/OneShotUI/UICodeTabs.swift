@@ -30,12 +30,12 @@ public struct UICodeTabs:Sendable {
     struct PreparedTab:Sendable { let rows:[PreparedRow],width:Double,labelWidth:Double }
     public private(set) var tabs:[Tab]
     public private(set) var navigation:UITabNavigation
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false
-    public private(set) var scrollX=0.0,scrollY=0.0
-    public private(set) var feedback:Feedback = .idle
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var scrollX=0.0,scrollY=0.0
+    private(set) var feedback:Feedback = .idle
     public private(set) var pendingCopy:CopyRequest?
-    public private(set) var feedbackDeadline:Double?
-    public private(set) var preparationRevision=0
+    private(set) var feedbackDeadline:Double?
+    private(set) var preparationRevision=0
     var prepared:[PreparedTab]=[]
     var width=0.0,coarse=false,compact=true
     var localTabs:[Rect]=[]

@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct WorkflowMachinesStripTests {
     private func prepare(_ state: inout UIWorkflowMachinesState, width: Double = 390, viewport: Rect? = nil) -> Rect {

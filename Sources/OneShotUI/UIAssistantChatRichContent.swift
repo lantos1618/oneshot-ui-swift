@@ -4,7 +4,8 @@ import Foundation
 /// keeps its own interactive state; changing an answer version remounts it.
 public struct UIAssistantChatRichContent:Sendable {
     public struct Approval:Sendable {public var body=UIAssistantChat.demoResponse("draft").versions[0],phase="ask",deadline:Double?}
-    public private(set) var checks:[Int:Set<Int>]=[:],chartSelection:[Int:Int]=[:],approvals:[Int:Approval]=[:],codes:[Int:UICodeTabs]=[:],code=UICodeTabs(tabs:[.init(label:"retry.js",code:UIAssistantChat.demoRetry,language:.ts)]),lastTime=0.0,revision:UInt64=0
+    public private(set) var checks:[Int:Set<Int>]=[:],chartSelection:[Int:Int]=[:],approvals:[Int:Approval]=[:],codes:[Int:UICodeTabs]=[:],code=UICodeTabs(tabs:[.init(label:"retry.js",code:UIAssistantChat.demoRetry,language:.ts)])
+    private(set) var lastTime=0.0,revision:UInt64=0
     public var nextDeadline:Double?{[approvals.values.compactMap(\.deadline).min(),codes.values.compactMap(\.nextDeadline).min()].compactMap{$0}.min()}
     public var isAnimating:Bool{visible && !reduced && (!bursts.isEmpty || !countAt.isEmpty || !sentAt.isEmpty || codes.values.contains{ $0.isAnimating })}
     private struct ApprovalMetrics:Sendable{let width:Double,body:String,lines:[String]}

@@ -28,12 +28,12 @@ public struct UIAgentRunView:Sendable {
     public private(set) var waterfall:UITraceWaterfall?
     public private(set) var lanes:UILaneGraph<UILaneItem<UIAgentRun.Span>>
     public private(set) var transit:Transit
-    public private(set) var horizontal=0.0,vertical=0.0,tableHorizontal=0.0
-    public private(set) var lastTime=0.0,visible=false,reducedMotion=false,coarse=false
-    public private(set) var metricRevision=0,modelRevision=0
-    public private(set) var preparedBounds=Rect(0,0,0,0),contentBounds=Rect(0,0,0,0),tableBounds=Rect(0,0,0,0)
-    public private(set) var preparedCommands:[DrawCommand]=[]
-    public private(set) var preparedHits:[ControlRegion<ControlAction>]=[]
+    private(set) var horizontal=0.0,vertical=0.0,tableHorizontal=0.0
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,coarse=false
+    private(set) var metricRevision=0,modelRevision=0
+    private(set) var preparedBounds=Rect(0,0,0,0),contentBounds=Rect(0,0,0,0),tableBounds=Rect(0,0,0,0)
+    private(set) var preparedCommands:[DrawCommand]=[]
+    private(set) var preparedHits:[ControlRegion<ControlAction>]=[]
     public var displayedTransitTokens:[UIAgentTransitMap.Token] {transit.tokens.map{token in let p=glides[token.id];return UIAgentTransitMap.Token(id:token.id,number:token.number,line:p?.line ?? token.line,distance:p?.distance ?? token.distance,error:token.error)}}
     public var stationOverrides:[String:StationChoice]=[:] {didSet{modelDirty=true}}
     public var stationResolver:(@Sendable(UIAgentRun.Span,UIAgentRun)->StationChoice)? {didSet{modelDirty=true}}

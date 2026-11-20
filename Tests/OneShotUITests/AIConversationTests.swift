@@ -3,7 +3,7 @@ import Foundation
 import CoreText
 #endif
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 @Suite("Prompt attachment preview lifecycle") struct AIPromptPreviewTests {
     @Test func onlyCurrentImageFilesUseHostPreparedPixels() {

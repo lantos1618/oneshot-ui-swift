@@ -17,9 +17,10 @@ public struct UITagJournal:Sendable {
     public var kinds:[UITimeTagKind] {didSet{cachedKinds=nil}}
     public var options:Options {didSet{if options.groupByHour != oldValue.groupByHour || options.coarse != oldValue.coarse {cachedRows=nil}}}
     private var cachedRows:[Row]?,cachedTags:[UITimeTag]?,cachedKinds:[UITimeTagKind]?
-    public private(set) var rowPreparationCount:UInt64=0
-    public private(set) var scroll=0.0,focusedID:String?
-    public private(set) var highlightMotion=UITimelineHighlightMotion()
+    private(set) var rowPreparationCount:UInt64=0
+    private(set) var scroll=0.0
+    public private(set) var focusedID:String?
+    private(set) var highlightMotion=UITimelineHighlightMotion()
     public var isAnimating:Bool {highlightMotion.isAnimating}
     public var nextDeadline:Double? {highlightMotion.nextDeadline}
     private var observedActive:String?,hasObserved=false

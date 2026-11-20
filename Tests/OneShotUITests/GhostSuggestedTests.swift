@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-import OneShotUI
+@testable import OneShotUI
 
 struct GhostSuggestedTests {
     @Test func ghostMatchesFirstLongerPrefixAndAcceptsTheActualSuggestionCaseAndWhitespace() {

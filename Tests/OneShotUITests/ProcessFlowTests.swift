@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ProcessFlowTests {
     let rect=Rect(10,20,444,242)

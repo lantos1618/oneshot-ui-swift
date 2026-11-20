@@ -1,5 +1,5 @@
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct ImageCompareTests {
     private func fixture(position:Double=50)->UIImageCompare {

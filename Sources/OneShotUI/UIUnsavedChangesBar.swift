@@ -3,7 +3,8 @@ import Foundation
 /// Container-local save bar. Time and saving are caller-owned; no timers or I/O.
 public struct UIUnsavedChangesBar:Sendable {
     public var message="Unsaved changes",saveLabel="Save changes"
-    public private(set) var open=false,saving=false,mounted=false,visible=false,reducedMotion=false,disposed=false,lastTime=0.0
+    public private(set) var open=false,saving=false,mounted=false
+    private(set) var visible=false,reducedMotion=false,disposed=false,lastTime=0.0
     private var slide=UIFeedbackValue(80),shakeAt:Double?,messageAt:Double?,lastShake:UInt64=0
     public init(message:String="Unsaved changes",saveLabel:String="Save changes") {self.message=message;self.saveLabel=saveLabel}
     public var y:Double {slide.value}

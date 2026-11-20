@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct AdvancedTabsTests {
     let projectIDs=["Overview","Activity","Deployments","Logs","Analytics","Domains","Integrations","Storage","Settings"]

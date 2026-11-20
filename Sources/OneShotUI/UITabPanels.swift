@@ -8,7 +8,7 @@ public struct UITabPanels<Value:Sendable>:Sendable {
     public private(set) var mountedIDs:[String]=[]
     public private(set) var visibleID:String?
     public private(set) var visitedIDs=Set<String>()
-    public private(set) var creationCount=0,revision=0
+    private(set) var creationCount=0,revision=0
     private var values:[String:Value]=[:],generations:[String:Int]=[:]
     public init(policy:Policy = .activeOnly) { self.policy=policy }
     public func value(for id:String)->Value? { values[id] }

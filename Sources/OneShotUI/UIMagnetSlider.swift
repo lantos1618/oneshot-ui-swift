@@ -6,18 +6,19 @@ import Foundation
 public struct UIMagnetSlider:Sendable {
     public enum Key:Sendable { case left,right,up,down,pageUp,pageDown,home,end }
     public let bounds:UISliderValue
-    public private(set) var value,shownValue:Double
+    public private(set) var value:Double
+    private(set) var shownValue:Double
     public private(set) var marks:[UIMagnet.Mark]
-    public private(set) var isDragging=false
-    public private(set) var thumbScale=1.0
+    private(set) var isDragging=false
+    private(set) var thumbScale=1.0
     public private(set) var lastSnap:UIMagnet.Hit?
     public private(set) var snapRevision:UInt64=0
     public private(set) var hapticRevision:UInt64=0
     public private(set) var announcement=""
     public private(set) var announcementRevision:UInt64=0
-    public private(set) var previousFormattedValue:String
-    public private(set) var numberChangedAt:Double?
-    public private(set) var bubbleLabel:String?
+    private(set) var previousFormattedValue:String
+    private(set) var numberChangedAt:Double?
+    private(set) var bubbleLabel:String?
     public struct BubblePose:Sendable {
         public let opacity,scale,offset:Double
     }
@@ -298,7 +299,7 @@ public struct UIMagnetRangeSlider:Sendable {
     public private(set) var lower,upper:UIMagnetSlider
     public let marks:[UIMagnet.Mark]
     public let minGap:Double
-    public private(set) var dragging:Thumb?
+    private(set) var dragging:Thumb?
     private var lastTime:Double?
     private func accepts(_ time:Double)->Bool { time.isFinite && (lastTime.map {time >= $0} ?? true) }
     public init(lower:Double,upper:Double,range:ClosedRange<Double>,step:Double=1,minGap:Double=0,marks:[UIMagnet.Mark],

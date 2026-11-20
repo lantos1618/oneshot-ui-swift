@@ -17,9 +17,13 @@ public struct UIProfileDraft:Sendable {
     public enum Effect:Sendable,Equatable {case focus(Field),announce(String),toast(title:String,description:String)}
     public static let roles=["Admin","Editor","Viewer"],timeZones=["Europe/Zurich","Europe/London","America/New_York"]
     public let id:String
-    public private(set) var draft:UIFormDraft<Values>,bar=UIUnsavedChangesBar(),bad=false,shake:UInt64=0
-    public private(set) var focused:Field?,pendingFocus:Field?,generation:UInt64=1,disposed=false,available=true,visible=false,reducedMotion=false,lastTime=0.0
-    public private(set) var nextDeadline:Double?,notifyPosition=1.0,notifyScale=1.0
+    public private(set) var draft:UIFormDraft<Values>,bar=UIUnsavedChangesBar(),bad=false
+    private(set) var shake:UInt64=0
+    public private(set) var focused:Field?,pendingFocus:Field?
+    public private(set) var generation:UInt64=1
+    private(set) var disposed=false,available=true,visible=false,reducedMotion=false,lastTime=0.0
+    public private(set) var nextDeadline:Double?
+    private(set) var notifyPosition=1.0,notifyScale=1.0
     private var localGeneration:UInt64?,mailShakeAt:Double?,effects:[Effect]=[],toggle=UIFeedbackValue(1),toggleAt:Double?
     public init(values:Values = .init(),id:String="forms.profile") {draft = .init(values);self.id=id;notifyPosition=values.notify ? 1:0;toggle=UIFeedbackValue(notifyPosition)}
     public var values:Values {draft.values}

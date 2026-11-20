@@ -77,9 +77,17 @@ public struct UIAgentComposer:Sendable {
         .init(id:"yolo",label:"YOLO",description:"Full autonomy. Runs everything without asking.",icon:.rocket,tone:.warning)]
     public let items:[WorkspaceItem],document:String,modes:[Mode],models:[Model],samples:[Sample],hero,hint:String,canAddConnector,canStop:Bool
     public internal(set) var connectors:[Connector],settings:Settings,modeID:String,draft="",files:[Attachment]=[],context:[String]=[],messages:[Message]=[],queue:[Draft]=[],panel:Panel?,advanced=false,connectorQuery="",workspaceOpen=false,selectionText="",focusedID:String?
-    public internal(set) var pending:Request?,pendingApproval:ApprovalRequest?,generation:UInt64=1,fileGeneration:UInt64=1,lastTime=0.0,visible=false,reducedMotion=false,coarse=false,disposed=false,note="",conversationStarted=false
-    public internal(set) var live:UIAIChatState?,liveConversation=UIConversation(),liveLayout:UIConversation.Layout?,liveExpanded:Set<String>=[],liveActions:[String:UIChatMessageActions]=[:]
-    public internal(set) var layout:Layout?,logVertical=0.0,logMaximum=0.0,followLatest=true,panelVertical=0.0,panelMaximum=0.0,panelSelection=0,hoveredID:String?,dockingStarted:Double?,modeStarted:Double?,panelStarted:Double?,dropActive=false
+    public internal(set) var pending:Request?,pendingApproval:ApprovalRequest?
+    var generation:UInt64=1,fileGeneration:UInt64=1,lastTime=0.0,visible=false,reducedMotion=false,coarse=false,disposed=false,note=""
+    public internal(set) var conversationStarted=false
+    public internal(set) var live:UIAIChatState?,liveConversation=UIConversation()
+    var liveLayout:UIConversation.Layout?
+    public internal(set) var liveExpanded:Set<String>=[],liveActions:[String:UIChatMessageActions]=[:]
+    var layout:Layout?,logVertical=0.0,logMaximum=0.0
+    public internal(set) var followLatest=true
+    var panelVertical=0.0,panelMaximum=0.0
+    public internal(set) var panelSelection=0
+    var hoveredID:String?,dockingStarted:Double?,modeStarted:Double?,panelStarted:Double?,dropActive=false
     var prefix="ai.composer",effects:[Effect]=[],sequence:UInt64=0,requestSequence:UInt64=0,streamNext:Double?,noteDeadline:Double?,isComposing=false,settingsModelsOpen=false,panelSide:UIFloatingSide?,lastViewport=Rect(0,0,0,0),inputSelection=NSRange(location:0,length:0),connectorSelection=NSRange(location:0,length:0),copySequence:UInt64=0,copyMessageID:String?,copyDeadline:Double?
     var logRows:[LogRow]=[],panelRows:[PanelRow]=[],panelContentHeight=0.0
     var labelValues:[Panel:Double]=[:],labelTargets:[Panel:Bool]=[:],labelStarts:[Panel:Double]=[:],labelFrom:[Panel:Double]=[:],advancedStarted:Double?,advancedFromHeight=0.0

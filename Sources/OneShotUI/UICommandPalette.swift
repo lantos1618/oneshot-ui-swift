@@ -32,13 +32,17 @@ public struct UICommandPalette:Sendable {
         case openChanged(Bool),load(Request),cancel(Request),persistRecents(key:String,ids:[String])
         case modalChanged(Bool),focusSearch,restoreFocus(token:Int),run(String),exitComplete
     }
-    public private(set) var commands:[Command],open=false,mounted=false,controlled:Bool
+    public private(set) var commands:[Command],open=false,mounted=false
+    private(set) var controlled:Bool
     public private(set) var query="",pages:[Page]=[],list:[Hit]=[],active=0,recentIDs:[String]
-    public private(set) var loading=false,error:String?,lastTime=0.0,visible=false,reducedMotion=false
-    public private(set) var generation=0,issuedRequest:Request?,layout:UICommandPaletteLayout?
+    public private(set) var loading=false,error:String?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    private(set) var generation=0
+    public private(set) var issuedRequest:Request?
+    private(set) var layout:UICommandPaletteLayout?
     /// Full geometry plans, text-measurement operations, and published scroll windows.
     /// Animation samples and unchanged prepare/draw calls do not increment them.
-    public private(set) var layoutRevision=0,measurementRevision=0,windowRevision=0
+    private(set) var layoutRevision=0,measurementRevision=0,windowRevision=0
     public var placeholder:String?,suggestion:String?
     public let rootLoader:String?,debounce:Double,recents:Int,recentKey:String?
     private var effects:[Effect]=[],pending:Request?,debounceAt:Double?,cancellable:Request?,found:[Command]=[]

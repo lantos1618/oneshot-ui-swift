@@ -11,7 +11,7 @@ public struct UIInlineEdit:Sendable {
     public private(set) var isEditing=false
     public private(set) var isComposing=false
     public private(set) var saveCount=0
-    public private(set) var savedAt:Double?
+    private(set) var savedAt:Double?
     private var triggerRefocus=false
 
     public init(value:String,label:String?=nil,helper:String?=nil,savedHelper:String?=nil) {

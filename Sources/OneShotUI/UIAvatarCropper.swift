@@ -55,10 +55,12 @@ public struct UIAvatarCropper:Sendable {
     /// Source keeps the previous physical offset when zoom shrinks. Rendering
     /// clamps it without destroying it, so zooming back can reveal that offset.
     public internal(set) var offset=UIChartVertex(0,0),errorMessage:String?
-    public internal(set) var lastTime=0.0,visible=false,reducedMotion=false,coarse=false,disposed=false
-    public internal(set) var imageGeneration:UInt64=0,cropGeneration:UInt64=0,contentRevision:UInt64=0
-    public internal(set) var pendingChoice:ChooseRequest?,pendingExport:ExportRequest?,exportDeadline:Double?,exportEnabled:Bool
-    public internal(set) var layout:Layout?,height=0.0,geometryRevision=0
+    var lastTime=0.0,visible=false,reducedMotion=false,coarse=false,disposed=false
+    var imageGeneration:UInt64=0,cropGeneration:UInt64=0,contentRevision:UInt64=0
+    public internal(set) var pendingChoice:ChooseRequest?,pendingExport:ExportRequest?
+    var exportDeadline:Double?
+    public internal(set) var exportEnabled:Bool
+    var layout:Layout?,height=0.0,geometryRevision=0
     var effects:[Effect]=[],choiceSequence:UInt64=0,exportSequence:UInt64=0,needsInitialExport=false
     var points:[Int:UIChartVertex]=[:],pointOrder:[Int]=[],pan:Pan?,pinch:Pinch?,sliderPointer:Int?,sliderDrag=UISliderDrag()
     struct Pan:Sendable {let start,offset:UIChartVertex}

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct UICodeTabsTests {
     @Test func authoredExamplesPreserveEveryByteAndLanguageIncludingResponse() {

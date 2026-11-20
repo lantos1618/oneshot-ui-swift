@@ -23,11 +23,11 @@ public struct UIMotionPlayground:Sendable {
     public private(set) var type:TransitionType
     public private(set) var bounce,duration:Double
     public private(set) var side=false
-    public private(set) var isVisible=false
-    public private(set) var hasBeenSeen=false
+    private(set) var isVisible=false
+    private(set) var hasBeenSeen=false
     public private(set) var replayCount=0
     public private(set) var presentation=Presentation()
-    public private(set) var copyFeedback:CopyFeedback = .idle
+    private(set) var copyFeedback:CopyFeedback = .idle
     private var copyDeadline:Double?
     private var replayDeadline:Double?
     private var lastTime:Double?

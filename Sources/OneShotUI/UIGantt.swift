@@ -20,9 +20,13 @@ public struct UIGantt:Sendable {
     public enum Effect:Sendable {case capturePointer(Bool),focus(Control),scheduleChanged([String:Slot]),haptic,announcement(String)}
     public private(set) var phases:[Phase],dependencies:[Dependency],start:UICalendarDate,days:Int,today:Double?,people:[String:String],milestone:String?,magnets:Magnets?
     public private(set) var schedule:[String:Slot]=[:],edits:[String:Slot]=[:],problems:[String]=[],closed=Set<String>(),overlays=Set<Overlay>()
-    public private(set) var hoveredID:String?,focusedID:String?,draggingID:String?,guide:Double?,lastTime=0.0,visible=false,reducedMotion=false
-    public internal(set) var horizontalScroll=0.0,layoutRevision=0,metricRevision=0
-    public private(set) var revision=0
+    private(set) var hoveredID:String?
+    public private(set) var focusedID:String?
+    private(set) var draggingID:String?
+    public private(set) var guide:Double?
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false
+    var horizontalScroll=0.0,layoutRevision=0,metricRevision=0
+    private(set) var revision=0
     var slackMotion:[String:UIFeedbackValue]=[:]
     var phasePositions:[String:(start:UIFeedbackValue,duration:UIFeedbackValue)]=[:]
     var tasks:[Task]=[],byID:[String:Task]=[:],phaseFor:[String:String]=[:],predecessors:[String:[String]]=[:],successors:[String:[String]]=[:],topological:[String]=[]

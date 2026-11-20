@@ -19,10 +19,10 @@ public struct UIStateRibbon:Sendable {
     public var options:Options {didSet{if options != oldValue {prepared=nil}}}
     private struct Prepared:Sendable {var width:Double,layout:Layout,kinds:[UITimeTagKind],totals:[Total],legend:[(Total,Double,Double,Double)]}
     private var prepared:Prepared?
-    public private(set) var preparationCount:UInt64=0,lastTime=0.0
+    private(set) var preparationCount:UInt64=0,lastTime=0.0
     public private(set) var start,end:Double
-    public private(set) var motion=UITagGlyphMotion(),visible=false,reducedMotion=false
-    public private(set) var highlightMotion=UITimelineHighlightMotion()
+    private(set) var motion=UITagGlyphMotion(),visible=false,reducedMotion=false
+    private(set) var highlightMotion=UITimelineHighlightMotion()
     public private(set) var focusedID:String?
     public var isAnimating:Bool { visible && !reducedMotion && (motion.isAnimating || highlightMotion.isAnimating) }
     public var nextDeadline:Double? { highlightMotion.nextDeadline }

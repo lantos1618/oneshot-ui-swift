@@ -26,9 +26,10 @@ public struct UIChatInbox:Sendable {
     public enum Failure:Error,Sendable {case rejected}
     public enum Key:Sendable {case enter,space}
     public let controlledConversations,controlledSelection:Bool,sendMode:SendMode,allowsCall,allowsProfile:Bool
-    public private(set) var conversations:[UIInboxConversation],selectedID:String,draft="",query="",pane:Pane = .list,details=false,typing:Set<String>=[],lastTime=0.0,visible=false,reducedMotion=false,direction=0,dataRevision=0
-    public internal(set) var preparedWidth=0.0,coarse=false,threadOffset=0.0,listOffset=0.0,detailsOffset=0.0,textMetricRevision=0
-    public private(set) var localTime="–",localTimeRevision=0
+    public private(set) var conversations:[UIInboxConversation],selectedID:String,draft="",query="",pane:Pane = .list,details=false,typing:Set<String>=[]
+    private(set) var lastTime=0.0,visible=false,reducedMotion=false,direction=0,dataRevision=0
+    var preparedWidth=0.0,coarse=false,threadOffset=0.0,listOffset=0.0,detailsOffset=0.0,textMetricRevision=0
+    private(set) var localTime="–",localTimeRevision=0
     var cachedTimeZones:[String:TimeZone]=[:]
     var latest:[UIInboxConversation],effects:[Effect]=[],requests:[String:SendRequest]=[:],generation=0
     var detailMotion=UIFeedbackValue(0),threadMotion=UIFeedbackValue(1),scrollMotion=UIFeedbackValue(0)

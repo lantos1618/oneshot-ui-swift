@@ -27,8 +27,11 @@ public struct UIImageLightbox:Sendable {
         public let viewport,stage,frame,displayedFrame,displayedImage,caption,thumbnails:Rect
         public let controls:[Control:Rect],thumbnailMaximum:Double
     }
-    public internal(set) var items:[Item]=[],index=0,phase=Phase.closed,lastTime=0.0,available=false,reducedMotion=false,zoom=1.0,panX=0.0,panY=0.0,thumbnailScroll=0.0,revision:UInt64=0,imageGeneration:UInt64=0,fullReady=false
-    public internal(set) var layout:Layout?,imageRequest:ImageRequest?
+    public internal(set) var items:[Item]=[],index=0,phase=Phase.closed
+    var lastTime=0.0,available=false,reducedMotion=false,zoom=1.0,panX=0.0,panY=0.0,thumbnailScroll=0.0,revision:UInt64=0,imageGeneration:UInt64=0
+    public internal(set) var fullReady=false
+    var layout:Layout?
+    public internal(set) var imageRequest:ImageRequest?
     var fx=UIMediaScalar(0),fy=UIMediaScalar(0),fs=UIMediaScalar(1),fo=UIMediaScalar(1),zs=UIMediaScalar(1),zx=UIMediaScalar(0),zy=UIMediaScalar(0),backdrop=UIMediaScalar(0),chrome=UIMediaScalar(0)
     var origins:[ID:Rect]=[:],restoreID:String?,imageAt:Double?,closeAt:Double?,clearMovedAt:Double?,effects:[Effect]=[],viewport=Rect(0,0,0,0),insets=Insets(),prefix="lightbox",countText="",captionTitle="",captionMeta="",captionWidth = -1.0,captionLines:[(String,Double)]=[]
     struct ImageContentSignature:Sendable,Equatable {let width,height:Double,thumbnailKey:String,fullKey:String?;let fullReady:Bool}

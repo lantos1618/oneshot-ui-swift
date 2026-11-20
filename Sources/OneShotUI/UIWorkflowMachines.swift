@@ -78,14 +78,16 @@ public struct UIWorkflowMachinesState: Sendable {
     public var engine: UIWorkflowMachinesEngine { storage.engine.copy() }
     private var liveEngine: UIWorkflowMachinesEngine { storage.engine }
     public private(set) var graph: UIWorkflowMachinesGraph, order: [String], selected: String
-    public private(set) var layout: UIWorkflowMachinesLayout, layoutRevision = 1, engineRevision = 1
+    private(set) var layout: UIWorkflowMachinesLayout,layoutRevision = 1,engineRevision = 1
     /// Completed callback batches detached from externally retained handles.
     /// Ordinary work/move frames without callbacks do not copy the engine.
-    public private(set) var callbackIsolationRevision = 0
-    public private(set) var logs: [Log] = [], dots: [Dot] = [], lastTime = 0.0, horizontalOffset = 0.0
-    public private(set) var motion = UIWorkflowMachinesMotion()
-    public private(set) var chartViewport = Rect(0,0,0,0), chartFrame = Rect(0,0,0,0), queueViewport = Rect(0,0,0,0), focusedID: String?
-    public private(set) var isVisible = false, isAvailable = false
+    private(set) var callbackIsolationRevision = 0
+    public private(set) var logs: [Log] = []
+    private(set) var dots: [Dot] = [],lastTime = 0.0,horizontalOffset = 0.0
+    private(set) var motion = UIWorkflowMachinesMotion()
+    private(set) var chartViewport = Rect(0,0,0,0),chartFrame = Rect(0,0,0,0),queueViewport = Rect(0,0,0,0)
+    public private(set) var focusedID: String?
+    private(set) var isVisible = false,isAvailable = false
     private var layouts: [String: UIWorkflowMachinesLayout] = [:], canvasWidth = 900.0, seenEvent = 0, picked = ""
     private var effects: [Effect] = [], disposed = false, reduced = false, coarse = false, id = "workflow"
     private var body = Rect(0,0,0,0), viewport = Rect(0,0,0,0), selectorViewport = Rect(0,0,0,0), fireRect = Rect(0,0,0,0), logRect = Rect(0,0,0,0)

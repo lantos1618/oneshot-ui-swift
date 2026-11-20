@@ -16,15 +16,18 @@ public struct UITagsOverTime:Sendable {
     public struct Geometry:Sendable {
         public var chart,plot,lanes,journal:Rect,annotation:UITimeTags.Layout,laneRows:[[UITimeTags.Mark]],journalRows:[JournalRow],contentHeight:Double
     }
-    public private(set) var view:View = .auto,busy=false,lanes=true,widthPercent=100.0,byHour=false
-    public private(set) var picked:String?,active:String?,removed=Set<String>(),lastDeleted:String?,journalScroll=0.0,laneScroll=0.0
-    public private(set) var source:Source?,crosshair:Int?
-    public private(set) var visible=false,reducedMotion=false,coarseInput=false
+    public private(set) var view:View = .auto,busy=false,lanes=true
+    private(set) var widthPercent=100.0,byHour=false
+    public private(set) var picked:String?,active:String?,removed=Set<String>(),lastDeleted:String?
+    private(set) var journalScroll=0.0,laneScroll=0.0
+    public private(set) var source:Source?
+    private(set) var crosshair:Int?
+    private(set) var visible=false,reducedMotion=false,coarseInput=false
     private let lightDay,busyDay:UITagsDay
     private let lightValues,busyValues:[Double],lightDomain,busyDomain:UIPlotDomain
     private struct LayoutKey:Equatable,Sendable { var width:Double,busy:Bool,view:View,lanes:Bool,percent:Double,hours:Bool,removed:Int,coarse:Bool }
     private var removalRevision=0,preparedKey:LayoutKey?
-    public private(set) var layoutRevision=0,glyphTargetRevision=0
+    private(set) var layoutRevision=0,glyphTargetRevision=0
     private var cachedAnnotation:UITimeTags.Layout?,cachedAnnotationWidth = -1.0
     private var cachedLaneRows:[[UITimeTags.Mark]]=[],cachedLanes:[UITimeTagKind]=[],cachedJournalRows:[JournalRow]=[],cachedJournalTags:[UITimeTag]=[],cachedAnnotationTags:[UITimeTag]=[]
     private var cachedLegend:[LegendItem]=[]
@@ -36,14 +39,14 @@ public struct UITagsOverTime:Sendable {
     private func layoutKey(width:Double)->LayoutKey { LayoutKey(width:width,busy:busy,view:view,lanes:lanes,percent:widthPercent,hours:byHour,removed:removalRevision,coarse:coarseInput) }
     private var cacheValid:Bool { preparedKey==layoutKey(width:preparedWidth) }
     public var plotDomain:UIPlotDomain { busy ? busyDomain:lightDomain }
-    public private(set) var descriptionLines:[String]=[],goodLines:[String]=[],breakLines:[String]=[]
-    public private(set) var glyphMotion=UITagGlyphMotion()
+    private(set) var descriptionLines:[String]=[],goodLines:[String]=[],breakLines:[String]=[]
+    private(set) var glyphMotion=UITagGlyphMotion()
     private var pickedTag:UITimeTag?
     private var proseKey=""
     private var preparedWidth=0.0,heightTarget=0.0,heightFrom=0.0,heightAt:Double?,lastTime=0.0
     private var oldPoints:[Double]=[],spring=ControlSpring(1,style:.init(response:0.6,damping:0.9)),revealAt:Double?,seen=false
     private var hoverGuard:(Double,Double)?,lastPointer:(Double,Double)?
-    public private(set) var roomTop=54.0,roomBottom=75.0
+    private(set) var roomTop=54.0,roomBottom=75.0
     private var oldTop=54.0,oldBottom=75.0,roomAt:Double?
     public init(light:UITagsDay,busy:UITagsDay) { lightDay=light;busyDay=busy;lightValues=light.points.map(\.value);busyValues=busy.points.map(\.value);lightDomain=UIPlotDomain(lightValues,includeZero:true);busyDomain=UIPlotDomain(busyValues,includeZero:true);oldPoints=lightValues }
     public init(timeZone:TimeZone = .current) { self.init(light:.example(timeZone:timeZone),busy:.example(busy:true,timeZone:timeZone)) }

@@ -26,8 +26,13 @@ public struct UICalendarScheduler:Sendable {
     static let touchHint="Press and hold empty time to add an event. Tap an event for details, then drag it or its handle."
     public internal(set) var events:[Event],view:View,current,today:UICalendarDate,picked:String?,editor:Editor?
     public let controlled:Bool,startHour,endHour,hourHeight:Double
-    public internal(set) var lastTime=0.0,visible=false,reducedMotion=false,narrow=false,coarse=false,width=0.0,viewportWidth=0.0,viewportHeight=0.0,vertical=0.0,horizontal=0.0,revision=0,metricRevision=0
-    public internal(set) var nowDay:UICalendarDate?,nowHour:Double?,prepared:Layout?,editorFieldRect:Rect?
+    var lastTime=0.0,visible=false,reducedMotion=false
+    public internal(set) var narrow=false
+    var coarse=false
+    public internal(set) var width=0.0
+    var viewportWidth=0.0,viewportHeight=0.0,vertical=0.0,horizontal=0.0,revision=0,metricRevision=0
+    var nowDay:UICalendarDate?,nowHour:Double?,prepared:Layout?
+    public internal(set) var editorFieldRect:Rect?
     public var newEvent:(@Sendable(Event)->Event)?
     var chosen=false,effects:[Effect]=[],sequence:UInt64=0,byDay:[UICalendarDate:[Event]]=[:]
     var newDraftIDs=Set<String>()

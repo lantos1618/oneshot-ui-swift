@@ -66,6 +66,12 @@ Shared behavior includes selection controls, reaction animations, sheets and dra
 
 The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a synthetic map/train with queues, approvals and six authored workflow fixtures; `UITraceWaterfall` for nested spans, annotations and replay; and `UISubscriptionDiagram` for a guarded subscription lifecycle with history. Hosts provide time, input, visibility and accessibility presentation. These models do not connect to an agent provider or ingest telemetry. Arbitrary workflow-machine definitions remain outside the fixed simulation fixtures.
 
+## Read component state
+
+A component's public read-only properties are the state a host app acts on: the user's values and selection, open and focus state, accessibility announcements, errors, pending host requests, generations a host must echo to native-input callbacks, frames where the host mounts native views or children, and the frame-scheduling properties `nextDeadline` and `isAnimating`. Mutate state through the component's methods, which also return or queue effects.
+
+Implementation state is internal. This covers host values the component echoes back (`lastTime`, `visible`, `reducedMotion`, `coarse`), cache keys and counters (`revision`, `generation`, `*Revision`, `*BuildCount`), prepared layout, scroll and viewport geometry, hover and drag state, and motion progress. Tests that check this state use `@testable import OneShotUI`.
+
 ## Run the checks
 
 The Sankey chart includes proportional cubic ribbons, source/destination inspection, precise ribbon hit testing, host-controlled reveal and selection, and one batched Metal strip per ribbon. Trace waterfall drawing can be limited to a host viewport when embedded in an outer scroll view.

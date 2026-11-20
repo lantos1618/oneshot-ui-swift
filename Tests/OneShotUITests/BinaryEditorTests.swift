@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct BinaryEditorTests {
     private func prepared(_ bytes:[UInt8],cursor:Int?=nil,selection:UIByteRange?=nil,controlled:Bool=false,readOnly:Bool=false)->UIBinaryHexEditor {var m=UIBinaryHexEditor(buffer:UIBinaryBuffer(bytes),cursor:cursor,selection:selection,selectionControlled:controlled,readOnly:readOnly);m.prepare(id:"h",in:Rect(0,0,900,600),viewport:Rect(0,0,900,600),at:0);return m}

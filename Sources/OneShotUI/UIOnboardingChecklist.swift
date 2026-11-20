@@ -9,15 +9,17 @@ public struct UIOnboardingChecklist:Sendable {
         public init(_ id:String,_ label:String,estimate:String?=nil){self.id=id;self.label=label;self.estimate=estimate}
     }
     public enum Effect:Sendable,Equatable {case change([String]),complete}
-    public private(set) var tasks:[Task],title:String,controlledValue:[String]?
+    public private(set) var tasks:[Task],title:String
+    private(set) var controlledValue:[String]?
     private var inner:[String]
     public var done:[String] {controlledValue ?? inner}
     public private(set) var completedCount=0,percentage=0,all=false,progress=0.0
-    public private(set) var contentHeight=0.0,metricRevision=0,lastTime=0.0
+    public private(set) var contentHeight=0.0
+    private(set) var metricRevision=0,lastTime=0.0
     public var height:Double {contentHeight}
-    public private(set) var countText:String
+    private(set) var countText:String
     public var statusText:String {all ? "All done. Nice work! 🎉":countText}
-    public private(set) var displayedStatus:String
+    private(set) var displayedStatus:String
     public var ringProgress:Double {guard let at=ringAt else{return progress};return ringFrom+(progress-ringFrom)*UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.ring,(lastTime-at)/0.55)}
     public var ringScale:Double {completionAt.map{0.85+0.15*UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.completion,(lastTime-$0)/0.5)} ?? 1}
     public var statusOpacity:Double {guard let at=statusAt else{return 1};let p=UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.easeOut,(lastTime-at)/0.15);return statusPhase == .exiting ? statusFromOpacity*(1-p):statusFromOpacity+(1-statusFromOpacity)*p}

@@ -26,11 +26,12 @@ public struct UIDataFlow:Sendable {
     public enum Key:Sendable {case left,right,up,down,pageUp,pageDown,home,end,enter,space,escape,tab}
     public private(set) var sources:[Source],targets:[Target],engine:String,stages:[String],providedStats:Stats,simulate:Bool
     public private(set) var speed=1.0,paused=false,highlight:Node?,focused:Node?
-    public private(set) var particles:[Particle]=[],processedParticles=0,deliveredParticles:[Int],snapshot=Snapshot(),stage=0,lastTime=0.0
-    public private(set) var visible=false,reducedMotion=false,hasRevealed=false
-    public internal(set) var layoutRevision=0,metricsRevision=0
-    public private(set) var randomDrawCount=0,simulationSteps=0,ringTime=0.0,pulseOpacity=0.08
-    public internal(set) var scrollOffset=0.0
+    public private(set) var particles:[Particle]=[],processedParticles=0,deliveredParticles:[Int],snapshot=Snapshot(),stage=0
+    private(set) var lastTime=0.0
+    private(set) var visible=false,reducedMotion=false,hasRevealed=false
+    var layoutRevision=0,metricsRevision=0
+    private(set) var randomDrawCount=0,simulationSteps=0,ringTime=0.0,pulseOpacity=0.08
+    var scrollOffset=0.0
     public static let maximumParticles=120,eventsPerParticle=40
     private var randomState:UInt64,accumulators:[Double],stepRemainder=0.0
     private var initialized=false,statsDeadline:Double?,stageDeadline:Double?,entranceAt:Double?,numberAt:Double?,pulseAt:Double?

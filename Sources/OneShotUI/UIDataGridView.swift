@@ -32,14 +32,17 @@ public struct UIDataGridView:Sendable {
     public var model:UIDataGrid
     public let id:String
     public let rowHeightOverride:Double?,virtualization:Virtualization
-    public internal(set) var cellMetricBuildCount:UInt64=0
+    var cellMetricBuildCount:UInt64=0
     var cellMetrics:[String:CachedCell]=[:]
     var rowMotion=ControlMotion(),sortMotion=ControlMotion(),sortAngles:[String:Double]=[:],skeletons:[Rect]=[],shimmerProgress=0.0
     var groupGeometryRevision:UInt64?,groupSelectionRevision:UInt64?,groupSelected:[String:Bool]=[:],groupSummaries:[String:String]=[:],prefixRowHeight=0.0
-    public internal(set) var filterMode:FilterMode = .bricks,editor:Editor?,height=0.0,lastTime=0.0,available=false,visible=false,reducedMotion=false
-    public internal(set) var horizontalScroll=0.0,verticalScroll=0.0,layout:UIDataGridLayout.Snapshot?,fields:[Field]=[],metricRevision=0,preparedRowCount=0
+    public internal(set) var filterMode:FilterMode = .bricks,editor:Editor?,height=0.0
+    var lastTime=0.0,available=false,visible=false,reducedMotion=false
+    var horizontalScroll=0.0,verticalScroll=0.0,layout:UIDataGridLayout.Snapshot?
+    public internal(set) var fields:[Field]=[]
+    var metricRevision=0,preparedRowCount=0
     public internal(set) var cursor:(row:UIDataGrid.Key,column:String)?,focusedID:String?,pendingFocusID:String?
-    public internal(set) var bounds=Rect(0,0,0,0),viewport=Rect(0,0,0,0)
+    var bounds=Rect(0,0,0,0),viewport=Rect(0,0,0,0)
     var prefix=UIDataGridLayout.RowIndex(heights:[]),prefixRevision:UInt64?,prefixCoarse=false
     var surfaces:[Surface]=[],fieldGenerations:[String:UInt64]=[:],fieldSequence:UInt64=0,compositionDraft:[String:String]=[:]
     var preparedColumns:[UIDataGridLayout.Column]=[],buttons:[Button]=[],labels:[Label]=[],preparedRows:[PreparedRow]=[],fieldControls:[String:Control]=[:],controls:[String:Control]=[:]

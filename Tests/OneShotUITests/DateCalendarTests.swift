@@ -1,7 +1,7 @@
 import Foundation
 import CoreText
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct DateCalendarTests {
     func d(_ day:Int,_ month:Int=11,_ year:Int=2026)->UICalendarDate {UICalendarDate(year:year,month:month,day:day)!}

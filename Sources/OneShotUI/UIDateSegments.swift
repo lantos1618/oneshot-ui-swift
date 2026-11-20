@@ -26,10 +26,11 @@ public struct UIDateSegments:Sendable {
     public struct Event:Sendable {public var handled:Bool,effects:[Effect];public init(handled:Bool=false,effects:[Effect]=[]) {self.handled=handled;self.effects=effects}}
     public private(set) var configuration:Configuration,values:Values,seed:Wall
     public private(set) var disabled=false,readOnly=false,required=false,invalid=false
-    public private(set) var focused:Segment?,lastTime=0.0,visible=true,reducedMotion=false
-    public internal(set) var scrollOffset=0.0
+    public private(set) var focused:Segment?
+    private(set) var lastTime=0.0,visible=true,reducedMotion=false
+    var scrollOffset=0.0
     private var buffer:(segment:Segment,text:String)?,shakeAt:Double?
-    public internal(set) var layoutRevision=0
+    var layoutRevision=0
     var prepared:Prepared?
     public init(configuration:Configuration,values:Values = .init(),seed:Wall) {self.configuration=configuration;self.values=values;self.seed=seed}
     public var shown:[Segment] {var s:[Segment]=configuration.showDate ? configuration.presentation.dateOrder:[];if let g=configuration.granularity,g != .day {s.append(.hour);if g != .hour {s.append(.minute)};if g == .second {s.append(.second)};if configuration.hourCycle==12 {s.append(.dayPeriod)}};return s}

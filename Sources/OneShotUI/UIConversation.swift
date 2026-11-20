@@ -7,7 +7,8 @@ public struct UIConversation:Sendable {
     public struct Item:Sendable {public let index:Int,rect:Rect,message:UIChatMessage.Layout}
     public struct Layout:Sendable {public let bounds:Rect,items:[Item],contentHeight:Double,virtualized:Bool;public var jump:Rect{Rect(bounds.x+max(0,(bounds.width-130)/2),bounds.y+bounds.height-40,130,32)}}
     private struct Measured:Sendable {let source:UIAIMessage,width:Double,expanded:Set<String>,collapsed:Set<String>,header:UIChatMessage.Header,height:Double}
-    public private(set) var offset=0.0,pinned=true,contentHeight=0.0,measuredCount=0
+    public private(set) var offset=0.0,pinned=true,contentHeight=0.0
+    private(set) var measuredCount=0
     private var sizes:[String:Measured]=[:],keys:[String]=[],prefix:[Double]=[0],bounds=Rect(0,0,0,0),expanded:Set<String>=[],collapsed:Set<String>=[]
     private var headers:[String:UIChatMessage.Header]=[:]
     public init(){}

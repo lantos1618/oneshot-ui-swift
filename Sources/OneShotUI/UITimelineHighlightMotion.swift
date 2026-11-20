@@ -7,8 +7,9 @@ public struct UITimelineHighlightMotion:Sendable {
     private struct Flight:Sendable { var value:UIFeedbackValue,until:Double? }
     private var flights:[String:Flight]=[:]
     private var sampled=false
-    public private(set) var activeID:String?,lastTime:Double?
-    public private(set) var visible=false,reducedMotion=false
+    public private(set) var activeID:String?
+    private(set) var lastTime:Double?
+    private(set) var visible=false,reducedMotion=false
     public var isAnimating:Bool {visible && !reducedMotion && flights.values.contains{$0.value.isAnimating}}
     public var nextDeadline:Double? {isAnimating ? flights.values.compactMap(\.until).min():nil}
     public init() {}

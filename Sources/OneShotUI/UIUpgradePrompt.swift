@@ -16,11 +16,14 @@ public struct UIUpgradePrompt:Sendable {
         public var features:[[String]]
     }
     public let limit:Int,behavior:Behavior,upgradeLabel:String,features:[String]
-    public private(set) var used:Int,card:Card = .hidden,displayedCard:Card = .hidden
-    public private(set) var visible=false,reducedMotion=false,lastTime=0.0
-    public private(set) var layoutRevision=0,announcement="",confettiBegan:Double?,confettiSeed:UInt64=0
-    public private(set) var burstOrigin:UIChartVertex?
-    public private(set) var burstOriginIsLocal=true
+    public private(set) var used:Int,card:Card = .hidden
+    private(set) var displayedCard:Card = .hidden
+    private(set) var visible=false,reducedMotion=false,lastTime=0.0
+    private(set) var layoutRevision=0
+    public private(set) var announcement=""
+    private(set) var confettiBegan:Double?,confettiSeed:UInt64=0
+    private(set) var burstOrigin:UIChartVertex?
+    private(set) var burstOriginIsLocal=true
     private var preparedWidth = -1.0,preparedCoarse=false,layout:Layout?
     private var entrance=UIFeedbackValue(1),progress:UIFeedbackValue,toneMix=UIFeedbackValue(1),oldTone:Ink = .warning
     private var pulseAt:Double?,shakeAt:Double?,exitAt:Double?,exitFrom=1.0,exitYFrom=0.0,exitScaleFrom=1.0,pendingCard:Card?

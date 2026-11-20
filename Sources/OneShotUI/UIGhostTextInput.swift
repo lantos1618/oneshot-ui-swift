@@ -10,7 +10,7 @@ public struct UIGhostTextInput:Sendable {
     public private(set) var completion,rest:String?
     public private(set) var isComposing=false
     public private(set) var announcement=""
-    public private(set) var announcementDeadline:Double?
+    private(set) var announcementDeadline:Double?
     private var suggestions:[String]?
     private var suggest:Suggester?
     private var prefixWidth=0.0

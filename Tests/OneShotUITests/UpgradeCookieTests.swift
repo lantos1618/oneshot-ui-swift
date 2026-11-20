@@ -1,7 +1,7 @@
 import Foundation
 import CoreText
 import Testing
-import OneShotUI
+@testable import OneShotUI
 
 struct UpgradeCookieTests {
     let categories:[UICookieCategory]=[.init("essential",label:"Essential",description:"Required for the site to work",required:true),.init("analytics",label:"Analytics",description:"Anonymous usage stats"),.init("marketing",label:"Marketing",description:"Personalised ads")]

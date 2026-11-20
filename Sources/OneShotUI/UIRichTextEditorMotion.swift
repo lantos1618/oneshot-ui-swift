@@ -7,8 +7,8 @@ public struct UIRichTextEditorMotion:Sendable {
         public let opacity,offsetY:Double
         public init(opacity:Double=1,offsetY:Double=0) {self.opacity=opacity;self.offsetY=offsetY}
     }
-    public private(set) var bubbleRect:Rect?,bubblePose=Pose(opacity:0),savePose=Pose(opacity:0)
-    public private(set) var displayedSave:UIRichTextEditor.SaveState = .idle
+    private(set) var bubbleRect:Rect?,bubblePose=Pose(opacity:0),savePose=Pose(opacity:0)
+    private(set) var displayedSave:UIRichTextEditor.SaveState = .idle
     private struct Transition:Sendable {let from:Pose,to:Pose,at:Double,duration:Double,spring:Bool}
     private var bubble:Transition?,save:Transition?,bubbleTarget=false,pendingSave:UIRichTextEditor.SaveState = .idle
     private var exitingSave=false,lastTime=0.0

@@ -4,8 +4,10 @@ import Foundation
 /// host. This value type never records, opens a device, or owns an ASR service.
 public struct UIVoiceInput:Sendable {
     public enum Effect:Sendable,Equatable {case listening(Bool),result(String)}
-    public private(set) var transcript:String,controlledListening:Bool?,lastTime=0.0
-    public private(set) var final:String?,heard="",visible=false,reducedMotion=false,disposed=false
+    public private(set) var transcript:String
+    private(set) var controlledListening:Bool?,lastTime=0.0
+    public private(set) var final:String?,heard=""
+    private(set) var visible=false,reducedMotion=false,disposed=false
     public var listening:Bool {controlledListening ?? innerListening}
     public var isAnimating:Bool {visible && !disposed && !reducedMotion && (listening || finalAt != nil || pressAt != nil)}
     public var nextDeadline:Double? {guard !disposed else{return nil};return listening && !words.isEmpty && count<words.count ? lastTime+max(0,0.38-wordElapsed):nil}

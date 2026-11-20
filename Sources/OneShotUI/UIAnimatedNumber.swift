@@ -22,7 +22,7 @@ public struct UIAnimatedNumber:Sendable {
     public private(set) var text:String
     public private(set) var width=0.0
     public private(set) var height=14.0
-    public private(set) var metricRevision=0
+    private(set) var metricRevision=0
     public var digits:[Digit] { cells.compactMap { c in c.target.map { _ in Digit(key:c.key,character:c.character,position:c.position) } } }
     public var isAnimating:Bool { cells.contains { $0.began != nil } }
     public var nextDeadline:Double? { cells.compactMap { c in c.began.map { $0+c.duration } }.min() }
