@@ -13,21 +13,30 @@ public struct FrameStatistics: Sendable {
 
     public mutating func record(at time: Double, cpuDuration: Double) {
         guard time.isFinite, cpuDuration.isFinite, cpuDuration >= 0 else { return }
-        guard let start = windowStart else { windowStart = time; return }
-        guard time >= start else { self = Self(); windowStart = time; return }
+        guard let start = windowStart else {
+            windowStart = time
+            return
+        }
+        guard time >= start else {
+            self = Self()
+            windowStart = time
+            return
+        }
         frames += 1
         cpuSeconds += cpuDuration
-        refresh(at:time)
+        refresh(at: time)
     }
 
     /// The lightweight HUD can publish an idle interval without rendering content.
-    public mutating func refresh(at time:Double) {
-        guard time.isFinite,let start=windowStart,time>=start else { return }
-        let elapsed=time-start
-        guard elapsed>=1 else { return }
-        framesPerSecond=Double(frames)/elapsed
-        cpuMilliseconds=frames>0 ? cpuSeconds*1_000/Double(frames):0
-        windowStart=time; frames=0; cpuSeconds=0
+    public mutating func refresh(at time: Double) {
+        guard time.isFinite, let start = windowStart, time >= start else { return }
+        let elapsed = time - start
+        guard elapsed >= 1 else { return }
+        framesPerSecond = Double(frames) / elapsed
+        cpuMilliseconds = frames > 0 ? cpuSeconds * 1_000 / Double(frames) : 0
+        windowStart = time
+        frames = 0
+        cpuSeconds = 0
     }
 
     public var label: String {

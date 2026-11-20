@@ -1,10 +1,13 @@
 import Foundation
 import Testing
+
 @testable import OneShotUI
 
 struct ControlRegionRemappingTests {
     private enum HostAction: String, UIControlAction {
-        case select = "choose", flip = "toggle", restore = "reset"
+        case select = "choose"
+        case flip = "toggle"
+        case restore = "reset"
 
         static let choose = Self.select
         static let toggle = Self.flip
@@ -19,7 +22,9 @@ struct ControlRegionRemappingTests {
         func unmount() {}
         func activate(_ value: String, at time: Double) -> Bool { false }
         func measure(width: Double, coarse: Bool) -> Double { 60 }
-        func prepare(_ context: UIComposableAccordionPanelContext) -> DrawingList<ControlAction> { drawing(in: context.bounds) }
+        func prepare(_ context: UIComposableAccordionPanelContext) -> DrawingList<ControlAction> {
+            drawing(in: context.bounds)
+        }
         func prepare(_ context: UIOverlayParts.Context) -> DrawingList<ControlAction> { drawing(in: context.bounds) }
 
         private func drawing(in bounds: Rect) -> DrawingList<ControlAction> {
@@ -74,9 +79,11 @@ struct ControlRegionRemappingTests {
         source.action = action
         let panel = Panel(hit: source)
         let viewport = Rect(0, 0, 600, 500)
-        var accordion = UIComposableAccordion(items: [.init(value: "panel", title: "Panel", content: panel)], defaultValue: ["panel"])
+        var accordion = UIComposableAccordion(
+            items: [.init(value: "panel", title: "Panel", content: panel)], defaultValue: ["panel"])
         accordion.prepare(in: Rect(10, 20, 300, 200), viewport: viewport, at: 0, reducedMotion: true)
-        var overlay = UIOverlayParts.Root(id: "overlay", kind: .dialog, trigger: .init(id: "open", label: "Open"), content: panel, defaultOpen: true)
+        var overlay = UIOverlayParts.Root(
+            id: "overlay", kind: .dialog, trigger: .init(id: "open", label: "Open"), content: panel, defaultOpen: true)
         overlay.prepare(anchor: Rect(10, 20, 80, 30), viewport: viewport, at: 0, available: true, reducedMotion: true)
 
         var list = DrawingList<HostAction>(width: viewport.width, height: viewport.height)
@@ -85,16 +92,18 @@ struct ControlRegionRemappingTests {
 
         let hits = list.hits.filter { $0.value == source.value }
         let row = try #require(accordion.layout?.rows.first)
-        let expectedAction: HostAction = switch action {
-        case .activate, .choose: .select
-        case .toggle: .flip
-        case .reset: .restore
-        }
+        let expectedAction: HostAction =
+            switch action {
+            case .activate, .choose: .select
+            case .toggle: .flip
+            case .reset: .restore
+            }
         #expect(hits.map(\.action) == [expectedAction, expectedAction])
-        #expect(hits.map(\.rect) == [
-            Rect(row.panel.x + source.rect.x, row.panel.y + source.rect.y, source.rect.width, source.rect.height),
-            overlay.presentedRect(source.rect)
-        ])
+        #expect(
+            hits.map(\.rect) == [
+                Rect(row.panel.x + source.rect.x, row.panel.y + source.rect.y, source.rect.width, source.rect.height),
+                overlay.presentedRect(source.rect),
+            ])
         #expect(hits.map(\.accessibility.parentID) == [source.accessibility.parentID, source.accessibility.parentID])
     }
 }

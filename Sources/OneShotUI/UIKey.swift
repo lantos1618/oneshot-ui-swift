@@ -3,16 +3,26 @@
 ///
 ///     switch key { case .home: …; case .enter,.space: …; default: … }
 ///     if key == .escape { … }
-public enum UIKey:String,Sendable,CaseIterable {
-    case enter="Enter",escape="Escape",tab="Tab",backspace="Backspace",delete="Delete"
-    case home="Home",end="End",pageUp="PageUp",pageDown="PageDown"
-    case arrowUp="ArrowUp",arrowDown="ArrowDown",arrowLeft="ArrowLeft",arrowRight="ArrowRight"
+public enum UIKey: String, Sendable, CaseIterable {
+    case enter = "Enter"
+    case escape = "Escape"
+    case tab = "Tab"
+    case backspace = "Backspace"
+    case delete = "Delete"
+    case home = "Home"
+    case end = "End"
+    case pageUp = "PageUp"
+    case pageDown = "PageDown"
+    case arrowUp = "ArrowUp"
+    case arrowDown = "ArrowDown"
+    case arrowLeft = "ArrowLeft"
+    case arrowRight = "ArrowRight"
     /// The space bar as DOM-style hosts send it.
-    case space=" "
+    case space = " "
     /// The space bar as some hosts spell it.
-    case spaceName="Space"
+    case spaceName = "Space"
 
-    public static func ~=(pattern:UIKey,key:String)->Bool {pattern.rawValue==key}
-    public static func ==(key:String,named:UIKey)->Bool {key==named.rawValue}
-    public static func !=(key:String,named:UIKey)->Bool {key != named.rawValue}
+    public static func ~= (pattern: UIKey, key: String) -> Bool { pattern.rawValue == key }
+    public static func == (key: String, named: UIKey) -> Bool { key == named.rawValue }
+    public static func != (key: String, named: UIKey) -> Bool { key != named.rawValue }
 }
