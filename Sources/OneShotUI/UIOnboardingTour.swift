@@ -49,10 +49,10 @@ public struct UIOnboardingTour:Sendable {
     /// source; a true result means navigation occurred, not preventDefault.
     @discardableResult public mutating func key(_ key:String,editable:Bool=false,at now:Double)->Bool {
         guard accepts(now),open else{return false}
-        if key=="Escape" {go(-1,at:now);return true}
+        if key == .escape {go(-1,at:now);return true}
         guard !editable else{return false}
-        if key=="ArrowRight" {go(step+1,at:now);return true}
-        if key=="ArrowLeft",step>0 {go(step-1,at:now);return true};return false
+        if key == .arrowRight {go(step+1,at:now);return true}
+        if key == .arrowLeft,step>0 {go(step-1,at:now);return true};return false
     }
     private mutating func accept(_ next:Int,at now:Double) {
         guard next != step else{return};let wasOpen=open;step=next;metricKey=nil

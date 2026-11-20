@@ -62,7 +62,7 @@ public extension UIModelComparison {
     }
     @discardableResult mutating func key(_ key:String,focused:String?,at time:Double,modifiers:UICompositeModifiers=[],isEditing:Bool=false,isComposing:Bool=false)->Bool {
         guard accepts(time),visible,!isEditing,!isComposing,!modifiers.reservesNavigation,let focused,focused.hasPrefix(prefix+".") else{return false}
-        guard key=="Enter" || key==" " || key=="Space" else{return false};return activate(focused,at:time)
+        guard key == .enter || key == .space || key == .spaceName else{return false};return activate(focused,at:time)
     }
     /// Native hosts acknowledge focus after moving real keyboard focus.
     @discardableResult mutating func prepareFocus(id:String,at time:Double)->Bool {

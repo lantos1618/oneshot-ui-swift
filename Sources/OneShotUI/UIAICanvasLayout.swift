@@ -56,30 +56,30 @@ public extension UIAICanvas {
     }
     @discardableResult mutating func key(_ key:String,focused:String?,at time:Double,modifiers:UICompositeModifiers=[],isEditing:Bool=false,isComposing:Bool=false)->Bool {
         guard accepts(time),visible,!isComposing,!modifiers.reservesNavigation else{return false};lastTime=time
-        if focused==prefix+".input" {if key=="Enter" {return send(draft,at:time)};return false}
+        if focused==prefix+".input" {if key == .enter {return send(draft,at:time)};return false}
         guard !isEditing,let focused,focused.hasPrefix(prefix+".") else{return false}
         if focused.hasPrefix(prefix+".mode.") {
             let next:View
-            switch key {case "ArrowLeft","Home":next = .code;case "ArrowRight","End":next = .preview;case "Enter"," ":return activate(focused,at:time);default:return false}
+            switch key {case .arrowLeft,.home:next = .code;case .arrowRight,.end:next = .preview;case .enter,.space:return activate(focused,at:time);default:return false}
             setView(next,at:time);effects.append(.focus(id:prefix+".mode."+next.rawValue,selectAll:false));return true
         }
         if focused.hasPrefix(prefix+".line."),edit==nil {
             let next:Int
             switch key {
-            case "ArrowUp":next=max(0,activeLine-1)
-            case "ArrowDown":next=min(shownLines.count-1,activeLine+1)
-            case "Home":next=0
-            case "End":next=max(0,shownLines.count-1)
-            case "Enter"," ":return activate(prefix+".line.\(activeLine)",at:time)
-            case "Escape":guard selectedLine != nil else{return false};selectedLine=nil;changed();return true
+            case .arrowUp:next=max(0,activeLine-1)
+            case .arrowDown:next=min(shownLines.count-1,activeLine+1)
+            case .home:next=0
+            case .end:next=max(0,shownLines.count-1)
+            case .enter,.space:return activate(prefix+".line.\(activeLine)",at:time)
+            case .escape:guard selectedLine != nil else{return false};selectedLine=nil;changed();return true
             default:return false
             }
             activeLine=next;let y=12+Double(next)*lineHeight
             if let body=layout?.documentBody {if y<codeVertical {codeVertical=y}else if y+lineHeight>codeVertical+body.height {codeVertical=max(0,y+lineHeight-body.height)};effects.append(.reveal(Rect(body.x,body.y+y-codeVertical,body.width,lineHeight)))}
             effects.append(.focus(id:prefix+".line.\(next)",selectAll:false));changed();return true
         }
-        if key=="Enter" || key==" " {return activate(focused,at:time)}
-        if key=="Escape",selectedLine != nil {selectedLine=nil;changed();return true}
+        if key == .enter || key == .space {return activate(focused,at:time)}
+        if key == .escape,selectedLine != nil {selectedLine=nil;changed();return true}
         return false
     }
     @discardableResult mutating func commitField(_ id:String,at time:Double)->Bool {guard id==prefix+".input",!composition else{return false};return send(draft,at:time)}

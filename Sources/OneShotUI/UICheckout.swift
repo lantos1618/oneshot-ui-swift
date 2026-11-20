@@ -146,11 +146,11 @@ public struct UICheckout:Sendable {
         guard accepts(now),mounted else{return false}
         if let focused,focused.hasPrefix("qty."),let item=items.first(where:{$0.id==String(focused.dropFirst(4))}) {
             let quantity:Int
-            switch key {case "ArrowUp","ArrowRight":quantity=item.qty+1;case "ArrowDown","ArrowLeft":quantity=item.qty-1;case "Home":quantity=1;case "End":quantity=20;default:return false}
+            switch key {case .arrowUp,.arrowRight:quantity=item.qty+1;case .arrowDown,.arrowLeft:quantity=item.qty-1;case .home:quantity=1;case .end:quantity=20;default:return false}
             setQuantity(item.id,quantity:quantity,at:now);return true
         }
         guard var menu=countryMenu else{return false};advance(at:now,visible:visible,reducedMotion:reducedMotion)
-        switch key {case "Escape":countryMenu=nil;return true;case "ArrowDown":menu.move(1);case "ArrowUp":menu.move(-1);case "Home":menu.jump(toLast:false);case "End":menu.jump(toLast:true);case "Enter"," ":if let index=menu.highlighted {activate("country.\(index)",at:now)};return true;default:return false};countryMenu=menu;return true
+        switch key {case .escape:countryMenu=nil;return true;case .arrowDown:menu.move(1);case .arrowUp:menu.move(-1);case .home:menu.jump(toLast:false);case .end:menu.jump(toLast:true);case .enter,.space:if let index=menu.highlighted {activate("country.\(index)",at:now)};return true;default:return false};countryMenu=menu;return true
     }
     mutating func startPromo(at now:Double) {
         guard promoEnabled,!checking,step != .done else{return};let captured=code.trimmingCharacters(in:.whitespacesAndNewlines).uppercased()

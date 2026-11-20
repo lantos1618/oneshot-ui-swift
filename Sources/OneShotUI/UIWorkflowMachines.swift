@@ -251,15 +251,15 @@ public struct UIWorkflowMachinesState: Sendable {
     }
     @discardableResult public mutating func key(_ key: String, focused: String? = nil, at time: Double, modifiers: UICompositeModifiers = [], isEditing: Bool = false, isComposing: Bool = false) -> Bool {
         guard accepts(time), isAvailable, isVisible, !isEditing, !isComposing, modifiers.isEmpty, let focus = focused ?? focusedID else { return false }
-        if key == "Enter" || key == " " { return activate(focus, at: time) }
+        if key == .enter || key == .space { return activate(focus, at: time) }
         if focus == id+".chart" {
             let delta: Double
-            switch key { case "ArrowLeft": delta = -60; case "ArrowRight": delta = 60; case "Home": delta = -horizontalOffset; case "End": delta = maximumHorizontalOffset-horizontalOffset; default: return false }
+            switch key { case .arrowLeft: delta = -60; case .arrowRight: delta = 60; case .home: delta = -horizontalOffset; case .end: delta = maximumHorizontalOffset-horizontalOffset; default: return false }
             return scrollResult(by: 0, horizontal: delta, x: chartViewport.x+1, y: chartViewport.y+1, at: time).handled
         }
         guard let index = choices.firstIndex(where: { id+".machine."+$0.0 == focus }), !choices.isEmpty else { return false }
         let next: Int
-        switch key { case "ArrowLeft": next = (index+choices.count-1)%choices.count; case "ArrowRight": next = (index+1)%choices.count; case "Home": next = 0; case "End": next = choices.count-1; default: return false }
+        switch key { case .arrowLeft: next = (index+choices.count-1)%choices.count; case .arrowRight: next = (index+1)%choices.count; case .home: next = 0; case .end: next = choices.count-1; default: return false }
         let value = choices[next].0; guard select(value, at: time) else { return false }; effects.append(.focus(id+".machine."+value)); return true
     }
     /// Horizontal wheel goes to the nested strip; vertical deltas are untouched.

@@ -41,7 +41,7 @@ public struct UISettingsPage:Sendable {
     }
     @discardableResult public mutating func navigate(_ key:String,horizontal:Bool)->Bool {
         guard mounted,!sections.isEmpty else{return false};let target:Int
-        switch key {case "ArrowDown":target=(activeIndex+1)%sections.count;case "ArrowUp":target=(activeIndex+sections.count-1)%sections.count;case "ArrowRight" where horizontal:target=(activeIndex+1)%sections.count;case "ArrowLeft" where horizontal:target=(activeIndex+sections.count-1)%sections.count;case "Home":target=0;case "End":target=sections.count-1;case "Enter":return true;default:return false};_=select(target);return true
+        switch key {case .arrowDown:target=(activeIndex+1)%sections.count;case .arrowUp:target=(activeIndex+sections.count-1)%sections.count;case .arrowRight where horizontal:target=(activeIndex+1)%sections.count;case .arrowLeft where horizontal:target=(activeIndex+sections.count-1)%sections.count;case .home:target=0;case .end:target=sections.count-1;case .enter:return true;default:return false};_=select(target);return true
     }
     @discardableResult public mutating func change(_ id:String,value:Value,at time:Double)->Bool {
         guard mounted,time.isFinite,time>=lastTime,let row=row(id) else{return false}

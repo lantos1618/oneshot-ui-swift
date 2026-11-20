@@ -56,9 +56,9 @@ public struct UICompactAudioPlayer:Sendable {
     }
     @discardableResult public mutating func key(_ key:String,control:String,at time:Double,modifiers:UICompositeModifiers=[])->Bool {
         guard accepts(time),modifiers.isEmpty,visible else{return false}
-        if control != "seek" {return (key=="Enter" || key==" " || key=="Space") && activate(control,at:time)}
+        if control != "seek" {return (key == .enter || key == .space || key == .spaceName) && activate(control,at:time)}
         let s=track.snapshot,target:Double
-        switch key {case "ArrowRight","ArrowUp":target=s.time+2;case "ArrowLeft","ArrowDown":target=s.time-2;case "Home":target=0;case "End":target=max(0,s.duration-0.1);case " ","Space":return activate("play",at:time);default:return false};lastTime=time;return track.send(.seek(target),at:time)
+        switch key {case .arrowRight,.arrowUp:target=s.time+2;case .arrowLeft,.arrowDown:target=s.time-2;case .home:target=0;case .end:target=max(0,s.duration-0.1);case .space,.spaceName:return activate("play",at:time);default:return false};lastTime=time;return track.send(.seek(target),at:time)
     }
     @discardableResult public mutating func seek(_ value:Double,at time:Double)->Bool {guard accepts(time),visible else{return false};lastTime=time;return track.send(.seek(value),at:time)}
     /// A second view of a shared track remains actionable when this view is offscreen.

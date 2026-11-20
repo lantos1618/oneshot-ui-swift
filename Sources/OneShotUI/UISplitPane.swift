@@ -102,20 +102,20 @@ public struct UISplitPane:Sendable {
         guard accepts(time),available,!isEditing,!isComposing,let g=layout else{return false}
         var jump=0
         if !magnets.isEmpty {
-            if key=="PageUp" {jump=1} else if key=="PageDown" {jump = -1}
+            if key == .pageUp {jump=1} else if key == .pageDown {jump = -1}
             else if !modifiers.intersection([.control,.command]).isEmpty,!modifiers.contains(.option) {
-                if key=="ArrowRight" || key=="ArrowUp" {jump=1}
-                else if key=="ArrowLeft" || key=="ArrowDown" {jump = -1}
+                if key == .arrowRight || key == .arrowUp {jump=1}
+                else if key == .arrowLeft || key == .arrowDown {jump = -1}
             }
         }
         if jump != 0,let to=UIMagnet.next(size,direction:jump,marks:magnets,options:.init(range:0...100)) {commit(to,animated:"snap",at:time);return true}
         let step=modifiers.contains(.shift) ? 10.0:2.0
         let d:Double?
-        if g.horizontal {d=key=="ArrowLeft" ? -step:(key=="ArrowRight" ? step:nil)}
-        else {d=key=="ArrowUp" ? -step:(key=="ArrowDown" ? step:nil)}
+        if g.horizontal {d=key == .arrowLeft ? -step:(key == .arrowRight ? step:nil)}
+        else {d=key == .arrowUp ? -step:(key == .arrowDown ? step:nil)}
         if let d {commit(size==0 && d>0 ? minimum:size+d,at:time);return true}
-        if key=="Home" || key=="End" {commit(key=="Home" ? 0:maximum,at:time);return true}
-        if key=="Enter" {return reset(at:time)}
+        if key == .home || key == .end {commit(key == .home ? 0:maximum,at:time);return true}
+        if key == .enter {return reset(at:time)}
         return false
     }
     /// Capture is a requested host lease. Only a host focus acknowledgement calls
