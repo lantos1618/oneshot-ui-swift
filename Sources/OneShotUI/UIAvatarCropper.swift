@@ -89,7 +89,7 @@ public struct UIAvatarCropper:Sendable {
     }
     public var visibleOffset:UIChartVertex {clamp(offset)}
     public var imageScale:Double {naturalWidth>0 && naturalHeight>0 ? Self.cropBoxSize/Double(min(naturalWidth,naturalHeight))*zoom:1}
-    public var imageSize:(width:Double,height:Double) {(naturalWidth>0 ? Double(naturalWidth)*imageScale:160,naturalHeight>0 ? Double(naturalHeight)*imageScale:160)}
+    public var imageSize:(width:Double,height:Double) {(naturalWidth>0 ? Double(naturalWidth)*imageScale:Self.cropBoxSize,naturalHeight>0 ? Double(naturalHeight)*imageScale:Self.cropBoxSize)}
     func clamp(_ value:UIChartVertex)->UIChartVertex {let size=imageSize,mx=max(0,(size.width-140)/2),my=max(0,(size.height-140)/2);return .init(min(mx,max(-mx,value.x)),min(my,max(-my,value.y)))}
     public var cropDescriptor:CropDescriptor? {
         guard let imageKey,naturalWidth>0,naturalHeight>0 else{return nil};let o=visibleOffset,side=140/imageScale
@@ -107,7 +107,7 @@ public struct UIAvatarCropper:Sendable {
     /// Crop export is a logical deadline even when visual motion is unavailable.
     public var nextDeadline:Double? {[exportDeadline,isAnimating ? lastTime+max(1/60,lastTime.ulp):nil].compactMap{$0}.filter(\.isFinite).min()}
     public var presentationScale:Double {guard let began=entranceAt,visible,!reducedMotion else{return 1};return 0.96+0.04*Self.spring((lastTime-began)/0.35)}
-    public var presentedCropBox:Rect? {layout.map{g in let scale=presentationScale;return Rect(g.cropBox.x+80*(1-scale),g.cropBox.y+80*(1-scale),160*scale,160*scale)}}
+    public var presentedCropBox:Rect? {layout.map{g in let scale=presentationScale;return Rect(g.cropBox.x+Self.cropBoxSize/2*(1-scale),g.cropBox.y+Self.cropBoxSize/2*(1-scale),Self.cropBoxSize*scale,Self.cropBoxSize*scale)}}
     public mutating func takeEffects()->[Effect] {defer{effects.removeAll(keepingCapacity:true)};return effects}
     @discardableResult public mutating func choose(at time:Double)->ChooseRequest? {
         guard accepts(time),visible,choiceSequence<UInt64.max else{return nil};lastTime=time

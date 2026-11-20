@@ -1,6 +1,10 @@
 import Foundation
 import CoreText
 
+private enum Metrics {
+    static let rowHeight=38.0
+}
+
 extension UIGantt {
     struct ConnectionFlight:Sendable {
         var x1,y1,x2,y2:UIFeedbackValue
@@ -27,7 +31,7 @@ extension UIGantt {
     }
     public var horizontalMaximum:Double {guard let p=prepared else{return 0};return max(0,p.contentWidth-p.width)}
     public var contentHeight:Double {guard let p=prepared else{return 0};return p.toolbarHeight+8+44+bodyHeight+8+p.footerHeight+p.problemHeight}
-    var bodyHeight:Double {let rows=phases.reduce(0.0){$0+38+Double($1.tasks.count)*38*max(0,phaseOpen[$1.id]?.value ?? (closed.contains($1.id) ? 0:1))};return rows+(overlays.contains(.workload) ? Double(owners.count+1)*38:0)}
+    var bodyHeight:Double {let rows=phases.reduce(0.0){$0+Metrics.rowHeight+Double($1.tasks.count)*Metrics.rowHeight*max(0,phaseOpen[$1.id]?.value ?? (closed.contains($1.id) ? 0:1))};return rows+(overlays.contains(.workload) ? Double(owners.count+1)*Metrics.rowHeight:0)}
     private mutating func measure(_ text:String,size:Double,bold:Bool=false)->Double {let key="\(size)|\(bold)|"+text;if let cached=measuredWidths[key]{return cached};let width=ceil(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed([StyledTextRun(text,.text,style:bold ? TextStyle(bold:true):nil)],size:size)),nil,nil,nil));if measuredWidths.count>=2048{measuredWidths.removeAll(keepingCapacity:true)};measuredWidths[key]=width;metricRevision+=1;return width}
     private mutating func measuredLines(_ text:String,width:Double,size:Double,bold:Bool=false)->[String] {let key="\(width)|\(size)|\(bold)|"+text;if let cached=measuredWraps[key]{return cached};let lines=UIFeedbackText.lines(text,width:width,size:size,bold:bold);if measuredWraps.count>=256{measuredWraps.removeAll(keepingCapacity:true)};measuredWraps[key]=lines;metricRevision+=1;return lines}
     private mutating func truncated(_ text:String,width:Double,size:Double)->String {let key="\(width)|\(size)|"+text;if let cached=fittedTexts[key]{return cached};guard width>0 else{return ""};var result=text;if measure(text,size:size)>width {var s=text;result="";while !s.isEmpty {s.removeLast();if measure(s+"…",size:size)<=width {result=s+"…";break}}};if fittedTexts.count>=512{fittedTexts.removeAll(keepingCapacity:true)};fittedTexts[key]=result;return result}
@@ -73,7 +77,7 @@ extension UIGantt {
     public func details(_ id:String)->String {guard let t=byID[id],let s=schedule[id] else{return ""};var text=t.name+"\n";if t.duration==0 {text+=dateLabel(s.start)} else {text+=dateLabel(s.start)+" to "+dateLabel(s.end-1)+" · "+number(s.duration)+(s.duration==1 ? " day":" days")+" · "+String(format:"%.0f%%",t.progress*100)};let slack=slack(of:id);if slack>0 {text+=" · "+number(slack)+(slack==1 ? " day of slack":" days of slack")};return text}
     private mutating func prepareConnections(at now:Double) {
         guard let p=prepared else{return};var row=0.0,taskY:[String:Double]=[:],phaseY:[String:Double]=[:]
-        for phase in phases {phaseY[phase.id]=row;row+=38;if !closed.contains(phase.id) {for t in phase.tasks {taskY[t.id]=row;row+=38}}}
+        for phase in phases {phaseY[phase.id]=row;row+=Metrics.rowHeight;if !closed.contains(phase.id) {for t in phase.tasks {taskY[t.id]=row;row+=Metrics.rowHeight}}}
         let taskMap=byID,baseline=overlays.contains(.baseline),dayCount=Double(days),schedule=self.schedule,phaseFor=self.phaseFor
         func mid(_ id:String)->Double {(taskY[id] ?? 0)+(taskMap[id]?.duration==0 ? 20:baseline ? 17:19)}
         var active=Set<String>(),flights=connections
@@ -89,22 +93,22 @@ extension UIGantt {
     public func layout(in rect:Rect)->Layout? {
         guard let p=prepared,p.width==rect.width else{return nil};let chartY=rect.y+p.toolbarHeight+8,bodyY=chartY+44,bodyH=bodyHeight,lane=Rect(rect.x+p.gutter,bodyY,max(0,rect.width-p.gutter),bodyH)
         var rows:[Row]=[],y=bodyY,order=0
-        func row(_ kind:Row.Kind,_ y:Double,_ clip:Rect,bar:Rect?=nil,grip:Rect?=nil,scale:Double=1,opacity:Double=1,interactive:Bool=true)->Row {.init(kind:kind,bounds:Rect(rect.x,y,rect.width,38),label:Rect(rect.x,y,p.gutter,38),lane:Rect(rect.x+p.gutter,y,max(0,rect.width-p.gutter),38),clip:clip,bar:bar,grip:grip,entrance:scale,opacity:opacity,interactive:interactive)}
+        func row(_ kind:Row.Kind,_ y:Double,_ clip:Rect,bar:Rect?=nil,grip:Rect?=nil,scale:Double=1,opacity:Double=1,interactive:Bool=true)->Row {.init(kind:kind,bounds:Rect(rect.x,y,rect.width,Metrics.rowHeight),label:Rect(rect.x,y,p.gutter,Metrics.rowHeight),lane:Rect(rect.x+p.gutter,y,max(0,rect.width-p.gutter),Metrics.rowHeight),clip:clip,bar:bar,grip:grip,entrance:scale,opacity:opacity,interactive:interactive)}
         let baseline=viewMotion[.baseline]?.value ?? 0
         func x(_ day:Double)->Double {rect.x+p.gutter+day/Double(days)*p.laneWidth-horizontalScroll}
         for phase in phases {
             let slots=phase.tasks.compactMap{schedule[$0.id]},s=slots.map(\.start).min() ?? 0,e=slots.map(\.end).max() ?? s
             let phasePos=phasePositions[phase.id],phaseRect=Rect(x(phasePos?.start.value ?? s),y+14,max(0.5,phasePos?.duration.value ?? e-s)/Double(days)*p.laneWidth,10)
-            rows.append(row(.phase(phase.id),y,Rect(rect.x,y,rect.width,38),bar:phaseRect));y+=38
-            let expansion=max(0,phaseOpen[phase.id]?.value ?? 1),clip=Rect(rect.x,y,rect.width,Double(phase.tasks.count)*38*expansion)
+            rows.append(row(.phase(phase.id),y,Rect(rect.x,y,rect.width,Metrics.rowHeight),bar:phaseRect));y+=Metrics.rowHeight
+            let expansion=max(0,phaseOpen[phase.id]?.value ?? 1),clip=Rect(rect.x,y,rect.width,Double(phase.tasks.count)*Metrics.rowHeight*expansion)
             for t in phase.tasks {if expansion>0 {let pos=positions[t.id],s=pos?.start.value ?? t.start,d=pos?.duration.value ?? t.duration,ms=t.duration==0,bh=p.coarse ? 32.0:18+6*baseline,by=p.coarse ? 3.0:10.5-5.5*baseline,size=p.coarse ? 23.0:14.0
                     let bar=ms ? Rect(x(s)-size/2,y+(p.coarse ? 8:13),size,size):Rect(x(s),y+by,max(0,d)/Double(days)*p.laneWidth,bh),grip=ms ? nil:Rect(bar.x+max(0,bar.width-(p.coarse ? 20:8)),bar.y,min(bar.width,p.coarse ? 20:8),bar.height)
                     let born=taskBirth[t.id] ?? entranceAt,scale=born.map{reducedMotion ? 1:UIFeedbackCurve.easeOut.value((lastTime-$0-Double(order)*0.05)/0.45)} ?? (entered ? 1:0)
                     rows.append(row(.task(t.id),y,clip,bar:bar,grip:grip,scale:scale,opacity:min(1,max(0,expansion)),interactive:!closed.contains(phase.id)));order+=1
-                };y+=38};y=clip.y+clip.height
+                };y+=Metrics.rowHeight};y=clip.y+clip.height
         }
-        if overlays.contains(.workload) {rows.append(row(.workload,y,Rect(rect.x,y,rect.width,38)));y+=38;for owner in owners {rows.append(row(.owner(owner),y,Rect(rect.x,y,rect.width,38)));y+=38}}
-        var controls=p.controls.mapValues{Rect(rect.x+$0.x,rect.y+$0.y,$0.width,$0.height)};for r in rows {switch r.kind {case .phase(let id):controls[.phase(id)]=Rect(r.label.x+8,r.label.y+(38-(p.coarse ? 36:18))/2,p.coarse ? 36:18,p.coarse ? 36:18);case .task(let id):if let bar=r.bar {controls[.task(id)]=bar};if let grip=r.grip {controls[.resize(id)]=grip};default:break}}
+        if overlays.contains(.workload) {rows.append(row(.workload,y,Rect(rect.x,y,rect.width,Metrics.rowHeight)));y+=Metrics.rowHeight;for owner in owners {rows.append(row(.owner(owner),y,Rect(rect.x,y,rect.width,Metrics.rowHeight)));y+=Metrics.rowHeight}}
+        var controls=p.controls.mapValues{Rect(rect.x+$0.x,rect.y+$0.y,$0.width,$0.height)};for r in rows {switch r.kind {case .phase(let id):controls[.phase(id)]=Rect(r.label.x+8,r.label.y+(Metrics.rowHeight-(p.coarse ? 36:18))/2,p.coarse ? 36:18,p.coarse ? 36:18);case .task(let id):if let bar=r.bar {controls[.task(id)]=bar};if let grip=r.grip {controls[.resize(id)]=grip};default:break}}
         return Layout(bounds:Rect(rect.x,rect.y,rect.width,contentHeight),toolbar:Rect(rect.x,rect.y,rect.width,p.toolbarHeight),chart:Rect(rect.x,chartY,rect.width,44+bodyH),header:Rect(rect.x,chartY,rect.width,44),body:Rect(rect.x,bodyY,rect.width,bodyH),laneViewport:lane,footer:Rect(rect.x,bodyY+bodyH+8,rect.width,p.footerHeight),problems:Rect(rect.x,bodyY+bodyH+8+p.footerHeight,rect.width,p.problemHeight),gutter:p.gutter,laneWidth:p.laneWidth,contentWidth:p.contentWidth,horizontalMaximum:horizontalMaximum,controls:controls,rows:rows)
     }
 }

@@ -3,6 +3,11 @@ import Foundation
 import CoreText
 #endif
 
+private enum Metrics {
+    /// `UIPagination` cells.
+    static let pageCellHeight=32.0,pageCellGap=3.0
+}
+
 private func navigationTextWidth(_ text:String)->Double {
     #if canImport(CoreText)
     return ceil(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(TextTypography.attributed([StyledTextRun(text,.text)],size:13)),nil,nil,nil))
@@ -47,20 +52,20 @@ public struct UIPagination:Sendable {
         for number in values.sorted() { if previous>0,number-previous>1 { result.append(nil) }; result.append(number); previous=number }
         return result
     }
-    public func cellWidth(in rect:Rect)->Double { min(32,max(0,(rect.width-Double(tokens.count+1)*3)/Double(tokens.count+2))) }
+    public func cellWidth(in rect:Rect)->Double { min(32,max(0,(rect.width-Double(tokens.count+1)*Metrics.pageCellGap)/Double(tokens.count+2))) }
     public func indicator(in rect:Rect)->Rect {
         let index=(tokens.firstIndex(where:{$0==page}) ?? 0)+1,w=cellWidth(in:rect)
-        return Rect(rect.x+Double(index)*(w+3),rect.y,w,32)
+        return Rect(rect.x+Double(index)*(w+Metrics.pageCellGap),rect.y,w,Metrics.pageCellHeight)
     }
     public func draw<List:ControlDrawing>(id:String,in rect:Rect,focused:String?=nil,indicatorX:Double?=nil,into list:inout List) {
-        guard rect.height>=32 else { return }
+        guard rect.height>=Metrics.pageCellHeight else { return }
         let w=cellWidth(in:rect),selection=indicator(in:rect)
         guard w>=20 else { return }
-        list.commands.append(.rounded(Rect(indicatorX ?? selection.x,rect.y,w,32),8,.panel))
-        list.commands.append(.roundedStroke(Rect(indicatorX ?? selection.x,rect.y,w,32),8,1,.line))
+        list.commands.append(.rounded(Rect(indicatorX ?? selection.x,rect.y,w,Metrics.pageCellHeight),8,.panel))
+        list.commands.append(.roundedStroke(Rect(indicatorX ?? selection.x,rect.y,w,Metrics.pageCellHeight),8,1,.line))
         var entries:[Int?]=[page>1 ? page-1:nil]; entries += tokens; entries.append(page<total ? page+1:nil)
         for (index,number) in entries.enumerated() {
-            let previous=index==0,next=index==entries.count-1,box=Rect(rect.x+Double(index)*(w+3),rect.y,w,32)
+            let previous=index==0,next=index==entries.count-1,box=Rect(rect.x+Double(index)*(w+Metrics.pageCellGap),rect.y,w,Metrics.pageCellHeight)
             let key=id+"."+(previous ? "previous":(next ? "next":number.map(String.init) ?? "gap"))
             if !previous,!next,number==nil { list.commands.append(.centerText(box,"…",12,.muted,false)); continue }
             let label=previous ? "Previous page":(next ? "Next page":"Page \(number!) of \(total)"+(number==page ? ", current page":""))
