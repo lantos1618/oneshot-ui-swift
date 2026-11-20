@@ -28,7 +28,7 @@ extension UIMasonryGallery {
             if likesWidth>0 {overlay.append(.rightText(Rect(image.width-padding-likesWidth,max(0,image.height-padding-20),likesWidth,20),"♥ "+metric.likes,12,Ink(1,1,1),false))}
             overlayCommands[item.id]=overlay
             var button=DrawingList<ControlAction>(width:tile.save.width,height:tile.save.height)
-            let label=busy ? "Saving…":isSaved ? "Saved":"Save",rect=Rect(0,0,tile.save.width,tile.save.height),background:Ink=isSaved || busy ? .text:.danger,foreground:Ink=isSaved || busy ? .onPrimary:.panel
+            let label=busy ? UIStrings.Status.saving:isSaved ? UIStrings.Status.saved:"Save",rect=Rect(0,0,tile.save.width,tile.save.height),background:Ink=isSaved || busy ? .text:.danger,foreground:Ink=isSaved || busy ? .onPrimary:.panel
             button.commands.append(.rounded(rect,rect.height/2,background));button.commands.append(.centerText(rect,label,12,foreground,false));saveCommands[item.id]=button.commands
             let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
             if let data=try? encoder.encode([author,overlay,button.commands]) {

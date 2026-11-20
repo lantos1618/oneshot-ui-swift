@@ -31,7 +31,7 @@ extension UIBinaryHexEditor {
         }
         if let next {goTo(next,extend:shift && key != "Backspace",at:now);announceCursor();return true}
         guard !mod,!alt,key.utf8.count==1,buffer.count>0,let code=key.utf8.first else{return false}
-        if readOnly {if code>=32 && code<=126 {effects.append(.announcement("Read only"))};return false}
+        if readOnly {if code>=32 && code<=126 {effects.append(.announcement(UIStrings.Status.readOnly))};return false}
         if pane == .hex {guard let digit=UIBinaryAlgorithms.hexDigit(code),let previous=byte(at:cursor) else{return false};let value=nibble==0 ? UInt8(digit<<4)|(previous&15):(previous&240)|UInt8(digit);_=overwrite([(cursor,value)],at:now);selectionTo(nil);if nibble==0 {nibble=1}else{nibble=0;if cursor<buffer.count-1 {anchor=cursor+1;cursorTo(cursor+1);reveal(cursor)}}}
         else {guard code>=32,code<=126 else{return false};_=overwrite([(cursor,code)],at:now);selectionTo(nil);if cursor<buffer.count-1 {anchor=cursor+1;cursorTo(cursor+1);reveal(cursor)}}
         refreshLabels();refreshInspector();return true
@@ -62,12 +62,12 @@ extension UIBinaryHexEditor {
         guard accepts(now),visible,x.isFinite,y.isFinite,menuSequence<UInt64.max,let layout else{return false};lastTime=now
         let cell=cell(atX:x,y:y),at=cell?.offset
         if let cell,!(selection?.contains(cell.offset) ?? false) {anchor=cell.offset;selectionTo(nil);cursorTo(cell.offset);pane=cell.pane;nibble=0}
-        var commands:[(String,Command,Bool,Bool)]=[("Copy as hex",.copy(.hex),true,false),("Copy as C array",.copy(.c),true,false),("Copy as Base64",.copy(.base64),true,false),("Copy as text",.copy(.text),true,false),("Select all",.selectAll,true,false)]
+        var commands:[(String,Command,Bool,Bool)]=[("Copy as hex",.copy(.hex),true,false),("Copy as C array",.copy(.c),true,false),("Copy as Base64",.copy(.base64),true,false),("Copy as text",.copy(.text),true,false),(UIStrings.Action.selectAll,.selectAll,true,false)]
         if let at,at != cursor {commands.append(("Select from cursor to here",.selectFromCursor(at),true,false))}
         if let section=UIBinaryAlgorithms.section(at:at ?? cursor,in:sections),let index=sections.firstIndex(of:section) {commands.append(("Select "+section.name,.selectSection(index),true,false))}
         let decoded=UIBinaryAlgorithms.decode(UIBinaryBuffer(getBytes(in:.init(cursor,min(buffer.count,cursor+4)))),at:0,littleEndian:littleEndian)
         if let target=decoded.u32,UIBinaryAlgorithms.parseOffset(UIBinaryAlgorithms.hex(Int(target)),size:buffer.count,sections:sections) != nil {commands.append(("Go to u32 at cursor (0x"+UIBinaryAlgorithms.hex(Int(target))+")",.goToU32,true,false))}
-        if !readOnly {commands += [("Undo",.undo,canUndo,false),("Redo",.redo,canRedo,false)];if !patch.isEmpty {commands.append(("Revert all edits",.revert,true,true))}}
+        if !readOnly {commands += [(UIStrings.Action.undo,.undo,canUndo,false),("Redo",.redo,canRedo,false)];if !patch.isEmpty {commands.append(("Revert all edits",.revert,true,true))}}
         menuSequence+=1;let items=commands.enumerated().map{MenuItem(id:prefix+".menu.\($0.offset)",title:$0.element.0,command:$0.element.1,enabled:$0.element.2,destructive:$0.element.3)}
         let anchor=Rect(min(layout.grid.x+layout.grid.width,max(layout.grid.x,x)),min(layout.grid.y+layout.grid.height,max(layout.grid.y,y)),1,1),request=Menu(generation:menuSequence,anchor:anchor,items:items);menu=request;effects.append(.contextMenu(request));return true
     }

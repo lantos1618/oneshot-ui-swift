@@ -55,12 +55,12 @@ public struct UIAsyncOptions:Sendable {
     public var valid:Bool { !required || !selection.isEmpty && selection != [""] }
     public var statusMessage:String {
         if short { return "Type at least \(minChars) character"+(minChars==1 ? "":"s") }
-        if status == .error { return "Couldn’t load results" }
-        if status == .loading { return "Loading…" }
+        if status == .error { return UIStrings.Status.loadFailed }
+        if status == .loading { return UIStrings.Status.loading }
         return emptyMessage?(query) ?? "No matches for “\(query)”"
     }
     public var announcement:String {
-        guard open else { return "" };switch status { case .loading:return "Loading results";case .error:return "Couldn’t load results. Press Enter to retry.";case .done:return list.isEmpty ? "No results":"\(list.count) result"+(list.count==1 ? "":"s");case .idle:return "" }
+        guard open else { return "" };switch status { case .loading:return "Loading results";case .error:return "Couldn’t load results. Press Enter to retry.";case .done:return list.isEmpty ? UIStrings.Status.noResults:"\(list.count) result"+(list.count==1 ? "":"s");case .idle:return "" }
     }
     public var busy:Bool { open && status == .loading }
     public var panelOpacity:Double { guard mounted else{return 0};if let at=exitAt {return min(1,max(0,exitFrom*(1-Self.easeIn((lastTime-at)/(reducedMotion ? 0.1:0.12)))))};return min(1,max(0,popup.value)) }

@@ -3,7 +3,7 @@ import PackageDescription
 
 var products:[Product]=[.library(name:"OneShotUI",targets:["OneShotUI"])]
 var targets:[Target]=[
-    .target(name:"OneShotUI"),
+    .target(name:"OneShotUI",resources:[.process("Resources")]),
     .testTarget(name:"OneShotUITests",dependencies:["OneShotUI"])
 ]
 #if os(macOS)
@@ -15,4 +15,4 @@ targets += [.target(name:"OneShotUIAppKit",dependencies:["OneShotUI","OneShotUIM
             .executableTarget(name:"OneShotUIEditingCheck",dependencies:["OneShotUI","OneShotUIAppKit"],path:"Examples/EditingCheck")]
 #endif
 
-let package=Package(name:"OneShotUI",platforms:[.macOS(.v14),.iOS(.v17)],products:products,targets:targets)
+let package=Package(name:"OneShotUI",defaultLocalization:"en",platforms:[.macOS(.v14),.iOS(.v17)],products:products,targets:targets)

@@ -56,8 +56,8 @@ public struct UIMasonryGallery:Sendable {
     }
     @discardableResult public mutating func completeSave(generation:UInt64,success:Bool,at time:Double)->Bool {
         guard accepts(time),let request=saving.values.first(where:{$0.generation==generation}) else{return false};lastTime=time;saving.removeValue(forKey:request.itemID)
-        if success {if !controlledSaved {if request.nextSaved {if !saved.contains(request.itemID){saved.append(request.itemID)}}else{saved.removeAll{$0==request.itemID}};defaultSaved=saved};if request.nextSaved {effects.append(.toast(title:"Saved",description:request.title,tone:.success))}}
-        else {effects.append(.toast(title:request.nextSaved ? "Couldn’t save":"Couldn’t unsave",description:request.title,tone:.bad))}
+        if success {if !controlledSaved {if request.nextSaved {if !saved.contains(request.itemID){saved.append(request.itemID)}}else{saved.removeAll{$0==request.itemID}};defaultSaved=saved};if request.nextSaved {effects.append(.toast(title:UIStrings.Status.saved,description:request.title,tone:.success))}}
+        else {effects.append(.toast(title:request.nextSaved ? UIStrings.Status.saveFailed:"Couldn’t unsave",description:request.title,tone:.bad))}
         revision &+= 1;measuredRevision=UInt64.max;return true
     }
     public mutating func unmount(at time:Double) {guard accepts(time) else{return};lastTime=time;for request in saving.values {effects.append(.saveCancelled(request.generation))};saving.removeAll();saveGeneration &+= 1;lightbox.dismissImmediately(at:time);collectLightbox();available=false;visible=false;settlePoses(at:time)}

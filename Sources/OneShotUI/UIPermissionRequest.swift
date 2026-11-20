@@ -170,7 +170,7 @@ public struct UIPermissionRequest:Sendable {
         sentAt=time
         lastCountdown=remainingUndoSeconds(at:time)
         change(.sent,at:time)
-        let result=confirmed ? doneTitle:"Approved"
+        let result=confirmed ? doneTitle:UIStrings.Status.approved
         announcement=supportsUndo ? result+". Undo is available for "+undoSeconds.formatted(.number.precision(.fractionLength(0...1)))+" seconds.":result
     }
 
@@ -194,7 +194,7 @@ public struct UIPermissionRequest:Sendable {
             switch outcome {
             case .failed,.immediate(false),.settled(false):
                 change(.failed,at:time)
-                announcement="Not sent"
+                announcement=UIStrings.Status.notSent
             case .immediate:
                 settled=true
                 if let progress {
@@ -289,11 +289,11 @@ public struct UIPermissionRequest:Sendable {
         switch phase {
         case .ask:return title
         case .edit:return "Edit before sending"
-        case .sending:return "Sending…"
+        case .sending:return UIStrings.Status.sending
         case .denying:return "Declining…"
         case .undoing:return "Undoing…"
-        case .sent:return confirmed ? doneTitle:"Approved"
-        case .failed:return "Not sent"
+        case .sent:return confirmed ? doneTitle:UIStrings.Status.approved
+        case .failed:return UIStrings.Status.notSent
         case .undone:return "Send undone"
         case .undoFailed:return "Couldn’t undo"
         case .denied:return "Declined"
@@ -343,11 +343,11 @@ public struct UIPermissionRequest:Sendable {
 
     private func actions(at time:Double)->[(Action,String,Bool,Bool)] {
         switch phase {
-        case .ask:return [(.deny,"Deny",false,true),(.edit,"Edit draft",false,true),(.allow,"Allow and send",true,true)]
-        case .edit:return [(.back,"Back",false,true),(.send,"Send now",true,canSend)]
+        case .ask:return [(.deny,UIStrings.Action.deny,false,true),(.edit,"Edit draft",false,true),(.allow,"Allow and send",true,true)]
+        case .edit:return [(.back,UIStrings.Action.back,false,true),(.send,"Send now",true,canSend)]
         case .sent:
             let undo=remainingUndoSeconds(at:time)>0
-            return [(undo ? .undo:.reset,undo ? "Undo send":"Start over",false,true)]
+            return [(undo ? .undo:.reset,undo ? "Undo send":UIStrings.Action.startOver,false,true)]
         case .denied:return [(.reset,"Review again",false,true)]
         case .failed,.undone,.undoFailed:return [(.reset,"Back to request",false,true)]
         default:return []
@@ -364,7 +364,7 @@ public struct UIPermissionRequest:Sendable {
         let left=rect.x+12,inner=max(0,rect.width-24),top=rect.y+offset
         var result=Layout()
         result.icon=Rect(left,top+12,36,36)
-        let badgeWidth=phase == .ask ? min(inner,UIBadge.width("Needs approval",size:.small)):0
+        let badgeWidth=phase == .ask ? min(inner,UIBadge.width(UIStrings.Status.needsApproval,size:.small)):0
         let textX=left+48
         let textWidth=max(0,inner-48-(badgeWidth>0 ? badgeWidth+8:0))
         result.titleLines=Self.lines(resultTitle,width:textWidth,size:14)
@@ -526,7 +526,7 @@ public struct UIPermissionRequest:Sendable {
         }
         lines(geometry.subtitleLines,in:geometry.subtitle,size:11,lineHeight:16,ink:.muted,into:&body)
         if phase == .ask {
-            UIControls.badge("Needs approval",tone:.warning,in:geometry.badge,into:&body)
+            UIControls.badge(UIStrings.Status.needsApproval,tone:.warning,in:geometry.badge,into:&body)
             body.commands.append(.rounded(geometry.reason,6,.raised))
             body.commands.append(.icon(Rect(geometry.reason.x+10,geometry.reason.y+9,14,14),.information,.muted))
             lines(geometry.reasonLines,in:Rect(geometry.reason.x+30,geometry.reason.y+8,max(0,geometry.reason.width-38),geometry.reason.height-16),
@@ -577,7 +577,7 @@ public struct UIPermissionRequest:Sendable {
         } else if phase == .edit {
             for (action,label,frame,textFrame,value) in [
                 (Action.subject,"Subject",geometry.subjectEditor,geometry.subjectText,draft.subject),
-                (Action.message,"Message",geometry.messageEditor,geometry.messageText,draft.body)] {
+                (Action.message,UIStrings.Accessibility.message,geometry.messageEditor,geometry.messageText,draft.body)] {
                 body.text(label,frame.x,frame.y-18,frame.width,size:12)
                 UIControls.field(in:frame,state:focused==id+"."+action.rawValue ? .focused:.normal,into:&body)
                 if !nativeEditors {

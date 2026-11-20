@@ -42,7 +42,7 @@ extension UIDateSegments {
         for literal in g.literals {list.commands.append(.centerText(literal.frame,literal.text,p.font,shown.allSatisfy{values[$0]==nil} ? .muted:.text,false))}
         for e in self.nativeEditors(id:id,in:rect) {let focused=focused==e.segment,text=e.text.isEmpty ? e.placeholder:e.text,ink:Ink=focused ? .onPrimary:(e.text.isEmpty || disabled ? .muted:.text)
             if focused {list.commands.append(.rounded(e.frame,3,.accent))};if !nativeEditors || e.text.isEmpty {list.commands.append(.centerText(e.frame,text,p.font,ink,false))}
-            let hit=ControlRegion<L.Action>(e.frame.clipped(to:g.content),.choose,e.id,accessibility:.init(label:label+" "+e.label,parentID:id+".padding",help:(readOnly ? "Read-only. ":"")+"\(e.valueText). \(e.minimum) to \(e.maximum).",role:.spinbutton,enabled:!disabled,hidden:nativeEditors),keyboardID:e.id,slider:.init(Double(e.value ?? e.minimum),range:Double(e.minimum)...Double(e.maximum),step:1));list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(e.frame.clipped(to:g.content),.choose,e.id,accessibility:.init(label:label+" "+e.label,parentID:id+".padding",help:(readOnly ? UIStrings.Accessibility.readOnly+" ":"")+"\(e.valueText). \(e.minimum) to \(e.maximum).",role:.spinbutton,enabled:!disabled,hidden:nativeEditors),keyboardID:e.id,slider:.init(Double(e.value ?? e.minimum),range:Double(e.minimum)...Double(e.maximum),step:1));list.hits.append(hit)
         };list.commands.append(.unclip);if let suffix=p.suffix,let r=g.suffix {list.text(suffix,r.x,r.y,r.width,size:12,ink:.muted)}
     }
 }

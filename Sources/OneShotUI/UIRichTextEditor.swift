@@ -11,7 +11,7 @@ public struct UIRichTextEditor:Sendable {
         public static func shortcut(_ key:String)->Self? {["b":.bold,"i":.italic,"u":.underline,"k":.link][key.lowercased()]}
     }
     public enum SaveState:String,Sendable {case idle,saving,saved,error
-        public var text:String {switch self {case .idle:return "";case .saving:return "Saving…";case .saved:return "Saved";case .error:return "Couldn’t save"}}
+        public var text:String {switch self {case .idle:return "";case .saving:return UIStrings.Status.saving;case .saved:return UIStrings.Status.saved;case .error:return UIStrings.Status.saveFailed}}
     }
     public struct Delivery:Equatable,Sendable {public let html:String,revision:UInt64}
     public struct Tool:Sendable {public let command:Command,rect:Rect}

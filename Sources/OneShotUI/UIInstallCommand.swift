@@ -47,7 +47,7 @@ public struct UIInstallCommand:Sendable {
 
     private static let tabGap=2.0
     private static let tabWidths=PackageManager.allCases.map { measuredWidth($0.rawValue,size:12,mono:false)+20 }
-    private static let copyButtonWidth=max(112,measuredWidth("Couldn’t copy",size:12,mono:false)+44)
+    private static let copyButtonWidth=max(112,measuredWidth(UIStrings.Status.copyFailed,size:12,mono:false)+44)
 
     public init(package:String,manager:PackageManager = .npm) {
         self.package=package
@@ -196,7 +196,7 @@ public struct UIInstallCommand:Sendable {
         list.fill(Rect(indicator.x+8,indicator.y+indicator.height-2,max(0,indicator.width-16),2),.text)
         list.commands.append(.unclip)
         let feedback=feedback(at:time)
-        let label=feedback == .copied ? "Copied":(feedback == .failed ? "Couldn’t copy":"Copy")
+        let label=feedback == .copied ? UIStrings.Status.copied:(feedback == .failed ? UIStrings.Status.copyFailed:UIStrings.Action.copy)
         let icon:IconName=feedback == .copied ? .check:(feedback == .failed ? .warning:.copy)
         UIControls.button(geometry.compact ? "":label,in:geometry.copy,variant:.ghost,
                           state:focused==id+".copy" ? .focused:.normal,icon:icon,

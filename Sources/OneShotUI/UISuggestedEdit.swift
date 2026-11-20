@@ -243,7 +243,7 @@ public struct UISuggestedEdit:Sendable {
         case .rewriting:return [(nil,"Rewriting…")]
         case .failed:return [(nil,"The rewrite failed."),(.retry,"Try again")]
         case .review:return [(.accept,"Accept"),(.reject,"Reject"),(nil,"\(removedCount) removed, \(addedCount) added")]
-        case .applied:return [(nil,"Applied"),(.undo,"Undo")]
+        case .applied:return [(nil,"Applied"),(.undo,UIStrings.Action.undo)]
         }
     }
     private func layout(_ phase:Phase,in bounds:Rect)->Layout {

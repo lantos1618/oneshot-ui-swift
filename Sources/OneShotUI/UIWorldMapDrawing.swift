@@ -9,7 +9,7 @@ extension UIWorldMap {
         let selected=currentMetric,rank=data.compactMap{entry->(String,Double)? in entry.value[metric].map{(entry.key,$0)}}.sorted{a,b in if a.1 != b.1 {return a.1>b.1};let ai=order[a.0] ?? Int.max,bi=order[b.0] ?? Int.max;return ai==bi ? a.0<b.0:ai<bi}.prefix(top)
         let first=rank.first?.1 ?? 1,denominator=first==0 ? 1:first,ranked=rank.map{Ranked(country:$0.0,name:names[$0.0] ?? $0.0,valueText:(selected.short ?? selected.format).string($0.1),value:$0.1,fraction:$0.1/denominator)}
         var tips:[String:String]=[:],widths:[String:Double]=[:]
-        for c in world.countries {tips[c.interactionID]=data[c.name]?[metric].map{selected.format.string($0)} ?? "No data";widths["country."+c.interactionID]=max(UIFeedbackText.width(c.name,size:12),UIFeedbackText.width(tips[c.interactionID]!,size:12))+16}
+        for c in world.countries {tips[c.interactionID]=data[c.name]?[metric].map{selected.format.string($0)} ?? UIStrings.Status.noData;widths["country."+c.interactionID]=max(UIFeedbackText.width(c.name,size:12),UIFeedbackText.width(tips[c.interactionID]!,size:12))+16}
         for i in hubs.indices {widths["hub.\(i)"]=max(UIFeedbackText.width(hubs[i].name,size:12),UIFeedbackText.width("Regional hub",size:12))+16}
         let legendHeight=mapWidth<260 ? 40.0:18.0,headerLines=UIFeedbackText.lines("Top countries · "+selected.label+(coarse ? " · tap to spotlight":""),width:stacked ? width:230,size:12),headerHeight=Double(max(1,headerLines.count))*19.2+8
         let listHeight=headerHeight+Double(ranked.count)*rowHeight,maxBody=stacked ? mapHeight+8+legendHeight+20+listHeight:max(mapHeight+8+legendHeight,listHeight)
@@ -44,7 +44,7 @@ extension UIWorldMap {
         for (i,c) in world.countries.enumerated() {
             path(c,i)
             let b=c.geometry.bounds,r=Rect(g.map.x+b.x*g.scale,g.map.y+b.y*g.scale,b.width*g.scale,b.height*g.scale),value=self.id(for:.country(c.interactionID),id:id)
-            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:c.name+": "+(p.tooltips[c.interactionID] ?? "No data"),parentID:id+".map",role:.button,only:true),keyboardID:value);list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:c.name+": "+(p.tooltips[c.interactionID] ?? UIStrings.Status.noData),parentID:id+".map",role:.button,only:true),keyboardID:value);list.hits.append(hit)
         }
         if let selected=hoveredCountryIdentity,let i=world.countries.firstIndex(where:{$0.interactionID==selected}) {path(world.countries[i],i,outlined:true)}
         // The map is a single pointer surface: host coordinate hit-testing uses
@@ -59,7 +59,7 @@ extension UIWorldMap {
         list.text("Low",g.legend.x,g.legend.y,24,size:11,ink:.muted)
         for (i,band) in [0.12,0.28,0.46,0.66,0.88].enumerated() {let r=Rect(g.legend.x+27+Double(i)*24,g.legend.y+4,22,8);list.commands.append(.rounded(r,2,.line));list.commands.append(.rounded(r,2,.accent.opacity(band)))}
         let wrap=p.legendHeight>18,highX=g.legend.x+(g.legend.width<180 ? 0:151),highY=g.legend.y+(g.legend.width<180 ? 22:0),noX=wrap ? g.legend.x:g.legend.x+188,noY=g.legend.y+(wrap ? 22:0)
-        list.text("High",highX,highY,26,size:11,ink:.muted);let noDataX=wrap && g.legend.width<180 ? noX+42:noX;list.commands.append(.rounded(Rect(noDataX,noY+4,8,8),2,.raised));list.text("No data",noDataX+12,noY,max(0,g.legend.x+g.legend.width-noDataX-12),size:11,ink:.muted)
+        list.text("High",highX,highY,26,size:11,ink:.muted);let noDataX=wrap && g.legend.width<180 ? noX+42:noX;list.commands.append(.rounded(Rect(noDataX,noY+4,8,8),2,.raised));list.text(UIStrings.Status.noData,noDataX+12,noY,max(0,g.legend.x+g.legend.width-noDataX-12),size:11,ink:.muted)
         for (i,line) in p.headerLines.enumerated() {list.text(line,g.list.x,g.list.y+Double(i)*19.2,g.list.width,size:12,ink:.muted)}
         for (i,row) in p.ranked.enumerated() {
             let r=g.rows[i],country=world.countries.first{$0.name==row.country},value=country.map{self.id(for:.row($0.interactionID),id:id)} ?? id+".row.missing.\(i)"
@@ -76,7 +76,7 @@ extension UIWorldMap {
         guard let p=prepared,layout(in:bounds) != nil,viewport.width>0,viewport.height>0,[viewport.x,viewport.y,viewport.width,viewport.height].allSatisfy(\.isFinite) else{return}
         if let tooltip=lastTooltip,tooltipMotion.value>0 {
             let title:String,detail:String,key:String
-            switch tooltip {case .country(let n):guard let c=world.countries.first(where:{$0.interactionID==n}) else{return};title=c.name;detail=p.tooltips[n] ?? "No data";key="country."+n;case .hub(let i):guard hubs.indices.contains(i) else{return};title=hubs[i].name;detail="Regional hub";key="hub.\(i)";default:return}
+            switch tooltip {case .country(let n):guard let c=world.countries.first(where:{$0.interactionID==n}) else{return};title=c.name;detail=p.tooltips[n] ?? UIStrings.Status.noData;key="country."+n;case .hub(let i):guard hubs.indices.contains(i) else{return};title=hubs[i].name;detail="Regional hub";key="hub.\(i)";default:return}
             let w=min(max(0,viewport.width-16),max(80,p.tooltipWidths[key] ?? 160)),right=tooltipPoint.x+14+w<=viewport.x+viewport.width-8,x=min(viewport.x+viewport.width-w-8,max(viewport.x+8,right ? tooltipPoint.x+14:tooltipPoint.x-14-w)),y=min(viewport.y+viewport.height-54,max(viewport.y+8,tooltipPoint.y-(tooltipTouch ? 76:44))),r=Rect(x,y,w,46),alpha=tooltipMotion.value
             list.commands.append(.rounded(r,6,.panel.opacity(alpha)));list.commands.append(.roundedStroke(r,6,1,.line.opacity(alpha)));list.commands.append(.styledText(Rect(x+8,y+5,max(0,w-16),18),[StyledTextRun(title,.text.opacity(alpha),style:TextStyle(bold:true))],12,false));list.text(detail,x+8,y+23,max(0,w-16),size:12,ink:.muted.opacity(alpha))
         }

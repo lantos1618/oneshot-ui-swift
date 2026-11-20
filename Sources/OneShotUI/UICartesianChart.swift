@@ -208,7 +208,7 @@ public enum UICartesianChart {
         let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected),help:"Arrow keys inspect categories. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
-        guard plot.width>0,plot.height>0,!snapshot.rows.isEmpty,!snapshot.series.isEmpty else { list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),"No data",11,.muted,false)); list.commands.append(.unclip); return }
+        guard plot.width>0,plot.height>0,!snapshot.rows.isEmpty,!snapshot.series.isEmpty else { list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),UIStrings.Status.noData,11,.muted,false)); list.commands.append(.unclip); return }
         let primary=snapshot.leftAxis ?? snapshot.rightAxis
         if let primary { for tick in primary.ticks { let py=y(tick,axis:primary,plot:plot); list.commands.append(.line(plot.x,py,plot.x+plot.width,py,0.5,.line)) } }
         if let left=snapshot.leftAxis { for tick in left.ticks { list.commands.append(.rightText(Rect(rect.x,y(tick,axis:left,plot:plot)-6,max(0,plot.x-rect.x-7),14),left.format.string(tick),9,.muted,false)) } }

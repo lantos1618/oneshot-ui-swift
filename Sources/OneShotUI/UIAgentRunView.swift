@@ -370,7 +370,7 @@ public struct UIAgentRunView:Sendable {
     }
     private mutating func prepareTransit(into list:inout DrawingList<ControlAction>) {
         list.text(run.name,contentBounds.x,contentBounds.y,max(0,contentBounds.width-96),size:14)
-        UIControls.badge(run.status == .running ? "Live":run.status == .ok ? "Complete":run.status == .error ? "Failed":"Cancelled",tone:run.status == .error ? .danger:(run.status == .running ? .information:.neutral),in:Rect(contentBounds.x+max(0,contentBounds.width-90),contentBounds.y,90,24),into:&list)
+        UIControls.badge(run.status == .running ? "Live":run.status == .ok ? "Complete":run.status == .error ? UIStrings.Status.failed:UIStrings.Status.cancelled,tone:run.status == .error ? .danger:(run.status == .running ? .information:.neutral),in:Rect(contentBounds.x+max(0,contentBounds.width-90),contentBounds.y,90,24),into:&list)
         let stats=Rect(contentBounds.x,contentBounds.y+28,contentBounds.width,20)
         if stats.width>=500 {
             list.text("\(transit.rows.count) steps ·",stats.x,stats.y,92,size:12,ink:.muted)

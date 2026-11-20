@@ -15,11 +15,11 @@ extension UIMasonryGallery {
             var column=0;for k in 1..<columns where heights[k]<heights[column] {column=k}
             let ix=Double(column)*(cw+gap),iy=heights[column],imgH=cw*item.ratio,delay=previousIDs.contains(item.id) ? 0:Double(min(12,fresh))*0.04
             if !previousIDs.contains(item.id) {fresh+=1};heights[column]+=imgH+30+gap
-            let saveWidth=max(0,min(cw-12,UIFeedbackText.width(saving[item.id] != nil ? "Saving…":saved.contains(item.id) ? "Saved":"Save",size:12)+24)),offset=width<640 ? 6.0:8.0
+            let saveWidth=max(0,min(cw-12,UIFeedbackText.width(saving[item.id] != nil ? UIStrings.Status.saving:saved.contains(item.id) ? UIStrings.Status.saved:"Save",size:12)+24)),offset=width<640 ? 6.0:8.0
             result.append(.init(id:item.id,image:Rect(ix,iy,cw,imgH),author:Rect(ix,iy+imgH,cw,30),save:Rect(ix+max(0,cw-offset-saveWidth),iy+offset,saveWidth,coarse ? 34:30),delay:delay,column:column))
             let likes=item.likes.map(Self.number) ?? "",by=item.author.map{", by "+$0} ?? "",likeLabel=item.likes.map{", "+Self.number($0)+($0==1 ? " like":" likes")} ?? ""
             let name=item.author ?? "",initials=name.components(separatedBy:" ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased(),inks:[Ink]=[.accent,.success,.warning,.danger,.syntaxNumber,.muted],hash=name.unicodeScalars.reduce(0){($0+Int(String($1).utf16.first ?? 0))%6}
-            metrics[item.id]=Metrics(title:item.title,author:name,likes:likes,openLabel:"Open "+item.title+likeLabel+by,initials:initials,avatarInk:inks[hash],saveWidth:UIFeedbackText.width("Save",size:12)+24,savingWidth:UIFeedbackText.width("Saving…",size:12)+24,savedWidth:UIFeedbackText.width("Saved",size:12)+24)
+            metrics[item.id]=Metrics(title:item.title,author:name,likes:likes,openLabel:"Open "+item.title+likeLabel+by,initials:initials,avatarInk:inks[hash],saveWidth:UIFeedbackText.width("Save",size:12)+24,savingWidth:UIFeedbackText.width(UIStrings.Status.saving,size:12)+24,savedWidth:UIFeedbackText.width(UIStrings.Status.saved,size:12)+24)
         }
         for tile in result {retainedTiles[tile.id]=tile;if !paintOrder.contains(tile.id){paintOrder.append(tile.id)}}
         tiles=result;targetHeight=result.isEmpty ? 240:max(0,(heights.max() ?? 0)-gap)

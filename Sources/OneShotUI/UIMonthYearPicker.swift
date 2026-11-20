@@ -98,15 +98,15 @@ public struct UIMonthYearPicker:Sendable {
         guard let value else { return nil }
         switch value {
         case .month(let month):
-            if let minimum,month<minimum { return "Choose "+monthTitle(minimum)+" or later" }
-            if let maximum,month>maximum { return "Choose "+monthTitle(maximum)+" or earlier" }
+            if let minimum,month<minimum { return UIStrings.Validation.chooseOrLater(monthTitle(minimum)) }
+            if let maximum,month>maximum { return UIStrings.Validation.chooseOrEarlier(monthTitle(maximum)) }
         case .year(let year):
-            if let minimum,year<minimum.year { return "Choose \(minimum.year) or later" }
-            if let maximum,year>maximum.year { return "Choose \(maximum.year) or earlier" }
+            if let minimum,year<minimum.year { return UIStrings.Validation.chooseOrLater(String(minimum.year)) }
+            if let maximum,year>maximum.year { return UIStrings.Validation.chooseOrEarlier(String(maximum.year)) }
         }
         return nil
     }
-    public var validationMessage:String? { boundsProblem ?? (required && value == nil ? "Please fill out this field.":nil) }
+    public var validationMessage:String? { boundsProblem ?? (required && value == nil ? UIStrings.Validation.fillOutField:nil) }
     public var isInvalid:Bool { invalid || boundsProblem != nil }
 
     @discardableResult public mutating func synchronize(month:UIYearMonth?)->Bool {
@@ -342,7 +342,7 @@ public struct UIMonthYearPicker:Sendable {
         list.commands.append(.icon(Rect(rect.x+rect.width-20,rect.y+(rect.height-12)/2,12,12),.chevronDown,.muted))
         UIControls.focus(rect,state:focused && !disabled ? .focused:.normal,into:&list)
         if !disabled {
-            let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:(label ?? accessibleName)+", "+display,help:boundsProblem ?? (readOnly ? "Read only":nil),expanded:isOpen && !readOnly))
+            let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:(label ?? accessibleName)+", "+display,help:boundsProblem ?? (readOnly ? UIStrings.Status.readOnly:nil),expanded:isOpen && !readOnly))
             list.hits.append(hit)
         }
     }

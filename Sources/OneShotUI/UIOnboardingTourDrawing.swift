@@ -20,7 +20,7 @@ public extension UIOnboardingTour {
         panel.text("\(g.index+1) of \(g.count)",g.footer.x,g.footer.y+5,max(0,(g.skip?.x ?? g.next.x)-g.footer.x-8),size:12,ink:.muted)
         func state(_ control:Control)->UIControls.State {let value=self.id(for:control,prefix:id);return focused==value ? .focused:(hovered==value ? .hovered:.normal)}
         if let skip=g.skip {UIControls.button("Skip",in:skip,variant:.ghost,state:state(.skip),action:.choose,value:self.id(for:.skip,prefix:id),into:&panel)}
-        UIControls.button(g.index==g.count-1 ? "Done":"Next",in:g.next,variant:.primary,state:state(.next),action:.choose,value:self.id(for:.next,prefix:id),into:&panel)
+        UIControls.button(g.index==g.count-1 ? UIStrings.Action.done:UIStrings.Action.next,in:g.next,variant:.primary,state:state(.next),action:.choose,value:self.id(for:.next,prefix:id),into:&panel)
         for i in panel.hits.indices where panel.hits[i].accessibility.parentID==nil && panel.hits[i].value != groupID {panel.hits[i].accessibility.parentID=groupID;panel.hits[i].accessibility.role = .button}
         UIFeedbackDrawing.append(panel,dy:g.tooltipY,opacity:g.tooltipOpacity,interactive:open && !g.exiting,clip:bounds,into:&list)
         // Arrow is a 10px square rotated45deg (225deg when above). The half

@@ -119,7 +119,7 @@ public enum UIWizard {
         list.text(state.steps[state.current].description,desc.x+12*Double(state.direction)*(1-reveal),desc.y,desc.width,size:13,ink:.muted.opacity(reveal))
         list.commands.append(.unclip)
         list.hits.append(ControlRegion(desc,.choose,id+".description",accessibility:.init(label:state.steps[state.current].description,role:.staticText)))
-        if state.current>0,!state.last { UIControls.button("Back",in:Rect(rect.x,rect.y+100,74,32),state:focused==id+".back" ? .focused:.normal,action:.choose,value:id+".back",into:&list) }
-        UIControls.button(state.last ? "Start over":"Continue",in:Rect(rect.x+rect.width-112,rect.y+100,112,32),variant:.primary,state:focused==id+".next" ? .focused:.normal,action:.choose,value:id+".next",into:&list)
+        if state.current>0,!state.last { UIControls.button(UIStrings.Action.back,in:Rect(rect.x,rect.y+100,74,32),state:focused==id+".back" ? .focused:.normal,action:.choose,value:id+".back",into:&list) }
+        UIControls.button(state.last ? UIStrings.Action.startOver:UIStrings.Action.`continue`,in:Rect(rect.x+rect.width-112,rect.y+100,112,32),variant:.primary,state:focused==id+".next" ? .focused:.normal,action:.choose,value:id+".next",into:&list)
     }
 }

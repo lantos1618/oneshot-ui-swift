@@ -173,7 +173,7 @@ public enum UIStackedAreaChart {
                 let total=series.reduce(0.0){$0+(finite(row.values[$1.key]) ?? 0)}
                 list.text("Total "+number(total),tip.x+8,tip.y+h-17,tip.width-16,size:10)
             }
-        } else { list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),"No data",11,.muted,false)) }
+        } else { list.commands.append(.centerText(rect.inset(min(8,min(rect.width,rect.height)/2)),UIStrings.Status.noData,11,.muted,false)) }
         for item in geometry.legend where item.rect.width>=12 && item.rect.height>=17 {
             let series=series[item.seriesIndex],box=item.rect
             list.commands.append(.rounded(Rect(box.x,box.y+4,7,7),2,series.color))

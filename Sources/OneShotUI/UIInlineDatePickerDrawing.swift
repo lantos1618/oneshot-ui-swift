@@ -78,7 +78,7 @@ public extension UIInlineDatePicker {
         list.commands.append(.styledText(g.caption,[StyledTextRun(selectionCaption,.text,style:TextStyle(bold:true))],13,false))
         if !countCaption.isEmpty {list.text(countCaption,g.count.x,g.count.y,g.count.width,size:12,ink:.muted)}
         let enabled=orderedValue.start != nil && !disabled && !readOnly
-        UIControls.button("Clear",in:g.clear,variant:.ghost,state:!enabled ? .disabled:focused==id+".clear" ? .focused:hovered==id+".clear" ? .hovered:.normal,action:.choose,value:id+".clear",into:&list)
-        if !enabled {let hit=ControlRegion<L.Action>(g.clear,.choose,id+".clear",accessibility:.init(label:"Clear",enabled:false,only:true));list.hits.append(hit)}
+        UIControls.button(UIStrings.Action.clear,in:g.clear,variant:.ghost,state:!enabled ? .disabled:focused==id+".clear" ? .focused:hovered==id+".clear" ? .hovered:.normal,action:.choose,value:id+".clear",into:&list)
+        if !enabled {let hit=ControlRegion<L.Action>(g.clear,.choose,id+".clear",accessibility:.init(label:UIStrings.Action.clear,enabled:false,only:true));list.hits.append(hit)}
     }
 }

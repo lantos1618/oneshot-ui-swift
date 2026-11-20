@@ -10,7 +10,7 @@ extension UIOrgChart {
             if let i=list.hits.indices.last {list.hits[i].accessibility.role = .toggleButton;list.hits[i].accessibility.pressed = !fit;list.hits[i].keyboardID=value}
         }
         let expandValue=self.id(for:.expandAll,id:id)
-        UIControls.button("Expand all",in:g.expandAll,state:!canExpandAll ? .disabled:focused==expandValue ? .focused:hovered==expandValue ? .hovered:.normal,action:.choose,value:expandValue,into:&list)
+        UIControls.button(UIStrings.Action.expandAll,in:g.expandAll,state:!canExpandAll ? .disabled:focused==expandValue ? .focused:hovered==expandValue ? .hovered:.normal,action:.choose,value:expandValue,into:&list)
         if let i=list.hits.indices.last {list.hits[i].accessibility.enabled=canExpandAll;list.hits[i].keyboardID=expandValue}
         list.commands.append(.rounded(g.canvas,12,.background));list.commands.append(.clipRounded(g.viewport,11))
         list.commands.append(.marks(p.dots.map{.init($0.x+g.viewport.x,$0.y+g.viewport.y,$0.size,opacity:$0.opacity)},.circle,.line))

@@ -90,7 +90,7 @@ public struct UIThinkingSteps:Sendable {
         guard autoPlay else { return summary ?? "Thinking steps" }
         if isRunning { return "Thinking… "+seconds(elapsed,digits:1) }
         if completed { return summary ?? "Thought for "+seconds(elapsed,digits:0)+" · \(steps.count) "+(steps.count==1 ? "step":"steps") }
-        return "Thinking…"
+        return UIStrings.Status.thinking
     }
 
     public func status(at index:Int)->UIThinkingStatus {
@@ -342,7 +342,7 @@ public struct UIThinkingSteps:Sendable {
                 let hit=ControlRegion<L.Action>(button,.choose,value,accessibility:.init(label:step.title,help:"Show completed step details.",expanded:shownIndex==index))
                 list.hits.append(hit)
             } else if body.contains(button) {
-                let state=status == .active ? "In progress":(status == .done ? "Completed":(status == .failed ? "Failed":"Upcoming"))
+                let state=status == .active ? "In progress":(status == .done ? "Completed":(status == .failed ? UIStrings.Status.failed:"Upcoming"))
                 let hit=ControlRegion<L.Action>(button,.choose,state,accessibility:.init(label:step.title,help:step.detail,role:.staticText))
                 list.hits.append(hit)
             }

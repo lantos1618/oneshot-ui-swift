@@ -121,7 +121,7 @@ public struct UITimeZonePicker:Sendable {
         if !nativeInput {list.text(text.isEmpty ? "Search time zones":text,p.editor.x,p.editor.y,p.editor.width,size:p.fontSize,ink:text.isEmpty ? .muted:.text)}
         var hit=ControlRegion<L.Action>(p.hit,.choose,id+".input",accessibility:.init(label:"Time zone",role:.combobox,hidden:nativeInput))
         hit.keyboardID=hit.value;hit.accessibility.enabled = !disabled;hit.accessibility.expanded=open;hit.accessibility.controlsID=id+".list";hit.accessibility.activeDescendantID=open && model.list.indices.contains(model.active) ? id+".option.\(model.active)":nil
-        hit.accessibility.help=(readOnly ? "Read-only. ":"")+"Editable time-zone search. Up and Down move results. Enter chooses. Escape closes."
+        hit.accessibility.help=(readOnly ? UIStrings.Accessibility.readOnly+" ":"")+"Editable time-zone search. Up and Down move results. Enter chooses. Escape closes."
         list.hits.append(hit)
     }
     public func drawPopup<L:ControlDrawing>(id:String="zoned.zone",anchor:Rect,viewport:Rect,focused:String?=nil,into list:inout L) {

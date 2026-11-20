@@ -46,7 +46,7 @@ public extension UITagsOverTime {
         if view == .ribbon {
             drawRibbon(id:id+".ribbon",in:Rect(rect.x,g.chart.y,rect.width,ribbonHeight(width:rect.width)),compact:false,focused:focused,coarse:coarse,into:&list)
             let widget=Rect(rect.x,g.chart.y+ribbonHeight(width:rect.width)+12,min(320,rect.width),112)
-            list.commands.append(.roundedStroke(widget,8,1,.line));list.text("Today",widget.x+12,widget.y+8,max(0,widget.width-24),size:12);list.commands.append(.rightText(Rect(widget.x+12,widget.y+8,max(0,widget.width-24),20),"Compact, for widgets",10,.muted,false))
+            list.commands.append(.roundedStroke(widget,8,1,.line));list.text(UIStrings.Action.today,widget.x+12,widget.y+8,max(0,widget.width-24),size:12);list.commands.append(.rightText(Rect(widget.x+12,widget.y+8,max(0,widget.width-24),20),"Compact, for widgets",10,.muted,false))
             drawRibbon(id:id+".ribbon.compact",in:Rect(widget.x+12,widget.y+34,max(0,widget.width-24),70),compact:true,focused:focused,coarse:coarse,into:&list);contentBottom=widget.y+widget.height
         } else {
             drawChart(id:id,in:rect,geometry:g,focused:focused,coarse:coarse,into:&list)
@@ -61,7 +61,7 @@ public extension UITagsOverTime {
         list.text(announcement,rect.x,contentBottom+6,rect.width,size:11,ink:.muted)
         if let deleted=lastDeleted {
             let t=day.tags.first{$0.id==deleted};list.text("Deleted "+(t?.label ?? "tag"),rect.x,contentBottom+27,max(0,rect.width-76),size:11,ink:.muted)
-            UIControls.button("Undo",in:Rect(rect.x+max(0,rect.width-66),contentBottom+22,min(66,rect.width),28),action:.choose,value:id+".undo",into:&list)
+            UIControls.button(UIStrings.Action.undo,in:Rect(rect.x+max(0,rect.width-66),contentBottom+22,min(66,rect.width),28),action:.choose,value:id+".undo",into:&list)
         }
         let noteTop=contentBottom+58,noteWidth=rect.width<640 ? rect.width:(rect.width-16)/2
         let texts=[("Works well",goodLines),("Breaks down",breakLines)]

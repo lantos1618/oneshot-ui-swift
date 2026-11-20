@@ -33,7 +33,7 @@ public struct UIAgentRunAISDKMapper: Sendable {
         case "tool-output-available", "tool-result":
             if let tid, removeTool(tid) { var attrs: [String: UIAgentRunJSON] = [:]; attrs["output"] = arCoalesce(p["output"], p["result"]); out.append(.spanEnd(id: tid, endMs: t, status: .ok, patch: .init(attributes: attrs))) }
         case "tool-output-error", "tool-input-error", "tool-error":
-            if let tid, removeTool(tid) { out.append(.spanEnd(id: tid, endMs: t, status: .error, patch: .init(error: arText(arCoalesce(p["errorText"], p["error"], .string("Tool failed")))))) }
+            if let tid, removeTool(tid) { out.append(.spanEnd(id: tid, endMs: t, status: .error, patch: .init(error: arText(arCoalesce(p["errorText"], p["error"], .string(UIStrings.Status.toolFailed)))))) }
         case "tool-output-denied":
             if let tid, removeTool(tid) { out.append(.spanEnd(id: tid, endMs: t, status: .cancelled)); out.append(.event(.init(id: tid + ":denied", kind: .approval, atMs: t, label: "denied", spanId: tid))) }
         case "finish": out += finish(t, status: .ok)

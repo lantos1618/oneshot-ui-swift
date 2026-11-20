@@ -69,13 +69,13 @@ public extension UICheckout {
         if displayedStep == .done {
             let scale=successMotion.value,r=Rect(g.successRing.x+g.successRing.width*(1-scale)/2,g.successRing.y+g.successRing.height*(1-scale)/2,g.successRing.width*scale,g.successRing.height*scale)
             pane.commands.append(.ellipse(r,.success.opacity(0.15)));pane.commands.append(.icon(Rect(r.x+(r.width-30)/2,r.y+(r.height-30)/2,30,30),.check,.success));pane.commands.append(.centerText(g.successTitle,"Payment successful",16,.text,false));pane.commands.append(.centerText(g.successPaid,paidText,13,.muted,false))
-            UIControls.button("Start over",in:g.restart,state:state(id+".restart"),icon:.refresh,action:interactive ? .choose:nil,value:id+".restart",into:&pane)
+            UIControls.button(UIStrings.Action.startOver,in:g.restart,state:state(id+".restart"),icon:.refresh,action:interactive ? .choose:nil,value:id+".restart",into:&pane)
             let status=ControlRegion<L.Action>(g.pane,.choose,id+".success",accessibility:.init(label:"Payment successful, "+paidText,role:.staticText,only:true));pane.hits.append(status)
         } else {
             let pinnedY = !g.wide ? max(g.pane.y,min(g.nav.y,viewport.map{$0.y+$0.height-g.nav.height-12} ?? g.nav.y)):g.nav.y
             let navDy=pinnedY-g.nav.y,back=Rect(g.back.x,g.back.y+navDy,g.back.width,g.back.height),next=Rect(g.next.x,g.next.y+navDy,g.next.width,g.next.height)
             if !g.wide {pane.commands.append(.fill(Rect(g.nav.x-16,pinnedY-12,g.nav.width+32,g.nav.height+28),.panel));pane.commands.append(.line(g.nav.x-16,pinnedY-12,g.nav.x+g.nav.width+16,pinnedY-12,1,.line))}
-            if displayedStep != .cart {UIControls.button("Back",in:back,state:state(id+".back"),action:interactive ? .choose:nil,value:id+".back",into:&pane)}
+            if displayedStep != .cart {UIControls.button(UIStrings.Action.back,in:back,state:state(id+".back"),action:interactive ? .choose:nil,value:id+".back",into:&pane)}
             if displayedStep == .payment {
                 UIControls.button(paying ? "Processing":"",in:next,variant:.primary,state:state(id+".pay"),loading:paying,action:interactive ? .choose:nil,value:id+".pay",accessibilityLabel:paying ? "Processing":"Pay "+totalText,into:&pane)
                 if !paying {

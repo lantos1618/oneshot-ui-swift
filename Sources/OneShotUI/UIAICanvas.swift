@@ -183,7 +183,7 @@ public struct UIAICanvas:Sendable {
         let line=UICommandPalette.sourceTrim(shownLines[number-1]),units=Array(line.utf16),excerpt=String(decoding:units.prefix(40),as:UTF16.self)+(units.count>40 ? "…":""),question="Explain line \(number): \(excerpt)"
         if canRespond {asked=(question,number);draft=question;effects.append(.focus(id:prefix+".input",selectAll:false));changed()}else{_ = send(question,line:number,at:time)}
     }
-    public mutating func acknowledgeCopy(_ generation:UInt64,success:Bool,at time:Double) {guard accepts(time),pendingCopy==generation else{return};lastTime=time;pendingCopy=nil;copyNote=success ? "Copied":"Couldn’t copy";copyDeadline=time+1.5;effects.append(.announcement(success ? "Copied code":"Couldn’t copy code"));changed()}
+    public mutating func acknowledgeCopy(_ generation:UInt64,success:Bool,at time:Double) {guard accepts(time),pendingCopy==generation else{return};lastTime=time;pendingCopy=nil;copyNote=success ? UIStrings.Status.copied:UIStrings.Status.copyFailed;copyDeadline=time+1.5;effects.append(.announcement(success ? "Copied code":"Couldn’t copy code"));changed()}
     var pendingCopy:UInt64?
     public mutating func acknowledgePreview(generation:UInt64,error:String?=nil,at time:Double) {guard accepts(time),generation==previewGeneration,view == .preview else{return};lastTime=time;previewReady=error==nil;previewError=error;changed()}
     public mutating func setPreviewTheme(_ theme:UIAICanvasPreview.Theme,at time:Double) {guard accepts(time),theme != previewTheme else{return};lastTime=time;previewTheme=theme;invalidatePreview();changed()}

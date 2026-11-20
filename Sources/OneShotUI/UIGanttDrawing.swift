@@ -22,7 +22,7 @@ public extension UIGantt {
             list.commands.append(.rounded(r,r.height/2,hovered==id ? .raised:.panel));list.commands.append(.rounded(r,r.height/2,.accent.opacity(amount)));list.commands.append(.roundedStroke(r.inset(0.5),r.height/2,1,.line));list.commands.append(.roundedStroke(r.inset(0.5),r.height/2,1,.accent.opacity(amount)));list.commands.append(.centerText(r,overlay.label,12,.muted.opacity(1-amount),false));list.commands.append(.centerText(r,overlay.label,12,.onPrimary.opacity(amount),false));UIControls.focus(r,state:focused==id ? .focused:.normal,into:&list)
             let hit=ControlRegion<L.Action>(r,.toggle,id,accessibility:.init(label:overlay.label,role:.toggleButton,pressed:on));list.hits.append(hit)
         }
-        if let r=g.controls[.reset] {UIControls.button("Reset",in:r,state:focused==id(for:.reset,prefix:prefix) ? .focused:.normal,action:.reset,value:id(for:.reset,prefix:prefix),into:&list)}
+        if let r=g.controls[.reset] {UIControls.button(UIStrings.Action.reset,in:r,state:focused==id(for:.reset,prefix:prefix) ? .focused:.normal,action:.reset,value:id(for:.reset,prefix:prefix),into:&list)}
         list.commands.append(.rounded(g.chart,8,.panel));list.commands.append(.roundedStroke(g.chart.inset(0.5),8,1,.line));list.commands.append(.clipRounded(g.chart,8))
         let lane=Rect(g.laneViewport.x,g.header.y,g.laneViewport.width,g.header.height+g.body.height),origin=g.laneViewport.x-horizontalScroll
         list.commands.append(.clip(lane))
@@ -69,7 +69,7 @@ public extension UIGantt {
         for t in tasks {guard let c=connections["spawn."+t.id] else{continue};let alpha=spawnAlpha[t.id]?.value ?? 0,ink:Ink=alpha>0 ? .accent.opacity(0.5+0.25*alpha):.muted.opacity(0.5);Self.spawn(c,x:origin,y:g.body.y,ink:ink,into:&list)}
         for (i,edge) in dependencies.enumerated() {guard let c=connections["edge.\(i)"],let alpha=edgeAlpha[i]?.value,alpha>0 else{continue};let red=overlays.contains(.critical) && critical.contains(edge.before) && critical.contains(edge.after);Self.connection(c,x:origin,y:g.body.y,ink:(red ? Ink.danger:.muted).opacity(min(1,max(0,alpha))),width:red ? 1.8:1.3,into:&list)}
         if let guide,draggingID != nil {let x=origin+guide/Double(days)*p.laneWidth;var y=g.body.y;while y<g.body.y+g.body.height {list.commands.append(.line(x,y,x,min(y+4,g.body.y+g.body.height),1,.accent));y+=7}}
-        if let today {let x=origin+today/Double(days)*p.laneWidth;list.commands.append(.line(x,g.body.y,x,g.body.y+g.body.height,1.5,.accent));list.commands.append(.rounded(Rect(x-20,g.header.y+18,40,17),8,.accent));list.commands.append(.centerText(Rect(x-20,g.header.y+18,40,17),"Today",11,.onPrimary,false))}
+        if let today {let x=origin+today/Double(days)*p.laneWidth;list.commands.append(.line(x,g.body.y,x,g.body.y+g.body.height,1.5,.accent));list.commands.append(.rounded(Rect(x-20,g.header.y+18,40,17),8,.accent));list.commands.append(.centerText(Rect(x-20,g.header.y+18,40,17),UIStrings.Action.today,11,.onPrimary,false))}
         list.commands.append(.unclip)
         // Pinned cells paint last over moving lane content, and never scroll.
         for row in g.rows {var pinned=DrawingList<L.Action>(width:rect.width,height:rect.height);pinned.commands.append(.clip(row.clip));pinned.commands.append(.fill(row.label,{if case .phase=row.kind{return Ink.raised};if case .workload=row.kind{return Ink.raised};return Ink.panel}()));pinned.commands.append(.clip(row.label))

@@ -16,7 +16,7 @@ public struct UIInlineDatePicker:Sendable {
     var effects:[Effect]=[],toPresence:UIFeedbackValue,toTravel:UIFeedbackValue,modePosition:UIFeedbackValue
     var preparedWidth = -1.0,coarse=false
     var captionKey="",captionWidth=0.0,countWidth=0.0
-    let modeWidth=UIFeedbackText.width("Date range",size:12)*2+48,clearWidth=UIFeedbackText.width("Clear",size:12)+24
+    let modeWidth=UIFeedbackText.width("Date range",size:12)*2+48,clearWidth=UIFeedbackText.width(UIStrings.Action.clear,size:12)+24
     private var jump:UICalendarDate?
 
     public init(value:Range,defaultValue:Range = .init(),defaultMode:Mode = .date,today:UICalendarDate,minimum:UICalendarDate?=nil,maximum:UICalendarDate?=nil,isDateUnavailable:(@Sendable (UICalendarDate)->Bool)?=nil) {

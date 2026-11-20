@@ -216,7 +216,7 @@ public struct UISignaturePad:Sendable {
         list.commands.append(.roundedStroke(pad.inset(0.5),8,1,confirmed ? .success:.line))
         let canvas=ControlRegion<L.Action>(base,.choose,id+".canvas",accessibility:.init(label:canvasLabel,help:"Draw with mouse, pen or finger. Undo removes one stroke; Clear removes all strokes.",role:.staticText))
         list.hits.append(canvas)
-        for (title,button,value,enabled) in [("Undo",layout.undo,id+".undo",!strokes.isEmpty),("Clear",layout.clear,id+".clear",!strokes.isEmpty),("Confirm",layout.confirm,id+".confirm",true)] {
+        for (title,button,value,enabled) in [(UIStrings.Action.undo,layout.undo,id+".undo",!strokes.isEmpty),(UIStrings.Action.clear,layout.clear,id+".clear",!strokes.isEmpty),("Confirm",layout.confirm,id+".confirm",true)] {
             let visible=button.clipped(to:rect)
             guard visible.width>0,visible.height>0 else {continue}
             UIControls.button(title,in:visible,variant:title=="Confirm" ? .primary:.secondary,

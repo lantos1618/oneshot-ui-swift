@@ -16,15 +16,15 @@ public extension UIAgentComposer {
         list.commands.append(.rounded(g.composer,16,.panel));list.commands.append(.roundedStroke(g.composer.inset(0.5),16,1,focused==id+".input" ? .accent.opacity(0.6):.line))
         for (index,frame) in g.context.enumerated() where context.indices.contains(index) {
             list.commands.append(.rounded(frame,frame.height/2,.accent.opacity(0.12)));list.text(Self.short(context[index],limit:38),frame.x+8,frame.y+(frame.height-18)/2,max(0,frame.width-30),size:12,ink:.accent)
-            UIControls.button("",in:Rect(frame.x+max(0,frame.width-24),frame.y,24,frame.height),variant:.ghost,state:focused==id+".removeContext.\(index)" ? .focused:.normal,icon:.close,action:.choose,value:id+".removeContext.\(index)",accessibilityLabel:"Remove "+context[index],into:&list)
+            UIControls.button("",in:Rect(frame.x+max(0,frame.width-24),frame.y,24,frame.height),variant:.ghost,state:focused==id+".removeContext.\(index)" ? .focused:.normal,icon:.close,action:.choose,value:id+".removeContext.\(index)",accessibilityLabel:UIStrings.Accessibility.remove(context[index]),into:&list)
         }
-        if g.clearContext.width>0 {UIControls.button("Clear",in:g.clearContext,variant:.ghost,action:.choose,value:id+".clearContext",into:&list)}
+        if g.clearContext.width>0 {UIControls.button(UIStrings.Action.clear,in:g.clearContext,variant:.ghost,action:.choose,value:id+".clearContext",into:&list)}
         for (index,frame) in g.attachments.enumerated() where files.indices.contains(index) {
             list.commands.append(.rounded(frame,7,.raised));let iconRect=Rect(frame.x+7,frame.y+(frame.height-18)/2,18,18);if let key=files[index].previewKey {list.commands.append(.preparedImage(iconRect,key,1))}else{list.commands.append(.icon(iconRect,files[index].mimeType.hasPrefix("image/") ? .image:.artifact,.muted))};list.text(Self.short(files[index].name,limit:22),frame.x+30,frame.y+(frame.height-18)/2,max(0,frame.width-58),size:12)
-            UIControls.button("",in:Rect(frame.x+max(0,frame.width-26),frame.y,26,frame.height),variant:.ghost,icon:.close,action:.choose,value:id+".file.\(index)",accessibilityLabel:"Remove "+files[index].name,into:&list)
+            UIControls.button("",in:Rect(frame.x+max(0,frame.width-26),frame.y,26,frame.height),variant:.ghost,icon:.close,action:.choose,value:id+".file.\(index)",accessibilityLabel:UIStrings.Accessibility.remove(files[index].name),into:&list)
         }
         if !nativeInputs.contains(id+".input") {UIChatMessageDrawing.drawLines(draft.isEmpty ? placeholder:draft,in:g.input,ink:draft.isEmpty ? .muted:.text,into:&list)}
-        let input=ControlRegion<L.Action>(g.input,.choose,id+".input",accessibility:.init(label:"Message",role:.group),keyboardID:id+".input");list.hits.append(input)
+        let input=ControlRegion<L.Action>(g.input,.choose,id+".input",accessibility:.init(label:UIStrings.Accessibility.message,role:.group),keyboardID:id+".input");list.hits.append(input)
         for tool in [Panel.add,.mode,.connectors,.settings] {
             guard let frame=g.tools[tool] else{continue};let value=id+"."+tool.rawValue,label=toolLabel(tool),expanded=panel==tool,labelAlpha=labelValues[tool] ?? 0,showLabel = !g.narrow && labelAlpha>0
             let icon:IconName=switch tool {case .add:.add;case .mode:mode.icon;case .connectors:.webhook;case .settings:.sliders}
@@ -38,7 +38,7 @@ public extension UIAgentComposer {
             if focused==value {list.commands.append(.roundedStroke(frame.inset(1),frame.height/2,1.5,.accent))}
         }
         let sendState:UIControls.State = (!canSend && !stopAvailable) ? .disabled:(focused==id+".send" ? .focused:.normal)
-        UIControls.button("",in:g.send,variant:.primary,state:sendState,icon:stopAvailable ? .stop:(busy && canSend ? .clock:.send),action:.choose,value:id+".send",accessibilityLabel:stopAvailable ? "Stop":busy && canSend ? "Queue follow-up":"Send",into:&list)
+        UIControls.button("",in:g.send,variant:.primary,state:sendState,icon:stopAvailable ? .stop:(busy && canSend ? .clock:.send),action:.choose,value:id+".send",accessibilityLabel:stopAvailable ? UIStrings.Action.stop:busy && canSend ? "Queue follow-up":UIStrings.Action.send,into:&list)
         // The status slot yields to the bar controls at small widths.
         if !status.isEmpty {let width=min(150,max(0,g.bar.width-g.send.width-g.tools.values.reduce(0){$0+$1.width}-8));if width>12 {let r=Rect(g.send.x-width-4,g.send.y,width,g.send.height);list.commands.append(.ellipse(Rect(r.x,r.y+r.height/2-3,6,6),waiting ? .danger:queue.isEmpty ? .warning:.accent));list.text(status,r.x+10,r.y+(r.height-18)/2,max(0,r.width-10),size:11,ink:.muted)}}
         if !status.isEmpty {let hit=ControlRegion<L.Action>(g.composer,.choose,id+".status",accessibility:.init(label:status,role:.staticText,only:true));list.hits.append(hit)}
@@ -119,7 +119,7 @@ extension UIAgentComposer {
             let textY=row.metadata.isEmpty ? r.y:my+26,textRect=Rect(r.x,textY,r.width,max(message.phase == .error ? 42:20,Double(max(1,row.lines.count))*20)+(message.isUser ? 16:0))
             if message.isUser {list.commands.append(.rounded(textRect,14,.raised));UIChatMessageDrawing.drawLines(message.text,in:textRect.inset(10),into:&list)}
             else if message.phase == .waiting {for index in 0..<3 {let alpha=reducedMotion ? 0.6:0.35+0.65*(sin(lastTime*6-Double(index)*0.8)+1)/2;list.commands.append(.ellipse(Rect(textRect.x+Double(index)*8,textRect.y+8,4,4),.muted.opacity(alpha)))}}
-            else if message.phase == .error {list.commands.append(.rounded(textRect,7,.danger.opacity(0.09)));UIChatMessageDrawing.drawLines(message.error ?? "Something went wrong",in:textRect.inset(6),ink:.danger,into:&list);UIControls.button("Retry",in:Rect(r.x,textRect.y+textRect.height+4,60,30),variant:.secondary,state:busy ? .disabled:.normal,action:.choose,value:id+".retry.\(message.id)",into:&list)}
+            else if message.phase == .error {list.commands.append(.rounded(textRect,7,.danger.opacity(0.09)));UIChatMessageDrawing.drawLines(message.error ?? UIStrings.Status.somethingWentWrong,in:textRect.inset(6),ink:.danger,into:&list);UIControls.button(UIStrings.Action.retry,in:Rect(r.x,textRect.y+textRect.height+4,60,30),variant:.secondary,state:busy ? .disabled:.normal,action:.choose,value:id+".retry.\(message.id)",into:&list)}
             else {UIChatMessageDrawing.drawLines(message.shownText,in:textRect,into:&list)}
             if !row.actionLines.isEmpty,let action=message.action {
                 let card=Rect(r.x,r.y+row.approvalTop,r.width,row.height)
@@ -127,8 +127,8 @@ extension UIAgentComposer {
                 var y=card.y+10
                 for (index,line) in row.actionLines.enumerated() {list.text(line,card.x+12,y,max(0,card.width-24),size:index==0 ? 12:13,ink:index==0 ? .muted:.text,mono:index>=1+Self.wrap(action.summary,width:card.width-24).count+action.recipients.count);y+=19}
                 let buttonY=card.y+card.height-40,disabled=message.deciding
-                UIControls.button("Deny",in:Rect(card.x+12,buttonY,70,30),variant:.secondary,state:disabled ? .disabled:focused==id+".deny.\(message.id)" ? .focused:.normal,action:.choose,value:id+".deny.\(message.id)",into:&list)
-                UIControls.button(disabled ? "Working…":"Approve",in:Rect(card.x+max(90,card.width-100),buttonY,min(88,max(0,card.width-102)),30),variant:.primary,state:disabled ? .disabled:focused==id+".approve.\(message.id)" ? .focused:.normal,action:.choose,value:id+".approve.\(message.id)",into:&list)
+                UIControls.button(UIStrings.Action.deny,in:Rect(card.x+12,buttonY,70,30),variant:.secondary,state:disabled ? .disabled:focused==id+".deny.\(message.id)" ? .focused:.normal,action:.choose,value:id+".deny.\(message.id)",into:&list)
+                UIControls.button(disabled ? "Working…":UIStrings.Action.approve,in:Rect(card.x+max(90,card.width-100),buttonY,min(88,max(0,card.width-102)),30),variant:.primary,state:disabled ? .disabled:focused==id+".approve.\(message.id)" ? .focused:.normal,action:.choose,value:id+".approve.\(message.id)",into:&list)
                 if message.demo {list.text("Demo",card.x+90,buttonY+8,max(0,card.width-200),size:11,ink:.muted)}
             }
             if let approval=message.approval {let lines=Self.wrap(approval.text,width:r.width-24),outcome=Rect(r.x,textRect.y+textRect.height+8,r.width,Double(lines.count)*20+20);list.commands.append(.rounded(outcome,7,approval.approved && approval.confirmed ? .success.opacity(0.09):.raised));UIChatMessageDrawing.drawLines(approval.text,in:outcome.inset(10),ink:approval.approved && approval.confirmed ? .success:.muted,into:&list)}

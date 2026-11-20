@@ -73,14 +73,14 @@ extension UIDataGridView {
         if rect.width<720 {y+=searchHeight+8;actionX=x}
         let groupWidth=model.server || model.groupable.isEmpty ? 0.0:140
         if groupWidth>0 {add(.init(.groupBy),Rect(actionX,y,groupWidth,searchHeight),"Group by: "+(model.column(model.groupBy)?.label ?? "None"));actionX+=groupWidth+8}
-        if !model.groupBy.isEmpty,!model.server {add(.init(.groupsToggle),Rect(actionX,y,102,searchHeight),allGroupsClosed ? "Expand all":"Collapse all");actionX+=110}
+        if !model.groupBy.isEmpty,!model.server {add(.init(.groupsToggle),Rect(actionX,y,102,searchHeight),allGroupsClosed ? UIStrings.Action.expandAll:"Collapse all");actionX+=110}
         if actionX+82>rect.x+rect.width-8 {actionX=x;y+=searchHeight+8}
         add(.init(.columns),Rect(actionX,y,min(82,w),searchHeight),"Columns");y+=searchHeight+8
-        var status=model.loading ? "Loading…":""
+        var status=model.loading ? UIStrings.Status.loading:""
         if !model.projection.searchError.isEmpty {status=model.projection.searchError}
         else if !model.searchQuery.isEmpty {status="\(model.projection.hits) matches"+(model.server ? " on this page":" in \(model.projection.rows.count) rows");if model.projection.truncatedAt>0 {status+=" · search too slow, showing the first \(model.projection.truncatedAt) of \(model.projection.searchedRows) rows"}}
         if !status.isEmpty {for line in UIFeedbackText.lines(status,width:max(1,w),size:11) {labels.append(.init(rect:Rect(x,y,w,16),text:line,ink:model.projection.searchError.isEmpty ? .muted:.danger,size:11));y+=16};y+=4}
-        if let error=model.error {for line in UIFeedbackText.lines(error,width:max(1,w-64),size:12) {labels.append(.init(rect:Rect(x,y,max(0,w-64),18),text:line,ink:.danger));y+=18};if model.canRetry {add(.init(.retry),Rect(rect.x+rect.width-64,y-28,56,28),"Retry")};y+=8}
+        if let error=model.error {for line in UIFeedbackText.lines(error,width:max(1,w-64),size:12) {labels.append(.init(rect:Rect(x,y,max(0,w-64),18),text:line,ink:.danger));y+=18};if model.canRetry {add(.init(.retry),Rect(rect.x+rect.width-64,y-28,56,28),UIStrings.Action.retry)};y+=8}
         chromeEnd=y-rect.y
         add(.init(.jumpRows),Rect(rect.x+max(0,rect.width-112),rect.y+4,min(108,rect.width),28),"Jump to rows")
     }
@@ -124,7 +124,7 @@ extension UIDataGridView {
         }else{pagerRect=nil}
         if model.selectedCount>0 {let h=selectionHeight(width:bounds.width),item=coarse ? 36.0:28.0,label=(model.selection.mode == .exclude ? "All ":"")+"\(model.selectedCount) selected",labelWidth=min(max(1,bounds.width-20),UIFeedbackText.width(label,size:13));selectionRect=Rect(bounds.x,y+10,bounds.width,h-10);labels.append(.init(rect:Rect(bounds.x+10,y+16,labelWidth,item),text:label,ink:.onPrimary));var x=bounds.x+10+labelWidth+6,by=y+14
             if model.selection.mode == .include,model.pageSelection == .all,model.projection.total>model.projection.pageRows.count {let width=min(146,max(1,bounds.width-20));if x+width>bounds.x+bounds.width-10 {x=bounds.x+10;by+=item+4};add(.init(.selectAll),Rect(x,by,width,item),"Select all \(model.projection.total)");x+=width+6}
-            for (kind,title,width) in [(Kind.clearSelection,"Clear",50.0),(.export,"Export",60),(.delete,"Delete",60)] where kind != .delete || model.canDelete {if x+width>bounds.x+bounds.width-10 {x=bounds.x+10;by+=item+4};add(.init(kind),Rect(x,by,width,item),title);x+=width+6}
+            for (kind,title,width) in [(Kind.clearSelection,UIStrings.Action.clear,50.0),(.export,"Export",60),(.delete,"Delete",60)] where kind != .delete || model.canDelete {if x+width>bounds.x+bounds.width-10 {x=bounds.x+10;by+=item+4};add(.init(kind),Rect(x,by,width,item),title);x+=width+6}
         }else{selectionRect=nil}
     }
     mutating func placePopup() {

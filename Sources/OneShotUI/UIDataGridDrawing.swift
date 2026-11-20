@@ -122,7 +122,7 @@ public enum UIDataGridDrawing {
             list.commands.append(.rounded(bone,4,.raised))
             if !view.reducedMotion {let shift=(view.shimmerProgress*2-1)*bone.width;list.commands.append(.clipRounded(bone,4));list.commands.append(.linearGradient(Rect(bone.x+shift,bone.y,bone.width,bone.height),.init(0,0),.init(1,0),[.init(0,.panel.opacity(0)),.init(0.5,.panel.opacity(0.7)),.init(1,.panel.opacity(0))]));list.commands.append(.unclip)}
         }
-        if view.preparedRows.isEmpty && view.skeletons.isEmpty {let text=view.model.loading ? "Loading…":view.model.error != nil ? "Couldn’t load rows":view.model.server ? "No rows":"No rows match these filters";list.commands.append(.centerText(layout.rowsViewport,text,13,.muted,false))}
+        if view.preparedRows.isEmpty && view.skeletons.isEmpty {let text=view.model.loading ? UIStrings.Status.loading:view.model.error != nil ? "Couldn’t load rows":view.model.server ? "No rows":"No rows match these filters";list.commands.append(.centerText(layout.rowsViewport,text,13,.muted,false))}
         list.commands.append(.unclip)
         list.commands.append(.clip(layout.header));list.commands.append(.fill(layout.header,.raised))
         for c in layout.columns.sorted(by:{$0.pin==nil && $1.pin != nil}) where c.clip.width>0 {
@@ -132,7 +132,7 @@ public enum UIDataGridDrawing {
             if focused==key {list.commands.append(.roundedStroke(c.rect.inset(1),2,1.5,.accent))};list.commands.append(.line(c.rect.x+c.width-4,c.rect.y+9,c.rect.x+c.width-4,c.rect.y+c.rect.height-9,1,.line));list.commands.append(.unclip)
             if view.available {list.hits.append(.init(c.clip,.choose,key,accessibility:.init(label:title)));let r=Rect(c.rect.x+c.width-(view.coarse ? 16:7),c.rect.y,view.coarse ? 16:7,c.rect.height).clipped(to:c.clip);if r.width>0 {list.hits.append(.init(r,.choose,view.id(for:.init(.resize,column:c.key)),accessibility:.init(label:"Resize "+title)))}}
         }
-        list.commands.append(.fill(layout.checkboxHeader,.raised));checkbox(layout.checkboxHeader,checked:view.model.pageSelection == .all,mixed:view.model.pageSelection == .some,id:view.id+".selectPage",label:"Select all",enabled:view.available,into:&list);list.commands.append(.unclip)
+        list.commands.append(.fill(layout.checkboxHeader,.raised));checkbox(layout.checkboxHeader,checked:view.model.pageSelection == .all,mixed:view.model.pageSelection == .some,id:view.id+".selectPage",label:UIStrings.Action.selectAll,enabled:view.available,into:&list);list.commands.append(.unclip)
         list.commands.append(.roundedStroke(layout.grid.inset(0.5),6,1,.line))
         if layout.maximumX>0,layout.offsetX<layout.maximumX-2 {list.commands.append(.line(layout.grid.x+layout.grid.width-2,layout.grid.y+layout.rowHeight,layout.grid.x+layout.grid.width-2,layout.grid.y+layout.grid.height,2,.line))}
         if view.model.loading && !view.model.infinite && !view.preparedRows.isEmpty {

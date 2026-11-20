@@ -34,7 +34,7 @@ public struct UIAsyncAlertDialog:Sendable {
     private var coarse=false,preparedError:String?
     private var needsInitialOpen=false
 
-    public init(title:String,description:String,confirmLabel:String="Continue",cancelLabel:String="Cancel",
+    public init(title:String,description:String,confirmLabel:String=UIStrings.Action.`continue`,cancelLabel:String=UIStrings.Action.cancel,
                 tone:Tone = .danger,open:Bool?=nil,defaultOpen:Bool=false,descriptionRuns:[StyledTextRun]?=nil) {
         self.title=title;self.description=description;self.confirmLabel=confirmLabel;self.cancelLabel=cancelLabel
         self.descriptionRuns=descriptionRuns ?? [StyledTextRun(description,.muted)]

@@ -236,9 +236,9 @@ public struct UIProcessFlow: Sendable {
         guard rect.width>=120,rect.height>=100 else { return }
         let canvas=canvasRect(in:rect),first=list.hits.count
         func screen(_ p:UIStatePoint) -> UIStatePoint { UIStatePoint(canvas.x+offset.x+p.x*scale,canvas.y+offset.y+p.y*scale) }
-        for (label,key,x,width) in [("+","zoomIn",rect.x,30.0),("−","zoomOut",rect.x+32,30.0),("Fit","fit",rect.x+64,38.0),("Reset","reset",rect.x+rect.width-112,54.0),("Run","run",rect.x+rect.width-54,54.0)] {
+        for (label,key,x,width) in [("+","zoomIn",rect.x,30.0),("−","zoomOut",rect.x+32,30.0),("Fit","fit",rect.x+64,38.0),(UIStrings.Action.reset,"reset",rect.x+rect.width-112,54.0),("Run","run",rect.x+rect.width-54,54.0)] {
             let disabled=key=="run" && running
-            UIControls.button("",in:Rect(x,rect.y,width,30),variant:key=="run" ? .primary:.ghost,state:disabled ? .disabled:(focused==id+"."+key ? .focused:.normal),action:.choose,value:id+"."+key,accessibilityLabel:key=="zoomIn" ? "Zoom in":(key=="zoomOut" ? "Zoom out":label),into:&list)
+            UIControls.button("",in:Rect(x,rect.y,width,30),variant:key=="run" ? .primary:.ghost,state:disabled ? .disabled:(focused==id+"."+key ? .focused:.normal),action:.choose,value:id+"."+key,accessibilityLabel:key=="zoomIn" ? UIStrings.Action.zoomIn:(key=="zoomOut" ? UIStrings.Action.zoomOut:label),into:&list)
             list.commands.append(.centerText(Rect(x+4,rect.y,width-8,30),label,12,disabled ? .muted:(key=="run" ? .onPrimary:.text),false))
         }
         list.commands.append(.rounded(canvas,8,.background)); list.commands.append(.roundedStroke(canvas,8,1,.line))

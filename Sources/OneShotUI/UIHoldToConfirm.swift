@@ -11,7 +11,7 @@ public struct UIHoldToConfirm:Sendable {
         public var idle,holding,cancelled:String
         public var done:String?
 
-        public init(idle:String="",holding:String="Keep holding…",cancelled:String="Cancelled",done:String?=nil) {
+        public init(idle:String="",holding:String="Keep holding…",cancelled:String=UIStrings.Status.cancelled,done:String?=nil) {
             self.idle=idle
             self.holding=holding
             self.cancelled=cancelled
