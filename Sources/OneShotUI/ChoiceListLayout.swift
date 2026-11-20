@@ -18,15 +18,15 @@ public struct ChoiceListLayout: Sendable {
     public let count: Int
     public let headerHeight: Double
     public let rowHeight: Double
-    public let maximumVisibleRows:Int
+    public let maximumVisibleRows: Int
     public var rowStride: Double { rowHeight + Metrics.rowGap }
     public var visibleCount: Int { min(count, maximumVisibleRows) }
     public var maximumFirstRow: Int { max(0, count - visibleCount) }
     public var height: Double { headerHeight + Double(visibleCount) * rowStride + Metrics.bottomInset }
 
-    public init(count: Int, hasDetails: Bool, headerHeight: Double,maximumVisibleRows:Int=Metrics.visibleRows) {
+    public init(count: Int, hasDetails: Bool, headerHeight: Double, maximumVisibleRows: Int = Metrics.visibleRows) {
         self.count = max(0, count)
-        self.maximumVisibleRows=max(1,maximumVisibleRows)
+        self.maximumVisibleRows = max(1, maximumVisibleRows)
         self.headerHeight = headerHeight
         rowHeight = hasDetails ? Metrics.detailedHeight : Metrics.compactHeight
     }
@@ -37,8 +37,9 @@ public struct ChoiceListLayout: Sendable {
     }
 
     public func row(index: Int, firstRow: Int, width: Double) -> Rect {
-        Rect(Metrics.rowInset, headerHeight + Double(index - firstRow) * rowStride,
-             max(0, width - 2 * Metrics.rowInset), rowHeight)
+        Rect(
+            Metrics.rowInset, headerHeight + Double(index - firstRow) * rowStride,
+            max(0, width - 2 * Metrics.rowInset), rowHeight)
     }
 
     public func titleY(in row: Rect, hasDetail: Bool) -> Double {

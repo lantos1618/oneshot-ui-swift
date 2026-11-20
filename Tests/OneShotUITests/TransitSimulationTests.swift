@@ -1,8 +1,10 @@
-import Testing
 import OneShotUI
+import Testing
 
 struct TransitSimulationTests {
-    private func until(_ model: inout UITransitSimulation, limit: Int = 6000, _ predicate: (UITransitSimulation) -> Bool) {
+    private func until(
+        _ model: inout UITransitSimulation, limit: Int = 6000, _ predicate: (UITransitSimulation) -> Bool
+    ) {
         for _ in 0..<limit {
             if predicate(model) { return }
             model.step(seconds: 0.02)
@@ -20,21 +22,25 @@ struct TransitSimulationTests {
         model.maxJobs = 1
         model.step(seconds: 0)
         #expect(model.activeCount == 3 && model.queue.count == 5)
-        model.maxJobs = 999; model.speed = .nan
+        model.maxJobs = 999
+        model.speed = .nan
         #expect(model.maxJobs == 6 && model.speed == 1.5)
-        model.speed = 0; #expect(model.speed == 0.25)
+        model.speed = 0
+        #expect(model.speed == 0.25)
     }
 
     @Test func travelDurationAndMidpointUseAuthoredLineDistance() {
         var model = UITransitSimulation(automatic: false)
-        model.fire(.intake); model.step(seconds: 0.3)
+        model.fire(.intake)
+        model.step(seconds: 0.3)
         let token = model.tokens.first!
         #expect(token.phase == .move && token.from == "Intake" && token.to == "Research")
         #expect(abs(token.duration - 1.2) < 1e-8 && token.progress == 0)
         model.step(seconds: 0.6)
         #expect(abs(model.tokens[0].progress - 0.5) < 1e-8)
         #expect(abs(model.tokens[0].distance - 90) < 1e-8)
-        let ordinary = model.mapTokens(), reduced = model.mapTokens(reducedMotion: true)
+        let ordinary = model.mapTokens()
+        let reduced = model.mapTokens(reducedMotion: true)
         #expect(abs(ordinary[0].distance - 90) < 1e-8)
         #expect(abs(reduced[0].distance - 180) < 1e-8)
     }
@@ -84,7 +90,8 @@ struct TransitSimulationTests {
         var model = UITransitSimulation(automatic: false)
         model.fire(.intake)
         until(&model) { !$0.approvals.isEmpty }
-        let token = model.approvals[0], before = model.metrics.usedTokens
+        let token = model.approvals[0]
+        let before = model.metrics.usedTokens
         model.step(seconds: token.remaining - 0.01)
         #expect(model.approvals.count == 1 && abs(model.metrics.usedTokens - before) < 1e-7)
         model.step(seconds: 0.01)
@@ -102,7 +109,8 @@ struct TransitSimulationTests {
         model.setHitl(false)
         #expect(model.approvals.isEmpty && model.tokens.contains { $0.phase == .work && $0.station == "Human" })
         var direct = UITransitSimulation(automatic: false)
-        direct.setHitl(false); direct.fire(.intake)
+        direct.setHitl(false)
+        direct.fire(.intake)
         until(&direct) { $0.job(1)?.done == true }
         #expect(direct.events.allSatisfy { $0.kind != .approval })
         #expect(abs((direct.job(1)?.usedTokens ?? 0) - 3510) < 1e-5)
@@ -111,24 +119,36 @@ struct TransitSimulationTests {
     @Test func hostPauseVisibilitySpeedAndManualStepNeverCatchUpHiddenTime() {
         var model = UITransitSimulation(automatic: false)
         model.fire(.feature)
-        model.advance(hostTime: 10); model.advance(hostTime: 11)
+        model.advance(hostTime: 10)
+        model.advance(hostTime: 11)
         #expect(abs(model.clock - 1.5) < 1e-8)
-        model.paused = true; model.advance(hostTime: 500)
-        model.step(); #expect(abs(model.clock - 1.75) < 1e-8)
-        model.paused = false; model.advance(hostTime: 1000); model.advance(hostTime: 1001)
+        model.paused = true
+        model.advance(hostTime: 500)
+        model.step()
+        #expect(abs(model.clock - 1.75) < 1e-8)
+        model.paused = false
+        model.advance(hostTime: 1000)
+        model.advance(hostTime: 1001)
         #expect(abs(model.clock - 3.25) < 1e-8)
-        model.advance(hostTime: 1002, visible: false); model.advance(hostTime: 2000)
+        model.advance(hostTime: 1002, visible: false)
+        model.advance(hostTime: 2000)
         #expect(abs(model.clock - 3.25) < 1e-8)
-        model.speed = 3; model.advance(hostTime: 2001); model.advance(hostTime: 2001.1)
+        model.speed = 3
+        model.advance(hostTime: 2001)
+        model.advance(hostTime: 2001.1)
         #expect(abs(model.clock - 3.55) < 1e-7)
-        model.advance(hostTime: 100); model.advance(hostTime: .nan)
+        model.advance(hostTime: 100)
+        model.advance(hostTime: .nan)
         #expect(abs(model.clock - 3.55) < 1e-7)
     }
 
     @Test func seededDecisionsAreIndependentOfTickPartitionAndResetReplays() {
-        var a = UITransitSimulation(seed: 17), b = UITransitSimulation(seed: 17)
-        a.setHitl(false); b.setHitl(false)
-        a.fire(.regression); b.fire(.regression)
+        var a = UITransitSimulation(seed: 17)
+        var b = UITransitSimulation(seed: 17)
+        a.setHitl(false)
+        b.setHitl(false)
+        a.fire(.regression)
+        b.fire(.regression)
         a.step(seconds: 80)
         for _ in 0..<800 { b.step(seconds: 0.1) }
         #expect(a.metrics.completed == b.metrics.completed && a.metrics.rejected == b.metrics.rejected)
@@ -137,7 +157,9 @@ struct TransitSimulationTests {
         #expect(abs(a.metrics.usedTokens - b.metrics.usedTokens) < 1e-5)
         #expect(a.events.map(\.message) == b.events.map(\.message))
         let lastMessages = a.events.map(\.message)
-        a.reset(); a.fire(.regression); a.step(seconds: 80)
+        a.reset()
+        a.fire(.regression)
+        a.step(seconds: 80)
         #expect(a.events.map(\.message) == lastMessages)
         #expect(a.events.count <= 192 && a.jobs.filter(\.done).count <= 6)
         #expect(a.jobs.allSatisfy { $0.segments.count <= 128 })
