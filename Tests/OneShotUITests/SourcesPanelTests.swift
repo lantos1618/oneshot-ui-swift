@@ -73,11 +73,11 @@ struct SourcesPanelTests {
         _=panel.activateCitation(0,at:0,reducedMotion:true)
         var list=DrawingList<ControlAction>(width:600,height:600)
         panel.draw(in:Rect(0,0,600,600),focused:"sources.panel.card.0",reducedMotion:true,into:&list)
-        #expect(list.hits.first?.value=="sources.panel.answer" && list.hits.first?.accessibilityRole == .staticText)
+        #expect(list.hits.first?.value=="sources.panel.answer" && list.hits.first?.accessibility.role == .staticText)
         #expect(list.hits.filter { $0.value.hasPrefix("sources.panel.citation.") }.count==2)
         let cards=list.hits.filter { $0.value.hasPrefix("sources.panel.card.") }
-        #expect(cards.count==2 && cards[0].accessibilityExpanded==true && cards[1].accessibilityExpanded==false)
-        #expect(cards[0].accessibilityHelp=="A complete benchmark excerpt.")
+        #expect(cards.count==2 && cards[0].accessibility.expanded==true && cards[1].accessibility.expanded==false)
+        #expect(cards[0].accessibility.help=="A complete benchmark excerpt.")
         #expect(cards.allSatisfy { $0.action == .choose })
     }
 

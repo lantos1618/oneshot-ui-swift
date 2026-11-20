@@ -62,8 +62,7 @@ enum UITimelineSupport {
         for t in ticks(start:start,end:end,width:r.width) { let x=r.x+UITimeTags.x(t,start:start,end:end,width:r.width);list.commands.append(.centerText(Rect(min(max(r.x,x-24),max(r.x,r.x+r.width-48)),r.y,min(48,r.width),18),time(t),9,.muted,false)) }
     }
     static func group<L:ControlDrawing>(_ id:String,label:String,active:String?,in r:Rect,focused:String?,into list:inout L) {
-        var hit=ControlRegion<L.Action>(r,.choose,id,accessibilityLabel:label,accessibilityRole:.group)
-        hit.accessibilityHelp="Arrow keys move between tags; up and down between rows. Enter selects; Escape clears."
+        let hit=ControlRegion<L.Action>(r,.choose,id,accessibility:.init(label:label,help:"Arrow keys move between tags; up and down between rows. Enter selects; Escape clears.",role:.group))
         list.hits.append(hit)
         if focused==id { list.commands.append(.roundedStroke(r.inset(1),5,1.5,.accent)) }
     }
@@ -71,10 +70,10 @@ enum UITimelineSupport {
         guard let first=tags.first else { return }
         let target=(coarse ? Rect(box.x+(box.width-max(36,box.width))/2,box.y+(box.height-max(36,box.height))/2,max(36,box.width),max(36,box.height)):box).clipped(to:clip)
         guard target.width>0,target.height>0 else { return }
-        var hit=ControlRegion<L.Action>(target,.choose,id+".tag."+first.id,accessibilityLabel:describe(tags),accessibilityRole:.button)
+        var hit=ControlRegion<L.Action>(target,.choose,id+".tag."+first.id,accessibility:.init(label:describe(tags),role:.button))
         let parent=id.hasSuffix(".inspect") ? String(id.dropLast(8)):id
-        hit.accessibilityParentID=parent;hit.keyboardID=parent+".tag."+first.id;hit.accessibilityHidden = !tags.contains{$0.id==active}
-        if hit.accessibilityHidden==false,let group=list.hits.lastIndex(where:{$0.value==parent}) {list.hits[group].accessibilityActiveDescendantID=hit.value}
+        hit.accessibility.parentID=parent;hit.keyboardID=parent+".tag."+first.id;hit.accessibility.hidden = !tags.contains{$0.id==active}
+        if hit.accessibility.hidden==false,let group=list.hits.lastIndex(where:{$0.value==parent}) {list.hits[group].accessibility.activeDescendantID=hit.value}
         list.hits.append(hit)
     }
     static func glyph<L:ControlDrawing>(_ tag:UITimeTag,kinds:[UITimeTagKind],in box:Rect,more:Int=0,halo:Double=0,into list:inout L) {

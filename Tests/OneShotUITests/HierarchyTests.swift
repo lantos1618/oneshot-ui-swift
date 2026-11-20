@@ -54,7 +54,7 @@ struct HierarchyTests {
         var l=DrawingList<ControlAction>(width:300,height:180)
         UIHierarchyView.draw(s,id:"tree",in:Rect(0,0,300,180),progress:["folder":0.5],into:&l)
         #expect(!l.hits.contains{$0.value=="tree.row.file"})
-        #expect(l.hits.filter{$0.accessibilityRole == .row}.allSatisfy{$0.accessibilityParentID=="tree"})
+        #expect(l.hits.filter{$0.accessibility.role == .row}.allSatisfy{$0.accessibility.parentID=="tree"})
     }
     @Test func largeTreeRendersViewportOnlyAndScrollRevealsLastRow() {
         let d=UIHierarchyDocument([.init("root","Root",children:(0..<10_000).map{.init("f\($0)","File \($0)")})])

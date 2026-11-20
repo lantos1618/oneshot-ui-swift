@@ -531,7 +531,7 @@ public struct UIPermissionRequest:Sendable {
             body.commands.append(.icon(Rect(geometry.reason.x+10,geometry.reason.y+9,14,14),.information,.muted))
             lines(geometry.reasonLines,in:Rect(geometry.reason.x+30,geometry.reason.y+8,max(0,geometry.reason.width-38),geometry.reason.height-16),
                   size:12,lineHeight:18,ink:.muted,into:&body)
-            body.hits.append(ControlRegion(geometry.reason,.choose,id+".reason",accessibilityLabel:reason,accessibilityRole:.staticText))
+            body.hits.append(ControlRegion(geometry.reason,.choose,id+".reason",accessibility:.init(label:reason,role:.staticText)))
             body.commands.append(.rounded(geometry.preview,6,.panel))
             body.commands.append(.roundedStroke(geometry.preview.inset(0.5),6,1,.line))
             UIControls.focus(geometry.preview,state:focused==id+".preview" ? .focused:.normal,into:&body)
@@ -559,8 +559,7 @@ public struct UIPermissionRequest:Sendable {
                                        preview ? .chevronDown:.chevronRight,.muted))
             let audience=recipients.joined(separator:", ")
             let disclosureLabel="\(self.list), \(total) recipients. \(audience). Subject: \(draft.subject)"
-            var disclosure=ControlRegion<L.Action>(geometry.preview,.choose,id+".preview",accessibilityLabel:disclosureLabel)
-            disclosure.accessibilityExpanded=preview
+            let disclosure=ControlRegion<L.Action>(geometry.preview,.choose,id+".preview",accessibility:.init(label:disclosureLabel,expanded:preview))
             body.hits.append(disclosure)
             if preview {
                 body.commands.append(.rounded(geometry.draftPreview,6,.background))
@@ -570,7 +569,7 @@ public struct UIPermissionRequest:Sendable {
                 lines(geometry.subjectLines,in:subjectBox,size:13,lineHeight:18,ink:.text,into:&body)
                 lines(geometry.bodyLines,in:Rect(subjectBox.x,subjectBox.y+subjectBox.height+8,subjectBox.width,Double(geometry.bodyLines.count)*19),
                       size:13,lineHeight:19,ink:.muted,into:&body)
-                body.hits.append(ControlRegion(geometry.draftPreview,.choose,id+".draft",accessibilityLabel:"Subject: "+draft.subject+". Message: "+draft.body,accessibilityRole:.staticText))
+                body.hits.append(ControlRegion(geometry.draftPreview,.choose,id+".draft",accessibility:.init(label:"Subject: "+draft.subject+". Message: "+draft.body,role:.staticText)))
             }
             UIControls.checkbox("Always allow emails to this list",checked:always,in:geometry.always,
                                 state:focused==id+".always" ? .focused:.normal,position:alwaysPosition,
@@ -587,9 +586,9 @@ public struct UIPermissionRequest:Sendable {
                     else { lines(geometry.bodyLines,in:textFrame,size:12,lineHeight:18,ink:.text,into:&body) }
                     body.commands.append(.unclip)
                 }
-                var proxy=ControlRegion<L.Action>(frame,.choose,id+"."+action.rawValue,
-                    accessibilityLabel:label+(nativeEditors ? "":", "+value),accessibilityHidden:nativeEditors)
-                proxy.keyboardID=id+"."+action.rawValue
+                let proxy=ControlRegion<L.Action>(frame,.choose,id+"."+action.rawValue,
+                    accessibility:.init(label:label+(nativeEditors ? "":", "+value),hidden:nativeEditors),
+                    keyboardID:id+"."+action.rawValue)
                 body.hits.append(proxy)
             }
         }
@@ -629,7 +628,7 @@ public struct UIPermissionRequest:Sendable {
         }
         let status=geometry.icon.clipped(to:panel)
         if status.width>0,status.height>0 {
-            list.hits.append(ControlRegion(status,.choose,id+".status",accessibilityLabel:resultTitle+". "+resultSubtitle,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(status,.choose,id+".status",accessibility:.init(label:resultTitle+". "+resultSubtitle,role:.staticText)))
         }
     }
 

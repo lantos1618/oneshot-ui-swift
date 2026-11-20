@@ -95,9 +95,9 @@ struct HoldToConfirmTests {
         model.draw(id:"hold",in:bounds,at:0.65,focused:true,into:&list)
         let button=list.hits.first { $0.value=="hold" }
         #expect(button?.rect==UIHoldToConfirm.layout(in:bounds).button)
-        #expect(button?.accessibilityLabel=="Deleted")
-        #expect(button?.accessibilityHelp?.contains("Space or Return")==true)
-        #expect(list.hits.first { $0.value=="hold.status" }?.accessibilityLabel=="Deleted")
+        #expect(button?.accessibility.label=="Deleted")
+        #expect(button?.accessibility.help?.contains("Space or Return")==true)
+        #expect(list.hits.first { $0.value=="hold.status" }?.accessibility.label=="Deleted")
         #expect(model.presentation(at:0.65).scale>1)
         model.setEnabled(false,at:0.7)
         var disabled=DrawingList<ControlAction>(width:240,height:120)

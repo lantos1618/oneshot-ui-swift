@@ -72,7 +72,7 @@ struct BinaryScrollbarTests {
         var m=model(large:false),g=try #require(m.layout);let viewport=Rect(g.grid.x,g.grid.y+90,g.grid.width,90);m.prepare(id:"h",in:g.bounds,viewport:viewport,at:0);g=try #require(m.layout)
         var list=DrawingList<ControlAction>(width:1200,height:1200);m.draw(id:"h",in:g.bounds,into:&list)
         let hits=list.hits.filter{$0.value.contains(".scrollbar.")};#expect(hits.count==1 && hits[0].value=="h.scrollbar.vertical" && hits[0].rect.y==viewport.y && hits[0].rect.height==90)
-        #expect(hits.allSatisfy{viewport.contains($0.rect) && $0.acceptsInput && $0.accessibilityHidden==true})
+        #expect(hits.allSatisfy{viewport.contains($0.rect) && $0.acceptsInput && $0.accessibility.hidden==true})
         #expect(list.hits.last(where:{$0.rect.contains(hits[0].rect.x+1,hits[0].rect.y+1)})?.value=="h.scrollbar.vertical")
         _=try JSONEncoder().encode(list)
         let bar=try #require(m.scrollbars.first{$0.axis == .vertical}),outside=m.pointerDown(x:bar.thumb.x+bar.thumb.width/2,y:bar.thumb.y+bar.thumb.height/2,at:0)

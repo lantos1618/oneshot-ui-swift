@@ -118,11 +118,11 @@ public struct UIOnboardingChecklist:Sendable {
         let s=ringScale,ring=Rect(rect.x+28-28*s,rect.y+28-28*s,56*s,56*s),arc=ring.inset(6*s),p=min(1,max(0,ringProgress))
         list.commands.append(.arc(arc,-Double.pi/2,Double.pi*1.5,6*s,.raised));if p>0 {list.commands.append(.arc(arc,-Double.pi/2,-Double.pi/2+p*2*Double.pi,6*s,.success))}
         roller.draw(in:Rect(rect.x+4,rect.y+22,48,14),ink:.text,alignment:.center,into:&list)
-        var progressHit=ControlRegion<List.Action>(Rect(rect.x,rect.y,56,56),.choose,id+".progress",accessibilityLabel:title,accessibilityRole:.progressbar);progressHit.accessibilityValue=Double(percentage);progressHit.accessibilityMinimum=0;progressHit.accessibilityMaximum=100;progressHit.accessibilityOnly=true;list.hits.append(progressHit)
+        let progressHit=ControlRegion<List.Action>(Rect(rect.x,rect.y,56,56),.choose,id+".progress",accessibility:.init(label:title,role:.progressbar,value:Double(percentage),minimum:0,maximum:100,only:true));list.hits.append(progressHit)
         for (i,line) in titleLines.enumerated(){list.commands.append(.styledText(Rect(rect.x+68,rect.y+8+Double(i)*21,max(0,rect.width-68),21),[StyledTextRun(line,.text,style:TextStyle(bold:true))],14,false))}
         let statusY=rect.y+8+Double(titleLines.count)*21
         list.text(displayedStatus,rect.x+68,statusY+self.statusY,max(0,rect.width-68),size:12,ink:(displayedAll ? Ink.success:.muted).opacity(statusOpacity))
-        var status=ControlRegion<List.Action>(Rect(rect.x+68,statusY,max(0,rect.width-68),18),.choose,id+".status",accessibilityLabel:statusText,accessibilityRole:.staticText);status.accessibilityOnly=true;list.hits.append(status)
+        let status=ControlRegion<List.Action>(Rect(rect.x+68,statusY,max(0,rect.width-68),18),.choose,id+".status",accessibility:.init(label:statusText,role:.staticText,only:true));list.hits.append(status)
         for (i,row) in rows.enumerated(){let r=Rect(rect.x+row.frame.x,rect.y+row.frame.y,row.frame.width,row.frame.height),task=row.task,on=done.contains(task.id),value=id+".task.\(i)"
             if hovered==value{list.commands.append(.rounded(r,8,.raised))};list.commands.append(.roundedStroke(r,8,1,.line));if focused==value{list.commands.append(.roundedStroke(r.inset(-2),9,2,.accent))}
             let age=checkboxAt[task.id].map{max(0,lastTime-$0)},pulse=age.map{UIProfileChecklistMetrics.checkboxPulse($0/0.3)} ?? 1,box=Rect(r.x+12+9*(1-pulse),r.y+(r.height-18*pulse)/2,18*pulse,18*pulse)
@@ -131,7 +131,7 @@ public struct UIOnboardingChecklist:Sendable {
             if mark>0 {let first=min(1,mark/0.35),second=max(0,(mark-0.35)/0.65),cx=box.x+4*pulse,cy=box.y+9*pulse;list.commands.append(.line(cx,cy,cx+3*pulse*first,cy+3*pulse*first,1.8,.panel));if second>0{list.commands.append(.line(cx+3*pulse,cy+3*pulse,cx+3*pulse+7*pulse*second,cy+3*pulse-7*pulse*second,1.8,.panel))}}
             for (j,line) in row.lines.enumerated(){let y=r.y+10+Double(j)*19.5;list.text(line,r.x+40,y,max(0,r.width-52-row.estimateWidth-10),size:13,ink:on ? .muted:.text);if on{list.commands.append(.line(r.x+40,y+9,r.x+40+min(row.lineWidths[j],max(0,r.width-52-row.estimateWidth-10)),y+9,1,.muted))}}
             list.commands.append(.rightText(Rect(r.x+r.width-12-row.estimateWidth,r.y+(r.height-18)/2,row.estimateWidth,18),on ? "Done":task.estimate ?? "",12,on ? .success:.muted,false))
-            list.hits.append(ControlRegion(r,.toggle,value,accessibilityLabel:task.label+", "+(on ? "Done":task.estimate ?? ""),accessibilityRole:.checkbox,accessibilityChecked:on))
+            list.hits.append(ControlRegion(r,.toggle,value,accessibility:.init(label:task.label+", "+(on ? "Done":task.estimate ?? ""),role:.checkbox,checked:on)))
         }
     }
     /// The source appends a viewport-fixed canvas. Hosts paint this after any

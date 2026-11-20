@@ -12,13 +12,13 @@ struct NavigationTests {
         var list=DrawingList<ControlAction>(width:294,height:60)
         UIPagination(page:1,total:20).draw(id:"pages",in:Rect(0,0,294,32),into:&list)
         #expect(!list.hits.contains { $0.value=="pages.previous" })
-        #expect(list.hits.filter { $0.accessibilityChecked==true }.map(\.value)==["pages.1"])
+        #expect(list.hits.filter { $0.accessibility.checked==true }.map(\.value)==["pages.1"])
         #expect(list.hits.allSatisfy { Rect(0,0,294,32).contains($0.rect) })
     }
     @Test func breadcrumbsWrapAndCurrentLocationIsStatic() {
         var list=DrawingList<ControlAction>(width:180,height:100)
         UIBreadcrumbs.draw([.init("root","Workspace"),.init("project","Project"),.init("doc","Planning notes")],id:"path",in:Rect(0,0,180,96),into:&list)
-        #expect(list.hits.count==3 && list.hits.last?.accessibilityRole == .staticText)
+        #expect(list.hits.count==3 && list.hits.last?.accessibility.role == .staticText)
         #expect(list.hits.allSatisfy { Rect(0,0,180,96).contains($0.rect) })
     }
     @Test func wizardBackFinishAndRestartMatchTheReference() {
@@ -31,6 +31,6 @@ struct NavigationTests {
         state.next(); #expect(state.current==0 && state.revision==5)
         var list=DrawingList<ControlAction>(width:294,height:160)
         UIWizard.draw(state,id:"wizard",in:Rect(0,0,294,160),reduceMotion:true,into:&list)
-        #expect(list.hits.filter { $0.accessibilityRole != .staticText }.map(\.value)==["wizard.next"])
+        #expect(list.hits.filter { $0.accessibility.role != .staticText }.map(\.value)==["wizard.next"])
     }
 }

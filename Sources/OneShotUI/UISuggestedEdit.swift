@@ -275,7 +275,7 @@ public struct UISuggestedEdit:Sendable {
                 list.commands.append(.text(rect,run.text,13*scale,ink.opacity(opacity),false))
                 if run.kind == .removed { list.commands.append(.line(rect.x,rect.y+10*scale,rect.x+rect.width,rect.y+10*scale,0.8,ink.opacity(opacity))) }
             }
-            list.hits.append(ControlRegion(base,.choose,id+".content",accessibilityLabel:paragraph.text,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(base,.choose,id+".content",accessibility:.init(label:paragraph.text,role:.staticText)))
         }
         for button in geometry.buttons {
             let value=id+"."+button.action.rawValue
@@ -301,6 +301,6 @@ public struct UISuggestedEdit:Sendable {
             list.commands.append(.text(Rect(badge.x+22*size,badge.y+3*size,max(0,badge.width-26*size),18*size),"Applied",12*size,.success,false))
         default:break
         }
-        if status.width>0 { list.hits.append(ControlRegion(status,.choose,id+".status",accessibilityLabel:footer(for:phase).first(where:{$0.0 == nil})?.1,accessibilityRole:.staticText)) }
+        if status.width>0 { list.hits.append(ControlRegion(status,.choose,id+".status",accessibility:.init(label:footer(for:phase).first(where:{$0.0 == nil})?.1,role:.staticText))) }
     }
 }

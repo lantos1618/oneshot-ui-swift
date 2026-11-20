@@ -124,7 +124,7 @@ struct CommandPaletteTests {
         #expect(model.layout?.renderedRows.contains(61)==true)
         var drawing=DrawingList<ControlAction>(width:1000,height:800);model.draw(into:&drawing)
         let offscreen=try #require(drawing.hits.first{$0.value=="command.palette.option.60"})
-        #expect(offscreen.accessibilityOnly==true && offscreen.accessibilityHidden==false && offscreen.rect.height==0 && offscreen.accessibilityPositionInSet==61 && offscreen.accessibilitySetSize==61)
+        #expect(offscreen.accessibility.only==true && offscreen.accessibility.hidden==false && offscreen.rect.height==0 && offscreen.accessibility.positionInSet==61 && offscreen.accessibility.setSize==61)
         var sixty=UICommandPalette(commands:Array(model.commands.prefix(60)));sixty.setOpen(true,at:0);sixty.prepare(viewport:Rect(0,0,390,800),coarse:true)
         #expect(!sixty.virtualized && sixty.layout?.rowHeight==40 && sixty.layout?.footer.height==0 && sixty.layout?.list.height==420)
     }
@@ -209,9 +209,9 @@ struct CommandPaletteTests {
     @Test func nativeInputHidesOnlyFallbackTextAndClosingRemovesAllInteractiveOverlayHits() throws {
         var model=UICommandPalette(commands:[.init(id:"a",label:"A",action:"a")]);model.advance(at:0,visible:true,reducedMotion:true);model.setOpen(true,at:0);model.prepare(viewport:Rect(0,0,390,800));model.advance(at:0.2,visible:true,reducedMotion:true)
         var list=DrawingList<ControlAction>(width:390,height:800);model.draw(nativeInput:true,into:&list)
-        #expect(list.hits.first{$0.value=="command.palette.input"}?.accessibilityHidden==true)
-        #expect(list.hits.first{$0.value=="command.palette.dialog"}?.accessibilityModal==true)
-        #expect(list.hits.first{$0.value=="command.palette.dialog"}?.accessibilityRole == .dialog)
+        #expect(list.hits.first{$0.value=="command.palette.input"}?.accessibility.hidden==true)
+        #expect(list.hits.first{$0.value=="command.palette.dialog"}?.accessibility.modal==true)
+        #expect(list.hits.first{$0.value=="command.palette.dialog"}?.accessibility.role == .dialog)
         #expect(list.hits.contains{$0.value=="command.palette.shield"})
         model.setOpen(false,at:0.3);var exit=DrawingList<ControlAction>(width:390,height:800);model.draw(into:&exit)
         #expect(exit.hits.isEmpty && !exit.commands.isEmpty)

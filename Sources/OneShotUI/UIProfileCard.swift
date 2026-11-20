@@ -147,7 +147,7 @@ public struct UIProfileCard:Sendable {
         UIControls.button("",in:Rect(max(x,followX-8-messageWidth),buttonY,messageWidth,h),state:state(".message"),icon:.message,action:.choose,value:id+".message",accessibilityLabel:"Message "+name,into:&list)
         let scale=followAt.map{0.92+0.08*UIProfileChecklistMetrics.sample(UIProfileChecklistMetrics.follow,(lastTime-$0)/0.35)} ?? 1,button=Rect(followX,buttonY,followWidth,h),drawButton=Rect(button.x+button.width*(1-scale)/2,button.y+button.height*(1-scale)/2,button.width*scale,button.height*scale),first=list.hits.count
         UIControls.button(on ? "Following":"Follow",in:drawButton,variant:on ? .secondary:.primary,state:state(".follow"),icon:on ? .check:nil,action:.toggle,value:id+".follow",into:&list)
-        if list.hits.count>first {list.hits[first].rect=button;list.hits[first].accessibilityRole = .toggleButton;list.hits[first].accessibilityPressed=on}
+        if list.hits.count>first {list.hits[first].rect=button;list.hits[first].accessibility.role = .toggleButton;list.hits[first].accessibility.pressed=on}
         for (index,line) in nameLines.enumerated() {list.commands.append(.styledText(Rect(x,rect.y+158+Double(index)*24,nameWidth,24),[StyledTextRun(line,.text,style:TextStyle(bold:true))],16,false))}
         if pro {UIControls.badge("Pro",tone:.information,in:Rect(x+nameWidth+nameGap,rect.y+158+(nameHeight-20)/2,badgeWidth,20),into:&list)}
         Self.drawParts(bioLayout,x:x,y:rect.y+bioY,width:w,into:&list)
@@ -156,12 +156,12 @@ public struct UIProfileCard:Sendable {
             if i==0 {roller.draw(in:Rect(sx,sy+3,nw,18),ink:.text,alignment:.leading,into:&list)}else{list.commands.append(.styledText(Rect(sx,sy,nw,22),[StyledTextRun(numbers[i],.text,style:TextStyle(bold:true))],14,false))}
             list.text(labels[i],sx+nw+4,sy+1,max(0,w-(sx-x)-nw-4),size:13,ink:.muted)
         }
-        var stat=ControlRegion<List.Action>(Rect(x,rect.y+statsY,w,21),.choose,id+".stats",accessibilityLabel:statsAccessibility,accessibilityRole:.staticText);stat.accessibilityOnly=true;list.hits.append(stat)
+        let stat=ControlRegion<List.Action>(Rect(x,rect.y+statsY,w,21),.choose,id+".stats",accessibility:.init(label:statsAccessibility,role:.staticText,only:true));list.hits.append(stat)
         if !tabs.isEmpty {
             let ty=rect.y+tabsY,offset=navigation.scrollOffset;list.commands.append(.clip(Rect(x,ty,w,coarse ? 40:36)))
             list.commands.append(.line(x,ty+(coarse ? 40:36),x+w,ty+(coarse ? 40:36),1,.line))
             for (i,tab) in tabs.enumerated(){let local=tabFrames[i],r=Rect(x+local.x-offset,ty,local.width,local.height),value=id+".tab."+tab.id;list.text(tab.title,r.x,r.y+8,r.width,size:13,ink:navigation.selectedID==tab.id ? .text:.muted)
-                let target=r.clipped(to:Rect(x,ty,w,r.height));if target.width>0 {var hit=ControlRegion<List.Action>(target,.choose,value,accessibilityLabel:tab.title,accessibilityRole:.tab,accessibilityChecked:navigation.selectedID==tab.id);hit.accessibilityControlsID=id+".panel."+tab.id;list.hits.append(hit)}
+                let target=r.clipped(to:Rect(x,ty,w,r.height));if target.width>0 {let hit=ControlRegion<List.Action>(target,.choose,value,accessibility:.init(label:tab.title,role:.tab,checked:navigation.selectedID==tab.id,controlsID:id+".panel."+tab.id));list.hits.append(hit)}
                 if focused==value {list.commands.append(.roundedStroke(r.inset(1),3,1.5,.accent))}
             }
             if let r=navigation.indicatorRect {list.commands.append(.rounded(Rect(x+r.x-offset,ty+r.height-1,r.width,2),1,.text))};list.commands.append(.unclip)

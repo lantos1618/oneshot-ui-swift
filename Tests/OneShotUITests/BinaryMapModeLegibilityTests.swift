@@ -14,7 +14,7 @@ struct BinaryMapModeLegibilityTests {
                 }.first)
                 #expect(text.0.width>=UIFeedbackText.width(mode.label,size:text.1))
                 let hit=try #require(list.hits.first{$0.value=="map.mode."+mode.rawValue})
-                #expect(hit.accessibilityLabel==mode.label && hit.rect.width==min(width,296)/4)
+                #expect(hit.accessibility.label==mode.label && hit.rect.width==min(width,296)/4)
             }
         }
     }

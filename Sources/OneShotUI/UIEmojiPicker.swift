@@ -141,7 +141,7 @@ public struct UIEmojiPicker:Sendable {
     public func draw<L:ControlDrawing>(id:String="emoji.picker",in bounds:Rect,nativeSearch:Bool=true,hovered:String?=nil,into list:inout L) {
         guard let g=layout(in:bounds),g.bounds.width>0 else { return };let first=list.hits.count
         list.commands.append(.backdrop(g.bounds,8,1));list.commands.append(.rounded(g.bounds,8,.panel));list.commands.append(.roundedStroke(g.bounds.inset(0.5),8,1,.line));list.commands.append(.clip(g.bounds))
-        func container(_ rect:Rect,_ value:String,_ label:String) { var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:label,accessibilityRole:.group);hit.accessibilityOnly=true;if value != id { hit.accessibilityParentID=id };list.hits.append(hit) }
+        func container(_ rect:Rect,_ value:String,_ label:String) { var hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,role:.group,only:true));if value != id { hit.accessibility.parentID=id };list.hits.append(hit) }
         container(g.bounds,id,"Emoji")
         container(Rect(g.bounds.x,g.bounds.y,g.bounds.width,g.search.y-g.bounds.y-8),id+".categories","Emoji categories")
         if term.isEmpty { let index=min(4,max(0,indicator.value)),w=g.categories[0].width;list.commands.append(.rounded(Rect(g.bounds.x+6+index*(w+2),g.bounds.y+6,w,g.categories[0].height),6,.raised)) }
@@ -149,15 +149,15 @@ public struct UIEmojiPicker:Sendable {
             let r=g.categories[index],value=id+".category.\(index)",selected=index==self.category && term.isEmpty
             if hovered==value { list.commands.append(.rounded(r,6,.raised.opacity(0.65))) };list.commands.append(.centerText(r,category.icon,16,.text.opacity(selected ? 1:0.55),false))
             if focused == .category(index) { list.commands.append(.roundedStroke(r.inset(1),6,1.5,.accent)) }
-            var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:category.name,accessibilityRole:.tab,accessibilityChecked:selected);hit.keyboardID=id+".categories";hit.accessibilityParentID=id+".categories";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:category.name,parentID:id+".categories",role:.tab,checked:selected),keyboardID:id+".categories");list.hits.append(hit)
         }
         list.commands.append(.line(g.bounds.x,g.search.y-8,g.bounds.x+g.bounds.width,g.search.y-8,1,.line))
         UIControls.field(in:g.search,state:focused == .search ? .focused:.normal,into:&list)
         if !nativeSearch { list.text(query.isEmpty ? "Search emoji":query,g.editor.x,g.editor.y,g.editor.width,size:13,ink:query.isEmpty ? .muted:.text) }
-        var search=ControlRegion<L.Action>(g.search,.choose,id+".search",accessibilityLabel:"Search emoji",accessibilityHidden:nativeSearch);search.accessibilityParentID=id;list.hits.append(search)
+        let search=ControlRegion<L.Action>(g.search,.choose,id+".search",accessibility:.init(label:"Search emoji",parentID:id,hidden:nativeSearch));list.hits.append(search)
         if showsRecent { list.text("Recent",g.recentLabel.x,g.recentLabel.y,g.recentLabel.width,size:11,ink:.muted);container(g.recentGrid,id+".recent","Recent") }
         for (i,line) in g.statusLines.enumerated() { list.text(line,g.status.x,g.status.y+Double(i)*16,g.status.width,size:11,ink:.muted) }
-        var status=ControlRegion<L.Action>(g.status,.choose,id+".status",accessibilityLabel:self.status,accessibilityRole:.staticText);status.accessibilityOnly=true;status.accessibilityParentID=id;list.hits.append(status)
+        let status=ControlRegion<L.Action>(g.status,.choose,id+".status",accessibility:.init(label:self.status,parentID:id,role:.staticText,only:true));list.hits.append(status)
         container(g.mainGrid,id+".grid",term.isEmpty ? UIEmojiCatalog.categories[category].name:"Results")
         func cells(_ cells:[Cell],grid:Grid,clip:Rect) {
             list.commands.append(.clip(clip))
@@ -165,7 +165,7 @@ public struct UIEmojiPicker:Sendable {
                 let value=id+"."+grid.rawValue+".\(cell.index)",r=cell.rect,shown=r.y+r.height>clip.y && r.y<clip.y+clip.height
                 if shown { if focused == .cell(grid,cell.index) || hovered==value { list.commands.append(.rounded(r,6,.raised)) };list.commands.append(.centerText(r,cell.emoji,coarse ? 22:19,.text,false)) }
                 var target=r.clipped(to:clip);target.x=min(clip.x+clip.width,max(clip.x,target.x));target.y=min(clip.y+clip.height,max(clip.y,target.y))
-                var hit=ControlRegion<L.Action>(shown ? target:Rect(clip.x,clip.y,0,0),.choose,value,accessibilityLabel:cell.name,accessibilityRole:.button);hit.keyboardID=id+(grid == .recent ? ".recent":".grid");hit.accessibilityParentID=hit.keyboardID;if !shown { hit.accessibilityOnly=true };list.hits.append(hit)
+                var hit=ControlRegion<L.Action>(shown ? target:Rect(clip.x,clip.y,0,0),.choose,value,accessibility:.init(label:cell.name,role:.button),keyboardID:id+(grid == .recent ? ".recent":".grid"));hit.accessibility.parentID=hit.keyboardID;if !shown { hit.accessibility.only=true };list.hits.append(hit)
             };list.commands.append(.unclip)
         }
         if showsRecent { cells(g.recent,grid:.recent,clip:g.recentGrid) };cells(g.main,grid:.main,clip:g.mainGrid)

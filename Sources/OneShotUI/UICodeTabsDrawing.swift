@@ -9,8 +9,7 @@ public extension UICodeTabs {
         list.commands.append(.rounded(g.bounds,8,.raised.opacity(0.45)))
         list.fill(g.header,.panel)
         list.commands.append(.line(g.header.x,g.header.y+g.header.height,g.header.x+g.header.width,g.header.y+g.header.height,1,.line))
-        var tablist=ControlRegion<L.Action>(g.tabsViewport,.choose,id+".tablist",accessibilityLabel:"Example language",accessibilityRole:.group)
-        tablist.accessibilityOnly=true;tablist.accessibilityActiveDescendantID=tabID(tabs[selected].label,id:id);list.hits.append(tablist)
+        let tablist=ControlRegion<L.Action>(g.tabsViewport,.choose,id+".tablist",accessibility:.init(label:"Example language",role:.group,only:true,activeDescendantID:tabID(tabs[selected].label,id:id)));list.hits.append(tablist)
         list.commands.append(.clip(g.tabsViewport))
         for (index,tab) in tabs.enumerated() where g.tabs.indices.contains(index) {
             let trigger=g.tabs[index],hit=trigger.clipped(to:g.tabsViewport),target=tabID(tab.label,id:id)
@@ -18,10 +17,7 @@ public extension UICodeTabs {
             if visible,hovered==target {list.fill(trigger,.text.opacity(0.035))}
             if visible {list.commands.append(.centerText(trigger,tab.label,12,index==selected ? .text:.muted,false))}
             if visible,focused==target {UIControls.focus(trigger.inset(2),state:.focused,into:&list)}
-            var region=ControlRegion<L.Action>(visible ? hit:g.tabsViewport,.choose,target,accessibilityLabel:tab.label,accessibilityRole:.tab,accessibilityChecked:index==selected)
-            region.accessibilityOnly = !visible
-            region.keyboardID=target;region.accessibilityParentID=id+".tablist";region.accessibilityControlsID=id+".panel"
-            region.accessibilityPositionInSet=index+1;region.accessibilitySetSize=tabs.count;list.hits.append(region)
+            let region=ControlRegion<L.Action>(visible ? hit:g.tabsViewport,.choose,target,accessibility:.init(label:tab.label,parentID:id+".tablist",role:.tab,checked:index==selected,only:!visible,controlsID:id+".panel",positionInSet:index+1,setSize:tabs.count),keyboardID:target);list.hits.append(region)
         }
         if let indicator=navigation.indicatorRect {
             list.fill(Rect(g.tabsViewport.x+indicator.x-navigation.scrollOffset,g.header.y+g.header.height-2,indicator.width,2),.text)
@@ -39,7 +35,7 @@ public extension UICodeTabs {
         let copyID=id+".copy",label=feedback == .copied ? "Copied":(feedback == .failed ? "Couldn’t copy":"Copy")
         let state:UIControls.State = focused==copyID ? .focused:(hovered==copyID ? .hovered:.normal)
         UIControls.button("",in:g.copy,variant:.ghost,state:state,action:.choose,value:copyID,accessibilityLabel:label,into:&list)
-        if let i=list.hits.indices.last,list.hits[i].value==copyID {list.hits[i].accessibilityBusy=pendingCopy != nil;list.hits[i].keyboardID=copyID}
+        if let i=list.hits.indices.last,list.hits[i].value==copyID {list.hits[i].accessibility.busy=pendingCopy != nil;list.hits[i].keyboardID=copyID}
         list.commands.append(.clip(g.copy))
         let ink:Ink=feedback == .copied ? .success:(feedback == .failed ? .danger:.muted)
         let icon:IconName=feedback == .copied ? .check:(feedback == .failed ? .warning:.copy)
@@ -51,11 +47,9 @@ public extension UICodeTabs {
         if viewport.width>0,viewport.height>0 {
             let rows=prepared[selected].rows,offsetX=min(g.maximumCodeScrollX,max(0,scrollX)),offsetY=min(g.maximumCodeScrollY,max(0,scrollY))
             let scrolls=g.maximumCodeScrollX>1 || g.maximumCodeScrollY>1
-            var panel=ControlRegion<L.Action>(viewport,.choose,id+".panel",accessibilityLabel:tabs[selected].label,accessibilityRole:.group)
-            panel.accessibilityOnly=true;panel.accessibilityParentID=id;list.hits.append(panel)
-            var code=ControlRegion<L.Action>(viewport,.choose,id+".code",accessibilityLabel:tabs[selected].label+" example"+(scrolls ? ", scrolls":"")+"\n"+tabs[selected].code,accessibilityRole:scrolls ? .group:.staticText)
-            code.accessibilityParentID=id+".panel";code.accessibilityOnly = !scrolls;code.keyboardID=id+".code"
-            if scrolls {code.accessibilityHelp="Scroll to read the code. Arrow keys scroll in the indicated direction."}
+            let panel=ControlRegion<L.Action>(viewport,.choose,id+".panel",accessibility:.init(label:tabs[selected].label,parentID:id,role:.group,only:true));list.hits.append(panel)
+            var code=ControlRegion<L.Action>(viewport,.choose,id+".code",accessibility:.init(label:tabs[selected].label+" example"+(scrolls ? ", scrolls":"")+"\n"+tabs[selected].code,parentID:id+".panel",role:scrolls ? .group:.staticText,only:!scrolls),keyboardID:id+".code")
+            if scrolls {code.accessibility.help="Scroll to read the code. Arrow keys scroll in the indicated direction."}
             list.hits.append(code)
             list.commands.append(.clip(viewport))
             let lo=min(rows.count,max(0,Int(min(Double(rows.count),floor(max(0,offsetY-10-panelY)/Self.lineHeight)))))

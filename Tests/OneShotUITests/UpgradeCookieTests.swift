@@ -171,7 +171,7 @@ struct UpgradeCookieTests {
             model.reveal("customise",in:bounds)
             var list=DrawingList<ControlAction>(width:width,height:280);model.draw(id:"cookie",in:bounds,into:&list)
             #expect(list.hits.allSatisfy{bounds.contains($0.rect)})
-            #expect(list.hits.first{$0.value=="cookie.customise"}?.accessibilityExpanded==true)
+            #expect(list.hits.first{$0.value=="cookie.customise"}?.accessibility.expanded==true)
             var clips=0;for command in list.commands { if case .clip=command { clips+=1 };if case .clipRounded=command { clips+=1 };if case .unclip=command { clips-=1 };#expect(clips>=0) };#expect(clips==0)
         }
     }

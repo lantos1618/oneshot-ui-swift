@@ -94,8 +94,7 @@ public enum UICandlestickChart {
     public static func draw<List:ControlDrawing>(_ data:[UICandle],id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,reveal:Double=1,locale:Locale = .current,into list:inout List) {
         guard rect.width>0,rect.height>0 else { return }
         let geometry=layout(data,in:rect,reveal:reveal,locale:locale),plot=geometry.plot,formats=Formats(locale:locale,step:geometry.domain.step),chosen=selectedIndex.flatMap { index in geometry.marks.first(where:{$0.index==index}) },p=unit(reveal)
-        var group=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:summary(data,index:chosen?.index,locale:locale),accessibilityRole:.group)
-        group.accessibilityHelp="Left and Right inspect candles in date order. Home and End jump to the first and last candle; Escape clears selection. Prices use the right axis."
+        let group=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:summary(data,index:chosen?.index,locale:locale),help:"Left and Right inspect candles in date order. Home and End jump to the first and last candle; Escape clears selection. Prices use the right axis.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard !geometry.marks.isEmpty else { list.text("No valid OHLC data",rect.x+8,rect.y+16,max(0,rect.width-16),ink:.muted); list.commands.append(.unclip); return }
@@ -112,7 +111,7 @@ public enum UICandlestickChart {
         }
         for mark in geometry.marks {
             if mark.progress>0 { list.commands.append(.rounded(mark.body,min(4,mark.body.width/4),mark.color.opacity(chosen==nil || chosen?.index==mark.index ? 1:0.55))) }
-            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibility:.init(hidden:true)))
         }
         let slot=plot.width/Double(max(1,data.count)),maxText=geometry.marks.map { formats.shortDate.string(from:$0.candle.date).count }.max() ?? 1,need=max(1,Int(ceil((Double(maxText)*5.5+10)/max(1,slot)))),every=[1,2,3,4,5,6,10,12,15,20,25,50,100].first(where:{$0>=need}) ?? need
         for mark in geometry.marks where mark.index%every==0 {

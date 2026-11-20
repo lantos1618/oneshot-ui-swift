@@ -266,7 +266,7 @@ public extension UIOverlayParts {
             }
             maximumScroll=max(0,height-panel.height);scrollOffset=min(maximumScroll,max(0,scrollOffset))
             drawing=content.prepare(Context(id:id,bounds:Rect(0,0,panel.width,max(height,panel.height)),coarse:coarse,interactive:open && !busy,time:time,reducedMotion:reducedMotion))
-            focusIDs=content.nativeFocusIDs+drawing.hits.filter{$0.accessibilityHidden != true && $0.accessibilityOnly != true && $0.acceptsInput}.map{$0.keyboardID ?? $0.value}.filter{!content.nativeFocusIDs.contains($0)}
+            focusIDs=content.nativeFocusIDs+drawing.hits.filter{$0.accessibility.hidden != true && $0.accessibility.only != true && $0.acceptsInput}.map{$0.keyboardID ?? $0.value}.filter{!content.nativeFocusIDs.contains($0)}
             if focusOnPrepare,self.available {focusOnPrepare=false
                 let cancel=c.parts.first{if case .cancel = $0{return true};return false}?.id
                 focus(kind == .alertDialog ? (cancel ?? focusIDs.first ?? id+".panel"):(focusIDs.first ?? id+".panel"))
@@ -289,7 +289,7 @@ public extension UIOverlayParts {
         public mutating func takeEffects()->[Effect]{defer{effects=[]};return effects}
         public func draw<L:ControlDrawing>(nativeTextRects:[Rect]=[],into list:inout L) {
             guard available,mounted,panel.width>0,panel.height>0 else{return}
-            if kind.modal {list.commands.append(.fill(viewport,Ink(0,0,0,0.4*backdropOpacity)));if open {list.hits.append(ControlRegion(viewport,.choose,id+".outside",accessibilityHidden:true))}}
+            if kind.modal {list.commands.append(.fill(viewport,Ink(0,0,0,0.4*backdropOpacity)));if open {list.hits.append(ControlRegion(viewport,.choose,id+".outside",accessibility:.init(hidden:true)))}}
             var commands:[DrawCommand]=[]
             let local=Rect(0,0,panel.width,panel.height),tip=kind == .tooltip
             // A backdrop samples the already-composed parent scene. Keeping it
@@ -308,10 +308,10 @@ public extension UIOverlayParts {
             if c.arrow,!kind.modal {commands += Self.arrowCommands(in:local,side:resolvedSide,align:c.align,tip:tip)}
             list.commands.append(.layer(UIDrawingLayer(id:id,revision:UInt64(lastTime.bitPattern),width:panel.width,height:panel.height,in:destination,opacity:opacity,commands:commands)))
             guard open else{return}
-            var shield=ControlRegion<L.Action>(presentedPanel,.choose,id+".panel",accessibilityLabel:c.ariaLabel ?? c.title,accessibilityRole:kind == .tooltip || kind == .hoverCard ? .staticText:(kind == .alertDialog ? .alertDialog:.dialog));shield.accessibilityModal=kind.modal;shield.accessibilityBusy=busy;shield.accessibilityHelp=c.description;shield.keyboardID=nil;list.hits.append(shield)
+            let shield=ControlRegion<L.Action>(presentedPanel,.choose,id+".panel",accessibility:.init(label:c.ariaLabel ?? c.title,help:c.description,role:kind == .tooltip || kind == .hoverCard ? .staticText:(kind == .alertDialog ? .alertDialog:.dialog),busy:busy,modal:kind.modal),keyboardID:nil);list.hits.append(shield)
             for part in c.parts {let text:String
                 switch part {case .title(_,let value),.description(_,let value):text=value;default:continue}
-                var semantic=ControlRegion<L.Action>(presentedPanel,.choose,part.id,accessibilityLabel:text,accessibilityRole:.staticText);semantic.accessibilityOnly=true;semantic.accessibilityParentID=id+".panel";list.hits.append(semantic)
+                let semantic=ControlRegion<L.Action>(presentedPanel,.choose,part.id,accessibility:.init(label:text,parentID:id+".panel",role:.staticText,only:true));list.hits.append(semantic)
             }
             if !busy {
                 for source in drawing.hits {

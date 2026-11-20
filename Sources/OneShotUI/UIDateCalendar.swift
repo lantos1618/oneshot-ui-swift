@@ -198,7 +198,7 @@ public struct UIDateCalendar:Sendable {
             // Keyboard-only copy: page clipping and aria-disabled metadata may
             // remove pointer input, but the remembered tile still accepts Tab.
             // The host reveals rect(for:) on entry; activation still checks off.
-            var stop=hit;stop.accessibilityOnly=false;stop.accessibilityEnabled=true;stop.accessibilityHidden=false;return stop
+            var stop=hit;stop.accessibility.only=false;stop.accessibility.enabled=true;stop.accessibility.hidden=false;return stop
         }
     }
     static let monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"],weekdays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]

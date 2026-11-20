@@ -113,8 +113,7 @@ public enum UIScrollNavigation {
     public static func draw<List:ControlDrawing>(_ groups: [UIScrollNavigationGroup], id: String, in rect: Rect, selected: String?, scroll: Double=0, progress: [String:Double]=[:], selectionY: Double?=nil, focused: String?=nil, into list: inout List) {
         guard rect.width>0,rect.height>0 else { return }
         let layout=rows(groups,selected:selected,progress:progress),total=layout.last.map { $0.y+$0.height } ?? 0,offset=scroll.isFinite ? min(max(0,scroll),max(0,total-rect.height)):0,active=groupID(for:selected,in:groups)
-        var tree=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:"Component navigation",accessibilityRole:.tree)
-        tree.accessibilityHelp="Choose a section or component to scroll to its example."
+        let tree=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:"Component navigation",help:"Choose a section or component to scroll to its example.",role:.tree))
         list.hits.append(tree); list.commands.append(.clip(rect))
         if let selected,let row=layout.first(where: { $0.itemID==selected }),row.opacity>0 {
             let proposed=selectionY ?? row.y,y=proposed.isFinite ? proposed:row.y
@@ -139,9 +138,8 @@ public enum UIScrollNavigation {
             if focused==key { list.commands.append(.roundedStroke(box.inset(1),6,1.5,.accent.opacity(row.opacity))) }
             list.commands.append(.unclip)
             guard row.opacity==1,clip.width>0,clip.height>0,rect.contains(box),row.target != nil else { continue }
-            var hit=ControlRegion<List.Action>(clip,.choose,key,accessibilityLabel:row.label,accessibilityRole:.row,accessibilityChecked:row.isGroup ? row.groupID==active:isSelected)
-            hit.accessibilityParentID=id; hit.accessibilityLevel=row.isGroup ? 0:1
-            if row.isGroup { hit.accessibilityExpanded=row.groupID==active }
+            var hit=ControlRegion<List.Action>(clip,.choose,key,accessibility:.init(label:row.label,parentID:id,level:row.isGroup ? 0:1,role:.row,checked:row.isGroup ? row.groupID==active:isSelected))
+            if row.isGroup { hit.accessibility.expanded=row.groupID==active }
             list.hits.append(hit)
         }
         list.commands.append(.unclip)

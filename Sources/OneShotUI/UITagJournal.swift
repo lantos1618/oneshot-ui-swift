@@ -87,7 +87,7 @@ public struct UITagJournal:Sendable {
             for (enabled,prefix,icon) in [(options.edit,"edit.","✎"),(options.delete,"delete.","×")] where enabled {
                 let box=Rect(r.x+contentWidth+Double(index)*buttonWidth,y,buttonWidth,row.height),target=box.clipped(to:g.viewport),value=id+"."+prefix+t.id
                 list.commands.append(.centerText(box,icon,15,prefix == "edit." ? .muted:.danger,false))
-                if target.width>0,target.height>0 { var hit=ControlRegion<L.Action>(target,.choose,value,accessibilityLabel:(prefix == "edit." ? "Edit ":"Delete ")+UITimelineSupport.describe([t]),accessibilityRole:.button);hit.accessibilityHidden=t.id != keep;hit.keyboardID=value;list.hits.append(hit) };index+=1
+                if target.width>0,target.height>0 { let hit=ControlRegion<L.Action>(target,.choose,value,accessibility:.init(label:(prefix == "edit." ? "Edit ":"Delete ")+UITimelineSupport.describe([t]),role:.button,hidden:t.id != keep),keyboardID:value);list.hits.append(hit) };index+=1
             }
         };list.commands.append(.unclip)
     }

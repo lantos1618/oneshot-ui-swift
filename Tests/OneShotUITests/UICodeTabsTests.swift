@@ -164,7 +164,7 @@ struct UICodeTabsTests {
         model.draw(id:"code.tabs",in:bounds,into:&list)
         #expect(list.commands.count<100)
         #expect(list.hits.allSatisfy{bounds.contains($0.rect)})
-        #expect(list.hits.first{$0.value=="code.tabs.code"}?.accessibilityOnly==false)
+        #expect(list.hits.first{$0.value=="code.tabs.code"}?.accessibility.only==false)
         _=model.select("Short",at:1)
         #expect(model.scrollX==0 && model.scrollY==0)
         for width in [1.0,12,32,80,294,800] {
@@ -185,7 +185,7 @@ struct UICodeTabsTests {
         let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
         #expect(try encoder.encode(a.commands)==encoder.encode(b.commands))
         #expect(model.preparationRevision==revision)
-        #expect(a.hits.filter{$0.accessibilityRole == .tab && $0.accessibilityChecked==true}.map(\.accessibilityLabel)==["Response"])
+        #expect(a.hits.filter{$0.accessibility.role == .tab && $0.accessibility.checked==true}.map(\.accessibility.label)==["Response"])
         let modelID=model.tabID("Response",id:"code.tabs")
         #expect(model.label(forTabID:modelID,id:"code.tabs")=="Response")
         var empty=UICodeTabs(tabs:[])

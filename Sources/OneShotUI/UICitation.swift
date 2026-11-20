@@ -185,9 +185,8 @@ public struct UICitation:Sendable {
         list.commands.append(.rounded(rect,3,emphasized ? .accent.opacity(0.12):.raised))
         list.commands.append(.centerText(rect,numberLabel,11,emphasized ? .accent:.muted,false))
         UIControls.focus(rect,state:focused ? .focused:.normal,into:&list)
-        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:triggerLabel)
-        hit.accessibilityExpanded=isOpen
-        if isOpen { hit.accessibilityHelp=source.description }
+        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:triggerLabel,expanded:isOpen))
+        if isOpen { hit.accessibility.help=source.description }
         list.hits.append(hit)
     }
 
@@ -221,7 +220,7 @@ public struct UICitation:Sendable {
         }
         list.commands.append(.unclip)
         if isOpen {
-            list.hits.append(ControlRegion(bounds,.choose,id+".preview",accessibilityLabel:source.description,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(bounds,.choose,id+".preview",accessibility:.init(label:source.description,role:.staticText)))
         }
     }
 }

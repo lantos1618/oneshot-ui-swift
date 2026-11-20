@@ -141,8 +141,7 @@ public enum UISubscriptionDiagram {
                 list.commands.append(.triangle(b.x, b.y, b.x - size * cos(angle - 0.45), b.y - size * sin(angle - 0.45), b.x - size * cos(angle + 0.45), b.y - size * sin(angle + 0.45), ink))
             }
         }
-        var region = ControlRegion<L.Action>(rect, .choose, id, accessibilityLabel: summary(machine, current: current), accessibilityRole: .group)
-        region.accessibilityHelp = "Use the event buttons to walk the subscription lifecycle. Pan horizontally to inspect the full diagram. Reset returns to Start."
+        let region = ControlRegion<L.Action>(rect, .choose, id, accessibility: .init(label: summary(machine, current: current), help: "Use the event buttons to walk the subscription lifecycle. Pan horizontally to inspect the full diagram. Reset returns to Start.", role: .group))
         list.hits.append(region); list.commands.append(.clip(rect)); list.commands.append(.rounded(rect, 10, .background))
         if let active = machine.node("active") {
             let r = box(active.box), on = machine.node(current)?.parent == "active"

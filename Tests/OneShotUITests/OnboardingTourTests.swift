@@ -102,7 +102,7 @@ struct OnboardingTourTests {
         for _ in 0..<10 {tour.measure(width:bounds.width);var list=DrawingList<ControlAction>(width:600,height:600);tour.draw(id:"tour",in:bounds,into:&list)
             #expect(list.hits.allSatisfy{bounds.contains($0.rect)})
             #expect(!list.hits.contains{$0.value.contains("scrim") || $0.value.contains("spotlight")})
-            #expect(list.hits.contains{$0.value=="tour.dialog" && $0.accessibilityRole == .dialog && $0.accessibilityModal==false && $0.accessibilityOnly==true})
+            #expect(list.hits.contains{$0.value=="tour.dialog" && $0.accessibility.role == .dialog && $0.accessibility.modal==false && $0.accessibility.only==true})
         }
         let observed21=tour.takeEffects();#expect(tour.metricRevision==metric && tour.layoutRevision==layout && tour.lastTime==time && observed21.isEmpty)
         tour.prepare(in:bounds,targets:targets,at:.nan);tour.go(2,at:1)

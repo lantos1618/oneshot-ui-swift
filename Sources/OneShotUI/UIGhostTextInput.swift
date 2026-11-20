@@ -105,7 +105,7 @@ public struct UIGhostTextInput:Sendable {
         list.commands.append(.rounded(layout.field,7,.panel))
         list.commands.append(.roundedStroke(layout.field.inset(0.5),7,1,.line))
         UIControls.focus(layout.field,state:focused ? .focused:.normal,into:&list)
-        list.hits.append(ControlRegion(layout.field,.choose,id+".input",accessibilityLabel:"Message with suggestions, "+value,accessibilityHidden:nativeEditor))
+        list.hits.append(ControlRegion(layout.field,.choose,id+".input",accessibility:.init(label:"Message with suggestions, "+value,hidden:nativeEditor)))
         list.commands.append(.clip(layout.editor))
         if !nativeEditor {
             list.commands.append(.text(layout.editor,value.isEmpty ? placeholder:value,13*scale,value.isEmpty ? .muted:.text,false))
@@ -121,7 +121,7 @@ public struct UIGhostTextInput:Sendable {
             let value=id+".accept"
             if hovered { list.commands.append(.rounded(layout.hint,5,.raised)) }
             list.commands.append(.text(layout.hint,"Press Tab or click to accept",12,.muted,false))
-            list.hits.append(ControlRegion(layout.hint,.choose,value,accessibilityLabel:"Accept suggestion: "+(completion ?? "")))
+            list.hits.append(ControlRegion(layout.hint,.choose,value,accessibility:.init(label:"Accept suggestion: "+(completion ?? ""))))
         } else { list.commands.append(.text(layout.hint,"Suggestions appear as you type",12,.muted,false)) }
     }
 }

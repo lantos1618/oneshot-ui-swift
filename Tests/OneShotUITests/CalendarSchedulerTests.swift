@@ -97,11 +97,11 @@ struct CalendarSchedulerTests {
         let selected=model.activate(.event("a"),at:1),height=model.measure(width:900,viewportHeight:1200)
         model.prepare(in:Rect(0,0,900,height),viewport:Rect(0,0,900,1200),at:1,reducedMotion:true)
         var list=DrawingList<ControlAction>(width:900,height:1200);model.draw(into:&list)
-        let chronological=list.hits.filter{$0.value.hasPrefix("scheduler.event.") && $0.accessibilityHidden != true}
-        let pointer=list.hits.filter{$0.value.hasPrefix("scheduler.event.") && $0.accessibilityHidden==true}
+        let chronological=list.hits.filter{$0.value.hasPrefix("scheduler.event.") && $0.accessibility.hidden != true}
+        let pointer=list.hits.filter{$0.value.hasPrefix("scheduler.event.") && $0.accessibility.hidden==true}
         #expect(selected && chronological.map(\.value)==["scheduler.event.a","scheduler.event.b"])
         #expect(pointer.map(\.value)==["scheduler.event.b","scheduler.event.a"])
-        #expect(chronological[0].accessibilityPressed==true && chronological[0].accessibilityChecked==nil)
+        #expect(chronological[0].accessibility.pressed==true && chronological[0].accessibility.checked==nil)
     }
     @Test func mouseCreationAndSourceTitleEditorCommitAndEscapeAreRealMutations() throws {
         var model=ready(),layout=try #require(model.layout),column=layout.columns[0]

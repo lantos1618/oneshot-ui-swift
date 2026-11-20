@@ -150,8 +150,7 @@ public enum UIRegressionChart {
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,prediction:Bool=true,selectedIndex:Int?=nil,focused:Bool=false,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let geometry=layout(snapshot,in:rect),plot=geometry.plot,selected=selectedIndex.flatMap{snapshot.fit?.band.indices.contains($0)==true ? $0:nil}
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selected,prediction:prediction),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect 41 fit positions; Home and End jump to the ends. Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected,prediction:prediction),help:"Arrow keys inspect 41 fit positions; Home and End jump to the ends. Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard plot.width>0,plot.height>0 else { list.commands.append(.unclip); return }
@@ -187,7 +186,7 @@ public enum UIRegressionChart {
             // Category bands are centred on each actual fit x, including explicit-domain margins.
             for i in 0...40 {
                 let rows=snapshot.fit!.band,left=i==0 ? plot.x:(x(rows[i-1].x)+x(rows[i].x))/2,right=i==40 ? plot.x+plot.width:(x(rows[i].x)+x(rows[i+1].x))/2
-                list.hits.append(ControlRegion(Rect(left,plot.y,max(0,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibilityLabel:summary(snapshot,selectedIndex:i,prediction:prediction),accessibilityHidden:true))
+                list.hits.append(ControlRegion(Rect(left,plot.y,max(0,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibility:.init(label:summary(snapshot,selectedIndex:i,prediction:prediction),hidden:true)))
             }
         }
         if let selected,let fit=snapshot.shape,fit.band.indices.contains(selected) {

@@ -100,7 +100,7 @@ public enum UIChatMessageDrawing {
                         list.commands.append(.clip(avatar));avatarRenderer(avatar,&list);list.commands.append(.unclip)
                         if list.hits.count>firstHit {for index in firstHit..<list.hits.count {
                             let clipped=list.hits[index].rect.clipped(to:avatar);list.hits[index].rect=clipped
-                            if clipped.width<=0 || clipped.height<=0 {list.hits[index].accessibilityHidden=true;list.hits[index].accessibilityEnabled=false}
+                            if clipped.width<=0 || clipped.height<=0 {list.hits[index].accessibility.hidden=true;list.hits[index].accessibility.enabled=false}
                         }}
                     }else{list.commands.append(.ellipse(avatar,.accent))}
                 }

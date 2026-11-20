@@ -242,8 +242,7 @@ public struct UIProcessFlow: Sendable {
             list.commands.append(.centerText(Rect(x+4,rect.y,width-8,30),label,12,disabled ? .muted:(key=="run" ? .onPrimary:.text),false))
         }
         list.commands.append(.rounded(canvas,8,.background)); list.commands.append(.roundedStroke(canvas,8,1,.line))
-        var background=ControlRegion<List.Action>(canvas,.choose,id+".canvas",accessibilityLabel:accessibilitySummary,accessibilityRole:.group)
-        background.accessibilityHelp="Brackets select nodes; arrow keys move a selected node or pan the background. Plus and minus zoom. Fit restores the view."
+        let background=ControlRegion<List.Action>(canvas,.choose,id+".canvas",accessibility:.init(label:accessibilitySummary,help:"Brackets select nodes; arrow keys move a selected node or pan the background. Plus and minus zoom. Fit restores the view.",role:.group))
         list.hits.append(background); list.commands.append(.clipRounded(canvas,8))
         let spacing=max(18,24*scale),gx=offset.x.truncatingRemainder(dividingBy:spacing),gy=offset.y.truncatingRemainder(dividingBy:spacing)
         for y in stride(from:canvas.y+gy,to:canvas.y+canvas.height,by:spacing) { for x in stride(from:canvas.x+gx,to:canvas.x+canvas.width,by:spacing) { list.commands.append(.ellipse(Rect(x,y,1.5,1.5),.line)) } }
@@ -285,8 +284,7 @@ public struct UIProcessFlow: Sendable {
             }
             list.commands.append(.unclip)
             if canvas.contains(box) {
-                var hit=ControlRegion<List.Action>(box,.choose,key,accessibilityLabel:node.title+", "+status.rawValue+", "+body,accessibilityRole:.button,accessibilityChecked:chosen,accessibilityHidden:true)
-                hit.accessibilityHelp="Drag to move this step. Arrow keys move the selected step."; list.hits.append(hit)
+                let hit=ControlRegion<List.Action>(box,.choose,key,accessibility:.init(label:node.title+", "+status.rawValue+", "+body,help:"Drag to move this step. Arrow keys move the selected step.",role:.button,checked:chosen,hidden:true)); list.hits.append(hit)
             }
         }
         list.commands.append(.unclip)

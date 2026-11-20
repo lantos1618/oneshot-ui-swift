@@ -47,8 +47,8 @@ public struct UIUnsavedChangesBar:Sendable {
         bar.commands.append(.backdrop(g.bounds,6,1));bar.commands.append(.rounded(g.bounds,6,.text))
         bar.commands.append(.ellipse(Rect(g.bounds.x+12,g.bounds.y+20.5,7,7),.warning))
         bar.commands.append(.clip(g.message));bar.text(message,g.message.x,g.message.y,g.message.width,size:13,ink:.onPrimary.opacity(messageOpacity));bar.commands.append(.unclip)
-        var region=ControlRegion<L.Action>(g.bounds,.choose,id+".region",accessibilityLabel:"Unsaved changes",accessibilityRole:.group);region.accessibilityOnly=true;bar.hits.append(region)
-        var status=ControlRegion<L.Action>(g.message,.choose,id+".message",accessibilityLabel:message,accessibilityRole:.staticText);status.accessibilityOnly=true;bar.hits.append(status)
+        let region=ControlRegion<L.Action>(g.bounds,.choose,id+".region",accessibility:.init(label:"Unsaved changes",role:.group,only:true));bar.hits.append(region)
+        let status=ControlRegion<L.Action>(g.message,.choose,id+".message",accessibility:.init(label:message,role:.staticText,only:true));bar.hits.append(status)
         for (rect,key,title) in [(g.reset,"reset","Reset"),(g.save,"save",saveLabel)] {
             let value=id+"."+key,isSave=key=="save",disabled=saving || !available
             if isSave {bar.commands.append(.rounded(rect,6,.onPrimary))}else if hovered==value && !disabled {bar.commands.append(.rounded(rect,6,.onPrimary.opacity(0.12)))}
@@ -56,7 +56,7 @@ public struct UIUnsavedChangesBar:Sendable {
             if isSave && saving {bar.commands.append(.rotatedIcon(Rect(rect.x+(rect.width-14)/2,rect.y+9,14,14),.spinner,.text,spinnerAngle))}
             else {bar.commands.append(.centerText(rect,title,12,(isSave ? Ink.text:Ink.onPrimary).opacity(disabled ? 0.5:1),false))}
             UIControls.focus(rect,state:focused==value && !disabled ? .focused:.normal,into:&bar)
-            var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:isSave && saving ? "Saving":title);hit.accessibilityEnabled = !disabled;hit.accessibilityBusy=isSave && saving;bar.hits.append(hit)
+            let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:isSave && saving ? "Saving":title,enabled:!disabled,busy:isSave && saving));bar.hits.append(hit)
         }
         UIFeedbackDrawing.append(bar,dx:shakeX,dy:y,interactive:open && available,clip:container,into:&list)
     }

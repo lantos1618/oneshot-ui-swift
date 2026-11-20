@@ -209,14 +209,13 @@ public struct UIImageCompare:Sendable {
         }
         list.commands.append(.unclip)
         list.hits.append(ControlRegion(frame,.choose,id+".before",
-                                       accessibilityLabel:"Before image, "+before.description,accessibilityRole:.staticText))
+                                       accessibility:.init(label:"Before image, "+before.description,role:.staticText)))
         list.hits.append(ControlRegion(frame,.choose,id+".after",
-                                       accessibilityLabel:"After image, "+after.description,accessibilityRole:.staticText))
-        var slider=ControlRegion<L.Action>(geometry.handleHit,sliderAction,String(sliderValue.value),
-                                           accessibilityLabel:"Comparison position")
-        slider.keyboardID="slider:"+id
-        slider.slider=sliderValue
-        slider.accessibilityHelp="Left and Right move by 5%. Home shows After. End shows Before."
+                                       accessibility:.init(label:"After image, "+after.description,role:.staticText)))
+        let slider=ControlRegion<L.Action>(geometry.handleHit,sliderAction,String(sliderValue.value),
+                                           accessibility:.init(label:"Comparison position",help:"Left and Right move by 5%. Home shows After. End shows Before."),
+                                           keyboardID:"slider:"+id,
+                                           slider:sliderValue)
         list.hits.append(slider)
     }
 }

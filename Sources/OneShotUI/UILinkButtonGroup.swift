@@ -75,9 +75,9 @@ public struct UILinkButtonGroup:Sendable {
     public func draw<L:ControlDrawing>(id:String,in bounds:Rect,viewport:Rect,focused:String?=nil,hovered:String?=nil,presses:[String:Double]=[:],hovers:[String:Double]=[:],includeMenu:Bool=true,into list:inout L) {
         guard let g=geometry(in:bounds) else { return }
         for (index,link) in links.enumerated() { link.draw(in:g.buttons[index],focused:focused==link.id,hovered:hovered==link.id,pressProgress:presses[link.id],hoverProgress:hovers[link.id],into:&list) }
-        if !menuLinks.isEmpty { let begin=list.hits.count;UIControls.button("Go to",in:g.trigger,variant:.ghost,state:focused==id+".menu" ? .focused:.normal,icon:.chevronDown,action:.choose,value:id+".menu",into:&list);if list.hits.count>begin { list.hits[begin].accessibilityRole = .popup;list.hits[begin].accessibilityExpanded=open;list.hits[begin].accessibilityHelp="Link menu. Up or Down opens; Escape closes and returns here; Tab leaves." } }
+        if !menuLinks.isEmpty { let begin=list.hits.count;UIControls.button("Go to",in:g.trigger,variant:.ghost,state:focused==id+".menu" ? .focused:.normal,icon:.chevronDown,action:.choose,value:id+".menu",into:&list);if list.hits.count>begin { list.hits[begin].accessibility.role = .popup;list.hits[begin].accessibility.expanded=open;list.hits[begin].accessibility.help="Link menu. Up or Down opens; Escape closes and returns here; Tab leaves." } }
         for (i,line) in g.statusLines.enumerated() { list.text(line,g.status.x,g.status.y+Double(i)*18,g.status.width,size:12,ink:.muted) }
-        var status=ControlRegion<L.Action>(g.status,.choose,id+".status",accessibilityLabel:statusText,accessibilityRole:.staticText);status.accessibilityOnly=true;list.hits.append(status)
+        let status=ControlRegion<L.Action>(g.status,.choose,id+".status",accessibility:.init(label:statusText,role:.staticText,only:true));list.hits.append(status)
         if includeMenu { drawMenu(id:id,in:bounds,viewport:viewport,into:&list) }
     }
     /// Call after the card pass when embedding in a gallery, so the menu draws
@@ -86,10 +86,10 @@ public struct UILinkButtonGroup:Sendable {
         guard displayed,let g=geometry(in:bounds) else { return }
         let anchor=Rect(g.trigger.x,g.trigger.y+g.trigger.height+4-4*(1-alpha),0,0),panel=UIMenuPanelLayout(items:menu.items,selected:menu.selection.first ?? 0,at:anchor,viewport:viewport,width:180,minimumRowHeight:coarse ? 40:32)
         var menuList=DrawingList<L.Action>(width:viewport.width,height:viewport.height);UIContextMenu.draw(menu.items,selected:menu.selection.first ?? 0,layout:panel,id:id+".item",into:&menuList)
-        for (index,link) in menuLinks.enumerated() where !link.enabled || link.loading || link.destination==nil { var disabled=ControlRegion<L.Action>(panel.rows[index],.choose,link.id,accessibilityLabel:link.label.accessibilityLabel,accessibilityRole:.menuItem);disabled.accessibilityURL=link.destination;disabled.accessibilityEnabled=false;disabled.accessibilityOnly=true;menuList.hits.append(disabled) }
+        for (index,link) in menuLinks.enumerated() where !link.enabled || link.loading || link.destination==nil { let disabled=ControlRegion<L.Action>(panel.rows[index],.choose,link.id,accessibility:.init(label:link.label.accessibilityLabel,role:.menuItem,url:link.destination,enabled:false,only:true));menuList.hits.append(disabled) }
         let center=UIChartVertex(panel.rect.x+panel.rect.width/2,panel.rect.y),scale=0.97+0.03*alpha
         func rect(_ r:Rect)->Rect { Rect(center.x+(r.x-center.x)*scale,center.y+(r.y-center.y)*scale,r.width*scale,r.height*scale) }
         list.commands+=menuList.commands.map{$0.mapRects(rect,point:{.init(center.x+($0.x-center.x)*scale,center.y+($0.y-center.y)*scale)},length:{$0*scale}).opacity(alpha)}
-        if open { for var hit in menuList.hits { hit.rect=rect(hit.rect);if let index=Int(hit.value.split(separator:".").last ?? ""),menuLinks.indices.contains(index) { hit.value=menuLinks[index].id;hit.accessibilityURL=menuLinks[index].destination;hit.accessibilityHelp=menuLinks[index].accessibilityHelp };list.hits.append(hit) } }
+        if open { for var hit in menuList.hits { hit.rect=rect(hit.rect);if let index=Int(hit.value.split(separator:".").last ?? ""),menuLinks.indices.contains(index) { hit.value=menuLinks[index].id;hit.accessibility.url=menuLinks[index].destination;hit.accessibility.help=menuLinks[index].accessibilityHelp };list.hits.append(hit) } }
     }
 }

@@ -34,9 +34,9 @@ public struct UIBinaryScrollbar:Sendable,Equatable {
         guard UIBinaryGeometry.valid(clip) else{return};let hitRect=track.clipped(to:clip);guard hitRect.width>0,hitRect.height>0 else{return}
         let inset=min(2,min(track.width,track.height)/4),visibleThumb=Rect(thumb.x+inset,thumb.y+inset,max(0,thumb.width-2*inset),max(0,thumb.height-2*inset))
         list.commands.append(.clip(hitRect));list.commands.append(.rounded(track,min(track.width,track.height)/2,.line.opacity(0.55)));list.commands.append(.rounded(visibleThumb,min(visibleThumb.width,visibleThumb.height)/2,(active || focused ? Ink.text:Ink.muted).opacity(active || focused || hovered ? 0.85:0.62)));list.commands.append(.unclip)
-        var hit=ControlRegion<L.Action>(hitRect,.choose,id,accessibilityLabel:axis == .vertical ? "Scroll bytes vertically":"Scroll bytes horizontally",accessibilityRole:.group)
+        var hit=ControlRegion<L.Action>(hitRect,.choose,id,accessibility:.init(label:axis == .vertical ? "Scroll bytes vertically":"Scroll bytes horizontally",role:.group))
         // Pointer chrome does not add a Tab stop; the grid owns byte navigation.
-        hit.accessibilityHidden=true;hit.accessibilityValue=physicalValue;hit.accessibilityMinimum=0;hit.accessibilityMaximum=physicalMaximum;list.hits.append(hit)
+        hit.accessibility.hidden=true;hit.accessibility.value=physicalValue;hit.accessibility.minimum=0;hit.accessibility.maximum=physicalMaximum;list.hits.append(hit)
     }
 }
 

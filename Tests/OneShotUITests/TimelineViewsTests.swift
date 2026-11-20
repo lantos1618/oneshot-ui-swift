@@ -38,9 +38,9 @@ struct TimelineViewsTests {
         let rect=Rect(0,0,400,100);lanes.prepare(in:rect)
         var list=DrawingList<ControlAction>(width:400,height:100)
         lanes.draw(id:"view",in:rect,link:.init(activeID:"b"),into:&list)
-        let group=try #require(list.hits.first{$0.value=="view"}),target=try #require(group.accessibilityActiveDescendantID)
+        let group=try #require(list.hits.first{$0.value=="view"}),target=try #require(group.accessibility.activeDescendantID)
         #expect(target=="view.inspect.tag.a")
-        #expect(list.hits.contains{$0.value==target && $0.accessibilityHidden==false})
+        #expect(list.hits.contains{$0.value==target && $0.accessibility.hidden==false})
     }
     @Test func extremeTimesNeverReachUnsafeIntegerConversions() {
         #expect(UITimelineSupport.duration(1e22)=="Duration unavailable")

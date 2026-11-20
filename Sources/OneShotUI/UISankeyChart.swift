@@ -223,8 +223,7 @@ public struct UISankeyChart:Sendable {
         let geometry=layout(in:rect)
         guard geometry.bounds.width>0,geometry.bounds.height>0 else { return }
         let progress=reveal.isFinite ? min(1,max(0,reveal)):1
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(selection),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect sources, destinations and flows. Home and End jump. Escape clears the selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(selection),help:"Arrow keys inspect sources, destinations and flows. Home and End jump. Escape clears the selection.",role:.group))
         list.hits.append(group)
         list.commands.append(.clip(rect))
         if total==0 {

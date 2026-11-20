@@ -33,7 +33,7 @@ struct ListTests {
         var list=DrawingList<ControlAction>(width:320,height:168)
         UITaskList.draw(state,id:"tasks",draft:"",in:Rect(0,0,320,168),at:1.05,into:&list)
         #expect(!list.hits.contains { $0.value.hasSuffix(".a") })
-        #expect(list.hits.contains { $0.value=="tasks.toggle.b" && $0.accessibilityRole == .checkbox })
+        #expect(list.hits.contains { $0.value=="tasks.toggle.b" && $0.accessibility.role == .checkbox })
         #expect(UITaskList.errorOffset(at:1.1,began:1,reduceMotion:true)==0)
         #expect(UITaskList.errorOffset(at:2,began:1,reduceMotion:false)==0)
     }

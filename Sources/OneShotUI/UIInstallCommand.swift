@@ -187,8 +187,7 @@ public struct UIInstallCommand:Sendable {
             let value=id+".tab."+manager.rawValue
             list.commands.append(.centerText(tab,manager.rawValue,12,self.manager==manager ? .text:.muted,false))
             if focused==value { UIControls.focus(tab.inset(4),state:.focused,into:&list) }
-            list.hits.append(ControlRegion(visible,.choose,value,accessibilityLabel:manager.rawValue,
-                                           accessibilityRole:.tab,accessibilityChecked:self.manager==manager))
+            list.hits.append(ControlRegion(visible,.choose,value,accessibility:.init(label:manager.rawValue,role:.tab,checked:self.manager==manager)))
         }
         let proposed=managerPosition.flatMap { $0.isFinite ? $0:nil } ?? Double(manager.index)
         let position=min(3,max(0,proposed))
@@ -203,7 +202,7 @@ public struct UIInstallCommand:Sendable {
                           state:focused==id+".copy" ? .focused:.normal,icon:icon,
                           action:.choose,value:id+".copy",accessibilityLabel:label+" install command",into:&list)
         if let index=list.hits.indices.last,list.hits[index].value==id+".copy",feedback == .failed {
-            list.hits[index].accessibilityHelp="The clipboard write failed. Activate Copy to try again."
+            list.hits[index].accessibility.help="The clipboard write failed. Activate Copy to try again."
         }
         let viewport=geometry.code,offset=min(geometry.maximumCodeScroll,max(0,commandScroll))
         list.commands.append(.clip(viewport))
@@ -213,10 +212,9 @@ public struct UIInstallCommand:Sendable {
         if viewport.width>0,viewport.height>0 {
             let overflow=geometry.maximumCodeScroll>0
             var code=ControlRegion<L.Action>(viewport,.choose,id+".code",
-                                            accessibilityLabel:"Install command, "+command,
-                                            accessibilityRole:overflow ? .group:.staticText)
+                                            accessibility:.init(label:"Install command, "+command,role:overflow ? .group:.staticText))
             if overflow {
-                code.accessibilityHelp="Scroll horizontally to read the full command. Left and Right pan; Home and End jump."
+                code.accessibility.help="Scroll horizontally to read the full command. Left and Right pan; Home and End jump."
                 let width=max(16,viewport.width*viewport.width/(viewport.width+geometry.maximumCodeScroll))
                 let left=viewport.x+(viewport.width-width)*offset/geometry.maximumCodeScroll
                 list.commands.append(.rounded(Rect(left,viewport.y+viewport.height-2,width,2),1,.muted.opacity(0.45)))

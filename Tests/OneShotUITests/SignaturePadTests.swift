@@ -154,7 +154,7 @@ struct SignaturePadTests {
         let bounds=Rect(10,20,300,214)
         var empty=DrawingList<ControlAction>(width:320,height:260)
         model.draw(id:"signature.pad",in:bounds,at:1,into:&empty)
-        #expect(empty.hits.first {$0.value=="signature.pad.canvas"}?.accessibilityLabel=="Signature area, draw with mouse, pen or finger")
+        #expect(empty.hits.first {$0.value=="signature.pad.canvas"}?.accessibility.label=="Signature area, draw with mouse, pen or finger")
         #expect(!empty.hits.contains {$0.value=="signature.pad.undo" || $0.value=="signature.pad.clear"})
         #expect(empty.hits.contains {$0.value=="signature.pad.confirm"})
         _=model.beginPointer(x:30,y:50,in:pad,at:2)
@@ -164,7 +164,7 @@ struct SignaturePadTests {
         model.draw(id:"signature.pad",in:bounds,at:5,into:&list)
         #expect(list.commands.filter {if case .triangleStrip=$0 {return true};return false}.count==1)
         #expect(list.commands.count<30)
-        #expect(list.hits.first {$0.value=="signature.pad.canvas"}?.accessibilityLabel=="Signature, 1 stroke")
+        #expect(list.hits.first {$0.value=="signature.pad.canvas"}?.accessibility.label=="Signature, 1 stroke")
         #expect(list.hits.contains {$0.value=="signature.pad.undo"} && list.hits.contains {$0.value=="signature.pad.clear"})
         #expect(list.hits.allSatisfy {bounds.contains($0.rect)})
     }

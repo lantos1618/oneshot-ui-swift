@@ -63,6 +63,6 @@ enum UIFeedbackText {
         for (i,line) in lines.enumerated() { if bold { list.commands.append(.styledText(Rect(rect.x,rect.y+Double(i)*pitch,rect.width,size*1.6),[StyledTextRun(line,ink.opacity(opacity),style:TextStyle(bold:true))],size,false)) } else { list.text(line,rect.x,rect.y+Double(i)*pitch,rect.width,size:size,ink:ink.opacity(opacity)) } }
     }
     static func clipHits<L:ControlDrawing>(from first:Int,to rect:Rect,into list:inout L) {
-        for i in first..<list.hits.count { var hit=list.hits[i].rect.clipped(to:rect);hit.x=min(rect.x+rect.width,max(rect.x,hit.x));hit.y=min(rect.y+rect.height,max(rect.y,hit.y));list.hits[i].rect=hit;if hit.width<=0 || hit.height<=0 { list.hits[i].accessibilityHidden=true } }
+        for i in first..<list.hits.count { var hit=list.hits[i].rect.clipped(to:rect);hit.x=min(rect.x+rect.width,max(rect.x,hit.x));hit.y=min(rect.y+rect.height,max(rect.y,hit.y));list.hits[i].rect=hit;if hit.width<=0 || hit.height<=0 { list.hits[i].accessibility.hidden=true } }
     }
 }

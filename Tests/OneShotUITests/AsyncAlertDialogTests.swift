@@ -82,9 +82,9 @@ struct AsyncAlertDialogTests {
         model.draw(id:"alert",into:&list)
         #expect(list.hits.first?.value=="alert.outside" && list.hits.first?.rect==viewport)
         let panel=try #require(list.hits.first{$0.value=="alert.dialog"})
-        #expect(panel.accessibilityRole == .alertDialog && panel.accessibilityOnly == true)
-        #expect(panel.accessibilityModal == true && panel.accessibilityBusy == true)
-        #expect(list.hits.filter{$0.value=="alert.cancel" || $0.value=="alert.confirm"}.allSatisfy{$0.accessibilityEnabled == false && !$0.acceptsInput})
+        #expect(panel.accessibility.role == .alertDialog && panel.accessibility.only == true)
+        #expect(panel.accessibility.modal == true && panel.accessibility.busy == true)
+        #expect(list.hits.filter{$0.value=="alert.cancel" || $0.value=="alert.confirm"}.allSatisfy{$0.accessibility.enabled == false && !$0.acceptsInput})
         #expect(list.commands.contains { if case .backdrop = $0 { return true };return false })
         #expect(list.commands.contains { if case .rounded(_,_,let color)=$0 { return color.role == .panel };return false })
     }

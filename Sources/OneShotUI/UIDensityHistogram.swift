@@ -114,8 +114,7 @@ public enum UIDensityHistogram {
     public static func draw<List:ControlDrawing>(_ value:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,locale:Locale = .current,into list:inout List) {
         guard rect.width>0,rect.height>0 else { return }
         let geometry=layout(value,in:rect),plot=geometry.plot,selected=selectedIndex.flatMap { index in geometry.targetBands.indices.contains(index) ? index:nil }
-        var group=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:summary(value,selectedIndex:selected,locale:locale),accessibilityRole:.group)
-        group.accessibilityHelp="Left and Right inspect bin ranges and counts. Home and End jump to the first and last bin; Escape clears selection."
+        let group=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:summary(value,selectedIndex:selected,locale:locale),help:"Left and Right inspect bin ranges and counts. Home and End jump to the first and last bin; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         list.commands.append(.line(plot.x,plot.y+plot.height,plot.x+plot.width,plot.y+plot.height,1,.line))
@@ -137,7 +136,7 @@ public enum UIDensityHistogram {
             let labelRect=Rect(max(plot.x,plot.x+plot.width-118),plot.y+Double(i)*14,max(0,min(118,plot.width)),14)
             list.commands.append(.rounded(labelRect,2,.panel.opacity(0.85))); list.commands.append(.rightText(labelRect,label,10,ink,false))
         }
-        for bin in geometry.targetBands { list.hits.append(ControlRegion(bin.rect.clipped(to:rect),.choose,id+".\(bin.index)",accessibilityHidden:true)) }
+        for bin in geometry.targetBands { list.hits.append(ControlRegion(bin.rect.clipped(to:rect),.choose,id+".\(bin.index)",accessibility:.init(hidden:true))) }
         if let selected {
             let bin=geometry.targetBands[selected],width=min(156,max(0,rect.width-8)),height=min(48,max(0,rect.height-8)),center=bin.rect.x+bin.rect.width/2,x=max(rect.x+4,min(rect.x+rect.width-width-4,center+12)),tip=Rect(x,rect.y+max(4,rect.height-height-28),width,height)
             list.commands.append(.rounded(tip,6,.raised)); list.commands.append(.roundedStroke(tip.inset(0.5),6,1,.line))

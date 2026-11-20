@@ -193,8 +193,7 @@ public enum UIAgentTransitMap {
             else { list.commands.append(.text(r,value,font,ink,false)) }
         }
         func opacity(_ line:String)->Double { overlay.litLines.map{$0.contains(line) ? 1:0.15} ?? 1 }
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(overlay,selectedStation:selectedStation),accessibilityRole:.group)
-        group.accessibilityHelp="Inspect stations and line legend entries. On narrow screens scroll the map sideways."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(overlay,selectedStation:selectedStation),help:"Inspect stations and line legend entries. On narrow screens scroll the map sideways.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect)); list.commands.append(.clip(layout.viewport))
         list.commands.append(.rounded(layout.viewport,8,.background))
         let zones:[(Double,Double,Double,Double,String,Bool)]=[(40,30,520,210,"Zone 1 · read",false),(40,250,900,120,"Zone 2 · write",false),(700,30,240,210,"Zone 4 · quality",true),(300,390,640,320,"Zone 3 · money",false)]
@@ -283,7 +282,7 @@ public enum UIAgentTransitMap {
         let stops=stations.map{($0.id,$0.point)}+hubs.map{($0.id,$0.point)}
         for (name,point) in stops {
             let q=p(point),hit=Rect(q.x-14,q.y-14,28,28).clipped(to:layout.viewport)
-            if hit.width>0,hit.height>0 { list.hits.append(ControlRegion(hit,.choose,id+".station."+name,accessibilityLabel:name,accessibilityHidden:true)) }
+            if hit.width>0,hit.height>0 { list.hits.append(ControlRegion(hit,.choose,id+".station."+name,accessibility:.init(label:name,hidden:true))) }
             if selectedStation==name { circle(point,radius:27,stroke:.accent,width:2) }
         }
         list.commands.append(.unclip)
@@ -292,7 +291,7 @@ public enum UIAgentTransitMap {
             if item.id=="orchestrator" { list.commands.append(.ellipse(Rect(r.x+2,r.y+4,12,12),.panel)); list.commands.append(.arc(Rect(r.x+2,r.y+4,12,12),0,2*Double.pi,2.5,.text)) }
             else { list.commands.append(.rounded(Rect(r.x,r.y+6,20,7),2,route(item.id)!.color)) }
             list.commands.append(.text(Rect(r.x+28,r.y+1,max(0,r.width-28),19),item.label,13,.muted,false))
-            list.hits.append(ControlRegion(r,.choose,id+".line."+item.id,accessibilityLabel:item.label,accessibilityHidden:true))
+            list.hits.append(ControlRegion(r,.choose,id+".line."+item.id,accessibility:.init(label:item.label,hidden:true)))
         }
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         list.commands.append(.unclip)

@@ -243,10 +243,10 @@ public struct UIMotionPlayground:Sendable {
                             focused:focused==id+".type.spring" ? 0:(focused==id+".type.ease" ? 1:nil),into:&buffer)
         for index in firstMode..<buffer.hits.count {
             let spring=buffer.hits[index].value==id+".type.spring"
-            buffer.hits[index].accessibilityRole = .radio
-            buffer.hits[index].accessibilityChecked=spring == (type == .spring)
-            buffer.hits[index].accessibilityLabel=spring ? "Spring":"Ease"
-            buffer.hits[index].accessibilityHelp="Arrow keys switch motion type. Home selects Spring; End selects Ease."
+            buffer.hits[index].accessibility.role = .radio
+            buffer.hits[index].accessibility.checked=spring == (type == .spring)
+            buffer.hits[index].accessibility.label=spring ? "Spring":"Ease"
+            buffer.hits[index].accessibility.help="Arrow keys switch motion type. Home selects Spring; End selects Ease."
         }
         for (label,value,labelFrame,slider,part,enabled) in [
             ("Bounce",bounceControl,geometry.bounceLabel,geometry.bounceSlider,"bounce",type == .spring),
@@ -262,8 +262,7 @@ public struct UIMotionPlayground:Sendable {
             if focused=="slider:"+id+"."+part { buffer.commands.append(.ellipse(thumb.inset(-4),.selected)) }
             buffer.commands.append(.ellipse(thumb,enabled ? .text:.muted))
             if enabled {
-                var hit=ControlRegion<L.Action>(slider.hitRect,sliderAction,String(value.value),accessibilityLabel:label)
-                hit.keyboardID="slider:"+id+"."+part;hit.slider=value;buffer.hits.append(hit)
+                let hit=ControlRegion<L.Action>(slider.hitRect,sliderAction,String(value.value),accessibility:.init(label:label),keyboardID:"slider:"+id+"."+part,slider:value);buffer.hits.append(hit)
             }
         }
         for (index,frame) in geometry.presets.enumerated() {
@@ -274,7 +273,7 @@ public struct UIMotionPlayground:Sendable {
             } else { buffer.commands.append(.roundedStroke(frame.inset(0.5),15,1,.line)) }
             buffer.commands.append(.centerText(frame,preset.name,11,selected ? .accent:.muted,false))
             UIControls.focus(frame,state:focused==value ? .focused:.normal,into:&buffer)
-            buffer.hits.append(ControlRegion(frame,.choose,value,accessibilityLabel:preset.name,accessibilityChecked:selected))
+            buffer.hits.append(ControlRegion(frame,.choose,value,accessibility:.init(label:preset.name,checked:selected)))
         }
         buffer.commands.append(.rounded(geometry.code,8,.background))
         buffer.commands.append(.roundedStroke(geometry.code.inset(0.5),8,1,.line))
@@ -288,7 +287,7 @@ public struct UIMotionPlayground:Sendable {
             buffer.text(line,codeText.x,codeText.y+Double(index)*17,codeText.width,size:11,ink:.text,mono:true)
         }
         buffer.commands.append(.unclip)
-        buffer.hits.append(ControlRegion(codeText,.choose,id+".code",accessibilityLabel:snippet,accessibilityRole:.staticText))
+        buffer.hits.append(ControlRegion(codeText,.choose,id+".code",accessibility:.init(label:snippet,role:.staticText)))
         buffer.commands.append(.rounded(geometry.stage,12,.background))
         buffer.commands.append(.roundedStroke(geometry.stage.inset(0.5),12,1,.line))
         buffer.commands.append(.clipRounded(geometry.stage,12))
@@ -318,7 +317,7 @@ public struct UIMotionPlayground:Sendable {
         let knob=Rect(toggle.x+3+16*presentation.knob,toggle.y+3,16,16)
         buffer.commands.append(.ellipse(knob,.panel))
         UIControls.focus(toggle,state:focused==id+".switch" ? .focused:.normal,into:&buffer)
-        buffer.hits.append(ControlRegion(toggle,.choose,id+".switch",accessibilityLabel:"Preview switch",accessibilityRole:.checkbox,accessibilityChecked:side))
+        buffer.hits.append(ControlRegion(toggle,.choose,id+".switch",accessibility:.init(label:"Preview switch",role:.checkbox,checked:side)))
         let badgeWidth=compact ? 34.0:42.0,gap=compact ? 8.0:20.0,badgeScale=presentation.badgeScale
         let badge=Rect(toggle.x+toggle.width+gap+badgeWidth*(1-badgeScale)/2,toggle.y+11-10*badgeScale,badgeWidth*badgeScale,20*badgeScale)
         if badgeScale>0 {
@@ -329,7 +328,7 @@ public struct UIMotionPlayground:Sendable {
                           action:.choose,value:id+".replay",into:&buffer)
         buffer.commands.append(.unclip)
         buffer.hits.append(ControlRegion(geometry.track,.choose,id+".status",
-            accessibilityLabel:type.rawValue.capitalized+". Bounce "+Self.number(bounce)+". Duration "+Self.number(duration)+" seconds. Preview "+(side ? "on":"off")+".",accessibilityRole:.staticText))
+            accessibility:.init(label:type.rawValue.capitalized+". Bounce "+Self.number(bounce)+". Duration "+Self.number(duration)+" seconds. Preview "+(side ? "on":"off")+".",role:.staticText)))
         list.commands.append(.clip(rect));list.commands+=buffer.commands;list.commands.append(.unclip)
         list.hits+=buffer.hits.filter {
             $0.rect.width>0 && $0.rect.height>0 && $0.rect.x>=rect.x && $0.rect.y>=rect.y &&

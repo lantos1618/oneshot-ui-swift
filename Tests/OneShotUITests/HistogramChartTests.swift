@@ -64,9 +64,9 @@ struct HistogramChartTests {
             var list=DrawingList<ControlAction>(width:width+20,height:282)
             UIHistogramChart.draw(bins,id:"histogram",in:rect,selectedIndex:8,focused:true,into:&list)
             #expect(list.hits.count==19 && list.hits.allSatisfy { rect.contains($0.rect) })
-            #expect(list.hits.filter { $0.accessibilityHidden != true }.count==1)
-            #expect(list.hits.first?.accessibilityRole == .group)
-            #expect(list.hits.first?.accessibilityLabel?.hasPrefix("40ms: 66 Requests.")==true)
+            #expect(list.hits.filter { $0.accessibility.hidden != true }.count==1)
+            #expect(list.hits.first?.accessibility.role == .group)
+            #expect(list.hits.first?.accessibility.label?.hasPrefix("40ms: 66 Requests.")==true)
             let bars=list.commands.compactMap { command -> Rect? in
                 if case .rounded(let box,let radius,let ink)=command,radius==0,ink.role == .syntaxNumber { return box }; return nil
             }
@@ -96,7 +96,7 @@ struct HistogramChartTests {
         func heights(_ list:DrawingList<ControlAction>)->[Double] { list.commands.compactMap { if case .rounded(let box,let radius,let ink)=$0,radius==0,ink.role == .syntaxNumber { return box.height };return nil } }
         #expect(heights(hidden)==[0,0])
         #expect(heights(shown).first==0 && heights(shown).last!>0)
-        #expect(shown.hits.first?.accessibilityLabel?.hasPrefix("Histogram. 2 bins")==true)
+        #expect(shown.hits.first?.accessibility.label?.hasPrefix("Histogram. 2 bins")==true)
         var empty=DrawingList<ControlAction>(width:294,height:242)
         UIHistogramChart.draw([],id:"empty",in:rect,into:&empty)
         #expect(empty.hits.count==1)

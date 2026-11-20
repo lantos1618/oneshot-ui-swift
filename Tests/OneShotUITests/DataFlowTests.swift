@@ -127,12 +127,12 @@ struct DataFlowTests {
         var model=flow();model.prepare(width:600,coarse:true);model.advance(at:0,visible:true,reducedMotion:true)
         var list=DrawingList<ControlAction>(width:600,height:700);model.draw(id:"f",in:Rect(0,0,600,model.contentSize.height),into:&list)
         let target=list.hits.first{$0.value=="f.target.0"}!,copies=model.navigationCandidates(list.hits,id:"f")
-        #expect(target.accessibilityOnly==true && target.accessibilityHidden==false && target.accessibilityEnabled==true && !target.acceptsInput)
+        #expect(target.accessibility.only==true && target.accessibility.hidden==false && target.accessibility.enabled==true && !target.acceptsInput)
         #expect(copies.first{$0.value==target.value}?.acceptsInput==true && list.hits.first{$0.value=="f.diagram"}?.acceptsInput==false)
         model.focus(.target(0),at:0)
         let rect=model.rect(for:.target(0),in:Rect(0,0,600,model.contentSize.height))!,g=model.layout(in:Rect(0,0,600,model.contentSize.height))!
         #expect(g.diagram.contains(rect) && model.scrollOffset>0)
-        #expect(list.hits.filter{$0.accessibilityRole == .staticText}.allSatisfy{!$0.acceptsInput})
+        #expect(list.hits.filter{$0.accessibility.role == .staticText}.allSatisfy{!$0.acceptsInput})
     }
     @Test func introIsOnceOnlyEngineUsesSixHundredMillisecondsAndReducedSkipsMotionKitFlights() {
         var model=flow();model.advance(at:0,visible:true,inView:false)
@@ -191,7 +191,7 @@ struct DataFlowTests {
     @Test func fullLabelsAndSourceRateFormattingArePreparedAndDrawnWithoutInventedTooltipStops() {
         var model=UIDataFlow(sources:[.init("A very long native source caption",icon:.cloud,rate:1000)],targets:[.init("Target",icon:.code,share:1)])
         model.prepare(width:320);model.advance(at:0,visible:true,reducedMotion:true);var list=DrawingList<ControlAction>(width:320,height:900);model.draw(in:Rect(0,0,320,model.contentSize.height),into:&list)
-        #expect(list.hits.first{$0.value=="dataflow.source.0"}?.accessibilityLabel=="A very long native source caption 1000 ev/s")
+        #expect(list.hits.first{$0.value=="dataflow.source.0"}?.accessibility.label=="A very long native source caption 1000 ev/s")
         #expect(list.hits.filter{$0.acceptsInput}.map(\.value)==["dataflow.speed","dataflow.pause","dataflow.source.0","dataflow.target.0"])
         #expect(!list.commands.contains{if case .backdrop=$0{return true};return false})
     }

@@ -55,13 +55,12 @@ public extension UILaneGraph {
     /// activates its surrounding row. Consumer row drawing remains generic.
     func draw<L:ControlDrawing>(id:String="lanes",label:String="Graph",in bounds:Rect,nodeY:Double?=nil,focused:Bool?=nil,emphasis:((UILaneRow<Node>)->Bool)?=nil,rowLabel:((UILaneRow<Node>)->String)?=nil,header:((Rect,inout L)->Void)?=nil,renderRow:(UILaneRow<Node>,RowState,Rect,inout L)->Void,into list:inout L) {
         let viewport=Rect(bounds.x,bounds.y+headerHeight,bounds.width,max(0,bounds.height-headerHeight)),hasFocus=focused ?? self.focused
-        var group=ControlRegion<L.Action>(bounds,.choose,id,accessibilityLabel:label,accessibilityRole:.group);group.accessibilityOnly=true;group.accessibilitySetSize=layout.rows.count+(headerHeight>0 ? 1:0);list.hits.append(group)
-        if header != nil,headerHeight>0 {var hit=ControlRegion<L.Action>(Rect(bounds.x,bounds.y,bounds.width,headerHeight),.choose,id+".header",accessibilityLabel:"Column headings",accessibilityRole:.row);hit.accessibilityOnly=true;hit.accessibilityParentID=id;hit.accessibilityPositionInSet=1;hit.accessibilitySetSize=layout.rows.count+1;list.hits.append(hit)}
+        let group=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:label,role:.group,only:true,setSize:layout.rows.count+(headerHeight>0 ? 1:0)));list.hits.append(group)
+        if header != nil,headerHeight>0 {let hit=ControlRegion<L.Action>(Rect(bounds.x,bounds.y,bounds.width,headerHeight),.choose,id+".header",accessibility:.init(label:"Column headings",parentID:id,role:.row,only:true,positionInSet:1,setSize:layout.rows.count+1));list.hits.append(hit)}
         list.commands.append(.clip(viewport))
         for index in renderedIndices() {
             let row=layout.rows[index];guard let rect=rowRect(index,in:bounds) else{continue};let clipped=rect.clipped(to:viewport),isVisible=clipped.width>0 && clipped.height>0,state=rowState(index),value=id+".row."+row.node.id
-            var hit=ControlRegion<L.Action>(isVisible ? clipped:Rect(viewport.x,viewport.y,0,0),.choose,value,accessibilityLabel:rowLabel?(row) ?? row.node.id,accessibilityRole:.row,accessibilityChecked:state.selected)
-            hit.accessibilityParentID=id;hit.accessibilityPositionInSet=index+1+(headerHeight>0 ? 1:0);hit.accessibilitySetSize=layout.rows.count+(headerHeight>0 ? 1:0);hit.accessibilityOnly = !isVisible;hit.accessibilityEnabled=true;hit.accessibilityHidden=false;hit.keyboardID=id+".rows";list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(isVisible ? clipped:Rect(viewport.x,viewport.y,0,0),.choose,value,accessibility:.init(label:rowLabel?(row) ?? row.node.id,parentID:id,role:.row,checked:state.selected,enabled:true,only:!isVisible,positionInSet:index+1+(headerHeight>0 ? 1:0),setSize:layout.rows.count+(headerHeight>0 ? 1:0),hidden:false),keyboardID:id+".rows");list.hits.append(hit)
             guard isVisible else{continue}
             list.commands.append(.clip(rect));let commandStart=list.commands.count,hitStart=list.hits.count
             if state.selected {list.commands.append(.fill(rect,.selected))} else if hover==index {list.commands.append(.fill(rect,.raised))}
@@ -70,7 +69,7 @@ public extension UILaneGraph {
             var center=nodeY;if center==nil,automaticRows {center=16}
             UILaneDrawing.gutter(row,in:gutter,laneWidth:laneWidth,nodeY:center,cap:maxLanes,palette:layout.palette,highlight:highlight,emphasis:emphasis?(row) ?? false,into:&list)
             renderRow(row,state,content,&list)
-            for i in hitStart..<list.hits.count where list.hits[i].accessibilityParentID==nil {list.hits[i].accessibilityParentID=value}
+            for i in hitStart..<list.hits.count where list.hits[i].accessibility.parentID==nil {list.hits[i].accessibility.parentID=value}
             if state.opacity<1 {
                 var part=DrawingList<L.Action>(width:rect.width,height:rect.height)
                 part.commands=Array(list.commands.dropFirst(commandStart));part.hits=Array(list.hits.dropFirst(hitStart))

@@ -89,14 +89,14 @@ public struct UILivePresence:Sendable {
             let r=Rect(rect.x+Double(i)*24,rect.y+(headerHeight-28)/2,28,28),p=all[i]
             list.commands.append(.ellipse(r.inset(-3.5),p.color));list.commands.append(.ellipse(r.inset(-2),.panel))
             let first=list.hits.count;UIAvatar.draw(.init(p.name),id:id+".avatar.\(i)",in:r,into:&list)
-            for j in first..<list.hits.count {list.hits[j].accessibilityOnly=true}
+            for j in first..<list.hits.count {list.hits[j].accessibility.only=true}
         }
         let countX=rect.x+Double(max(0,all.count-1))*24+(all.isEmpty ? 0:28)+8
         list.commands.append(.rightText(Rect(countX,rect.y+(headerHeight-20)/2,max(0,rect.width-(countX-rect.x)-actionWidth-(actionWidth>0 ? 8:0)),20),countLabel,12,.muted,false))
-        var count=ControlRegion<L.Action>(Rect(countX,rect.y,max(0,rect.width-(countX-rect.x)-actionWidth),headerHeight),.choose,id+".count",accessibilityLabel:countLabel,accessibilityRole:.staticText);count.accessibilityOnly=true;list.hits.append(count)
+        let count=ControlRegion<L.Action>(Rect(countX,rect.y,max(0,rect.width-(countX-rect.x)-actionWidth),headerHeight),.choose,id+".count",accessibility:.init(label:countLabel,role:.staticText,only:true));list.hits.append(count)
         let canvas=canvasBounds(in:rect)
         list.commands.append(.rounded(canvas,8,.background));list.commands.append(.roundedStroke(canvas.inset(0.5),8,1,.line))
-        var group=ControlRegion<L.Action>(canvas,.choose,id+".canvas",accessibilityLabel:accessibilityLabel,accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(canvas,.choose,id+".canvas",accessibility:.init(label:accessibilityLabel,role:.group,only:true));list.hits.append(group)
     }
     /// Draw after canvas children. All cursor pixels and names are decorative;
     /// the canvas group and descriptive avatars carry the accessible content.

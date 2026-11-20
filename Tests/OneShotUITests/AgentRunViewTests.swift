@@ -103,7 +103,7 @@ struct AgentRunViewTests {
         let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
         #expect(try encoder.encode(first)==encoder.encode(second))
         #expect(view.metricRevision==revision)
-        #expect(first.hits.contains{$0.value=="agent.run.details" && $0.accessibilityLabel?.contains("{\"a\":\"first\",\"z\":2}")==true})
+        #expect(first.hits.contains{$0.value=="agent.run.details" && $0.accessibility.label?.contains("{\"a\":\"first\",\"z\":2}")==true})
         #expect(first.hits.allSatisfy{bounds.contains($0.rect)})
     }
     @Test func traceAndLaneScrollingReportOnlyConsumedDeltaAtBoundaries() {

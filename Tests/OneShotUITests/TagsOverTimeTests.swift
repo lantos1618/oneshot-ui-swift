@@ -188,7 +188,7 @@ struct TagsOverTimeTests {
                 if view == .journal { #expect(width<640 ? g.journal.y>g.chart.y:g.journal.x>g.chart.x) }
                 var list=DrawingList<ControlAction>(width:width,height:bounds.height);model.draw(id:"tags",in:bounds,coarse:true,into:&list)
                 #expect(list.hits.allSatisfy{bounds.contains($0.rect)})
-                #expect(list.hits.filter{$0.accessibilityRole == .tab}.count==8)
+                #expect(list.hits.filter{$0.accessibility.role == .tab}.count==8)
                 var clips=0;for command in list.commands { if case .clip=command { clips+=1 };if case .unclip=command { clips-=1 };#expect(clips>=0) };#expect(clips==0)
             }
         }

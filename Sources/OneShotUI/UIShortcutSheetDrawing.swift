@@ -21,8 +21,7 @@ public extension UIShortcutSheet {
         func offset(_ r:Rect)->Rect {Rect(origin.x+r.x,origin.y+r.y,r.width,r.height)}
         for (groupIndex,section) in layout.sections.enumerated() {
             let groupID=id+".group.\(groupIndex)"
-            var group=ControlRegion<L.Action>(offset(section.bounds),.choose,groupID,accessibilityLabel:section.title,accessibilityRole:.group)
-            group.accessibilityOnly=true;group.keyboardID=nil;list.hits.append(group)
+            let group=ControlRegion<L.Action>(offset(section.bounds),.choose,groupID,accessibility:.init(label:section.title,role:.group,only:true),keyboardID:nil);list.hits.append(group)
             for (index,line) in section.headingLines.enumerated() {
                 list.commands.append(.styledText(Rect(origin.x+section.heading.x,origin.y+section.heading.y+Double(index)*16.5,section.heading.width,16.5),[.init(line,.muted.opacity(0.8),style:.init(bold:true))],11,false))
             }
@@ -30,8 +29,7 @@ public extension UIShortcutSheet {
                 for (index,line) in row.labelLines.enumerated() {list.text(line,origin.x+row.label.x,origin.y+row.label.y+Double(index)*19.5,row.label.width,size:13)}
                 for (key,rect) in zip(row.item.keys,row.keyRects) {UIShortcutKeycap.draw(key,in:offset(rect),into:&list)}
                 if row.separator {let r=offset(row.bounds);list.commands.append(.line(r.x,r.y+r.height-0.5,r.x+r.width,r.y+r.height-0.5,1,.line))}
-                var hit=ControlRegion<L.Action>(offset(row.bounds),.choose,groupID+".row.\(rowIndex)",accessibilityLabel:row.item.label+": "+row.item.keys.joined(separator:" "),accessibilityRole:.staticText)
-                hit.accessibilityOnly=true;hit.accessibilityParentID=groupID;hit.keyboardID=nil;list.hits.append(hit)
+                let hit=ControlRegion<L.Action>(offset(row.bounds),.choose,groupID+".row.\(rowIndex)",accessibility:.init(label:row.item.label+": "+row.item.keys.joined(separator:" "),parentID:groupID,role:.staticText,only:true),keyboardID:nil);list.hits.append(hit)
             }
         }
     }

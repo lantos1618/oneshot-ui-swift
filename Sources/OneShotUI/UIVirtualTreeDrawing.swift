@@ -6,9 +6,7 @@ public extension UIVirtualTree {
     /// label measurement, time sampling or state mutation occurs while drawing.
     func draw<L:ControlDrawing>(id:String="tree",focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard visible,bounds.width>0,bounds.height>0 else{return}
-        var tree=ControlRegion<L.Action>(clip,.choose,id,accessibilityLabel:ariaLabel,accessibilityRole:.tree)
-        tree.accessibilityOnly=true;tree.accessibilityMultiselectable=false
-        tree.accessibilityHelp="Up and Down move; Right opens or enters a folder; Left closes or selects its parent. Page Up and Page Down move a page; Home and End jump. Enter opens a file or toggles a folder."
+        let tree=ControlRegion<L.Action>(clip,.choose,id,accessibility:.init(label:ariaLabel,help:"Up and Down move; Right opens or enters a folder; Left closes or selects its parent. Page Up and Page Down move a page; Home and End jump. Enter opens a file or toggles a folder.",role:.tree,only:true,multiselectable:false))
         list.hits.append(tree)
         if document.entries.isEmpty {list.text("No items",bounds.x+12,bounds.y+12,max(0,bounds.width-24),ink:.muted);return}
         let base=compact ? 4.0:8.0,step=compact ? 12.0:16.0
@@ -19,10 +17,8 @@ public extension UIVirtualTree {
         for p in mountedPositions {
             let e=document.entries[visibleIndices[p]],r=Rect(bounds.x,bounds.y+starts[p]-scrollY,bounds.width,rowHeight),shown=r.clipped(to:clip),onscreen=shown.width>0 && shown.height>0
             let selected=e.id==selectedID,rowID=rowID(e.id,prefix:id),x=r.x+base+Double(e.depth)*step
-            var hit=ControlRegion<L.Action>(onscreen ? shown:Rect(clip.x,clip.y,0,0),.choose,rowID,accessibilityLabel:e.label+(compact || e.count.isEmpty ? "":" "+e.count),accessibilityRole:.row,accessibilityChecked:selected)
-            hit.accessibilityOnly = !onscreen;hit.accessibilityParentID=id;hit.accessibilityLevel=e.depth
-            hit.accessibilityPositionInSet=e.position;hit.accessibilitySetSize=e.siblings;hit.keyboardID=rowID
-            if e.folder {hit.accessibilityExpanded=expanded.contains(e.id)}
+            var hit=ControlRegion<L.Action>(onscreen ? shown:Rect(clip.x,clip.y,0,0),.choose,rowID,accessibility:.init(label:e.label+(compact || e.count.isEmpty ? "":" "+e.count),parentID:id,level:e.depth,role:.row,checked:selected,only:!onscreen,positionInSet:e.position,setSize:e.siblings),keyboardID:rowID)
+            if e.folder {hit.accessibility.expanded=expanded.contains(e.id)}
             list.hits.append(hit)
             if onscreen {
                 list.commands.append(.clip(shown))
@@ -38,8 +34,7 @@ public extension UIVirtualTree {
                     // 24px fine / 36px coarse target, centred on its column.
                     let targetWidth=max(step,rowHeight==36 ? 36.0:24.0)
                     let lineRect=Rect(gx-targetWidth/2,r.y,targetWidth,rowHeight).clipped(to:clip),lineShown=lineRect.width>0 && lineRect.height>0
-                    var line=ControlRegion<L.Action>(lineShown ? lineRect:Rect(clip.x,clip.y,0,0),.choose,value,accessibilityLabel:"Collapse "+owner.label,accessibilityRole:.button)
-                    line.accessibilityParentID=rowID;line.accessibilityOnly = !lineShown;list.hits.append(line)
+                    let line=ControlRegion<L.Action>(lineShown ? lineRect:Rect(clip.x,clip.y,0,0),.choose,value,accessibility:.init(label:"Collapse "+owner.label,parentID:rowID,role:.button,only:!lineShown));list.hits.append(line)
                     if onscreen {
                         let ink:Ink=(hotOwner==owner.id || hovered==value) ? .muted:(owner.id==activeOwner ? .accent:.line)
                         list.commands.append(.line(gx,r.y,gx,own && !continues ? r.y+rowHeight/2:r.y+rowHeight,1,ink))
@@ -61,7 +56,7 @@ public extension UIVirtualTree {
                     // thread buttons. Keep it a pointer alias of its row,
                     // without creating another native accessibility element.
                     let chevron=Rect(x,r.y+(rowHeight-14)/2,14,14).clipped(to:clip)
-                    if chevron.width>0,chevron.height>0 {var overlay=ControlRegion<L.Action>(chevron,.choose,rowID,accessibilityHidden:true);overlay.keyboardID=rowID;list.hits.append(overlay)}
+                    if chevron.width>0,chevron.height>0 {let overlay=ControlRegion<L.Action>(chevron,.choose,rowID,accessibility:.init(hidden:true),keyboardID:rowID);list.hits.append(overlay)}
                 }
             }
         }

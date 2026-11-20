@@ -74,13 +74,13 @@ struct InlineEditTests {
         let bounds=Rect(0,0,160,model.height())
         var trigger=DrawingList<ControlAction>(width:160,height:80)
         model.draw(id:"inline",in:bounds,focused:true,into:&trigger)
-        #expect(trigger.hits.contains { $0.value=="inline.edit" && $0.accessibilityLabel=="Q4 planning notes, edit title" })
+        #expect(trigger.hits.contains { $0.value=="inline.edit" && $0.accessibility.label=="Q4 planning notes, edit title" })
         let layout=model.layout(in:bounds)
         #expect(bounds.contains(layout.trigger) && bounds.contains(layout.editor) && bounds.contains(layout.helper))
         _=model.beginEditing()
         var native=DrawingList<ControlAction>(width:160,height:80)
         model.draw(id:"inline",in:bounds,nativeEditor:true,into:&native)
         #expect(!native.hits.contains { $0.value=="inline.edit" || $0.value=="inline.draft" })
-        #expect(native.hits.contains { $0.accessibilityLabel=="Last edited 2 h ago" })
+        #expect(native.hits.contains { $0.accessibility.label=="Last edited 2 h ago" })
     }
 }

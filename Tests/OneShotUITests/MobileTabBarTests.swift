@@ -45,9 +45,9 @@ struct MobileTabBarTests {
     }
     @Test func sourceButtonsHaveCurrentPageDescriptionAndOrdinarySequentialStops() {
         var b=bar();var list=DrawingList<ControlAction>(width:400,height:160);b.draw(id:"bar",in:Rect(20,30,300,64),into:&list)
-        let buttons=list.hits.filter{$0.acceptsInput};#expect(buttons.count==4 && buttons.allSatisfy{$0.accessibilityRole == .button})
-        #expect(buttons.first{$0.value==b.tabID("a",id:"bar")}?.accessibilityValueDescription=="Current page")
-        #expect(buttons.first{$0.value==b.tabID("b",id:"bar")}?.accessibilityLabel=="Inbox, 3 new")
+        let buttons=list.hits.filter{$0.acceptsInput};#expect(buttons.count==4 && buttons.allSatisfy{$0.accessibility.role == .button})
+        #expect(buttons.first{$0.value==b.tabID("a",id:"bar")}?.accessibility.valueDescription=="Current page")
+        #expect(buttons.first{$0.value==b.tabID("b",id:"bar")}?.accessibility.label=="Inbox, 3 new")
         let arrow=b.key(target:b.tabID("a",id:"bar"),key:.right,id:"bar",at:1)
         let enter=b.key(target:b.tabID("b",id:"bar"),key:.enter,id:"bar",at:1)
         #expect(!arrow && enter && b.value=="b" && b.focusedTarget==nil)

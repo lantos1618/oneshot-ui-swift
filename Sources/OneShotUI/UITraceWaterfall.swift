@@ -341,8 +341,7 @@ public struct UITraceWaterfall:Sendable {
             list.commands.append(.clip(Rect(lane.x,geometry.axisRect.y,lane.width,geometry.axisRect.height)))
             for tick in geometry.ticks { list.commands.append(.centerText(Rect(x(tick)-20,geometry.axisRect.y+9,40,16),Self.seconds(tick),9,.muted,false)) }; list.commands.append(.unclip)
         }
-        var group=ControlRegion<List.Action>(viewport,.choose,id+".rows",accessibilityLabel:summary,accessibilityRole:.group)
-        group.accessibilityHelp="Up and Down inspect spans. Right expands or enters a group; Left collapses or goes to its parent. Home and End jump; Enter toggles a group. Escape clears inspection."
+        let group=ControlRegion<List.Action>(viewport,.choose,id+".rows",accessibility:.init(label:summary,help:"Up and Down inspect spans. Right expands or enters a group; Left collapses or goes to its parent. Home and End jump; Enter toggles a group. Escape clears inspection.",role:.group))
         if viewport.width>0,viewport.height>0,isVisible(viewport) { list.hits.append(group) }
         if entries.isEmpty { list.text("No spans",rect.x+12,viewport.y+12,max(0,viewport.width-24),size:11,ink:.muted) }
         if focused==id+".rows" { list.commands.append(.roundedStroke(viewport.inset(1),5,1.5,.accent)) }
@@ -397,22 +396,21 @@ public struct UITraceWaterfall:Sendable {
             }
             list.commands.append(.unclip)
             if row.opacity==1,viewport.contains(row.box) {
-                list.hits.append(ControlRegion(row.box,.choose,id+".row."+span.id,accessibilityHidden:true))
-                if group { list.hits.append(ControlRegion(Rect(left,row.box.y,20,row.height).clipped(to:row.label),.choose,id+".toggle."+span.id,accessibilityHidden:true)) }
+                list.hits.append(ControlRegion(row.box,.choose,id+".row."+span.id,accessibility:.init(hidden:true)))
+                if group { list.hits.append(ControlRegion(Rect(left,row.box.y,20,row.height).clipped(to:row.label),.choose,id+".toggle."+span.id,accessibility:.init(hidden:true))) }
             }
         }
         list.commands.append(.unclip)
         if !annotations.isEmpty,geometry.annotationRect.height>0 {
             if isVisible(geometry.annotationRect) {
                 list.text("Events",rect.x+12,geometry.annotationRect.y+9,max(0,geometry.labelWidth-24),size:10,ink:.muted)
-                var events=ControlRegion<List.Action>(geometry.annotationRect,.choose,id+".events",accessibilityLabel:selectedAnnotation.flatMap { aid in annotations.first(where:{$0.id==aid}).map{$0.label+" at "+Self.seconds($0.at)+". "+$0.detail} } ?? "Trace events, \(annotations.count) annotations",accessibilityRole:.group)
-                events.accessibilityHelp="Arrow keys inspect annotations; Home and End jump to the ends; Escape clears inspection."; list.hits.append(events)
+                let events=ControlRegion<List.Action>(geometry.annotationRect,.choose,id+".events",accessibility:.init(label:selectedAnnotation.flatMap { aid in annotations.first(where:{$0.id==aid}).map{$0.label+" at "+Self.seconds($0.at)+". "+$0.detail} } ?? "Trace events, \(annotations.count) annotations",help:"Arrow keys inspect annotations; Home and End jump to the ends; Escape clears inspection.",role:.group)); list.hits.append(events)
                 list.commands.append(.clip(geometry.annotationRect))
                 for event in geometry.events where event.rect.width>0 && event.rect.height>0 {
                     let a=annotations[event.index],selected=selectedAnnotation==a.id,opacity=selected || clock>=a.at ? 1.0:0.55
                     if event.flag { list.commands.append(.rounded(event.rect,4,a.ink.opacity(selected ? 0.3:0.13))); list.text(a.label,event.rect.x+6,event.rect.y+5,max(0,event.rect.width-12),size:10,ink:.text.opacity(opacity)); list.fill(Rect(event.flipped ? event.rect.x+event.rect.width-2:event.rect.x,event.rect.y,2,event.rect.height),a.ink.opacity(opacity)) }
                     else { list.commands.append(.ellipse(Rect(event.x-3,geometry.annotationRect.y+geometry.annotationRect.height-10,6,6),a.ink.opacity(opacity))) }
-                    list.hits.append(ControlRegion(event.rect,.choose,id+".event."+a.id,accessibilityHidden:true))
+                    list.hits.append(ControlRegion(event.rect,.choose,id+".event."+a.id,accessibility:.init(hidden:true)))
                 }; list.commands.append(.unclip)
                 if focused==id+".events" { list.commands.append(.roundedStroke(geometry.annotationRect.inset(1),4,1.5,.accent)) }
             }

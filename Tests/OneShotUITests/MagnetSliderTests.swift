@@ -165,7 +165,7 @@ struct MagnetSliderTests {
         demo.price.drawTrack(id:"price",label:"Price",in:UISliderLayout(in:Rect(20,200,294,32)),into:&drawing)
         #expect(drawing.hits.count==3)
         #expect(drawing.hits.map(\.keyboardID)==["slider:volume","slider:price.lower","slider:price.upper"])
-        #expect(drawing.hits.map(\.accessibilityLabel)==["Volume","Minimum price","Maximum price"])
+        #expect(drawing.hits.map(\.accessibility.label)==["Volume","Minimum price","Maximum price"])
         #expect(drawing.hits.allSatisfy {$0.slider != nil && $0.rect.x>=20 && $0.rect.x+$0.rect.width<=314})
         #expect(drawing.hits[0].slider?.maximum==150 && drawing.hits[1].slider?.step==10)
         #expect(drawing.commands.contains {if case .rounded(_,_,let color)=$0 {return color.role == .accent && color.a==0.22};return false})

@@ -86,10 +86,10 @@ struct InstallCommandTests {
         _=model.copy(at:1,using:{ _ in false })
         var list=DrawingList<ControlAction>(width:294,height:112)
         model.draw(id:"install.command",in:Rect(0,0,294,112),at:1.2,into:&list)
-        let selected=list.hits.filter { $0.accessibilityRole == .tab && $0.accessibilityChecked==true }
+        let selected=list.hits.filter { $0.accessibility.role == .tab && $0.accessibility.checked==true }
         #expect(selected.count==1 && selected[0].value=="install.command.tab.pnpm")
-        #expect(list.hits.first { $0.value=="install.command.copy" }?.accessibilityLabel=="Couldn’t copy install command")
-        #expect(list.hits.first { $0.value=="install.command.code" }?.accessibilityLabel=="Install command, pnpm add motion number-flow")
+        #expect(list.hits.first { $0.value=="install.command.copy" }?.accessibility.label=="Couldn’t copy install command")
+        #expect(list.hits.first { $0.value=="install.command.code" }?.accessibility.label=="Install command, pnpm add motion number-flow")
         #expect(list.hits.allSatisfy { Rect(0,0,294,112).contains($0.rect) })
         #expect(model.transition(at:0,reducedMotion:true)==1)
     }

@@ -104,8 +104,7 @@ public enum UIErrorBarChart {
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let chosen=selectedIndex.flatMap { snapshot.groups.indices.contains($0) ? $0:nil },geometry=layout(snapshot,in:rect),plot=geometry.plot
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:chosen),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect groups. Home and End jump to the ends; Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:chosen),help:"Arrow keys inspect groups. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         guard plot.width>0,plot.height>0 else { list.commands.append(.unclip); return }
@@ -131,7 +130,7 @@ public enum UIErrorBarChart {
             }
             let label=Rect(mark.hitRect.x,plot.y+plot.height+8,mark.hitRect.width,16)
             list.commands.append(.centerText(label,estimate.label,10,.muted,false))
-            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibilityLabel:summary(snapshot,selectedIndex:mark.index),accessibilityHidden:true))
+            list.hits.append(ControlRegion(mark.hitRect.clipped(to:rect),.choose,id+".\(mark.index)",accessibility:.init(label:summary(snapshot,selectedIndex:mark.index),hidden:true)))
         }
         if let chosen {
             let estimate=snapshot.groups[chosen],width=min(236,max(0,rect.width-12)),tip=Rect(rect.x+(rect.width-width)/2,plot.y+4,width,58)

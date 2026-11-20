@@ -78,9 +78,9 @@ struct BoxViolinChartTests {
             let rect=Rect(10,20,width,200)
             var list=DrawingList<ControlAction>(width:width,height:200)
             UIBoxViolinChart.draw(snapshot,id:"stat.box",in:rect,mode:mode,selectedIndex:0,selectedOutlier:0,focused:true,into:&list)
-            #expect(list.hits.first?.accessibilityRole == .group)
-            #expect(list.hits.first?.accessibilityLabel=="A: outlier 20.")
-            #expect(list.hits.dropFirst().allSatisfy{$0.accessibilityHidden==true && rect.contains($0.rect)})
+            #expect(list.hits.first?.accessibility.role == .group)
+            #expect(list.hits.first?.accessibility.label=="A: outlier 20.")
+            #expect(list.hits.dropFirst().allSatisfy{$0.accessibility.hidden==true && rect.contains($0.rect)})
             #expect(list.hits.contains{$0.value=="stat.box.0"})
             #expect(list.hits.contains{$0.value=="stat.box.outlier.0.0"})
             let triangleCount=list.commands.filter{if case .triangle=$0{return true};return false}.count
@@ -99,7 +99,7 @@ struct BoxViolinChartTests {
         let empty=UIBoxViolinChart.snapshot([])
         var list=DrawingList<ControlAction>(width:294,height:200)
         UIBoxViolinChart.draw(empty,id:"stat.box",in:Rect(0,0,294,200),selectedIndex:100,into:&list)
-        #expect(list.hits.count==1 && list.hits[0].accessibilityLabel=="Box and violin chart. No data.")
+        #expect(list.hits.count==1 && list.hits[0].accessibility.label=="Box and violin chart. No data.")
         let groups=(0..<40).map{UIStatisticalGroup("G\($0)",values:[-5,-2,0,2,5])}
         let snapshot=UIBoxViolinChart.snapshot(groups,domain:-10...10)
         list=DrawingList(width:294,height:200)

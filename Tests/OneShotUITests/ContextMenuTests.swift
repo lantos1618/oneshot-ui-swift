@@ -42,7 +42,7 @@ struct ContextMenuTests {
         let layout=UIMenuPanelLayout(items:items,selected:1,at:Rect(8,8,0,0),viewport:Rect(0,0,300,300))
         UIContextMenu.draw(items,selected:1,layout:layout,into:&list)
         #expect(list.hits.count==3 && !list.hits.contains { $0.value=="menu.2" })
-        #expect(list.hits.first { $0.value=="menu.4" }?.accessibilityChecked==true)
-        #expect(list.hits.allSatisfy { $0.accessibilityRole == .menuItem })
+        #expect(list.hits.first { $0.value=="menu.4" }?.accessibility.checked==true)
+        #expect(list.hits.allSatisfy { $0.accessibility.role == .menuItem })
     }
 }

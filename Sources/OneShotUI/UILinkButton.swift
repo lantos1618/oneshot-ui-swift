@@ -37,7 +37,7 @@ public struct UILinkButton:Sendable {
     public func draw<L:ControlDrawing>(in rect:Rect,focused:Bool=false,hovered:Bool=false,pressProgress:Double?=nil,hoverProgress:Double?=nil,into list:inout L) {
         let begin=list.hits.count
         UIControls.button(label.text,in:rect,variant:variant,state:!enabled || loading || destination==nil ? .disabled:(focused ? .focused:(hovered ? .hovered:.normal)),icon:label.icon,pressProgress:pressProgress,hoverProgress:hoverProgress,action:.choose,value:id,accessibilityLabel:label.accessibilityLabel,into:&list)
-        if list.hits.count==begin { var disabled=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:label.accessibilityLabel);disabled.accessibilityEnabled=false;disabled.accessibilityOnly=true;list.hits.append(disabled) }
-        list.hits[begin].accessibilityRole = .link;list.hits[begin].accessibilityURL=destination;list.hits[begin].accessibilityHelp=accessibilityHelp
+        if list.hits.count==begin { let disabled=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:label.accessibilityLabel,enabled:false,only:true));list.hits.append(disabled) }
+        list.hits[begin].accessibility.role = .link;list.hits[begin].accessibility.url=destination;list.hits[begin].accessibility.help=accessibilityHelp
     }
 }

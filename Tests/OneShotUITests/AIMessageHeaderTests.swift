@@ -79,7 +79,7 @@ struct AIMessageHeaderTests {
             list.hits.append(.init(Rect(rect.x+100,rect.y+100,20,20),.choose,"outside"))
         },into:&drawing)
         let hidden=try #require(drawing.hits.first{$0.value=="outside"})
-        #expect(!hidden.acceptsInput && hidden.accessibilityHidden==true && hidden.accessibilityEnabled==false)
+        #expect(!hidden.acceptsInput && hidden.accessibility.hidden==true && hidden.accessibility.enabled==false)
     }
 
     @Test func explicitDrawingHeaderCanOverrideNameWithoutChangingGeometry() {
@@ -248,8 +248,8 @@ struct AITypingDotsTests {
         #expect(dots[0].1.a == 1)
         let status=try #require(drawing.hits.first)
         #expect(drawing.hits.count == 1 && status.value == "progress" && status.rect == Rect(10,20,100,22))
-        #expect(status.accessibilityLabel == "Teammate is typing" && status.accessibilityRole == .group && status.accessibilityBusy == true)
-        #expect(status.accessibilityOnly == true && !status.acceptsInput)
+        #expect(status.accessibility.label == "Teammate is typing" && status.accessibility.role == .group && status.accessibility.busy == true)
+        #expect(status.accessibility.only == true && !status.acceptsInput)
         _=try JSONEncoder().encode(drawing)
     }
 
@@ -263,7 +263,7 @@ struct AITypingDotsTests {
         }
         #expect(typing.rect.height == UITypingDots.height)
         #expect(dots.count == 3 && dots.first?.y == typing.rect.y+2)
-        #expect(drawing.hits.contains { (hit:ControlRegion<ControlAction>)->Bool in hit.value == "chat.typing.waiting" && hit.accessibilityLabel == "Assistant is typing" && hit.accessibilityBusy == true && !hit.acceptsInput })
+        #expect(drawing.hits.contains { (hit:ControlRegion<ControlAction>)->Bool in hit.value == "chat.typing.waiting" && hit.accessibility.label == "Assistant is typing" && hit.accessibility.busy == true && !hit.acceptsInput })
         var reduced=DrawingList<ControlAction>(width:400,height:200)
         UIChatMessageDrawing.draw(message,layout:layout,typingTime:0.35,reducedMotion:true,into:&reduced)
         let still:[(Rect,Ink)]=reduced.commands.compactMap { (command:DrawCommand)->(Rect,Ink)? in

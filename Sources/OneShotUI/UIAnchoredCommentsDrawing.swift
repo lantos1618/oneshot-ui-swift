@@ -7,7 +7,7 @@ public extension UIAnchoredComments {
         guard let layout=layout(in:bounds) else{return}
         let activeFocus=focused ?? self.focused.map{self.id(for:$0,prefix:id)}
         list.commands.append(.rounded(layout.document,8,.panel));list.commands.append(.roundedStroke(layout.document,8,1,.line))
-        var documentGroup=ControlRegion<L.Action>(layout.document,.choose,id+".document",accessibilityLabel:"Document",accessibilityRole:.group);documentGroup.accessibilityOnly=true;list.hits.append(documentGroup)
+        let documentGroup=ControlRegion<L.Action>(layout.document,.choose,id+".document",accessibility:.init(label:"Document",role:.group,only:true));list.hits.append(documentGroup)
         for line in layout.lines {
             for fragment in line.fragments {guard let thread=fragment.thread else{continue};let resolved=threads.first(where:{$0.id==thread})?.resolved==true,r=Rect(line.frame.x+fragment.x-1,line.frame.y+1,fragment.width+2,23.2)
                 if resolved {var x=r.x;while x<r.x+r.width {list.commands.append(.line(x,r.y+r.height,min(x+2,r.x+r.width),r.y+r.height,1,.muted));x+=4}}
@@ -20,8 +20,7 @@ public extension UIAnchoredComments {
             let value=self.id(for:anchor.control,prefix:id),resolved=threads.first(where:{$0.id==anchor.thread})?.resolved==true
             for (index,fragment) in anchor.fragments.enumerated() {
                 let hitRect=Rect(fragment.x-1,fragment.y-(measuredCoarse ? 7:0),fragment.width+2,fragment.height+(measuredCoarse ? 14:0)).clipped(to:layout.document)
-                var hit=ControlRegion<L.Action>(hitRect,.choose,value,accessibilityLabel:anchor.text+": open comment thread"+(resolved ? " (resolved)":""),accessibilityRole:.button)
-                hit.accessibilityParentID=id+".document";hit.accessibilityControlsID=id+".thread."+anchor.thread;hit.accessibilityHidden=index>0;hit.keyboardID=value;list.hits.append(hit)
+                let hit=ControlRegion<L.Action>(hitRect,.choose,value,accessibility:.init(label:anchor.text+": open comment thread"+(resolved ? " (resolved)":""),parentID:id+".document",role:.button,controlsID:id+".thread."+anchor.thread,hidden:index>0),keyboardID:value);list.hits.append(hit)
                 if activeFocus==value {list.commands.append(.roundedStroke(Rect(fragment.x-2,fragment.y,fragment.width+4,fragment.height),3,2,.warning))}
             }
         }
@@ -31,8 +30,8 @@ public extension UIAnchoredComments {
             var part=DrawingList<L.Action>(width:card.frame.width,height:card.frame.height)
             if on>0 {part.commands.append(.roundedStroke(card.frame.inset(-2),10,3,.warning.opacity(0.15*on)))}
             part.commands.append(.rounded(card.frame,8,.panel));part.commands.append(.roundedStroke(card.frame,8,1,on>0 ? .warning.opacity(on):.line));part.commands.append(.clipRounded(card.frame,8))
-            var pointer=ControlRegion<L.Action>(card.frame,.choose,groupID,accessibilityHidden:true);pointer.accessibilityParentID=groupID;part.hits.append(pointer)
-            var group=ControlRegion<L.Action>(card.frame,.choose,groupID,accessibilityLabel:"Comment thread"+(thread.resolved ? ", resolved":""),accessibilityRole:.group);group.accessibilityOnly=true;part.hits.append(group)
+            let pointer=ControlRegion<L.Action>(card.frame,.choose,groupID,accessibility:.init(parentID:groupID,hidden:true));part.hits.append(pointer)
+            let group=ControlRegion<L.Action>(card.frame,.choose,groupID,accessibility:.init(label:"Comment thread"+(thread.resolved ? ", resolved":""),role:.group,only:true));part.hits.append(group)
             for message in card.messages {
                 guard let record=entries[thread.id]?.first(where:{$0.message.id==message.id}) else{continue}
                 let pose=messagePose(record)
@@ -48,8 +47,8 @@ public extension UIAnchoredComments {
                     if !message.time.isEmpty {row.text(message.time,message.header.x+message.authorWidth+6,message.header.y+1,max(0,message.header.width-message.authorWidth-6),size:11,ink:.muted)}
                 }
                 for (i,line) in message.lines.enumerated() {row.text(line,message.body.x,message.body.y+Double(i)*19.5,message.body.width,size:13)}
-                var text=ControlRegion<L.Action>(message.frame,.choose,groupID+".message."+message.id,accessibilityLabel:headerText+". "+record.message.text,accessibilityRole:.staticText);text.accessibilityParentID=groupID;text.accessibilityOnly=true;row.hits.append(text)
-                for i in row.hits.indices where row.hits[i].accessibilityParentID==nil {row.hits[i].accessibilityParentID=groupID}
+                let text=ControlRegion<L.Action>(message.frame,.choose,groupID+".message."+message.id,accessibility:.init(label:headerText+". "+record.message.text,parentID:groupID,role:.staticText,only:true));row.hits.append(text)
+                for i in row.hits.indices where row.hits[i].accessibility.parentID==nil {row.hits[i].accessibility.parentID=groupID}
                 UIFeedbackDrawing.append(row,dx:pose.x,dy:pose.y,scale:pose.scale,anchor:.init(message.frame.x+message.frame.width/2,message.frame.y+message.frame.height/2),opacity:pose.opacity,interactive:record.phase != .exit,clip:card.frame,into:&part)
             }
             if thread.resolved,let reopen=card.controls[.reopen(thread.id)] {
@@ -60,7 +59,7 @@ public extension UIAnchoredComments {
                 for emoji in reactions {let control=Control.reaction(thread:thread.id,emoji:emoji);guard let rect=card.controls[control] else{continue};let count=thread.reactions[emoji] ?? 0,title=emoji+(count>0 ? " \(Self.number(count))":"")
                     var reaction=DrawingList<L.Action>(width:rect.width,height:rect.height)
                     pill(title,control:control,frame:rect,selected:thread.mine.contains(emoji),focused:activeFocus,hovered:hovered,id:id,into:&reaction)
-                    if let last=reaction.hits.indices.last {reaction.hits[last].accessibilityLabel="React "+emoji+(count>0 ? ", \(count)":"");reaction.hits[last].accessibilityPressed=thread.mine.contains(emoji)}
+                    if let last=reaction.hits.indices.last {reaction.hits[last].accessibility.label="React "+emoji+(count>0 ? ", \(count)":"");reaction.hits[last].accessibility.pressed=thread.mine.contains(emoji)}
                     UIFeedbackDrawing.append(reaction,scale:reactionScale(thread:thread.id,emoji:emoji),anchor:.init(rect.x+rect.width/2,rect.y+rect.height/2),clip:card.frame,into:&part)
                 }
                 if let resolve=card.controls[.resolve(thread.id)] {pill("Resolve",control:.resolve(thread.id),frame:resolve,selected:false,focused:activeFocus,hovered:hovered,id:id,icon:.check,into:&part)}
@@ -69,11 +68,11 @@ public extension UIAnchoredComments {
                     part.commands.append(.fill(form,.raised.opacity(0.4)));part.commands.append(.line(form.x,form.y,form.x+form.width,form.y,1,.line))
                     UIControls.field(in:field,state:activeFocus==value ? .focused:.normal,into:&part)
                     if !nativeInputs.contains(value) {part.text(draft.isEmpty ? "Reply…":draft,editor.x,editor.y,editor.width,size:measuredCoarse ? 16:13,ink:draft.isEmpty ? .muted:.text)}
-                    var input=ControlRegion<L.Action>(field,.choose,value,accessibilityLabel:"Reply",accessibilityRole:.combobox);input.accessibilityHidden=nativeInputs.contains(value);input.accessibilityParentID=groupID;part.hits.append(input)
+                    let input=ControlRegion<L.Action>(field,.choose,value,accessibility:.init(label:"Reply",parentID:groupID,role:.combobox,hidden:nativeInputs.contains(value)));part.hits.append(input)
                     UIControls.button("Reply",in:button,variant:.primary,state:!canReply(thread:thread.id) ? .disabled:(activeFocus==self.id(for:.reply(thread.id),prefix:id) ? .focused:.normal),action:.choose,value:self.id(for:.reply(thread.id),prefix:id),into:&part)
                 }
             }
-            for i in part.hits.indices where part.hits[i].accessibilityParentID==nil && part.hits[i].value != groupID {part.hits[i].accessibilityParentID=groupID}
+            for i in part.hits.indices where part.hits[i].accessibility.parentID==nil && part.hits[i].value != groupID {part.hits[i].accessibility.parentID=groupID}
             part.commands.append(.unclip)
             UIFeedbackDrawing.append(part,opacity:alpha,clip:card.frame.inset(-4),into:&list)
         }
@@ -87,7 +86,7 @@ public extension UIAnchoredComments {
         let font:Double
         switch control {case .reaction:font=measuredCoarse ? 14:12;case .resolve:font=measuredCoarse ? 13:12;default:font=12}
         list.commands.append(.centerText(Rect(frame.x+inset,frame.y,max(0,frame.width-inset-4),frame.height),title,font,.text,false))
-        list.hits.append(ControlRegion(frame,.choose,value,accessibilityLabel:title,accessibilityRole:.button))
+        list.hits.append(ControlRegion(frame,.choose,value,accessibility:.init(label:title,role:.button)))
     }
     private func messagePose(_ record:MessageRecord)->(x:Double,y:Double,scale:Double,opacity:Double) {
         guard record.phase != .stable else{return (0,0,1,1)}

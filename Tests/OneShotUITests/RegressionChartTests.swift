@@ -77,9 +77,9 @@ struct RegressionChartTests {
             #expect(rect.contains(layout.plot) && layout.footer.allSatisfy{rect.contains($0)})
             var list=DrawingList<ControlAction>(width:width,height:242)
             UIRegressionChart.draw(snapshot,id:"stat.regression",in:rect,prediction:prediction,selectedIndex:20,focused:true,into:&list)
-            #expect(list.hits.count==42 && list.hits.first?.accessibilityRole == .group)
-            #expect(list.hits.first?.accessibilityLabel?.contains("fitted y")==true)
-            #expect(list.hits.dropFirst().allSatisfy{$0.accessibilityHidden==true && rect.contains($0.rect)})
+            #expect(list.hits.count==42 && list.hits.first?.accessibility.role == .group)
+            #expect(list.hits.first?.accessibility.label?.contains("fitted y")==true)
+            #expect(list.hits.dropFirst().allSatisfy{$0.accessibility.hidden==true && rect.contains($0.rect)})
             let triangles=list.commands.filter{if case .triangle=$0{return true};return false}.count
             #expect(triangles==(prediction ? 160:80))
             #expect(list.commands.contains{if case .text(_,let text,_,_,_)=$0{return text.hasPrefix("Slope ")};return false})

@@ -116,8 +116,7 @@ public enum UIStackedAreaChart {
     public static func draw<L:ControlDrawing>(_ rows:[UIStackedAreaRow],series:[UIStackedAreaSeries],id:String,in rect:Rect,selected:Int?=nil,focused:Bool=false,reveal:Double=1,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let geometry=layout(in:rect,series:series),plot=geometry.plot,chosen=selected.flatMap{rows.indices.contains($0) ? $0:nil},progress=unit(reveal)
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(rows,series:series,selected:chosen),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect months; Home and End jump to the ends. Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(rows,series:series,selected:chosen),help:"Arrow keys inspect months; Home and End jump to the ends. Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,1.5,.accent)) }
         let raw=stack(rows,series:series),boundaries=raw.flatMap{$0.compactMap{$0}.flatMap{[$0.lower,$0.upper]}}
@@ -157,7 +156,7 @@ public enum UIStackedAreaChart {
                     list.commands.append(.centerText(Rect(lx,plot.y+plot.height+7,w,14),rows[i].label,10,.muted,false))
                 }
                 let left=i==0 ? plot.x:(x(Double(i-1))+x(Double(i)))/2,right=i==rows.count-1 ? plot.x+plot.width:(x(Double(i))+x(Double(i+1)))/2
-                list.hits.append(ControlRegion(Rect(left,plot.y,max(1,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibilityLabel:summary(rows,series:series,selected:i),accessibilityHidden:true))
+                list.hits.append(ControlRegion(Rect(left,plot.y,max(1,right-left),plot.height).clipped(to:rect),.choose,id+".\(i)",accessibility:.init(label:summary(rows,series:series,selected:i),hidden:true)))
             }
             if let chosen {
                 let px=x(Double(chosen)); list.commands.append(.line(px,plot.y,px,plot.y+plot.height,1,.muted))

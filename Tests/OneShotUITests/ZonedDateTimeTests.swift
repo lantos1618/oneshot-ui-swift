@@ -191,7 +191,7 @@ struct ZonedDateTimeTests {
         #expect(popup.calendar.width==picker.calendar.contentSize.width)
         #expect(list.hits.contains{$0.value=="inputs.zoned.done" && $0.rect.y>bounds.y+bounds.height})
         #expect(list.hits.contains{$0.value.hasPrefix("inputs.zoned.calendar.day.")})
-        #expect(list.hits.contains{$0.value=="inputs.zoned.time.hour" && $0.accessibilityHidden != true})
+        #expect(list.hits.contains{$0.value=="inputs.zoned.time.hour" && $0.accessibility.hidden != true})
         #expect(list.commands.contains{if case .backdrop=$0{return true};return false})
     }
     @Test func shortViewportStaysBelowRequestsRevealAndPopupDoesNotGrowField() throws {
@@ -218,12 +218,12 @@ struct ZonedDateTimeTests {
         #expect(list.commands.contains{if case .icon(_, .globe, _)=$0{return true};return false})
         #expect(!list.commands.contains{if case .icon(_, .search, _)=$0{return true};if case .icon(_, .chevronDown, _)=$0{return true};return false})
         picker.drawPopup(id:"zone",anchor:bounds,viewport:Rect(0,0,390,600),into:&list)
-        let options=list.hits.filter{$0.accessibilityRole == .option}
+        let options=list.hits.filter{$0.accessibility.role == .option}
         #expect(picker.model.list.count>100 && options.count==picker.model.list.count)
-        #expect(options.map(\.accessibilityPositionInSet)==Array(1...options.count).map{Optional($0)})
-        #expect(options.allSatisfy{$0.accessibilitySetSize==options.count && $0.accessibilityParentID=="zone.list"})
-        let hidden=try #require(options.first{$0.accessibilityOnly==true && $0.rect.width==0})
-        #expect(hidden.accessibilityEnabled==true && hidden.accessibilityHidden==false && !hidden.acceptsInput)
+        #expect(options.map(\.accessibility.positionInSet)==Array(1...options.count).map{Optional($0)})
+        #expect(options.allSatisfy{$0.accessibility.setSize==options.count && $0.accessibility.parentID=="zone.list"})
+        let hidden=try #require(options.first{$0.accessibility.only==true && $0.rect.width==0})
+        #expect(hidden.accessibility.enabled==true && hidden.accessibility.hidden==false && !hidden.acceptsInput)
     }
     @Test func offsetFormattingAndNonfiniteUtilitiesNeverOverflowOrAskFoundationForInvalidTime() {
         #expect(UIZonedClock.offsetText(Int.min).hasPrefix("-") && UIZonedClock.offsetText(Int.min).count>6)

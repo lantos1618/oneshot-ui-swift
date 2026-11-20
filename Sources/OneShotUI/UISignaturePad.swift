@@ -214,8 +214,7 @@ public struct UISignaturePad:Sendable {
         list.text("✕",pad.x+18,pad.y+pad.height-40,16,size:13,ink:.muted)
         list.commands.append(.unclip)
         list.commands.append(.roundedStroke(pad.inset(0.5),8,1,confirmed ? .success:.line))
-        var canvas=ControlRegion<L.Action>(base,.choose,id+".canvas",accessibilityLabel:canvasLabel,accessibilityRole:.staticText)
-        canvas.accessibilityHelp="Draw with mouse, pen or finger. Undo removes one stroke; Clear removes all strokes."
+        let canvas=ControlRegion<L.Action>(base,.choose,id+".canvas",accessibility:.init(label:canvasLabel,help:"Draw with mouse, pen or finger. Undo removes one stroke; Clear removes all strokes.",role:.staticText))
         list.hits.append(canvas)
         for (title,button,value,enabled) in [("Undo",layout.undo,id+".undo",!strokes.isEmpty),("Clear",layout.clear,id+".clear",!strokes.isEmpty),("Confirm",layout.confirm,id+".confirm",true)] {
             let visible=button.clipped(to:rect)
@@ -225,8 +224,7 @@ public struct UISignaturePad:Sendable {
                               action:.choose,value:value,accessibilityLabel:title+" signature",into:&list)
         }
         if !announcement.isEmpty {
-            var status=ControlRegion<L.Action>(layout.pad,.choose,id+".status",accessibilityLabel:announcement,accessibilityRole:.staticText)
-            status.accessibilityHelp=confirmed ? "The signature was accepted.":announcement
+            let status=ControlRegion<L.Action>(layout.pad,.choose,id+".status",accessibility:.init(label:announcement,help:confirmed ? "The signature was accepted.":announcement,role:.staticText))
             list.hits.append(status)
         }
     }

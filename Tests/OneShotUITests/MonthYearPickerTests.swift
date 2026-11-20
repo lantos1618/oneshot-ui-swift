@@ -153,8 +153,8 @@ struct MonthYearPickerTests {
         var list=DrawingList<ControlAction>(width:276,height:256)
         picker.drawPanel(id:"billing",in:layout.bounds,into:&list)
         let tiles=list.hits.filter {$0.value.hasPrefix("billing.tile.")}
-        #expect(tiles.count==12 && tiles[0].accessibilityLabel=="January 2026, unavailable")
-        #expect(tiles[0].accessibilityHelp=="Unavailable" && tiles[10].accessibilityChecked==true)
+        #expect(tiles.count==12 && tiles[0].accessibility.label=="January 2026, unavailable")
+        #expect(tiles[0].accessibility.help=="Unavailable" && tiles[10].accessibility.checked==true)
         #expect(Set(tiles.compactMap(\.keyboardID))==["billing.tile.11"])
         #expect(!list.hits.contains {$0.value=="billing.previous"})
         #expect(picker.control(for:"billing.tile.11",prefix:"billing") == .tile(11))

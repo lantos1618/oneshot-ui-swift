@@ -118,7 +118,7 @@ struct WorkflowMachinesTests {
         var a = DrawingList<ControlAction>(width:330,height:600), b = a; empty.draw(into:&a); empty.draw(into:&b)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         #expect(try encoder.encode(a) == encoder.encode(b))
-        #expect(a.hits.contains { $0.accessibilityLabel == "Workflow statechart (no workflows)" })
+        #expect(a.hits.contains { $0.accessibility.label == "Workflow statechart (no workflows)" })
     }
     @Test func retainedCallbackJobsCannotMutateCopiedOwnersAndWorkFramesAvoidDeepCopies() throws {
         let handles = CallbackHandles()

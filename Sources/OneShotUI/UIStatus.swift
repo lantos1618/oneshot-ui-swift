@@ -25,7 +25,7 @@ public enum UIBadge {
         if dot { list.commands.append(.ellipse(Rect(box.x+size.padding*s,box.y+(box.height-6*s)/2,6*s,6*s),tone.ink)) }
         let left=(size.padding+(dot ? 10:0))*s
         list.commands.append(.centerText(Rect(box.x+left,box.y,max(0,box.width-left-size.padding*s),box.height),text,size.fontSize*s,tone.ink,false))
-        list.hits.append(ControlRegion(box,.choose,id,accessibilityLabel:accessibilityLabel ?? text,accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(box,.choose,id,accessibility:.init(label:accessibilityLabel ?? text,role:.staticText)))
         return box
     }
 }
@@ -83,8 +83,8 @@ public enum UIBanner {
         for (index,line) in layout.lines.enumerated() { list.text(line,layout.message.x,layout.message.y+Double(index)*20,layout.message.width,size:13,ink:.text.opacity(p)) }
         list.commands.append(.icon(layout.close.inset(9),.close,.muted.opacity(p)))
         if open,p>=0.999,panel.contains(layout.close) {
-            list.hits.append(ControlRegion(panel,.choose,id+".status",accessibilityLabel:([badge,text].compactMap{$0}).joined(separator:": "),accessibilityRole:.staticText))
-            list.hits.append(ControlRegion(layout.close,.choose,id+".dismiss",accessibilityLabel:"Dismiss announcement"))
+            list.hits.append(ControlRegion(panel,.choose,id+".status",accessibility:.init(label:([badge,text].compactMap{$0}).joined(separator:": "),role:.staticText)))
+            list.hits.append(ControlRegion(layout.close,.choose,id+".dismiss",accessibility:.init(label:"Dismiss announcement")))
             if focused==id+".dismiss" { list.commands.append(.roundedStroke(layout.close.inset(1),6,2,.accent)) }
         }
         list.commands.append(.unclip)

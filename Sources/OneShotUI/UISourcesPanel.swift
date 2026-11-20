@@ -271,7 +271,7 @@ public struct UISourcesPanel:Sendable {
         let geometry=layout(in:bounds,at:time,reducedMotion:reducedMotion)
         list.commands.append(.rounded(geometry.answer,10,.panel))
         list.commands.append(.roundedStroke(geometry.answer.inset(0.5),10,1,.line))
-        list.hits.append(ControlRegion(geometry.answer,.choose,id+".answer",accessibilityLabel:answer,accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(geometry.answer,.choose,id+".answer",accessibility:.init(label:answer,role:.staticText)))
         for run in paragraphRuns {
             let rect=Rect(geometry.answer.x+16+run.bounds.x,geometry.answer.y+12+run.bounds.y,run.bounds.width,run.bounds.height)
             switch run.part {
@@ -281,7 +281,7 @@ public struct UISourcesPanel:Sendable {
                 list.commands.append(.rounded(rect,3,hot ? .accent:.raised))
                 list.commands.append(.centerText(rect,String(source+1),11,hot ? .onPrimary:.muted,false))
                 UIControls.focus(rect,state:focused==value ? .focused:.normal,into:&list)
-                list.hits.append(ControlRegion(rect,.choose,value,accessibilityLabel:"Source \(source+1): "+sources[source].title))
+                list.hits.append(ControlRegion(rect,.choose,value,accessibility:.init(label:"Source \(source+1): "+sources[source].title)))
             }
         }
         for card in geometry.cards {
@@ -311,9 +311,8 @@ public struct UISourcesPanel:Sendable {
                 }
                 list.commands.append(.unclip)
             }
-            var hit=ControlRegion<L.Action>(card.bounds,.choose,value,accessibilityLabel:"Source \(card.index+1): "+source.title+". "+source.domainLabel)
-            hit.accessibilityExpanded=openIndices.contains(card.index)
-            if openIndices.contains(card.index) { hit.accessibilityHelp=source.snippet }
+            var hit=ControlRegion<L.Action>(card.bounds,.choose,value,accessibility:.init(label:"Source \(card.index+1): "+source.title+". "+source.domainLabel,expanded:openIndices.contains(card.index)))
+            if openIndices.contains(card.index) { hit.accessibility.help=source.snippet }
             list.hits.append(hit)
         }
     }

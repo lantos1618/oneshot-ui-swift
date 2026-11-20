@@ -119,8 +119,7 @@ public enum UIBoxViolinChart {
     public static func draw<L:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,mode:Mode = .both,selectedIndex:Int?=nil,selectedOutlier:Int?=nil,focused:Bool=false,into list:inout L) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let plot=plot(in:rect),slot=plot.width/Double(max(1,snapshot.groups.count)),selected=selectedIndex.flatMap{snapshot.groups.indices.contains($0) ? $0:nil}
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selected,selectedOutlier:selectedOutlier),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect groups; Home and End jump to the ends. Hover an outlier for its value. Escape clears selection."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected,selectedOutlier:selectedOutlier),help:"Arrow keys inspect groups; Home and End jump to the ends. Hover an outlier for its value. Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(1),5,1.5,.accent)) }
         guard plot.width>0,plot.height>0,!snapshot.groups.isEmpty else {
@@ -134,7 +133,7 @@ public enum UIBoxViolinChart {
         for (i,group) in snapshot.groups.enumerated() {
             let cx=plot.x+slot*(Double(i)+0.5),opacity=selected==nil || selected==i ? 1.0:0.5,color=group.color.opacity(opacity)
             let band=Rect(plot.x+Double(i)*slot,plot.y,slot,plot.height)
-            list.hits.append(ControlRegion(band,.choose,id+".\(i)",accessibilityLabel:summary(snapshot,selectedIndex:i),accessibilityHidden:true))
+            list.hits.append(ControlRegion(band,.choose,id+".\(i)",accessibility:.init(label:summary(snapshot,selectedIndex:i),hidden:true)))
             list.commands.append(.centerText(Rect(band.x,plot.y+plot.height+8,band.width,14),group.label,10,selected==i ? .text:.muted,false))
             guard let s=group.shape else { continue }
             if mode != .box,s.positions.count==s.density.count,!s.positions.isEmpty {
@@ -163,7 +162,7 @@ public enum UIBoxViolinChart {
             let emphasis=selected==nil || selected==mark.groupIndex ? 0.9:0.45
             list.commands.append(.ellipse(Rect(mark.x-2.8,mark.y-2.8,5.6,5.6),.danger.opacity(emphasis)))
             let hit=Rect(mark.x-9,mark.y-9,18,18).clipped(to:rect)
-            list.hits.append(ControlRegion(hit,.choose,id+".outlier.\(mark.groupIndex).\(mark.outlierIndex)",accessibilityLabel:summary(snapshot,selectedIndex:mark.groupIndex,selectedOutlier:mark.outlierIndex),accessibilityHidden:true))
+            list.hits.append(ControlRegion(hit,.choose,id+".outlier.\(mark.groupIndex).\(mark.outlierIndex)",accessibility:.init(label:summary(snapshot,selectedIndex:mark.groupIndex,selectedOutlier:mark.outlierIndex),hidden:true)))
             if selected==mark.groupIndex,selectedOutlier==mark.outlierIndex { list.commands.append(.arc(Rect(mark.x-5,mark.y-5,10,10),0,2*Double.pi,1,.danger)) }
         }
         if let selected,let stats=snapshot.groups[selected].statistics {

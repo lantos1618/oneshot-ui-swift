@@ -10,6 +10,6 @@ public enum UIUnsavedFormSwitch {
         let size=diameter*scale,center=track.x+3+travel*position+diameter/2
         list.commands.append(.rounded(Rect(center-size/2,track.y+3+(diameter-size)/2,size,size),size/2,.panel))
         UIControls.focus(track,state:focused ? .focused:.normal,into:&list)
-        var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:title,accessibilityRole:.checkbox,accessibilityChecked:on);hit.accessibilityEnabled=enabled;list.hits.append(hit)
+        let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:title,role:.checkbox,checked:on,enabled:enabled));list.hits.append(hit)
     }
 }

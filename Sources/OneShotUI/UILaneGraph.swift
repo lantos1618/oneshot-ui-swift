@@ -138,6 +138,6 @@ public struct UILaneGraph<Node:UILaneNode>:Sendable {
     /// Separate keyboard copy; raw AX/pointer records remain untouched.
     public func navigationCandidates<Action:UIControlAction>(_ hits:[ControlRegion<Action>],id:String)->[ControlRegion<Action>] {
         guard let activeID else{return hits};let value=id+".row."+activeID
-        return hits.map {hit in guard hit.value==value else{return hit};var copy=hit;copy.accessibilityOnly=false;copy.accessibilityHidden=false;copy.accessibilityRole = .button;return copy}
+        return hits.map {hit in guard hit.value==value else{return hit};var copy=hit;copy.accessibility.only=false;copy.accessibility.hidden=false;copy.accessibility.role = .button;return copy}
     }
 }

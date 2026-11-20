@@ -117,14 +117,14 @@ struct AnchoredCommentsTests {
         #expect(anchor.fragments.allSatisfy{$0.width>0 && $0.y>=layout.document.y && $0.y+$0.height<=layout.document.y+layout.document.height})
         var list=DrawingList<ControlAction>(width:300,height:1000);m.draw(in:layout.bounds,into:&list)
         let hits=list.hits.filter{$0.value=="collab.comments.anchor.0.1"}
-        #expect(hits.count==anchor.fragments.count && hits.filter{$0.accessibilityHidden != true}.count==1)
+        #expect(hits.count==anchor.fragments.count && hits.filter{$0.accessibility.hidden != true}.count==1)
     }
     @Test func nativeEditorSharesNudgeOpacityAndSuppressesOnlyItsOwnText() throws {
         var m=model();m.prepare(width:700);m.advance(at:1,visible:true,reducedMotion:false);_=m.focusAnchor(paragraph:0,run:1,at:1);m.advance(at:1.08,visible:true,reducedMotion:false)
         let body=Rect(10,20,700,m.contentHeight),input=try #require(m.nativeInputs(in:body).first),card=try #require(m.layout(in:body)?.threads.first)
         #expect(input.frame.x==card.editor?.x && input.alpha==1 && m.nudge(thread:"t")<0)
         var list=DrawingList<ControlAction>(width:1000,height:1000);m.draw(in:body,nativeInputs:[input.id],into:&list)
-        #expect(list.hits.contains{$0.value==input.id && $0.accessibilityHidden==true})
+        #expect(list.hits.contains{$0.value==input.id && $0.accessibility.hidden==true})
         #expect(!list.commands.contains{if case .text(_,"Reply…",_,_,_)=$0 {true}else{false}})
     }
     @Test func draftOnlyEnablesSubmitAndDoesNotRemeasureStaticContent() {
@@ -162,8 +162,8 @@ struct AnchoredCommentsTests {
         var m=model();m.prepare(width:300);_=m.react(thread:"t",emoji:"👍",at:1);m.prepare(width:300)
         var list=DrawingList<ControlAction>(width:300,height:1000);m.draw(in:Rect(0,0,300,m.contentHeight),into:&list)
         let hit=try #require(list.hits.first{$0.value=="collab.comments.thread.t.reaction.👍"})
-        #expect(hit.accessibilityRole == .button && hit.accessibilityPressed==true && hit.accessibilityChecked==nil)
-        #expect(hit.accessibilityLabel=="React 👍, 3")
+        #expect(hit.accessibility.role == .button && hit.accessibility.pressed==true && hit.accessibility.checked==nil)
+        #expect(hit.accessibility.label=="React 👍, 3")
     }
     @Test func reductionChangesAfterTheDeadlineDoNotRestartCompletedPresence() {
         var m=model();m.prepare(width:300);m.advance(at:1,visible:true,reducedMotion:false)

@@ -52,13 +52,13 @@ public extension UIDateCalendar {
         guard let g=layout(in:bounds) else{return};list.commands.append(.clip(g.bounds))
         if let quick {
             var local=DrawingList<L.Action>(width:g.bounds.width,height:g.bounds.height)
-            var group=ControlRegion<L.Action>(quickBounds(g.bounds),.choose,id+".quick.group",accessibilityLabel:quick.headerTitle,accessibilityRole:.group);group.accessibilityOnly=true;local.hits.append(group)
+            let group=ControlRegion<L.Action>(quickBounds(g.bounds),.choose,id+".quick.group",accessibility:.init(label:quick.headerTitle,role:.group,only:true));local.hits.append(group)
             quick.drawPanel(id:id+".quick",in:quickBounds(g.bounds).inset(-12),hovered:hovered,into:&local)
             // Reuse the SDK quick-picker's controls/drawing, omitting its outer
             // popover chrome: Calendar embeds this grid over its reserved days.
             local.commands=Array(local.commands.dropFirst(2))
             if case .quick?=focused {} else {local.commands.removeAll{if case .roundedStroke(_,_,let width,let ink)=$0{return width==2 && ink == .accent};return false}}
-            for i in local.hits.indices where local.hits[i].value.hasPrefix(id+".quick.tile.") {local.hits[i].keyboardID=id+".quick.tiles";local.hits[i].accessibilityParentID=id+".quick.group"}
+            for i in local.hits.indices where local.hits[i].value.hasPrefix(id+".quick.tile.") {local.hits[i].keyboardID=id+".quick.tiles";local.hits[i].accessibility.parentID=id+".quick.group"}
             let first=list.hits.count;list.commands.append(contentsOf:local.commands);list.hits.append(contentsOf:local.hits);clipHits(from:first,to:g.bounds,into:&list)
         } else {
             if let outgoing,let began=outgoingAt {
@@ -73,7 +73,7 @@ public extension UIDateCalendar {
                 if hovered==value,enabled {list.commands.append(.rounded(rect,6,.raised))}
                 list.commands.append(.rotatedIcon(rect.inset((rect.height-15)/2),.chevronRight,.muted.opacity(enabled ? 1:0.4),control == .previous ? .pi:0))
                 if focused==control {UIControls.focus(rect,state:.focused,into:&list)}
-                var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:label);hit.accessibilityEnabled=enabled;if !enabled {hit.accessibilityOnly=true};list.hits.append(hit)
+                var hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:label,enabled:enabled));if !enabled {hit.accessibility.only=true};list.hits.append(hit)
             }
         };list.commands.append(.unclip)
     }
@@ -83,7 +83,7 @@ public extension UIDateCalendar {
             if hovered==captionID {list.commands.append(.rounded(panel.caption,6,.raised))}
             list.commands.append(.styledText(Rect(panel.caption.x+8,panel.caption.y+(panel.caption.height-20)/2,max(0,panel.caption.width-33),20),[StyledTextRun(panel.title,.text,style:TextStyle(bold:true))],13,false));list.commands.append(.icon(Rect(panel.caption.x+panel.caption.width-21,panel.caption.y+(panel.caption.height-13)/2,13,13),.chevronDown,.muted))
             if focused == .caption(index) {UIControls.focus(panel.caption,state:.focused,into:&list)}
-            if interactive {list.hits.append(ControlRegion(panel.caption,.choose,captionID,accessibilityLabel:panel.title+", choose month and year"));var group=ControlRegion<L.Action>(panel.bounds,.choose,id+".panel.\(index)",accessibilityLabel:panel.title,accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)}
+            if interactive {list.hits.append(ControlRegion(panel.caption,.choose,captionID,accessibility:.init(label:panel.title+", choose month and year")));let group=ControlRegion<L.Action>(panel.bounds,.choose,id+".panel.\(index)",accessibility:.init(label:panel.title,role:.group,only:true));list.hits.append(group)}
             for (day,rect) in panel.weekdays.enumerated() {list.commands.append(.centerText(rect,String(Self.weekdays[day].prefix(3)),11,.muted,false))}
             for cell in panel.cells {
                 guard let date=cell.date else{continue};let value=self.id(for:.day(date),id:id),r=cell.rect,joined=g.joined
@@ -99,17 +99,16 @@ public extension UIDateCalendar {
                 if cell.isToday {button.commands.append(.ellipse(Rect(r.x+r.width/2-2,r.y+r.height-8,4,4),ink))}
                 if focused == .day(date),!cell.outside {button.commands.append(.roundedStroke(r.inset(1),6,1.5,.accent))}
                 if interactive {
-                    var hit=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:cell.label+(cell.unavailable ? ", unavailable":"")+(cell.isToday ? ", today":""),accessibilityRole:.toggleButton,accessibilityChecked:cell.selected || cell.inRange)
-                    hit.accessibilityPressed=cell.selected;hit.accessibilityHelp=(cell.unavailable ? "Unavailable. ":"")+(cell.inRange ? "In selected range.":"");hit.keyboardID=id+".days";hit.accessibilityParentID=id+".panel.\(index)";button.hits.append(hit)
+                    let hit=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:cell.label+(cell.unavailable ? ", unavailable":"")+(cell.isToday ? ", today":""),parentID:id+".panel.\(index)",help:(cell.unavailable ? "Unavailable. ":"")+(cell.inRange ? "In selected range.":""),role:.toggleButton,checked:cell.selected || cell.inRange,pressed:cell.selected),keyboardID:id+".days");button.hits.append(hit)
                 }
                 let scale:Double
                 if interactive,date==selected,let popAt,!reducedMotion {scale=0.8+0.2*UIFeedbackCurve.pop.value((lastTime-popAt)/0.3)} else{scale=1}
                 let first=list.hits.count;UIFeedbackDrawing.append(button,scale:scale,anchor:.init(r.x+r.width/2,r.y+r.height/2),clip:g.bounds,into:&list)
-                if interactive,!cell.outside {for i in first..<list.hits.count where list.hits[i].rect.width==0 || list.hits[i].rect.height==0 {list.hits[i].accessibilityOnly=true;list.hits[i].accessibilityHidden=false}}
+                if interactive,!cell.outside {for i in first..<list.hits.count where list.hits[i].rect.width==0 || list.hits[i].rect.height==0 {list.hits[i].accessibility.only=true;list.hits[i].accessibility.hidden=false}}
             }
         }
     }
     private func clipHits<L:ControlDrawing>(from first:Int,to bounds:Rect,into list:inout L) {
-        for index in first..<list.hits.count {var r=list.hits[index].rect.clipped(to:bounds);r.x=min(bounds.x+bounds.width,max(bounds.x,r.x));r.y=min(bounds.y+bounds.height,max(bounds.y,r.y));list.hits[index].rect=r;if r.width==0 || r.height==0 {list.hits[index].accessibilityOnly=true;list.hits[index].accessibilityHidden=false}}
+        for index in first..<list.hits.count {var r=list.hits[index].rect.clipped(to:bounds);r.x=min(bounds.x+bounds.width,max(bounds.x,r.x));r.y=min(bounds.y+bounds.height,max(bounds.y,r.y));list.hits[index].rect=r;if r.width==0 || r.height==0 {list.hits[index].accessibility.only=true;list.hits[index].accessibility.hidden=false}}
     }
 }

@@ -99,7 +99,7 @@ extension UIDataFlow {
         list.commands.append(.clip(g.bounds));list.text("Speed",g.controls.x,g.controls.y+(g.controls.height-19.2)/2,max(0,g.speed.x-g.controls.x-8),size:12,ink:.muted)
         list.commands.append(.rounded(track,3,.raised));list.commands.append(.rounded(Rect(track.x,track.y,track.width*sliderValue.fraction,6),3,.text));list.commands.append(.ellipse(Rect(x-8,track.y+track.height/2-8,16,16),.text))
         if focused==id+".speed" {list.commands.append(.ellipse(Rect(x-12,track.y+track.height/2-12,24,24),.accent.opacity(0.3)))}
-        var speedHit=ControlRegion<L.Action>(g.speed,.choose,id+".speed",accessibilityLabel:"Speed");speedHit.slider=sliderValue;speedHit.keyboardID=speedHit.value;list.hits.append(speedHit)
+        var speedHit=ControlRegion<L.Action>(g.speed,.choose,id+".speed",accessibility:.init(label:"Speed"),slider:sliderValue);speedHit.keyboardID=speedHit.value;list.hits.append(speedHit)
         UIControls.button(paused ? "Resume":"Pause",in:g.pause,state:focused==id+".pause" ? .focused:hovered==id+".pause" ? .hovered:.normal,action:.choose,value:id+".pause",into:&list)
         list.commands.append(.rounded(g.diagram,12,.background));list.commands.append(.clipRounded(g.diagram,12))
         func point(_ v:UIChartVertex)->UIChartVertex {.init(g.canvas.x+v.x*p.scale,g.canvas.y+v.y*p.scale)}
@@ -128,10 +128,10 @@ extension UIDataFlow {
         list.commands.append(.styledText(Rect(center.x-measured/2,title.y,measured,title.height),[StyledTextRun(engine,.text.opacity(entrance.opacity),style:TextStyle(bold:true))],13*p.scale,false))
         let stagePose=stagePresentation,stageSize=(p.tall ? 12.5:11)*p.scale,stageRect=Rect(center.x-80*p.scale,center.y+2*p.scale,160*p.scale,20*p.scale)
         if stagePose.oldOpacity>0 {list.commands.append(.centerText(stageRect,stagePose.old,stageSize,.muted.opacity(stagePose.oldOpacity*entrance.opacity),false))};if stagePose.newOpacity>0 {list.commands.append(.centerText(stageRect,stagePose.new,stageSize,.muted.opacity(stagePose.newOpacity*entrance.opacity),false))}
-        var group=ControlRegion<L.Action>(g.diagram,.choose,id+".diagram",accessibilityLabel:"Data flow from sources through a processing engine to destinations",accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group)
+        let group=ControlRegion<L.Action>(g.diagram,.choose,id+".diagram",accessibility:.init(label:"Data flow from sources through a processing engine to destinations",role:.group,only:true));list.hits.append(group)
         for i in sources.indices {node(.source(i),label:sources[i].label,sub:p.sourceSubs[i],icon:sources[i].icon,color:sources[i].color,rect:g.sources[i],id:id,geometry:g,prepared:p,focused:focused,into:&list)}
         for i in targets.indices {node(.target(i),label:targets[i].label,sub:p.targetSubs[i],icon:targets[i].icon,color:targets[i].color,rect:g.targets[i],id:id,geometry:g,prepared:p,focused:focused,into:&list)}
-        var engineHit=ControlRegion<L.Action>(g.engine.clipped(to:g.diagram),.choose,id+".engine",accessibilityLabel:engine+": "+stageLabel,accessibilityRole:.staticText);engineHit.accessibilityOnly=true;engineHit.accessibilityParentID=id+".diagram";list.hits.append(engineHit)
+        let engineHit=ControlRegion<L.Action>(g.engine.clipped(to:g.diagram),.choose,id+".engine",accessibility:.init(label:engine+": "+stageLabel,parentID:id+".diagram",role:.staticText,only:true));list.hits.append(engineHit)
         list.commands.append(.unclip);list.commands.append(.roundedStroke(g.diagram.inset(0.5),12,1,.line))
         let labels=["Throughput","Processed","In flight","Latency p95"]
         for (i,rect) in g.stats.enumerated() {
@@ -140,15 +140,15 @@ extension UIDataFlow {
             UIRollingNumber.drawFormatted(text,from:previous,progress:numberProgress,fontSize:18,in:Rect(rect.x+12,rect.y+30,max(0,rect.width-24),22),into:&list)
             let unit=i==0 ? "ev/s":i==3 ? "ms":"",unitX=rect.x+12+Double(text.count)*18*8.5/13+2
             if !unit.isEmpty {list.text(unit,unitX,rect.y+36,max(0,rect.x+rect.width-12-unitX),size:12,ink:.muted)}
-            var hit=ControlRegion<L.Action>(rect,.choose,id+".stat.\(i)",accessibilityLabel:labels[i]+": "+text+(unit.isEmpty ? "":" "+unit),accessibilityRole:.staticText);hit.accessibilityOnly=true;list.hits.append(hit)
+            let hit=ControlRegion<L.Action>(rect,.choose,id+".stat.\(i)",accessibility:.init(label:labels[i]+": "+text+(unit.isEmpty ? "":" "+unit),role:.staticText,only:true));list.hits.append(hit)
         }
         list.commands.append(.unclip);UIFeedbackText.clipHits(from:first,to:g.bounds,into:&list)
-        for i in first..<list.hits.count where self.node(for:list.hits[i].value,id:id) != nil && (list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0) {list.hits[i].accessibilityOnly=true;list.hits[i].accessibilityHidden=false;list.hits[i].accessibilityEnabled=true}
+        for i in first..<list.hits.count where self.node(for:list.hits[i].value,id:id) != nil && (list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0) {list.hits[i].accessibility.only=true;list.hits[i].accessibility.hidden=false;list.hits[i].accessibility.enabled=true}
     }
     /// Every source SVG node has tabIndex=0, including horizontally clipped
     /// nodes. Preserve raw AX/pointer metadata and reveal upon native focus.
     public func navigationCandidates<A:UIControlAction>(_ hits:[ControlRegion<A>],id:String="dataflow")->[ControlRegion<A>] {
-        hits.map {hit in guard node(for:hit.value,id:id) != nil else{return hit};var stop=hit;stop.accessibilityOnly=false;stop.accessibilityHidden=false;stop.accessibilityEnabled=true;return stop}
+        hits.map {hit in guard node(for:hit.value,id:id) != nil else{return hit};var stop=hit;stop.accessibility.only=false;stop.accessibility.hidden=false;stop.accessibility.enabled=true;return stop}
     }
     private func node<L:ControlDrawing>(_ node:Node,label:String,sub:String,icon:IconName,color:Ink,rect:Rect,id:String,geometry g:Layout,prepared p:Prepared,focused:String?,into list:inout L) {
         let alpha=nodeOpacity(node),scale=p.scale,value=self.id(for:node,id:id)
@@ -157,7 +157,7 @@ extension UIDataFlow {
         let font=p.tall ? 13.0:12,labelWidth=max(0,(p.labelWidths[String(font)+"|"+label] ?? 108)*scale)
         list.text(label,rect.x+42*scale,rect.y+(p.tall ? 6:8)*scale,max(labelWidth,(rect.width-42*scale)),size:font*scale,ink:.text.opacity(alpha))
         list.text(sub,rect.x+42*scale,rect.y+23*scale,max(rect.width-42*scale,Double(sub.count)*7*scale),size:(p.tall ? 12:11)*scale,ink:.muted.opacity(alpha))
-        let visible=rect.clipped(to:g.diagram);var hit=ControlRegion<L.Action>(visible,.choose,value,accessibilityLabel:label+" "+sub,accessibilityRole:.button);hit.keyboardID=value;hit.accessibilityParentID=id+".diagram"
-        if visible.width<=0 || visible.height<=0 {hit.accessibilityOnly=true;hit.accessibilityHidden=false;hit.accessibilityEnabled=true};list.hits.append(hit)
+        let visible=rect.clipped(to:g.diagram);var hit=ControlRegion<L.Action>(visible,.choose,value,accessibility:.init(label:label+" "+sub,parentID:id+".diagram",role:.button),keyboardID:value)
+        if visible.width<=0 || visible.height<=0 {hit.accessibility.only=true;hit.accessibility.hidden=false;hit.accessibility.enabled=true};list.hits.append(hit)
     }
 }

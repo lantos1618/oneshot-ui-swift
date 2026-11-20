@@ -55,9 +55,9 @@ struct GhostSuggestedTests {
         let input=UIGhostTextInput(value:"Thanks",suggestions:["Thanks for the quick turnaround!"])
         var list=DrawingList<ControlAction>(width:320,height:100)
         input.draw(in:Rect(0,0,320,66),into:&list)
-        #expect(list.hits.first?.value=="ghost.text.input" && list.hits.first?.accessibilityHidden==true)
+        #expect(list.hits.first?.value=="ghost.text.input" && list.hits.first?.accessibility.hidden==true)
         #expect(list.hits.last?.value=="ghost.text.accept")
-        #expect(list.hits.last?.accessibilityLabel=="Accept suggestion: Thanks for the quick turnaround!")
+        #expect(list.hits.last?.accessibility.label=="Accept suggestion: Thanks for the quick turnaround!")
     }
     @Test func wordDiffMatchesPinnedReferenceTiePreferenceCaseFoldingAndShortIslands() {
         #expect(UISuggestedEdit.wordDiff("alpha beta","beta alpha")==[.init(.added,"beta "),.init(.equal,"alpha"),.init(.removed,"beta")])
@@ -124,7 +124,7 @@ struct GhostSuggestedTests {
         edit.draw(in:Rect(0,0,224,500),into:&list)
         #expect(list.hits.contains {$0.value=="suggested.edit.accept"})
         #expect(list.hits.contains {$0.value=="suggested.edit.reject"})
-        #expect(list.hits.first?.accessibilityLabel==edit.segments.map(\.text).joined())
+        #expect(list.hits.first?.accessibility.label==edit.segments.map(\.text).joined())
         #expect(edit.layout(in:Rect(0,0,224,0)).bounds.height<=maximum)
         _=edit.decide(accept:true,at:1)
         #expect(edit.layout(in:Rect(0,0,224,0)).bounds.height<=maximum)

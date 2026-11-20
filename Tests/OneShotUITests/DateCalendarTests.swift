@@ -26,11 +26,11 @@ struct DateCalendarTests {
         #expect(layout.panels[0].cells[6].date==d(1) && calendar.contentSize.height==264)
         var list=DrawingList<ControlAction>(width:334,height:340);calendar.draw(id:"cal",in:rect,into:&list)
         let weekend=list.hits.first{$0.value=="cal.day.2026-11-14"}!
-        #expect(weekend.acceptsInput && weekend.accessibilityEnabled != false && weekend.accessibilityLabel=="Saturday, 14 November 2026, unavailable")
-        #expect(weekend.accessibilityHelp?.contains("Unavailable")==true && rect.contains(weekend.rect))
-        #expect(list.hits.first{$0.value=="cal.day.2026-11-11"}?.accessibilityLabel?.contains("today")==true)
-        #expect(list.hits.first{$0.value=="cal.day.2026-11-12"}?.accessibilityPressed==true)
-        let metadata=list.hits.filter{$0.accessibilityRole == .group};#expect(metadata.allSatisfy{!$0.acceptsInput})
+        #expect(weekend.acceptsInput && weekend.accessibility.enabled != false && weekend.accessibility.label=="Saturday, 14 November 2026, unavailable")
+        #expect(weekend.accessibility.help?.contains("Unavailable")==true && rect.contains(weekend.rect))
+        #expect(list.hits.first{$0.value=="cal.day.2026-11-11"}?.accessibility.label?.contains("today")==true)
+        #expect(list.hits.first{$0.value=="cal.day.2026-11-12"}?.accessibility.pressed==true)
+        let metadata=list.hits.filter{$0.accessibility.role == .group};#expect(metadata.allSatisfy{!$0.acceptsInput})
     }
     @Test func keyboardClampsFencesButUnavailableWeekendsAreFocusableNotSelectable() {
         var calendar=constrained();calendar.advance(at:0,visible:true,reducedMotion:true)
@@ -136,14 +136,14 @@ struct DateCalendarTests {
         var calendar=constrained();calendar.prepare(width:252)
         var list=DrawingList<ControlAction>(width:252,height:264);calendar.draw(id:"cal",in:Rect(0,0,252,264),into:&list)
         let target="cal.day.2026-11-12",index=list.hits.firstIndex{$0.value==target}!
-        list.hits[index].rect=Rect(0,900,0,0);list.hits[index].accessibilityOnly=true;list.hits[index].accessibilityHidden=true
+        list.hits[index].rect=Rect(0,900,0,0);list.hits[index].accessibility.only=true;list.hits[index].accessibility.hidden=true
         let raw=list.hits,keyboard=calendar.navigationCandidates(raw,id:"cal"),stop=keyboard.first{$0.value==target}!
-        #expect(stop.acceptsInput && stop.accessibilityHidden==false && raw[index].accessibilityOnly==true && raw[index].accessibilityHidden==true)
+        #expect(stop.acceptsInput && stop.accessibility.hidden==false && raw[index].accessibility.only==true && raw[index].accessibility.hidden==true)
         _=calendar.activate(.caption(0),at:0);_=calendar.focus(.quick(.tile(10)),at:0)
         var quick=DrawingList<ControlAction>(width:252,height:264);calendar.draw(id:"cal",in:Rect(0,0,252,264),into:&quick)
-        let tile=quick.hits.firstIndex{$0.value=="cal.quick.tile.10"}!;quick.hits[tile].accessibilityEnabled=false;quick.hits[tile].accessibilityOnly=true
+        let tile=quick.hits.firstIndex{$0.value=="cal.quick.tile.10"}!;quick.hits[tile].accessibility.enabled=false;quick.hits[tile].accessibility.only=true
         let copy=calendar.navigationCandidates(quick.hits,id:"cal").first{$0.value=="cal.quick.tile.10"}!,blocked=calendar.activate(.quick(.tile(10)),at:0)
-        #expect(copy.acceptsInput && !blocked && quick.hits[tile].accessibilityEnabled==false)
+        #expect(copy.acceptsInput && !blocked && quick.hits[tile].accessibility.enabled==false)
     }
     @Test func sharedQuickPickerKeepsUnavailableMonthsFocusableAndEscapeReturnsThroughViews() {
         var calendar=constrained();_=calendar.activate(.caption(0),at:0)

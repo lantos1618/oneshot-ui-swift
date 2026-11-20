@@ -198,11 +198,11 @@ public struct UIEmojiInput:Sendable {
     public func draw<L:ControlDrawing>(id:String="forms.emoji",in bounds:Rect,nativeEditor:Bool=true,focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard let g=layout(in:bounds) else { return };UIControls.field(in:g.field,state:focused==id+".input" ? .focused:.normal,into:&list)
         if !nativeEditor { list.text(text.isEmpty ? placeholder:text,g.editor.x,g.editor.y,g.editor.width,size:13,ink:text.isEmpty ? .muted:.text) }
-        var input=ControlRegion<L.Action>(g.field,.choose,id+".input",accessibilityLabel:placeholder,accessibilityHidden:nativeEditor);list.hits.append(input)
+        let input=ControlRegion<L.Action>(g.field,.choose,id+".input",accessibility:.init(label:placeholder,hidden:nativeEditor));list.hits.append(input)
         let triggerID=id+".trigger",t=g.trigger,s=triggerScale,r=Rect(t.x+t.width*(1-s)/2,t.y+t.height*(1-s)/2,t.width*s,t.height*s)
         if hovered==triggerID { list.commands.append(.rounded(r,6,.raised)) };list.commands.append(.centerText(r,"😊",16*s,.text,false));if focused==triggerID { UIControls.focus(t,state:.focused,into:&list) }
-        var trigger=ControlRegion<L.Action>(t,.choose,triggerID,accessibilityLabel:"Pick emoji",accessibilityRole:.popup);trigger.accessibilityExpanded=isOpen;trigger.accessibilityHelp="Emoji dialog";list.hits.append(trigger)
-        if !reactions.isEmpty { var group=ControlRegion<L.Action>(Rect(bounds.x,bounds.y+46,bounds.width,max(0,g.bounds.height-46)),.choose,id+".reactions",accessibilityLabel:"Reactions",accessibilityRole:.group);group.accessibilityOnly=true;list.hits.append(group) }
+        let trigger=ControlRegion<L.Action>(t,.choose,triggerID,accessibility:.init(label:"Pick emoji",help:"Emoji dialog",role:.popup,expanded:isOpen));list.hits.append(trigger)
+        if !reactions.isEmpty { let group=ControlRegion<L.Action>(Rect(bounds.x,bounds.y+46,bounds.width,max(0,g.bounds.height-46)),.choose,id+".reactions",accessibility:.init(label:"Reactions",role:.group,only:true));list.hits.append(group) }
         for emoji in reactions.map(\.emoji)+exiting {
             guard let chip=chips[emoji] else { continue };let rect=Rect(bounds.x+chip.x.value,bounds.y+chip.y.value,min(bounds.width,chip.width),23),value=id+".reaction."+Self.reactionID(emoji),active = !exiting.contains(emoji)
             var local=DrawingList<L.Action>(width:bounds.width,height:bounds.height);local.commands.append(.rounded(rect,12,.accent.opacity(0.12)));local.commands.append(.roundedStroke(rect.inset(0.5),12,1,.accent));local.commands.append(.clipRounded(rect,12))
@@ -210,7 +210,7 @@ public struct UIEmojiInput:Sendable {
             let countWidth=chip.countWidth,count=Rect(rect.x+rect.width-9-countWidth,rect.y+5,countWidth,13)
             local.commands.append(.clip(count));local.text(String(chip.count),count.x,count.y+13*chip.roll.value,count.width,size:11,ink:.muted,mono:true);local.commands.append(.unclip);local.commands.append(.unclip)
             if focused==value { UIControls.focus(rect,state:.focused,into:&local) }
-            if active { var hit=ControlRegion<L.Action>(rect,.choose,value,accessibilityLabel:"\(UIEmojiCatalog.name(emoji)) \(chip.count), remove one");hit.accessibilityParentID=id+".reactions";local.hits.append(hit) }
+            if active { let hit=ControlRegion<L.Action>(rect,.choose,value,accessibility:.init(label:"\(UIEmojiCatalog.name(emoji)) \(chip.count), remove one",parentID:id+".reactions"));local.hits.append(hit) }
             UIFeedbackDrawing.append(local,scale:0.6+0.4*chip.presence.value,anchor:.init(rect.x+rect.width/2,rect.y+rect.height/2),opacity:min(1,max(0,chip.presence.value)),clip:g.bounds,into:&list)
         }
     }
@@ -224,8 +224,8 @@ public struct UIEmojiInput:Sendable {
         // remain AX-actionable, so restore their metadata after transformation.
         if isOpen {
             for i in first..<list.hits.count {
-                if list.hits[i].rect.width==0 || list.hits[i].rect.height==0 { list.hits[i].accessibilityOnly=true }
-                if list.hits[i].accessibilityOnly==true { list.hits[i].accessibilityHidden=false }
+                if list.hits[i].rect.width==0 || list.hits[i].rect.height==0 { list.hits[i].accessibility.only=true }
+                if list.hits[i].accessibility.only==true { list.hits[i].accessibility.hidden=false }
             }
         }
     }

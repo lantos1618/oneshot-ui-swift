@@ -54,7 +54,7 @@ public enum UIDonutChart {
             // Pointer targets follow the annulus; legend rows supply the accessible controls.
             if span>0 { for step in 0..<max(1,Int(span*r/6)) {
                 let a=angle+span*(Double(step)+0.5)/Double(max(1,Int(span*r/6)))
-                list.hits.append(ControlRegion(Rect(cx+r*cos(a)-7,cy+r*sin(a)-7,14,14),.choose,id+".\(i)",accessibilityHidden:true))
+                list.hits.append(ControlRegion(Rect(cx+r*cos(a)-7,cy+r*sin(a)-7,14,14),.choose,id+".\(i)",accessibility:.init(hidden:true)))
             } }
             let row=Rect(box.x+box.width+12,rect.y+Double(i)*32,max(0,rect.width-box.width-12),30)
             list.commands.append(.rounded(Rect(row.x,row.y+9,9,9),2,item.color))
@@ -62,7 +62,7 @@ public enum UIDonutChart {
             let pct=total>0 ? item.value/total*100:0
             list.commands.append(.rightText(Rect(row.x+row.width-64,row.y+5,60,20),"\(CompactChart.number(item.value)) · \(Int(pct.rounded()))%",10,.muted,false))
             CompactChart.focus(row,selected:focused && on,into:&list)
-            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibilityLabel:"\(item.label), \(CompactChart.number(item.value)), \(Int(pct.rounded())) percent",accessibilityRole:.button,accessibilityChecked:on))
+            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibility:.init(label:"\(item.label), \(CompactChart.number(item.value)), \(Int(pct.rounded())) percent",role:.button,checked:on)))
             angle=end
         }
         let item=selected.flatMap { data.indices.contains($0) ? data[$0]:nil }
@@ -80,7 +80,7 @@ public enum UIGauge {
         CompactChart.arc(cx:cx,cy:cy,r:r,start:Double.pi,end:Double.pi+Double.pi*t,width:14,ink:tone,round:true,into:&list)
         list.commands.append(.centerText(Rect(cx-70,cy-42,140,32),CompactChart.number((shown ?? value)*CompactChart.progress(reveal)),28,.text,false))
         list.commands.append(.centerText(Rect(cx-w/2,cy-7,w,22),label,12,.muted,false))
-        list.hits.append(ControlRegion(Rect(cx-w/2,rect.y,w,r+36),.choose,id,accessibilityLabel:label+": "+CompactChart.number(value),accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(Rect(cx-w/2,rect.y,w,r+36),.choose,id,accessibility:.init(label:label+": "+CompactChart.number(value),role:.staticText)))
     }
 }
 public enum UISparkline {
@@ -121,7 +121,7 @@ public enum UISparkline {
             for (i,value) in data.enumerated() {
                 let x=plot.x+Double(i)/Double(max(1,data.count-1))*plot.width,half=plot.width/Double(max(1,data.count-1))/2
                 let hit=Rect(max(plot.x,x-half),plot.y,min(plot.x+plot.width,x+half)-max(plot.x,x-half),plot.height)
-                list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibilityLabel:"\(label), point \(i+1) of \(data.count), \(CompactChart.number(value))",accessibilityChecked:selected==i))
+                list.hits.append(ControlRegion(hit,.choose,id+".\(i)",accessibility:.init(label:"\(label), point \(i+1) of \(data.count), \(CompactChart.number(value))",checked:selected==i)))
                 if selected==i {
                     list.commands.append(.line(x,plot.y,x,plot.y+plot.height,1,.line))
                     list.commands.append(.ellipse(Rect(x-4,y(value)-4,8,8),color))
@@ -146,7 +146,7 @@ public enum UIHeatmap {
                 if t>0 { list.commands.append(.rounded(Rect(box.x+cell*(1-s)/2,box.y+cell*(1-s)/2,cell*s,cell*s),3,.accent.opacity((0.15+t*0.85)*cellP))) }
                 if on { list.commands.append(.roundedStroke(box.inset(-1.5),4,1.5,.text)) }
                 CompactChart.focus(box,selected:on && focused,into:&list)
-                list.hits.append(ControlRegion(box,.choose,id+".\(index)",accessibilityLabel:"\(label), \(columns[c]), \(CompactChart.number(v))",accessibilityChecked:on))
+                list.hits.append(ControlRegion(box,.choose,id+".\(index)",accessibility:.init(label:"\(label), \(columns[c]), \(CompactChart.number(v))",checked:on)))
             }
         }
         let footerY=top+Double(rows.count)*(cell+3)+8

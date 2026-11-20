@@ -17,14 +17,12 @@ public extension UICollapsibleSidebar {
         }
         if g.shieldOpacity>0 {list.fill(g.frame,Ink(0,0,0,0.25*g.shieldOpacity))}
         if g.overlay {
-            var shield=ControlRegion<L.Action>(g.frame.clipped(to:viewport),.choose,id+".outside",accessibilityLabel:"Close sidebar",accessibilityRole:.button)
-            shield.accessibilityHidden=true;list.hits.append(shield)
+            let shield=ControlRegion<L.Action>(g.frame.clipped(to:viewport),.choose,id+".outside",accessibility:.init(label:"Close sidebar",role:.button,hidden:true));list.hits.append(shield)
         }
         if g.overlay {list.commands.append(.linearGradient(Rect(g.sidebar.x+g.sidebar.width,g.sidebar.y,12,g.sidebar.height),.init(0,0),.init(1,0),[.init(0,Ink(0,0,0,0.15)),.init(1,Ink(0,0,0,0))]))}
         list.commands.append(.clip(g.sidebar));list.fill(g.sidebar,.panel)
         list.commands.append(.line(g.sidebar.x+g.sidebar.width-0.5,g.sidebar.y,g.sidebar.x+g.sidebar.width-0.5,g.sidebar.y+g.sidebar.height,1,.line))
-        var nav=ControlRegion<L.Action>(g.sidebar.clipped(to:viewport),.choose,id+".navigation",accessibilityLabel:title.isEmpty ? "Sidebar":title+" navigation",accessibilityRole:.group)
-        nav.accessibilityOnly=true;list.hits.append(nav)
+        let nav=ControlRegion<L.Action>(g.sidebar.clipped(to:viewport),.choose,id+".navigation",accessibility:.init(label:title.isEmpty ? "Sidebar":title+" navigation",role:.group,only:true));list.hits.append(nav)
         if !title.isEmpty,p>0 {
             let logo=Rect(g.sidebar.x+14,g.sidebar.y+17,22*p,22)
             list.commands.append(.clipRounded(logo,6));list.commands.append(.linearGradient(logo,.init(0,0),.init(1,1),[.init(0,.accent.opacity(p)),.init(1,.syntaxNumber.opacity(p))]));list.commands.append(.unclip)
@@ -34,8 +32,7 @@ public extension UICollapsibleSidebar {
         list.commands.append(.icon(g.toggle.inset(8),.panel,.muted))
         if focus==id+".toggle" {list.commands.append(.roundedStroke(g.toggle.inset(1),6,1.5,.accent))}
         if g.toggleHit.width>0,g.toggleHit.height>0 {
-            var toggle=ControlRegion<L.Action>(g.toggleHit,.choose,id+".toggle",accessibilityLabel:collapsed ? "Expand sidebar":"Collapse sidebar",accessibilityRole:.button)
-            toggle.accessibilityExpanded = !collapsed;toggle.accessibilityControlsID=id+".navigation";toggle.accessibilityKeyShortcuts=hotkey;toggle.keyboardID=id+".toggle";list.hits.append(toggle)
+            let toggle=ControlRegion<L.Action>(g.toggleHit,.choose,id+".toggle",accessibility:.init(label:collapsed ? "Expand sidebar":"Collapse sidebar",role:.button,keyShortcuts:hotkey,controlsID:id+".navigation",expanded:!collapsed),keyboardID:id+".toggle");list.hits.append(toggle)
         }
         if g.rows.contains(where:{$0.item?.value==value}) {list.commands.append(.rounded(g.indicator,6,.raised))}
         for row in g.rows {
@@ -43,7 +40,7 @@ public extension UICollapsibleSidebar {
             if let heading=row.heading {
                 if p>0 {list.text(heading,r.x+10,r.y+10,max(0,r.width-20),size:11,ink:.muted.opacity(p))}
                 let headingHit=r.clipped(to:g.sidebar).clipped(to:viewport)
-                if !collapsed,headingHit.width>0,headingHit.height>0 {var semantic=ControlRegion<L.Action>(headingHit,.choose,row.id,accessibilityLabel:heading,accessibilityRole:.staticText);semantic.accessibilityOnly=true;semantic.accessibilityParentID=id+".navigation";list.hits.append(semantic)}
+                if !collapsed,headingHit.width>0,headingHit.height>0 {let semantic=ControlRegion<L.Action>(headingHit,.choose,row.id,accessibility:.init(label:heading,parentID:id+".navigation",role:.staticText,only:true));list.hits.append(semantic)}
                 continue
             }
             guard let item=row.item else{continue}
@@ -61,8 +58,7 @@ public extension UICollapsibleSidebar {
                 if collapsed {list.commands.append(.ellipse(Rect(r.x+26,r.y+6,6,6),.accent))}
             } else if count==0,let badge=item.badge,!collapsed {let box=Rect(r.x+r.width-10-badgeWidth,r.y+(r.height-18)/2,badgeWidth,18);list.commands.append(.rounded(box,9,.raised));list.commands.append(.centerText(box,badge,11,.muted,false))}
             if row.hit.width>0,row.hit.height>0 {
-                var hit=ControlRegion<L.Action>(row.hit,.choose,row.id,accessibilityLabel:item.label,accessibilityRole:.button,accessibilityChecked:selected)
-                hit.keyboardID=row.id;hit.accessibilityParentID=id+".navigation";hit.accessibilityValueDescription=(selected ? "Current page":"")+(count>0 ? (selected ? ", ":"")+"\(count) unread":"")
+                let hit=ControlRegion<L.Action>(row.hit,.choose,row.id,accessibility:.init(label:item.label,parentID:id+".navigation",role:.button,checked:selected,valueDescription:(selected ? "Current page":"")+(count>0 ? (selected ? ", ":"")+"\(count) unread":"")),keyboardID:row.id)
                 list.hits.append(hit)
             }
         }
@@ -72,11 +68,11 @@ public extension UICollapsibleSidebar {
             list.commands.append(.ellipse(avatar,.selected));list.commands.append(.centerText(avatar,initials,11,.text,false))
             list.commands.append(.styledText(Rect(r.x+40,r.y+9,max(0,r.width-40),18),[.init(user.name,.text.opacity(p),style:.init(bold:true))],12,false))
             if let detail=user.detail {list.text(detail,r.x+40,r.y+26,max(0,r.width-40),size:11,ink:.muted.opacity(p))}
-            var semantic=ControlRegion<L.Action>(r.clipped(to:viewport),.choose,id+".user",accessibilityLabel:user.name+(user.detail.map{", "+$0} ?? ""),accessibilityRole:.staticText);semantic.accessibilityOnly=true;list.hits.append(semantic)
+            let semantic=ControlRegion<L.Action>(r.clipped(to:viewport),.choose,id+".user",accessibility:.init(label:user.name+(user.detail.map{", "+$0} ?? ""),role:.staticText,only:true));list.hits.append(semantic)
         }
         list.commands.append(.unclip);list.commands.append(.unclip);list.commands.append(.roundedStroke(g.frame.inset(0.5),10,1,.line))
         let semanticRect=g.main.clipped(to:viewport)
-        if semanticRect.width>0,semanticRect.height>0 {var section=ControlRegion<L.Action>(semanticRect,.choose,id+".main",accessibilityLabel:current?.label,accessibilityRole:.group);section.accessibilityOnly=true;list.hits.append(section)}
+        if semanticRect.width>0,semanticRect.height>0 {let section=ControlRegion<L.Action>(semanticRect,.choose,id+".main",accessibility:.init(label:current?.label,role:.group,only:true));list.hits.append(section)}
     }
     /// Source navigation glyphs that have no shared system icon equivalent can
     /// still render through the portable command vocabulary.

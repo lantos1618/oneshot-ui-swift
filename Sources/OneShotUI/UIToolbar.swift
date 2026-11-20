@@ -79,21 +79,21 @@ public struct UIToolbar:Sendable {
     }
     public func draw<L:ControlDrawing>(id:String,in bounds:Rect,focused:Bool=false,into list:inout L) {
         guard preparedWidth==bounds.width,frames.count==items.count else { return };list.commands.append(.clip(bounds));list.commands.append(.rounded(Rect(bounds.x,bounds.y,bounds.width,height),8,.panel));list.commands.append(.roundedStroke(Rect(bounds.x,bounds.y,bounds.width,height).inset(0.5),8,1,.line));let first=list.hits.count
-        var container=ControlRegion<L.Action>(bounds,.choose,id,accessibilityLabel:label,accessibilityRole:.toolbar);container.accessibilityOnly=true;list.hits.append(container)
+        let container=ControlRegion<L.Action>(bounds,.choose,id,accessibility:.init(label:label,role:.toolbar,only:true));list.hits.append(container)
         var groupNames:[String]=[];for item in items { if case .toggleItem(let name,_)=item.kind,!groupNames.contains(name) { groupNames.append(name) } }
-        for name in groupNames { guard let group=groups[name] else { continue }; var child=ControlRegion<L.Action>(bounds,.choose,id+".group."+name,accessibilityLabel:group.label,accessibilityRole:group.single ? .radioGroup:.group);child.accessibilityOnly=true;child.accessibilityParentID=id;child.accessibilityEnabled=group.enabled;list.hits.append(child) }
+        for name in groupNames { guard let group=groups[name] else { continue }; let child=ControlRegion<L.Action>(bounds,.choose,id+".group."+name,accessibility:.init(label:group.label,parentID:id,role:group.single ? .radioGroup:.group,enabled:group.enabled,only:true));list.hits.append(child) }
         for (i,item) in items.enumerated() { let cell=frames[i],r=Rect(bounds.x+cell.x,bounds.y+cell.y,cell.width,cell.height)
             if case .separator=item.kind { if orientation == .horizontal { list.commands.append(.line(r.x+r.width/2,r.y+4,r.x+r.width/2,r.y+r.height-4,1,.line)) } else { list.commands.append(.line(r.x,r.y+2,r.x+r.width,r.y+2,1,.line)) };continue }
             let begin=list.hits.count,value=id+"."+item.id
             UIToolbarDrawing.cell(item.label,in:r,selected:motion.value(item.id+".selected",fallback:isSelected(item) ? 1:0),hover:motion.value(item.id+".hover",fallback:0),press:motion.value(item.id+".press",fallback:0),focused:focused && item.id==(self.focused ?? tabStop),enabled:isEnabled(item),id:value,into:&list)
-            if list.hits.count==begin { var disabled=ControlRegion<L.Action>(r,.choose,value,accessibilityLabel:item.label.accessibilityLabel);disabled.accessibilityEnabled=false;disabled.accessibilityOnly=true;list.hits.append(disabled) }
-            if list.hits.count>begin { list.hits[begin].keyboardID=id;list.hits[begin].accessibilityParentID=id;list.hits[begin].accessibilityHelp=label+", toolbar. Arrows move focus; Space or Enter activates."
-                switch item.kind { case .toggle:list.hits[begin].accessibilityRole = .toggleButton;list.hits[begin].accessibilityPressed=isSelected(item)
-                case .toggleItem(let g,_):list.hits[begin].accessibilityParentID=id+".group."+g;list.hits[begin].accessibilityRole=groups[g]?.single == true ? .radio:.toggleButton;if groups[g]?.single == true { list.hits[begin].accessibilityChecked=isSelected(item) } else { list.hits[begin].accessibilityPressed=isSelected(item) };list.hits[begin].accessibilityHelp=label+", "+(groups[g]?.label ?? "")+", toggle button"
-                case .link(let link):list.hits[begin].accessibilityRole = .link;list.hits[begin].accessibilityURL=link.destination;list.hits[begin].accessibilityHelp=link.accessibilityHelp
+            if list.hits.count==begin { let disabled=ControlRegion<L.Action>(r,.choose,value,accessibility:.init(label:item.label.accessibilityLabel,enabled:false,only:true));list.hits.append(disabled) }
+            if list.hits.count>begin { list.hits[begin].keyboardID=id;list.hits[begin].accessibility.parentID=id;list.hits[begin].accessibility.help=label+", toolbar. Arrows move focus; Space or Enter activates."
+                switch item.kind { case .toggle:list.hits[begin].accessibility.role = .toggleButton;list.hits[begin].accessibility.pressed=isSelected(item)
+                case .toggleItem(let g,_):list.hits[begin].accessibility.parentID=id+".group."+g;list.hits[begin].accessibility.role=groups[g]?.single == true ? .radio:.toggleButton;if groups[g]?.single == true { list.hits[begin].accessibility.checked=isSelected(item) } else { list.hits[begin].accessibility.pressed=isSelected(item) };list.hits[begin].accessibility.help=label+", "+(groups[g]?.label ?? "")+", toggle button"
+                case .link(let link):list.hits[begin].accessibility.role = .link;list.hits[begin].accessibility.url=link.destination;list.hits[begin].accessibility.help=link.accessibilityHelp
                 default:break }
             }
         }
-        for i in first..<list.hits.count { list.hits[i].rect=UIToolbarDrawing.clipped(list.hits[i].rect,to:bounds);if list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0 { list.hits[i].accessibilityHidden=true } };list.commands.append(.unclip)
+        for i in first..<list.hits.count { list.hits[i].rect=UIToolbarDrawing.clipped(list.hits[i].rect,to:bounds);if list.hits[i].rect.width<=0 || list.hits[i].rect.height<=0 { list.hits[i].accessibility.hidden=true } };list.commands.append(.unclip)
     }
 }

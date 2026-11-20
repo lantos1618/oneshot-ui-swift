@@ -133,8 +133,8 @@ struct CartesianChartTests {
             #expect(UICartesianChart.index(x:layout.plot.x+layout.plot.width,y:layout.plot.y+1,snapshot:snapshot,in:rect)==snapshot.rows.count-1)
             var list=DrawingList<ControlAction>(width:width,height:242)
             UICartesianChart.draw(snapshot,id:"cartesian",in:rect,selectedIndex:2,focused:true,into:&list)
-            #expect(list.hits.count==snapshot.rows.count+1 && list.hits.first?.accessibilityRole == .group)
-            #expect(list.hits.dropFirst().allSatisfy{$0.accessibilityHidden==true && rect.contains($0.rect)})
+            #expect(list.hits.count==snapshot.rows.count+1 && list.hits.first?.accessibility.role == .group)
+            #expect(list.hits.dropFirst().allSatisfy{$0.accessibility.hidden==true && rect.contains($0.rect)})
             #expect(list.commands.allSatisfy { command in
                 switch command {
                 case .triangle(let a,let b,let c,let d,let e,let f,_):return [a,b,c,d,e,f].allSatisfy(\.isFinite) && rect.contains(a,b) && rect.contains(c,d) && rect.contains(e,f)

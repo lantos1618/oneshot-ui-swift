@@ -145,6 +145,6 @@ struct UITerminalTests {
         #expect(layout.header.height==44 && layout.replay.width==36 && bounds.contains(layout.replay))
         var drawing=DrawingList<ControlAction>(width:110,height:300)
         model.draw(id:"terminal",in:bounds,into:&drawing)
-        #expect(drawing.hits.contains{$0.value=="terminal.replay" && $0.accessibilityLabel=="Replay"})
+        #expect(drawing.hits.contains{$0.value=="terminal.replay" && $0.accessibility.label=="Replay"})
     }
 }

@@ -4,8 +4,7 @@ private enum ComparisonChart {
     static func unit(_ value:Double)->Double { value.isFinite ? min(1,max(0,value)):1 }
     static func number(_ value:Double)->String { value.isFinite ? value.formatted(.number.precision(.fractionLength(0...1))):"—" }
     static func group<L:ControlDrawing>(_ rect:Rect,id:String,label:String,focused:Bool,into list:inout L) {
-        var hit=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:label,accessibilityRole:.group)
-        hit.accessibilityHelp="Arrow keys inspect values. Home and End jump to the ends; Escape clears selection."
+        let hit=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:label,help:"Arrow keys inspect values. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(hit)
         if focused { list.commands.append(.roundedStroke(rect.inset(1),6,2,.accent)) }
     }
@@ -55,7 +54,7 @@ public enum UIWaterfallChart {
             let text=(item.total || item.value<=0 ? "":"+")+ComparisonChart.number(item.value)
             list.commands.append(.centerText(Rect(x-8,min(from,to)-18,bar+16,16),text,10,tone,false))
             list.commands.append(.centerText(Rect(plot.x+Double(i)*slot,plot.y+plot.height+6,slot,16),item.label,10,.muted,false))
-            list.hits.append(ControlRegion(Rect(plot.x+Double(i)*slot,plot.y,slot,plot.height).clipped(to:rect),.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(Rect(plot.x+Double(i)*slot,plot.y,slot,plot.height).clipped(to:rect),.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         if let chosen { ComparisonChart.tip(items[chosen].label,detail:items[chosen].total ? "Total "+ComparisonChart.number(target[chosen].to):"Change "+ComparisonChart.number(target[chosen].delta)+" · running "+ComparisonChart.number(target[chosen].to),in:Rect(rect.x,rect.y,rect.width,rect.height-26),into:&list) }
         list.commands.append(.unclip)
@@ -83,7 +82,7 @@ public enum UIFunnelChart {
             list.text(step.label,rect.x,y+8,80,size:12,ink:.muted)
             list.commands.append(.rightText(Rect(rect.x+rect.width-54,y+8,54,18),ComparisonChart.number(step.value),12,.text,false))
             if chosen==i { list.commands.append(.roundedStroke(row.inset(1),6,1.5,.accent)) }
-            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(row,.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         if let chosen { ComparisonChart.tip(steps[chosen].label,detail:ComparisonChart.number(steps[chosen].value)+" · "+ComparisonChart.number(metrics[chosen].share*100)+"% of first step",in:rect,into:&list) }
         list.commands.append(.unclip)
@@ -110,7 +109,7 @@ public enum UIBulletChart {
             list.commands.append(.line(target,y+8,target,y+22,2.5,.text))
             list.text(row.label,rect.x,y+8,70,size:12,ink:chosen==i ? .text:.muted)
             if chosen==i { list.commands.append(.roundedStroke(box.inset(-2),4,1.5,.accent)) }
-            list.hits.append(ControlRegion(Rect(rect.x,y,rect.width,32),.choose,id+".\(i)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(Rect(rect.x,y,rect.width,32),.choose,id+".\(i)",accessibility:.init(hidden:true)))
         }
         if let chosen { ComparisonChart.tip(rows[chosen].label,detail:"Actual "+ComparisonChart.number(rows[chosen].value)+" · target "+ComparisonChart.number(rows[chosen].target),in:rect,into:&list) }
         else { list.text("━ Actual     │ Target",rect.x+76,rect.y+rect.height-22,rect.width-80,size:10,ink:.muted) }

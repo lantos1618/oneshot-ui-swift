@@ -108,7 +108,7 @@ public struct UIAgentPlan:Sendable {
         list.commands.append(.unclip)
         let visible=geometry.bounds.clipped(to:rect)
         if visible.width>0,visible.height>0 {
-            list.hits.append(ControlRegion(visible,.choose,id,accessibilityLabel:summary,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(visible,.choose,id,accessibility:.init(label:summary,role:.staticText)))
         }
     }
 }

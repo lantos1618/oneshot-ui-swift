@@ -81,7 +81,7 @@ public enum UIControls {
         }
         if let shortcut { list.commands.append(.centerText(Rect(rect.x+rect.width-12-shortcutWidth,rect.y,shortcutWidth,rect.height),shortcut,10,solid ? foreground:.muted,true)) }
         if !disabled,!loading,let action {
-            list.hits.append(ControlRegion(target,action,value,accessibilityLabel:accessibilityLabel ?? title))
+            list.hits.append(ControlRegion(target,action,value,accessibility:.init(label:accessibilityLabel ?? title)))
         }
     }
 
@@ -124,7 +124,7 @@ public enum UIControls {
         list.commands.append(.rounded(Rect(track.x+3+progress*14-(on ? 0 : stretch),track.y+3,16+stretch,16),8,state == .disabled ? .muted : .onPrimary))
         focus(track,state:state,into:&list)
         if state != .disabled {
-            list.hits.append(ControlRegion(rect,action,value,accessibilityLabel:title+", "+(on ? "On" : "Off")))
+            list.hits.append(ControlRegion(rect,action,value,accessibility: .init(label: title+", "+(on ? "On" : "Off"))))
         }
     }
 
@@ -144,7 +144,7 @@ public enum UIControls {
             if i == focused { list.commands.append(.roundedStroke(cell,radius-2,2,.accent)) }
             list.commands.append(.centerText(cell,label,fontSize,i == selected ? .text : .muted,false))
             list.hits.append(ControlRegion(cell,action,values.flatMap { i < $0.count ? $0[i] : nil } ?? String(i),
-                                       accessibilityLabel:label+(i == selected ? ", selected" : "")))
+                                       accessibility: .init(label: label+(i == selected ? ", selected" : ""))))
         }
     }
 

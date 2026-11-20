@@ -114,8 +114,8 @@ struct ImageCompareTests {
         let sliders=list.hits.filter { $0.slider != nil }
         #expect(sliders.count==1 && sliders[0].keyboardID=="slider:media.compare")
         #expect(sliders[0].slider?.value==25 && sliders[0].slider?.minimum==0 && sliders[0].slider?.maximum==100)
-        #expect(list.hits.contains { $0.accessibilityLabel=="Before image, Grayscale mountain landscape" })
-        #expect(list.hits.contains { $0.accessibilityLabel=="After image, Warm-colored mountain landscape" })
+        #expect(list.hits.contains { $0.accessibility.label=="Before image, Grayscale mountain landscape" })
+        #expect(list.hits.contains { $0.accessibility.label=="After image, Warm-colored mountain landscape" })
         #expect(list.hits.allSatisfy { Rect(0,0,300,225).contains($0.rect) })
     }
 }

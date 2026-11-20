@@ -171,10 +171,10 @@ struct TypedDatesTests {
         var drawing=DrawingList<ControlAction>(width:300,height:36);m.draw(id:"date",label:"Date",in:Rect(0,0,300,36),nativeEditors:true,into:&drawing)
         #expect(drawing.commands.contains{if case let .centerText(_,text,_,ink,_)=$0{return text=="dd" && ink == .onPrimary};return false})
         #expect(!drawing.commands.contains{if case let .centerText(_,text,_,_,_)=$0{return text=="2026"};return false})
-        #expect(drawing.hits.first{$0.value=="date.padding"}?.accessibilityHidden==true)
+        #expect(drawing.hits.first{$0.value=="date.padding"}?.accessibility.hidden==true)
         #expect(drawing.hits.first{$0.value=="date.padding"}?.acceptsInput==true)
         var fallback=DrawingList<ControlAction>(width:300,height:36);m.draw(id:"date",label:"Date",in:Rect(0,0,300,36),nativeEditors:false,into:&fallback)
-        #expect(fallback.hits.first{$0.value=="date.padding"}?.accessibilityHidden==false)
-        let year=drawing.hits.first{$0.value=="date.year"};#expect(year?.accessibilityRole == .spinbutton);#expect(year?.slider?.minimum==1 && year?.slider?.maximum==9999);#expect(year?.accessibilityHidden==true)
+        #expect(fallback.hits.first{$0.value=="date.padding"}?.accessibility.hidden==false)
+        let year=drawing.hits.first{$0.value=="date.year"};#expect(year?.accessibility.role == .spinbutton);#expect(year?.slider?.minimum==1 && year?.slider?.maximum==9999);#expect(year?.accessibility.hidden==true)
     }
 }

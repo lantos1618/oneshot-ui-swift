@@ -10,7 +10,7 @@ private struct AccordionProbe:UIComposableAccordionPanel {
     mutating func prepare(_ context:UIComposableAccordionPanelContext)->DrawingList<ControlAction> {
         prepares+=1;var list=DrawingList<ControlAction>(width:context.bounds.width,height:context.bounds.height)
         list.commands.append(.rounded(Rect(0,0,context.bounds.width,context.bounds.height),4,.accent))
-        var hit=ControlRegion<ControlAction>(Rect(0,0,context.bounds.width,context.bounds.height),.toggle,context.id+".counter",accessibilityLabel:"Count \(count)",accessibilityRole:.checkbox,accessibilityChecked:count>0)
+        var hit=ControlRegion<ControlAction>(Rect(0,0,context.bounds.width,context.bounds.height),.toggle,context.id+".counter",accessibility:.init(label:"Count \(count)",role:.checkbox,checked:count>0))
         hit.keyboardID=hit.value;list.hits.append(hit);return list
     }
     mutating func activate(_ value:String,at time:Double)->Bool {guard value.hasSuffix(".counter") else{return false};count+=1;return true}
@@ -20,8 +20,8 @@ private struct AccordionImageProbe:UIComposableAccordionPanel {
     mutating func prepare(_ context:UIComposableAccordionPanelContext)->DrawingList<ControlAction> {
         var list=DrawingList<ControlAction>(width:context.bounds.width,height:1600)
         list.commands=[.image(Rect(0,0,context.bounds.width,1600),"caller-image"),.preparedImage(Rect(0,0,context.bounds.width,1600),"caller-prepared-image",0)]
-        var separator=ControlRegion<ControlAction>(Rect(0,0,context.bounds.width,32),.choose,context.id+".separator",accessibilityLabel:"Caller separator",accessibilityRole:.separator)
-        separator.keyboardID=separator.value;separator.accessibilityOrientation = .horizontal;separator.accessibilityValueDescription="Half";separator.accessibilityKeyShortcuts="PageUp PageDown";list.hits=[separator]
+        var separator=ControlRegion<ControlAction>(Rect(0,0,context.bounds.width,32),.choose,context.id+".separator",accessibility:.init(label:"Caller separator",role:.separator))
+        separator.keyboardID=separator.value;separator.accessibility.orientation = .horizontal;separator.accessibility.valueDescription="Half";separator.accessibility.keyShortcuts="PageUp PageDown";list.hits=[separator]
         return list
     }
 }
@@ -34,7 +34,7 @@ private struct AccordionRasterProbe:UIComposableAccordionPanel {
         // These fixed local commands distinguish semantic/hit changes from
         // actual raster changes, including image and prepared-image identities.
         list.commands=[.text(Rect(0,0,90,20),title,13,.text,false),.image(Rect(0,20,20,20),image),.preparedImage(Rect(20,20,20,20),image,0)]
-        var hit=ControlRegion<ControlAction>(Rect(0,0,90,40),.toggle,context.id+".toggle",accessibilityLabel:"Toggle",accessibilityRole:.checkbox,accessibilityChecked:checked)
+        var hit=ControlRegion<ControlAction>(Rect(0,0,90,40),.toggle,context.id+".toggle",accessibility:.init(label:"Toggle",role:.checkbox,checked:checked))
         hit.keyboardID=hit.value;list.hits=[hit];return list
     }
     mutating func activate(_ value:String,at time:Double)->Bool {guard value.hasSuffix(".toggle") else{return false};checked.toggle();return true}
@@ -164,7 +164,7 @@ private struct AccordionRasterProbe:UIComposableAccordionPanel {
         #expect(layers.count==3);#expect(layers.allSatisfy{$0.width<=512 && $0.height<=512 && abs($0.opacity-0.8024033876)<0.000001 && $0.rasterPlan(scaleX:2,scaleY:2) != nil})
         #expect(layers.allSatisfy{layer in layer.commands.contains{if case .image = $0{return true};return false} && layer.commands.contains{if case .preparedImage = $0{return true};return false}})
         let separator=try #require(wide.hits.first{$0.value.hasSuffix(".separator")})
-        #expect(separator.accessibilityOrientation == .horizontal);#expect(separator.accessibilityValueDescription=="Half");#expect(separator.accessibilityKeyShortcuts=="PageUp PageDown")
+        #expect(separator.accessibility.orientation == .horizontal);#expect(separator.accessibility.valueDescription=="Half");#expect(separator.accessibility.keyShortcuts=="PageUp PageDown")
         m.prepare(in:Rect(0,0,300,2000),viewport:Rect(0,0,300,400),at:0.15)
         var narrow=DrawingList<ControlAction>(width:300,height:400);m.draw(into:&narrow)
         let single=try #require(narrow.commands.compactMap{if case .layer(let layer)=$0{return layer};return nil}.first)

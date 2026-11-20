@@ -191,8 +191,8 @@ struct GanttTests {
         let phase=list.hits.firstIndex{$0.value=="diagrams.gantt.phase.p"},a=list.hits.firstIndex{$0.value=="diagrams.gantt.task.a"},b=list.hits.firstIndex{$0.value=="diagrams.gantt.task.b"}
         #expect(phase != nil && a != nil && b != nil && phase!<a! && a!<b!)
         let offscreen=list.hits.first{$0.value=="diagrams.gantt.task.b"},resize=list.hits.first{$0.value=="diagrams.gantt.resize.b"}
-        #expect(offscreen?.accessibilityOnly==true && offscreen?.accessibilityHidden==false)
-        #expect(resize?.accessibilityHidden==true && resize?.keyboardID=="diagrams.gantt.task.b")
+        #expect(offscreen?.accessibility.only==true && offscreen?.accessibility.hidden==false)
+        #expect(resize?.accessibility.hidden==true && resize?.keyboardID=="diagrams.gantt.task.b")
         let candidates=m.navigationCandidates(list.hits)
         #expect(candidates.first{$0.value=="diagrams.gantt.task.b"}?.acceptsInput==true && !candidates.contains{$0.value.contains(".resize.")})
     }

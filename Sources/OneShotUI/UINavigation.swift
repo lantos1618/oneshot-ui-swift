@@ -25,7 +25,7 @@ public enum UIBreadcrumbs {
             let box=Rect(x,y,w,30),key=id+"."+item.id
             if last {
                 list.text(item.label,x+4,y+6,max(0,w-8),size:13,ink:.text)
-                list.hits.append(ControlRegion(box,.choose,key,accessibilityLabel:item.label+", current page",accessibilityRole:.staticText))
+                list.hits.append(ControlRegion(box,.choose,key,accessibility:.init(label:item.label+", current page",role:.staticText)))
             }
             else {
                 UIControls.button("",in:box,variant:.ghost,state:focused==key ? .focused:.normal,action:.choose,value:key,accessibilityLabel:item.label,into:&list)
@@ -68,7 +68,7 @@ public struct UIPagination:Sendable {
             UIControls.button("",in:box,variant:.ghost,state:number==nil ? .disabled:(focused==key ? .focused:.normal),action:.choose,value:key,accessibilityLabel:label,into:&list)
             if !previous,!next,let number { list.commands.append(.centerText(box,String(number),13,.text,false)) }
             if previous || next { list.commands.append(.rotatedIcon(Rect(box.x+(w-12)/2,box.y+10,12,12),.chevronRight,number==nil ? .muted.opacity(0.4):.text,previous ? Double.pi:0)) }
-            if list.hits.count>first,number==page,!previous,!next { list.hits[first].accessibilityChecked=true }
+            if list.hits.count>first,number==page,!previous,!next { list.hits[first].accessibility.checked=true }
         }
     }
 }
@@ -102,7 +102,7 @@ public enum UIWizard {
             let circle=Rect(x+11-11*scale,rect.y+11-11*scale,22*scale,22*scale)
             if index<state.current { list.commands.append(.ellipse(circle,.text)); list.commands.append(.icon(circle.inset(5),.check,.onPrimary)) }
             else { list.commands.append(.roundedStroke(circle,11*scale,index==state.current ? 2:1,index==state.current ? .text:.line)); list.commands.append(.centerText(circle,String(index+1),11,index==state.current ? .text:.muted,false)) }
-            list.hits.append(ControlRegion(Rect(x,rect.y,22,22),.choose,id+".step.\(index)",accessibilityLabel:step.label+(index==state.current ? ", current step":(index<state.current ? ", completed":", pending")),accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(Rect(x,rect.y,22,22),.choose,id+".step.\(index)",accessibility:.init(label:step.label+(index==state.current ? ", current step":(index<state.current ? ", completed":", pending")),role:.staticText)))
             x += 22
             if !compact || index==state.current { list.text(step.label,x+6,rect.y+3,labels[index],size:12,ink:index<=state.current ? .text:.muted); x += labels[index] }
             if index<state.steps.count-1 {
@@ -118,7 +118,7 @@ public enum UIWizard {
         }
         list.text(state.steps[state.current].description,desc.x+12*Double(state.direction)*(1-reveal),desc.y,desc.width,size:13,ink:.muted.opacity(reveal))
         list.commands.append(.unclip)
-        list.hits.append(ControlRegion(desc,.choose,id+".description",accessibilityLabel:state.steps[state.current].description,accessibilityRole:.staticText))
+        list.hits.append(ControlRegion(desc,.choose,id+".description",accessibility:.init(label:state.steps[state.current].description,role:.staticText)))
         if state.current>0,!state.last { UIControls.button("Back",in:Rect(rect.x,rect.y+100,74,32),state:focused==id+".back" ? .focused:.normal,action:.choose,value:id+".back",into:&list) }
         UIControls.button(state.last ? "Start over":"Continue",in:Rect(rect.x+rect.width-112,rect.y+100,112,32),variant:.primary,state:focused==id+".next" ? .focused:.normal,action:.choose,value:id+".next",into:&list)
     }

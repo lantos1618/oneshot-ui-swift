@@ -63,9 +63,9 @@ struct TreemapTests {
         #expect(UITreemap.index(atX:tiny.rect.x+tiny.rect.width/2,y:tiny.rect.y+tiny.rect.height/2,layout:layout)==1)
         var list=DrawingList<ControlAction>(width:340,height:300)
         UITreemap.draw(snapshot,id:"tree",in:bounds,selectedIndex:1,focused:true,show:.percent,locale:Locale(identifier:"en_US"),into:&list)
-        #expect(list.hits.filter{$0.accessibilityHidden != true}.count==1)
-        #expect(list.hits.first?.accessibilityRole == .group && list.hits.first?.accessibilityLabel?.contains("Tiny label")==true)
-        #expect(list.hits.filter{$0.accessibilityHidden==true}.count==2)
+        #expect(list.hits.filter{$0.accessibility.hidden != true}.count==1)
+        #expect(list.hits.first?.accessibility.role == .group && list.hits.first?.accessibility.label?.contains("Tiny label")==true)
+        #expect(list.hits.filter{$0.accessibility.hidden==true}.count==2)
         #expect(list.hits.allSatisfy { bounds.contains($0.rect) })
         #expect(list.commands.contains { if case .text(_,let text,_,_,_)=$0 { return text.contains("1 · 0%") }; return false })
     }

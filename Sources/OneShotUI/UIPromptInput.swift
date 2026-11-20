@@ -59,7 +59,7 @@ public enum UIPromptInputDrawing {
             UIAttachmentChipDrawing.draw(chip,in:layout.files[i],id:chipID,pose:model.attachmentPose(id:file.id),removeValue:remove,removeVisible:coarse || focused==remove || hovered==remove || hovered==chipID,disabled:model.disabled,available:available,into:&list)
         }
         if !nativeInputs.contains(id+".message"){UIChatMessageDrawing.drawLines(model.text.isEmpty ? model.placeholder:model.text,in:layout.input,ink:model.text.isEmpty ? .muted:.text,into:&list)}
-        if available{var hit=ControlRegion<List.Action>(layout.input,.choose,id+".message",accessibilityLabel:"Message",accessibilityRole:.group);hit.accessibilityHidden=nativeInputs.contains(id+".message");list.hits.append(hit)}
+        if available{let hit=ControlRegion<List.Action>(layout.input,.choose,id+".message",accessibility:.init(label:"Message",role:.group,hidden:nativeInputs.contains(id+".message")));list.hits.append(hit)}
         if model.attachments{UIControls.button("+",in:layout.add,variant:.ghost,state:model.disabled ? .disabled:.normal,action:available ? .choose:nil,value:id+".add",accessibilityLabel:"Add files",into:&list)}
         if !model.models.isEmpty{UIControls.button((model.models.first{$0.value==model.model}?.label ?? "Model")+" ⌄",in:layout.model,variant:.ghost,state:model.disabled ? .disabled:.normal,action:available ? .choose:nil,value:id+".model",accessibilityLabel:"Model",into:&list)}
         list.text(model.note,layout.note.x,layout.note.y+7,layout.note.width,size:11,ink:.muted)

@@ -48,8 +48,8 @@ struct TimelineHighlightTests {
         var list=DrawingList<ControlAction>(width:400,height:120);lanes.draw(id:"lanes",in:rect,link:link,into:&list)
         let ring=try #require(list.commands.compactMap {command->Ink? in if case let .roundedStroke(_,_,width,ink)=command,width==2 {return ink};return nil}.first)
         #expect(ring.a>0 && ring.a<1 && lanes.isAnimating && lanes.preparationCount==prepared)
-        #expect(list.hits.first{$0.value=="lanes.tag.a"}?.accessibilityHidden==false)
-        #expect(list.hits.first{$0.value=="lanes"}?.accessibilityActiveDescendantID=="lanes.tag.a")
+        #expect(list.hits.first{$0.value=="lanes.tag.a"}?.accessibility.hidden==false)
+        #expect(list.hits.first{$0.value=="lanes"}?.accessibility.activeDescendantID=="lanes.tag.a")
         lanes.advance(in:Rect(0,-50,400,120),link:link,at:2)
         #expect(!lanes.isAnimating && lanes.preparationCount==prepared)
     }

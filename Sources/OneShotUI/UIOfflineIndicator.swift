@@ -209,11 +209,11 @@ public struct UIOfflineIndicator:Sendable {
             for (i,line) in l.backLines.enumerated() { list.text(line,l.message.x,y+Double(i)*18,max(0,l.bounds.width-46),size:12,ink:.success.opacity(backOpacity)) }
         }
         if mode == .offline,reveal>0.999,base.bounds.contains(l.retry),l.retry.width>0 {
-            list.hits.append(ControlRegion(l.retry,.choose,id+".retry",accessibilityLabel:"Retry now",accessibilityRole:.button))
+            list.hits.append(ControlRegion(l.retry,.choose,id+".retry",accessibility:.init(label:"Retry now",role:.button)))
             if focused { list.commands.append(.roundedStroke(l.retry.inset(-2),3,2,.accent)) }
         }
         if mode != .hidden {
-            list.hits.append(ControlRegion(base.bounds,.choose,id+".status",accessibilityLabel:mode == .offline ? Self.offlineMessage:backMessage,accessibilityRole:.staticText))
+            list.hits.append(ControlRegion(base.bounds,.choose,id+".status",accessibility:.init(label:mode == .offline ? Self.offlineMessage:backMessage,role:.staticText)))
         }
         list.commands.append(.unclip)
     }

@@ -36,11 +36,11 @@ public extension UICheckout {
                 pane.commands.append(.rounded(stepper,8,.panel));pane.commands.append(.roundedStroke(stepper,8,1,.line))
                 let quantityID=id+".qty."+item.id
                 if focused==quantityID {UIControls.focus(stepper,state:.focused,into:&pane)}
-                if interactive {var spin=ControlRegion<L.Action>(stepper,.choose,quantityID,accessibilityLabel:item.name+" quantity, \(item.qty)",accessibilityRole:.spinbutton);spin.accessibilityHelp="Use arrow keys, Home, and End. Minimum 1, maximum 20.";pane.hits.append(spin)}
+                if interactive {let spin=ControlRegion<L.Action>(stepper,.choose,quantityID,accessibility:.init(label:item.name+" quantity, \(item.qty)",help:"Use arrow keys, Home, and End. Minimum 1, maximum 20.",role:.spinbutton));pane.hits.append(spin)}
                 UIControls.button("−",in:Rect(stepper.x,stepper.y,36,stepper.height),variant:.ghost,state:state(decrease),action:interactive ? .choose:nil,value:decrease,accessibilityLabel:"Decrease "+item.name+" quantity",into:&pane)
                 quantityNumbers[item.id]?.draw(in:Rect(stepper.x+36,stepper.y,max(0,stepper.width-72),stepper.height),ink:.text,alignment:.center,into:&pane)
                 UIControls.button("+",in:Rect(stepper.x+stepper.width-36,stepper.y,36,stepper.height),variant:.ghost,state:state(increase),action:interactive ? .choose:nil,value:increase,accessibilityLabel:"Increase "+item.name+" quantity",into:&pane)
-                if interactive,pane.hits.count>=2 {pane.hits[pane.hits.count-2].accessibilityHidden=true;pane.hits[pane.hits.count-1].accessibilityHidden=true}
+                if interactive,pane.hits.count>=2 {pane.hits[pane.hits.count-2].accessibility.hidden=true;pane.hits[pane.hits.count-1].accessibility.hidden=true}
                 rowNumbers[item.id]?.draw(in:row.amount,ink:.text,alignment:.trailing,into:&pane)
             }
         }
@@ -52,7 +52,7 @@ public extension UICheckout {
             if !nativeInputs.contains(value) {
                 let text=self.value(field.id),editor=Rect(field.editor.x+dx,field.editor.y,field.editor.width,field.editor.height)
                 pane.commands.append(.clip(editor));pane.commands.append(.text(editor,text.isEmpty ? field.placeholder:text,g.coarse ? 16:13,text.isEmpty ? .muted:.text,field.mono));pane.commands.append(.unclip)
-                if interactive {var hit=ControlRegion<L.Action>(box,.choose,value,accessibilityLabel:field.label+(text.isEmpty ? "":", "+text));hit.accessibilityHelp=field.error.joined(separator:" ");pane.hits.append(hit)}
+                if interactive {let hit=ControlRegion<L.Action>(box,.choose,value,accessibility:.init(label:field.label+(text.isEmpty ? "":", "+text),help:field.error.joined(separator:" ")));pane.hits.append(hit)}
             }
             UIFeedbackText.draw(field.error,in:field.errorRect,size:12,pitch:17,ink:.danger,into:&pane)
             if field.id=="card" {
@@ -63,14 +63,14 @@ public extension UICheckout {
         if displayedStep == .details {
             pane.text("Country",g.countryLabel.x,g.countryLabel.y,g.countryLabel.width,size:13)
             UIControls.select(details.country,in:g.country,state:state(id+".country"),action:interactive ? .choose:nil,value:id+".country",accessibilityLabel:"Country",into:&pane)
-            if let index=pane.hits.indices.last {pane.hits[index].accessibilityExpanded=countryMenu != nil;pane.hits[index].accessibilityControlsID=id+".country.options"}
+            if let index=pane.hits.indices.last {pane.hits[index].accessibility.expanded=countryMenu != nil;pane.hits[index].accessibility.controlsID=id+".country.options"}
         }
         if displayedStep == .payment {UIFeedbackText.draw(g.paymentFailureLines,in:g.payFailure,size:13,pitch:18,ink:.danger,into:&pane)}
         if displayedStep == .done {
             let scale=successMotion.value,r=Rect(g.successRing.x+g.successRing.width*(1-scale)/2,g.successRing.y+g.successRing.height*(1-scale)/2,g.successRing.width*scale,g.successRing.height*scale)
             pane.commands.append(.ellipse(r,.success.opacity(0.15)));pane.commands.append(.icon(Rect(r.x+(r.width-30)/2,r.y+(r.height-30)/2,30,30),.check,.success));pane.commands.append(.centerText(g.successTitle,"Payment successful",16,.text,false));pane.commands.append(.centerText(g.successPaid,paidText,13,.muted,false))
             UIControls.button("Start over",in:g.restart,state:state(id+".restart"),icon:.refresh,action:interactive ? .choose:nil,value:id+".restart",into:&pane)
-            var status=ControlRegion<L.Action>(g.pane,.choose,id+".success",accessibilityLabel:"Payment successful, "+paidText,accessibilityRole:.staticText);status.accessibilityOnly=true;pane.hits.append(status)
+            let status=ControlRegion<L.Action>(g.pane,.choose,id+".success",accessibility:.init(label:"Payment successful, "+paidText,role:.staticText,only:true));pane.hits.append(status)
         } else {
             let pinnedY = !g.wide ? max(g.pane.y,min(g.nav.y,viewport.map{$0.y+$0.height-g.nav.height-12} ?? g.nav.y)):g.nav.y
             let navDy=pinnedY-g.nav.y,back=Rect(g.back.x,g.back.y+navDy,g.back.width,g.back.height),next=Rect(g.next.x,g.next.y+navDy,g.next.width,g.next.height)
@@ -100,7 +100,7 @@ public extension UICheckout {
         if promoEnabled {
             let dx=shakeOffset("promo"),field=collapsed(g.promoField),input=Rect(field.x+dx,field.y,field.width,field.height),apply=collapsed(g.apply),value=id+".promo"
             UIControls.field(in:input,state:state(value,disabled:step == .done),invalid:promoMessage?.ok==false,into:&list)
-            if !nativeInputs.contains(value) {let editor=collapsed(g.promoEditor);list.commands.append(.text(Rect(editor.x+dx,editor.y,editor.width,editor.height),code.isEmpty ? "Promo code":code.uppercased(),g.coarse ? 16:13,code.isEmpty ? .muted:.text,false));if step != .done {list.hits.append(ControlRegion(input,.choose,value,accessibilityLabel:"Promo code"))}}
+            if !nativeInputs.contains(value) {let editor=collapsed(g.promoEditor);list.commands.append(.text(Rect(editor.x+dx,editor.y,editor.width,editor.height),code.isEmpty ? "Promo code":code.uppercased(),g.coarse ? 16:13,code.isEmpty ? .muted:.text,false));if step != .done {list.hits.append(ControlRegion(input,.choose,value,accessibility:.init(label:"Promo code")))}}
             UIControls.button("Apply",in:Rect(apply.x+dx,apply.y,apply.width,apply.height),state:state(id+".apply",disabled:step == .done),loading:checking,action:.choose,value:id+".apply",into:&list)
         }
         UIFeedbackText.draw(g.messageLines,in:collapsed(g.message),size:12,pitch:17,ink:promoMessage?.ok==true ? .success:.danger,opacity:messageMotion.value,into:&list)
@@ -138,7 +138,7 @@ public extension UICheckout {
     func drawOverlay<L:ControlDrawing>(id:String="pages.checkout",in bounds:Rect,viewport:Rect,into list:inout L) {
         guard let menu=countryMenu,let popup=countryPopup(in:bounds,viewport:viewport) else{return};list.commands.append(.backdrop(popup,8,1));list.commands.append(.rounded(popup,8,.panel));list.commands.append(.roundedStroke(popup.inset(0.5),8,1,.line))
         var overlay=DrawingList<L.Action>(width:viewport.width,height:viewport.height);menu.draw(in:popup,headerHeight:0,into:&overlay)
-        for command in overlay.commands {list.commands.append(command)};for var hit in overlay.hits {hit.value=id+".country."+hit.value;hit.accessibilityParentID=id+".country.options";list.hits.append(hit)}
+        for command in overlay.commands {list.commands.append(command)};for var hit in overlay.hits {hit.value=id+".country."+hit.value;hit.accessibility.parentID=id+".country.options";list.hits.append(hit)}
     }
     func appendPane<L:ControlDrawing>(_ pane:DrawingList<L.Action>,dx:Double,opacity:Double,interactive:Bool,clip:Rect,into list:inout L) {
         // Endpoints are normalized: the shared transform moves only the rect

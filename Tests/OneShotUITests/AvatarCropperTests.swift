@@ -166,7 +166,7 @@ struct AvatarCropperTests {
         let layers=list.commands.compactMap{if case .layer(let layer)=$0{return layer};return nil}
         #expect(layers.count==3 && layers.allSatisfy{$0.width==96 && $0.height==96 && $0.id=="avatar.preview" && $0.revision==m.contentRevision})
         #expect(list.hits.first{$0.value=="avatar.zoom"}?.slider?.step==0.01)
-        #expect(list.hits.contains{$0.accessibilityLabel=="48 px preview" && $0.accessibilityOnly==true})
+        #expect(list.hits.contains{$0.accessibility.label=="48 px preview" && $0.accessibility.only==true})
         var second=DrawingList<ControlAction>(width:1000,height:1000);m.draw(id:"avatar",into:&second)
         #expect(try canonical(list)==canonical(second))
         let fine=m.measure(width:300),coarse=m.measure(width:300,coarse:true)

@@ -23,8 +23,8 @@ struct ControlDrawingTests {
         UIControls.checkbox("Disabled",checked:true,in:Rect(12,60,300,36),state:.disabled,into:&list)
         #expect(list.hits.isEmpty)
         UIControls.checkbox("Enabled",checked:true,in:Rect(12,110,300,36),into:&list)
-        #expect(list.hits[0].action == .toggle && list.hits[0].accessibilityChecked==true && list.hits[0].accessibilityRole == .checkbox)
+        #expect(list.hits[0].action == .toggle && list.hits[0].accessibility.checked==true && list.hits[0].accessibility.role == .checkbox)
         UIControls.radio("Choice",selected:true,in:Rect(12,160,300,36),into:&list)
-        #expect(list.hits[1].action == .choose && list.hits[1].accessibilityChecked==true && list.hits[1].accessibilityRole == .radio)
+        #expect(list.hits[1].action == .choose && list.hits[1].accessibility.checked==true && list.hits[1].accessibility.role == .radio)
     }
 }

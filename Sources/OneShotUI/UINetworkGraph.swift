@@ -184,8 +184,7 @@ public struct UINetworkGraph:Sendable {
     public func draw<L:ControlDrawing>(id:String,in rect:Rect,focused:Bool=false,into list:inout L) {
         let canvas=Self.canvas(in:rect),active=activeID,near=Set(active.map { neighbours(of:$0) } ?? [])
         let description=active.map { summary(of:$0) } ?? "Network graph. \(nodes.count) nodes, \(edges.count) links."
-        var group=ControlRegion<L.Action>(rect,.choose,id,accessibilityLabel:description,accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect nodes; Escape clears selection. Drag a node to move it."
+        let group=ControlRegion<L.Action>(rect,.choose,id,accessibility:.init(label:description,help:"Arrow keys inspect nodes; Escape clears selection. Drag a node to move it.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         for edge in edges {
             guard let a=point(for:edge.from,in:rect),let b=point(for:edge.to,in:rect) else { continue }
@@ -199,7 +198,7 @@ public struct UINetworkGraph:Sendable {
             list.commands.append(.arc(Rect(p.x-r,p.y-r,r*2,r*2),0,Double.pi*2,active==node.id ? 2:1,active==node.id ? .text:.panel))
             list.text(node.label,p.x+r+5,p.y-7,min(70,max(0,canvas.x+canvas.width-p.x-r-5)),size:11,ink:.text.opacity(opacity))
             let ring=max(18,r+6),hit=Rect(p.x-ring,p.y-ring,ring*2,ring*2).clipped(to:canvas)
-            list.hits.append(ControlRegion(hit,.choose,id+".node."+node.id,accessibilityLabel:summary(of:node.id),accessibilityRole:.button,accessibilityChecked:selectedID==node.id,accessibilityHidden:true))
+            list.hits.append(ControlRegion(hit,.choose,id+".node."+node.id,accessibility:.init(label:summary(of:node.id),role:.button,checked:selectedID==node.id,hidden:true)))
         }
         if focused { list.commands.append(.roundedStroke(canvas.inset(1),5,1.5,.accent)) }
         if let active,let i=indices[active] {

@@ -17,7 +17,7 @@ struct ReactionTests {
         UIRating.draw(3,id:"rating",in:Rect(10,10,260,44),into:&resting)
         UIRating.draw(3,id:"rating",in:Rect(10,10,260,44),hoveredValue:"rating.5",chosenAt:2,at:2.2,into:&moving)
         #expect(resting.hits.map(\.rect)==moving.hits.map(\.rect))
-        #expect(moving.hits.filter { $0.accessibilityChecked==true }.map(\.value)==["rating.3"])
+        #expect(moving.hits.filter { $0.accessibility.checked==true }.map(\.value)==["rating.3"])
         var locked=DrawingList<ControlAction>(width:320,height:100)
         UIRating.draw(3,id:"rating",in:Rect(10,10,260,44),readOnly:true,into:&locked)
         #expect(locked.hits.isEmpty)

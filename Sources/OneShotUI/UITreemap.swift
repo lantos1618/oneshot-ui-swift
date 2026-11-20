@@ -122,8 +122,7 @@ public enum UITreemap {
     public static func draw<List:ControlDrawing>(_ snapshot:Snapshot,id:String,in rect:Rect,selectedIndex:Int?=nil,focused:Bool=false,show:Show = .value,reveal:Double=1,reducedMotion:Bool=false,locale:Locale = .current,into list:inout List) {
         guard [rect.x,rect.y,rect.width,rect.height].allSatisfy(\.isFinite),rect.width>0,rect.height>0 else { return }
         let geometry=layout(snapshot,in:rect,reveal:reveal,reducedMotion:reducedMotion),selected=selectedIndex.flatMap { snapshot.order.contains($0) ? $0:nil }
-        var group=ControlRegion<List.Action>(rect,.choose,id,accessibilityLabel:summary(snapshot,selectedIndex:selected,locale:locale),accessibilityRole:.group)
-        group.accessibilityHelp="Arrow keys inspect tiles largest first. Home and End jump to the ends; Escape clears selection."
+        let group=ControlRegion<List.Action>(rect,.choose,id,accessibility:.init(label:summary(snapshot,selectedIndex:selected,locale:locale),help:"Arrow keys inspect tiles largest first. Home and End jump to the ends; Escape clears selection.",role:.group))
         list.hits.append(group); list.commands.append(.clip(rect))
         if focused { list.commands.append(.roundedStroke(rect.inset(0.5),6,1.5,.accent)) }
         if snapshot.order.isEmpty { list.commands.append(.centerText(rect,"No positive values",11,.muted,false)) }
@@ -141,7 +140,7 @@ public enum UITreemap {
                 list.text(text,mark.body.x+8*p,mark.body.y+24*p,max(0,mark.body.width-16*p),size:12*p,ink:.panel.opacity(0.85*opacity))
                 list.commands.append(.unclip)
             }
-            list.hits.append(ControlRegion(mark.rect.clipped(to:rect),.choose,id+".\(mark.index)",accessibilityHidden:true))
+            list.hits.append(ControlRegion(mark.rect.clipped(to:rect),.choose,id+".\(mark.index)",accessibility:.init(hidden:true)))
         }
         if let selected,let mark=geometry.marks.first(where:{$0.index==selected}),mark.progress>0 {
             let width=min(206,max(0,rect.width-12)),height=min(48,max(0,rect.height-12)),anchor=mark.rect.x+mark.rect.width/2,candidate=anchor+12,x=max(rect.x+6,min(rect.x+rect.width-width-6,candidate)),y=max(rect.y+6,min(rect.y+rect.height-height-6,mark.rect.y+8)),tip=Rect(x,y,width,height),item=snapshot.items[selected]

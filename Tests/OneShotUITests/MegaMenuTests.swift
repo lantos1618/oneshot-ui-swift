@@ -182,11 +182,11 @@ struct MegaMenuTests {
     @Test func literalFixtureContainsAllDistinctProductsSolutionsResourcesAndPosts() {
         var value=menu();value.open(0,at:0)
         var product=buffer(value);value.draw(into:&product)
-        #expect(product.hits.filter{$0.accessibilityRole == .link}.map(\.accessibilityLabel).compactMap{$0}.contains("New: Flows 2.0"))
+        #expect(product.hits.filter{$0.accessibility.role == .link}.map(\.accessibility.label).compactMap{$0}.contains("New: Flows 2.0"))
         value.open(1,at:1);var solutions=buffer(value);value.draw(into:&solutions)
-        #expect(solutions.hits.filter{$0.accessibilityParentID=="navigation.mega.panel"}.compactMap(\.accessibilityLabel)==["Engineering","Design","Product","Finance","Startups","Scale-ups","Enterprise","Fintech","Healthcare","Retail","Media"])
+        #expect(solutions.hits.filter{$0.accessibility.parentID=="navigation.mega.panel"}.compactMap(\.accessibility.label)==["Engineering","Design","Product","Finance","Startups","Scale-ups","Enterprise","Fintech","Healthcare","Retail","Media"])
         value.open(2,at:2);var resources=buffer(value);value.draw(into:&resources)
-        #expect(resources.hits.filter{$0.accessibilityParentID=="navigation.mega.panel"}.compactMap(\.accessibilityLabel)==["Guides","Changelog","Community","Designing calm dashboards","How we cut p95 by 40%","A guide to motion"])
+        #expect(resources.hits.filter{$0.accessibility.parentID=="navigation.mega.panel"}.compactMap(\.accessibility.label)==["Guides","Changelog","Community","Designing calm dashboards","How we cut p95 by 40%","A guide to motion"])
     }
     @Test func warmPrepareAndDrawReuseMeasuredContentWithoutCallingProvidersAgain() {
         let counter=MegaMenuMeasureCounter()

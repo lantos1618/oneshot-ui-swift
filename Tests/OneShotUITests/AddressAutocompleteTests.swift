@@ -119,7 +119,7 @@ import OneShotUI
         UIAddressAutocompleteDrawing.drawPopup(m,layout:layout,viewport:Rect(0,0,390,500),into:&metal)
         #expect(metal.commands.contains{if case .backdrop=$0{return true};return false})
         #expect(metal.commands.contains{if case .icon(_, .mapPin, _)=$0{return true};return false})
-        #expect(metal.hits.filter{$0.accessibilityRole == .option}.count==2)
+        #expect(metal.hits.filter{$0.accessibility.role == .option}.count==2)
         let encoded=try JSONEncoder().encode(metal);#expect(!encoded.isEmpty && UIDrawingLayer.inspect(metal.commands) != nil)
         let runs=UIAddressAutocompleteDrawing.titleRuns("Bahnhofstrasse 21",query:"BAHN");#expect(runs.first{$0.style?.bold==true}?.text=="Bahn")
     }

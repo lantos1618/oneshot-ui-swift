@@ -36,7 +36,7 @@ struct DiffTests {
         #expect(model.maximumHeight==60+11*UIDiff.lineHeight)
         var list=DrawingList<ControlAction>(width:800,height:model.maximumHeight)
         model.draw(id:"diff",in:Rect(0,0,800,model.maximumHeight),into:&list)
-        #expect(list.hits.first { $0.value=="diff.pane.unified" }?.accessibilityLabel?.contains("@@ -1,7 +1,8 @@ createFlow")==true)
+        #expect(list.hits.first { $0.value=="diff.pane.unified" }?.accessibility.label?.contains("@@ -1,7 +1,8 @@ createFlow")==true)
     }
 
     @Test func lineSplittingAndUTF16IdentityMatchTheSourceRatherThanNormalizingInput() {
@@ -50,7 +50,7 @@ struct DiffTests {
         let empty=UIDiff(before:"",after:"")
         var list=DrawingList<ControlAction>(width:300,height:80)
         empty.draw(id:"empty",in:Rect(0,0,300,80),into:&list)
-        #expect(list.hits.first { $0.value=="empty.pane.unified" }?.accessibilityLabel?.contains("@@ -0,0 +0,0 @@")==true)
+        #expect(list.hits.first { $0.value=="empty.pane.unified" }?.accessibility.label?.contains("@@ -0,0 +0,0 @@")==true)
     }
 
     @Test func LCSTiesAndBoundedFallbackRetainCommonEndsWithoutQuadraticAllocation() {
@@ -99,8 +99,8 @@ struct DiffTests {
         _=model.copy(at:4,using:{_ in false})
         var list=DrawingList<ControlAction>(width:800,height:model.maximumHeight)
         model.draw(id:"diff",in:Rect(0,0,800,model.maximumHeight),at:4.1,into:&list)
-        #expect(list.hits.first { $0.value=="diff.copy" }?.accessibilityLabel=="Couldn’t copy new version")
-        #expect(list.hits.first { $0.value=="diff.copy" }?.accessibilityHelp?.contains("retry")==true)
+        #expect(list.hits.first { $0.value=="diff.copy" }?.accessibility.label=="Couldn’t copy new version")
+        #expect(list.hits.first { $0.value=="diff.copy" }?.accessibility.help?.contains("retry")==true)
         model.update(before:"old",after:"next")
         #expect(model.feedbackDeadline==nil && model.feedback(at:4.2) == .idle)
         let untimed=model.copy(at:.nan,using:{captured.append($0);return true})
@@ -157,9 +157,9 @@ struct DiffTests {
         var list=DrawingList<ControlAction>(width:800,height:100)
         model.draw(id:"diff",in:rect,visible:visible,into:&list)
         #expect(list.commands.count<35)
-        #expect(!list.hits.contains {$0.value=="diff.copy" || $0.accessibilityRole == .radio})
+        #expect(!list.hits.contains {$0.value=="diff.copy" || $0.accessibility.role == .radio})
         #expect(list.hits.count==1 && list.hits.allSatisfy {visible.contains($0.rect)})
-        #expect(list.hits.first?.accessibilityLabel?.contains("value2000")==true)
+        #expect(list.hits.first?.accessibility.label?.contains("value2000")==true)
         var hidden=DrawingList<ControlAction>(width:800,height:100)
         model.draw(id:"diff",in:rect,visible:Rect(0,-100,800,10),into:&hidden)
         #expect(hidden.commands.isEmpty && hidden.hits.isEmpty)

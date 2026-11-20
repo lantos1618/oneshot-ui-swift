@@ -26,7 +26,7 @@ public struct UIShortcutSheetDialogContent:UIOverlayPartsContent {
         for (index,line) in titleLines.enumerated() {list.commands.append(.styledText(Rect(20,20+Double(index)*24,max(0,context.bounds.width-40),24),[.init(line,.text,style:.init(bold:true))],16,false))}
         if let layout=sheetLayout {sheet.draw(layout:layout,id:id,in:Rect(20,sheetY,layout.width,layout.height),into:&list)}
         UIControls.button("Close",in:close,action:.choose,value:id+".close",into:&list)
-        if let last=list.hits.indices.last {list.hits[last].accessibilityRole = .button}
+        if let last=list.hits.indices.last {list.hits[last].accessibility.role = .button}
         return list
     }
 }

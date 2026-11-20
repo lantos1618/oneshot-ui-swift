@@ -62,9 +62,9 @@ struct ProcessFlowTests {
             var list=DrawingList<ControlAction>(width:width+20,height:280)
             flow.draw(id:"flow",in:bounds,at:1.2,reducedMotion:true,into:&list)
             #expect(list.hits.allSatisfy { bounds.contains($0.rect) })
-            #expect(list.hits.contains { $0.value=="flow.canvas" && $0.accessibilityLabel?.contains("Process flow")==true })
+            #expect(list.hits.contains { $0.value=="flow.canvas" && $0.accessibility.label?.contains("Process flow")==true })
             #expect(list.hits.filter { $0.value.contains(".node.") }.count==4)
-            #expect(list.hits.filter { $0.value.contains(".node.") }.allSatisfy { $0.accessibilityHidden==true })
+            #expect(list.hits.filter { $0.value.contains(".node.") }.allSatisfy { $0.accessibility.hidden==true })
             #expect(list.hits.filter { !$0.value.contains(".node.") && $0.value != "flow.canvas" }.allSatisfy { $0.rect.width>=30 && $0.rect.height>=30 })
             #expect(list.commands.count<800)
         }
