@@ -619,7 +619,7 @@ public struct UIPermissionRequest:Sendable {
         let alpha=presentation(at:time,reducedMotion:reducedMotion).opacity
         list.commands.append(.rounded(panel,10,.panel))
         list.commands.append(.clipRounded(panel,10))
-        list.commands+=body.commands.map { Self.faded($0,by:alpha) }
+        list.commands+=body.commands.map { $0.opacity(alpha) }
         list.commands.append(.unclip)
         list.commands.append(.roundedStroke(panel.inset(0.5),10,1,.line))
         // Partial-height animation cannot expose invisible action targets.
@@ -633,21 +633,4 @@ public struct UIPermissionRequest:Sendable {
         }
     }
 
-    private static func faded(_ command:DrawCommand,by alpha:Double)->DrawCommand {
-        switch command {
-        case let .backdrop(r,radius,opacity):return .backdrop(r,radius,opacity*alpha)
-        case let .fill(r,c):return .fill(r,c.opacity(alpha))
-        case let .ellipse(r,c):return .ellipse(r,c.opacity(alpha))
-        case let .rounded(r,radius,c):return .rounded(r,radius,c.opacity(alpha))
-        case let .roundedStroke(r,radius,width,c):return .roundedStroke(r,radius,width,c.opacity(alpha))
-        case let .text(r,text,size,c,mono):return .text(r,text,size,c.opacity(alpha),mono)
-        case let .centerText(r,text,size,c,mono):return .centerText(r,text,size,c.opacity(alpha),mono)
-        case let .styledText(r,runs,size,mono):return .styledText(r,runs.map { var run=$0;run.ink=run.ink.opacity(alpha);return run },size,mono)
-        case let .line(x,y,x2,y2,width,c):return .line(x,y,x2,y2,width,c.opacity(alpha))
-        case let .arc(r,start,end,width,c):return .arc(r,start,end,width,c.opacity(alpha))
-        case let .icon(r,icon,c):return .icon(r,icon,c.opacity(alpha))
-        case let .rotatedIcon(r,icon,c,angle):return .rotatedIcon(r,icon,c.opacity(alpha),angle)
-        default:return command
-        }
-    }
 }

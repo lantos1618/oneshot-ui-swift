@@ -109,14 +109,7 @@ public enum UIHoverCard {
         let before=list.hits.count
         let firstCommand=list.commands.count
         UIControls.button(profile.actionTitle,in:Rect(r.x+14,r.y+130,r.width-28,32),state:focused==id+".message" ? .focused:.normal,action:.choose,value:id+".message",into:&list)
-        for index in firstCommand..<list.commands.count {
-            switch list.commands[index] {
-            case .rounded(let box,let radius,let ink):list.commands[index] = .rounded(box,radius,ink.opacity(opacity))
-            case .roundedStroke(let box,let radius,let width,let ink):list.commands[index] = .roundedStroke(box,radius,width,ink.opacity(opacity))
-            case .centerText(let box,let text,let size,let ink,let mono):list.commands[index] = .centerText(box,text,size,ink.opacity(opacity),mono)
-            default:break
-            }
-        }
+        for index in firstCommand..<list.commands.count {list.commands[index]=list.commands[index].opacity(opacity)}
         if !interactive { list.hits.removeSubrange(before..<list.hits.count) }
     }
 }

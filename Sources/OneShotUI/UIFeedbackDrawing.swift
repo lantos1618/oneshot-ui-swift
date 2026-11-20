@@ -4,38 +4,7 @@ public enum UIFeedbackDrawing {
     public static func append<L:ControlDrawing>(_ source:DrawingList<L.Action>,dx:Double=0,dy:Double=0,scale:Double=1,anchor:UIChartVertex = .init(0,0),opacity:Double=1,interactive:Bool=true,clip:Rect,into list:inout L) {
         func p(_ x:Double,_ y:Double)->UIChartVertex { .init(anchor.x+(x-anchor.x)*scale+dx,anchor.y+(y-anchor.y)*scale+dy) }
         func r(_ box:Rect)->Rect { let top=p(box.x,box.y);return Rect(top.x,top.y,box.width*scale,box.height*scale) }
-        func ink(_ color:Ink)->Ink { color.opacity(opacity) }
-        for command in source.commands {
-            let next:DrawCommand
-            switch command {
-            case .layer(let layer):
-                let alpha=opacity.isFinite ? min(1,max(0,opacity)):1
-                next = .layer(UIDrawingLayer(id:layer.id,revision:layer.revision,width:layer.width,height:layer.height,in:r(layer.destination),rotation:layer.rotation,opacity:layer.opacity*alpha,commands:layer.commands))
-            case .backdrop(let a,let radius,let alpha):next = .backdrop(r(a),radius*scale,alpha*opacity)
-            case .fill(let a,let c):next = .fill(r(a),ink(c))
-            case .linearGradient(let a,let from,let to,let stops):
-                next = .linearGradient(r(a),from,to,stops.map{UIGradientStop($0.location,ink($0.ink))})
-            case .radialGradient(let a,let from,let fromRadius,let to,let toRadius,let stops):
-                next = .radialGradient(r(a),from,fromRadius,to,toRadius,stops.map{UIGradientStop($0.location,ink($0.ink))})
-            case .marks(let marks,let shape,let c):
-                next = .marks(marks.map{let a=p($0.x,$0.y);return UIBatchMark(a.x,a.y,$0.size*scale,opacity:$0.opacity)},shape,ink(c))
-            case .rounded(let a,let radius,let c):next = .rounded(r(a),radius*scale,ink(c))
-            case .roundedStroke(let a,let radius,let w,let c):next = .roundedStroke(r(a),radius*scale,w*scale,ink(c))
-            case .ellipse(let a,let c):next = .ellipse(r(a),ink(c))
-            case .arc(let a,let s,let e,let w,let c):next = .arc(r(a),s,e,w*scale,ink(c))
-            case .text(let a,let t,let s,let c,let m):next = .text(r(a),t,s*scale,ink(c),m)
-            case .centerText(let a,let t,let s,let c,let m):next = .centerText(r(a),t,s*scale,ink(c),m)
-            case .rightText(let a,let t,let s,let c,let m):next = .rightText(r(a),t,s*scale,ink(c),m)
-            case .styledText(let a,let runs,let s,let m):next = .styledText(r(a),runs.map{var run=$0;run.ink=ink(run.ink);return run},s*scale,m)
-            case .icon(let a,let i,let c):next = .icon(r(a),i,ink(c))
-            case .rotatedIcon(let a,let i,let c,let angle):next = .rotatedIcon(r(a),i,ink(c),angle)
-            case .line(let x,let y,let x2,let y2,let w,let c):let a=p(x,y),b=p(x2,y2);next = .line(a.x,a.y,b.x,b.y,w*scale,ink(c))
-            case .clip(let a):next = .clip(r(a))
-            case .clipRounded(let a,let radius):next = .clipRounded(r(a),radius*scale)
-            case .unclip:next = .unclip
-            default:next=command // Feedback controls emit only the supported atoms above.
-            };list.commands.append(next)
-        }
+        list.commands+=source.commands.map{$0.mapRects(r,point:{p($0.x,$0.y)},length:{$0*scale}).opacity(opacity)}
         if interactive { let first=list.hits.count;for var hit in source.hits { hit.rect=r(hit.rect);list.hits.append(hit) };UIFeedbackText.clipHits(from:first,to:clip,into:&list) }
     }
     static func offerPanel<L:ControlDrawing>(_ rect:Rect,into list:inout L) {

@@ -78,14 +78,7 @@ public enum UIBanner {
             var buffer=DrawingList<List.Action>(width:rect.width,height:layout.bounds.height)
             UIBadge.draw(badge,tone:.accent,id:id+".badge",in:box,into:&buffer)
             // Badge is part of the single status announcement, rather than a second focus stop.
-            for command in buffer.commands {
-                switch command {
-                case .rounded(let r,let radius,let ink):list.commands.append(.rounded(r,radius,ink.opacity(p)))
-                case .ellipse(let r,let ink):list.commands.append(.ellipse(r,ink.opacity(p)))
-                case .centerText(let r,let text,let size,let ink,let mono):list.commands.append(.centerText(r,text,size,ink.opacity(p),mono))
-                default:break
-                }
-            }
+            list.commands+=buffer.commands.map{$0.opacity(p)}
         }
         for (index,line) in layout.lines.enumerated() { list.text(line,layout.message.x,layout.message.y+Double(index)*20,layout.message.width,size:13,ink:.text.opacity(p)) }
         list.commands.append(.icon(layout.close.inset(9),.close,.muted.opacity(p)))

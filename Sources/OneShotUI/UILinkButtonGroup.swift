@@ -89,15 +89,7 @@ public struct UILinkButtonGroup:Sendable {
         for (index,link) in menuLinks.enumerated() where !link.enabled || link.loading || link.destination==nil { var disabled=ControlRegion<L.Action>(panel.rows[index],.choose,link.id,accessibilityLabel:link.label.accessibilityLabel,accessibilityRole:.menuItem);disabled.accessibilityURL=link.destination;disabled.accessibilityEnabled=false;disabled.accessibilityOnly=true;menuList.hits.append(disabled) }
         let center=UIChartVertex(panel.rect.x+panel.rect.width/2,panel.rect.y),scale=0.97+0.03*alpha
         func rect(_ r:Rect)->Rect { Rect(center.x+(r.x-center.x)*scale,center.y+(r.y-center.y)*scale,r.width*scale,r.height*scale) }
-        for command in menuList.commands { switch command {
-        case .backdrop(let r,let radius,let opacity):list.commands.append(.backdrop(rect(r),radius*scale,opacity*alpha))
-        case .rounded(let r,let radius,let ink):list.commands.append(.rounded(rect(r),radius*scale,ink.opacity(alpha)))
-        case .roundedStroke(let r,let radius,let stroke,let ink):list.commands.append(.roundedStroke(rect(r),radius*scale,stroke*scale,ink.opacity(alpha)))
-        case .clip(let r):list.commands.append(.clip(rect(r)))
-        case .text(let r,let text,let size,let ink,let mono):list.commands.append(.text(rect(r),text,size*scale,ink.opacity(alpha),mono))
-        case .unclip:list.commands.append(.unclip)
-        default:list.commands.append(command)
-        } }
+        list.commands+=menuList.commands.map{$0.mapRects(rect,point:{.init(center.x+($0.x-center.x)*scale,center.y+($0.y-center.y)*scale)},length:{$0*scale}).opacity(alpha)}
         if open { for var hit in menuList.hits { hit.rect=rect(hit.rect);if let index=Int(hit.value.split(separator:".").last ?? ""),menuLinks.indices.contains(index) { hit.value=menuLinks[index].id;hit.accessibilityURL=menuLinks[index].destination;hit.accessibilityHelp=menuLinks[index].accessibilityHelp };list.hits.append(hit) } }
     }
 }
