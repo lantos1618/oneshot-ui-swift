@@ -10,8 +10,8 @@ import OneShotUI
     /// Keys in `UIStrings.swift`, with interpolations spelled as the catalog's `%@`, mapped to their source-language text.
     static func catalogKeys() throws -> [String:String] {
         let source=try read("UIStrings.swift")
-        let keyed=try Regex(#"String\(localized:"([^"]+)",defaultValue:"([^"]+)""#)
-        let plain=try Regex(#"String\(localized:"((?:[^"\\]|\\.)*)",bundle"#)
+        let keyed=try Regex(#"String\(\s*localized:\s*"([^"]+)",\s*defaultValue:\s*"([^"]+)""#)
+        let plain=try Regex(#"String\(\s*localized:\s*"((?:[^"\\]|\\.)*)",\s*bundle"#)
         var keys:[String:String]=[:]
         for match in source.matches(of:keyed) { keys[String(match.output[1].substring!)]=String(match.output[2].substring!) }
         for match in source.matches(of:plain) {
