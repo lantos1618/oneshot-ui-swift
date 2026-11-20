@@ -1,5 +1,9 @@
 import Foundation
 
+private enum Metrics {
+    static let iconButtonSide=36.0
+}
+
 public extension UIChatInbox {
     func draw<L:ControlDrawing>(id:String="chat.inbox",nativeEditors:Set<Editor>=[],focused:String?=nil,hovered:String?=nil,into list:inout L) {
         guard let g=layoutCache else{return};list.commands.append(.rounded(g.bounds,8,.panel));list.commands.append(.roundedStroke(g.bounds,8,1,.line));list.commands.append(.clipRounded(g.bounds,8))
@@ -12,7 +16,7 @@ public extension UIChatInbox {
         guard let g=layoutCache,let overlay=g.overlay,let thread=g.thread else{return};let first=list.hits.count
         list.commands.append(.clipRounded(g.bounds,8));list.commands.append(.clip(thread));list.commands.append(.backdrop(overlay,0,1));list.fill(overlay,.panel);list.commands.append(.line(overlay.x,overlay.y,overlay.x,overlay.y+overlay.height,1,.line))
         let shield=ControlRegion<L.Action>(overlay,.choose,id+".details.shield",accessibility:.init(hidden:true));list.hits.append(shield)
-        UIControls.button("",in:Rect(overlay.x+overlay.width-42,overlay.y+6,36,36),variant:.ghost,icon:.close,action:.choose,value:id+".details.close",accessibilityLabel:"Close details",into:&list)
+        UIControls.button("",in:Rect(overlay.x+overlay.width-42,overlay.y+6,Metrics.iconButtonSide,Metrics.iconButtonSide),variant:.ghost,icon:.close,action:.choose,value:id+".details.close",accessibilityLabel:"Close details",into:&list)
         drawDetails(id:id,in:Rect(overlay.x,overlay.y+48,overlay.width,max(0,overlay.height-48)),into:&list)
         list.commands.append(.unclip);list.commands.append(.unclip);UIFeedbackText.clipHits(from:first,to:overlay.clipped(to:thread).clipped(to:g.bounds),into:&list)
         if !details {for i in first..<list.hits.count {list.hits[i].accessibility.only=true}}
@@ -43,10 +47,10 @@ public extension UIChatInbox {
     }
     private func drawThread<L:ControlDrawing>(id:String,in pane:Rect,nativeEditor:Bool,focused:String?,into list:inout L) {
         guard let g=layoutCache,let c=current else{return};var x=pane.x+12
-        if g.mode == .narrow {UIControls.button("",in:Rect(x,pane.y+9,36,36),variant:.ghost,icon:.chevronLeft,action:.choose,value:id+".back",accessibilityLabel:"Back to conversations",into:&list);x+=46}
+        if g.mode == .narrow {UIControls.button("",in:Rect(x,pane.y+9,Metrics.iconButtonSide,Metrics.iconButtonSide),variant:.ghost,icon:.chevronLeft,action:.choose,value:id+".back",accessibilityLabel:"Back to conversations",into:&list);x+=46}
         UIAvatar.draw(.init(c.name),id:id+".current.avatar",in:Rect(x,pane.y+12,30,30),into:&list);x+=40
         list.commands.append(.styledText(Rect(x,pane.y+8,max(0,pane.x+pane.width-x-52),20),[.init(c.name,.text,style:.init(bold:true))],14,false));list.text(isTyping ? "typing…":(c.online ? "Online":"Last seen "+c.last),x,pane.y+29,max(0,pane.x+pane.width-x-52),size:12,ink:.muted)
-        if g.mode != .threePanes {UIControls.button("",in:Rect(pane.x+pane.width-48,pane.y+9,36,36),variant:.ghost,icon:.information,action:.choose,value:id+".details",accessibilityLabel:"Conversation details",into:&list);if let index=list.hits.indices.last {list.hits[index].accessibility.pressed=details}}
+        if g.mode != .threePanes {UIControls.button("",in:Rect(pane.x+pane.width-48,pane.y+9,Metrics.iconButtonSide,Metrics.iconButtonSide),variant:.ghost,icon:.information,action:.choose,value:id+".details",accessibilityLabel:"Conversation details",into:&list);if let index=list.hits.indices.last {list.hits[index].accessibility.pressed=details}}
         list.commands.append(.line(pane.x,pane.y+54,pane.x+pane.width,pane.y+54,1,.line))
         let log=ControlRegion<L.Action>(g.log,.choose,id+".log",accessibility:.init(label:"Messages with "+c.name,help:"Message log",role:.group,only:true));list.hits.append(log)
         list.commands.append(.clip(g.log));let dividerY=g.log.y+20-threadOffset

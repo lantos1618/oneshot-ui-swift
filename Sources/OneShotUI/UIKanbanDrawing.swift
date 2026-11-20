@@ -1,5 +1,9 @@
 import Foundation
 
+private enum Metrics {
+    static let iconSide=11.0
+}
+
 extension UIKanban {
     public func draw<L:ControlDrawing>(id:String="kanban",focused:String?=nil,hovered:String?=nil,nativeEditor:Bool=false,into list:inout L) {
         guard visible,let layout else{return};let first=list.hits.count
@@ -98,10 +102,10 @@ extension UIKanban {
         }
         if let pr=card.pr {
             let start=y,height=Double(max(1,Int(ceil((Double(pr.number.count)*7+28+pr.checks.reduce(0){$0+Double($1.name.count)*6+25})/max(1,w)))))*22
-            list.commands.append(.roundedStroke(Rect(x,y,w,height),6,1,.line));list.commands.append(.icon(Rect(x+7,y+5,11,11),.branch,.muted));list.text(pr.number,x+23,y+4,w-28,size:11,mono:true)
+            list.commands.append(.roundedStroke(Rect(x,y,w,height),6,1,.line));list.commands.append(.icon(Rect(x+7,y+5,Metrics.iconSide,Metrics.iconSide),.branch,.muted));list.text(pr.number,x+23,y+4,w-28,size:11,mono:true)
             var cx=x+23+Double(pr.number.count)*7+8,cy=y+4
             for check in pr.checks {let cw=Double(check.name.count)*6+23;if cx+cw>x+w-4 {cx=x+7;cy+=22};let ink:Ink=check.status == .ok ? .success:check.status == .bad ? .danger:.warning
-                if check.status == .running {let angle=reducedMotion ? 0:lastTime*Double.pi*2;list.commands.append(.arc(Rect(cx,cy+1,11,11),angle,angle+Double.pi*1.5,1.5,ink))}else{list.commands.append(.icon(Rect(cx,cy+1,11,11),check.status == .ok ? .check:.close,ink))}
+                if check.status == .running {let angle=reducedMotion ? 0:lastTime*Double.pi*2;list.commands.append(.arc(Rect(cx,cy+1,Metrics.iconSide,Metrics.iconSide),angle,angle+Double.pi*1.5,1.5,ink))}else{list.commands.append(.icon(Rect(cx,cy+1,Metrics.iconSide,Metrics.iconSide),check.status == .ok ? .check:.close,ink))}
                 list.text(check.name,cx+15,cy,cw-15,size:11,ink:.muted);cx+=cw
                 if interactive {let status=ControlRegion<L.Action>(Rect(cx-cw,cy,cw,18),.choose,id+".pr."+card.id+"."+check.name,accessibility:.init(label:check.name+": "+check.status.label,role:.staticText,only:true));list.hits.append(status)}
             };y=start+height+8
@@ -125,7 +129,7 @@ extension UIKanban {
         }
         var footerX=x;let footerY=y,avatarSize=coarse ? 26.0:22.0
         if let priority=card.priority {list.commands.append(.rounded(Rect(footerX,footerY+7,7,7),2,priority.ink));footerX+=15}
-        func metadata(_ text:String,_ icon:IconName){let width=Double(text.count)*6+19;list.commands.append(.icon(Rect(footerX,footerY+5,11,11),icon,.muted));list.text(text,footerX+15,footerY+2,width-15,size:11,ink:.muted);footerX+=width}
+        func metadata(_ text:String,_ icon:IconName){let width=Double(text.count)*6+19;list.commands.append(.icon(Rect(footerX,footerY+5,Metrics.iconSide,Metrics.iconSide),icon,.muted));list.text(text,footerX+15,footerY+2,width-15,size:11,ink:.muted);footerX+=width}
         if let due=card.due,!due.isEmpty {metadata(due,.calendar)};if let comments=card.comments,comments != 0 {metadata(String(comments),.message)};if let attachments=card.attachments,attachments != 0 {metadata(String(attachments),.artifact)}
         if !card.people.isEmpty {let count=min(3,card.people.count)+(card.people.count>3 ? 1:0),width=avatarSize+Double(max(0,count-1))*(avatarSize-8),rowY=metrics.footerRows>1 ? footerY+avatarSize+4:footerY
             let start=list.hits.count;UIAvatarStack.draw(card.people.map{.init($0)},limit:3,size:avatarSize,id:id+".people."+card.id,in:Rect(x+w-width,rowY,width,avatarSize),into:&list)

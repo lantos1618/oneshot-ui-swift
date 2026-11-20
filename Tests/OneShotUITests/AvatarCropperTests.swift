@@ -15,6 +15,13 @@ struct AvatarCropperTests {
         var drawing=DrawingList<ControlAction>(width:1000,height:1000);m.draw(into:&drawing)
         return try canonical(Snapshot(image:m.imageKey,width:m.naturalWidth,height:m.naturalHeight,zoom:m.zoom,offset:m.offset,visibleOffset:m.visibleOffset,error:m.errorMessage,time:m.lastTime,imageGeneration:m.imageGeneration,cropGeneration:m.cropGeneration,revision:m.contentRevision,deadline:m.exportDeadline,choice:m.pendingChoice?.generation,export:m.pendingExport?.generation,pointers:m.activePointerIDs,points:m.points,dragging:m.isDragging,pinching:m.isPinching,visible:m.visible,disposed:m.disposed,effects:m.effects.count,geometry:m.geometryRevision,commands:drawing.commands))
     }
+    @Test func layoutAndPreviewUseThePublishedCropperSizes() throws {
+        let m=ready(),g=try #require(m.layout),side=Double(UIAvatarCropper.previewRasterPixels)
+        #expect(g.cropBox.width==UIAvatarCropper.cropBoxSize && g.cropBox.height==UIAvatarCropper.cropBoxSize && g.circle.width==UIAvatarCropper.circleDiameter)
+        #expect(g.circle.x-g.cropBox.x==(UIAvatarCropper.cropBoxSize-UIAvatarCropper.circleDiameter)/2 && g.controls.x-g.cropBox.x==UIAvatarCropper.cropBoxSize+16)
+        guard case .clipRounded(let frame,let radius)? = m.previewCommands.first else {Issue.record("preview starts with \(String(describing:m.previewCommands.first))");return}
+        #expect(frame == Rect(0,0,side,side) && radius == side/2)
+    }
     @Test func defaultTransformAndOriginalPixelExportMatchSourceCanvasMath() throws {
         let m=ready(),g=try #require(m.layout),d=try #require(m.cropDescriptor)
         #expect(g.cropBox.width==160 && g.circle.width==140 && g.cropBox.x==20)

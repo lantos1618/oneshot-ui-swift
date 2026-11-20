@@ -1,5 +1,10 @@
 import Foundation
 
+/// The controls column sits this far right of the crop box when the cropper is wide, and this far below it when stacked.
+private enum Metrics {
+    static let controlsX=UIAvatarCropper.cropBoxSize+16
+}
+
 extension UIAvatarCropper {
     public struct Layout:Sendable {
         public let bounds,cropBox,circle,controls,zoomLabel,zoomValue,choose,instruction,error:Rect
@@ -12,16 +17,16 @@ extension UIAvatarCropper {
     @discardableResult public mutating func measure(width:Double,coarse:Bool=false)->Double {
         guard !disposed,width.isFinite,width>=0,width<=1_000_000 else{return height}
         guard layoutWidth != width || layoutCoarse != coarse || layoutError != errorMessage || layout==nil else{return height}
-        layoutWidth=width;layoutCoarse=coarse;layoutError=errorMessage;let stacked=width<356,controlsWidth=stacked ? max(180,width):max(180,width-176)
+        layoutWidth=width;layoutCoarse=coarse;layoutError=errorMessage;let stacked=width<356,controlsWidth=stacked ? max(180,width):max(180,width-Metrics.controlsX)
         let chooseWidth=ceil(UIFeedbackText.width("Choose photo",size:12))+Double(coarse ? 32:24)+2,chooseHeight=coarse ? 40.0:30.0,instruction=coarse ? "Drag to move, pinch to zoom":"Drag the image to reposition",instructionWidth=ceil(UIFeedbackText.width(instruction,size:11))
         let chooseY=coarse ? 121.0:117.0,wrap=chooseWidth+8+instructionWidth>controlsWidth
         let instructionY=wrap ? chooseY+chooseHeight+8:chooseY+(chooseHeight-17.6)/2
         let base=max(coarse ? 163.0:149.0,instructionY+17.6),errorLines=errorMessage.map{UIFeedbackText.lines($0,width:controlsWidth,size:12)} ?? [],errorHeight=Double(errorLines.count)*18,controlsHeight=base+(errorLines.isEmpty ? 0:8+errorHeight)
-        height=stacked ? 160+16+controlsHeight:max(160,controlsHeight)
-        let cx=stacked ? 0.0:176.0,cy=stacked ? 176.0:max(0,(height-controlsHeight)/2),cropY=stacked ? 0.0:max(0,(height-160)/2)
-        let crop=Rect(0,cropY,160,160),controls=Rect(cx,cy,controlsWidth,controlsHeight),hit=Rect(cx,cy+87,controlsWidth,coarse ? 26:22),track=Rect(cx+8,hit.y+(hit.height-6)/2,max(0,controlsWidth-16),6)
+        height=stacked ? Metrics.controlsX+controlsHeight:max(Self.cropBoxSize,controlsHeight)
+        let cx=stacked ? 0.0:Metrics.controlsX,cy=stacked ? Metrics.controlsX:max(0,(height-controlsHeight)/2),cropY=stacked ? 0.0:max(0,(height-Self.cropBoxSize)/2)
+        let crop=Rect(0,cropY,Self.cropBoxSize,Self.cropBoxSize),controls=Rect(cx,cy,controlsWidth,controlsHeight),hit=Rect(cx,cy+87,controlsWidth,coarse ? 26:22),track=Rect(cx+8,hit.y+(hit.height-6)/2,max(0,controlsWidth-16),6)
         let previewY=cy,previews=[Rect(cx,previewY,48,48),Rect(cx+60,previewY+8,32,32),Rect(cx+104,previewY+13,22,22)]
-        let local=Layout(bounds:Rect(0,0,width,height),cropBox:crop,circle:crop.inset(10),controls:controls,zoomLabel:Rect(cx,cy+60,max(0,controlsWidth-50),21),zoomValue:Rect(cx+max(0,controlsWidth-50),cy+60,min(50,controlsWidth),21),choose:Rect(cx,cy+chooseY,chooseWidth,chooseHeight),instruction:Rect(wrap ? cx:cx+chooseWidth+8,cy+instructionY,wrap ? controlsWidth:max(0,controlsWidth-chooseWidth-8),17.6),error:Rect(cx,cy+base+8,controlsWidth,errorHeight),previews:previews,slider:.init(track:track,hitRect:hit,thumbDiameter:16),height:height,stacked:stacked,errorLines:errorLines)
+        let local=Layout(bounds:Rect(0,0,width,height),cropBox:crop,circle:crop.inset((Self.cropBoxSize-Self.circleDiameter)/2),controls:controls,zoomLabel:Rect(cx,cy+60,max(0,controlsWidth-50),21),zoomValue:Rect(cx+max(0,controlsWidth-50),cy+60,min(50,controlsWidth),21),choose:Rect(cx,cy+chooseY,chooseWidth,chooseHeight),instruction:Rect(wrap ? cx:cx+chooseWidth+8,cy+instructionY,wrap ? controlsWidth:max(0,controlsWidth-chooseWidth-8),17.6),error:Rect(cx,cy+base+8,controlsWidth,errorHeight),previews:previews,slider:.init(track:track,hitRect:hit,thumbDiameter:16),height:height,stacked:stacked,errorLines:errorLines)
         layout=local.translated(x:preparedBounds.x,y:preparedBounds.y);geometryRevision+=1;return height
     }
     public mutating func prepare(in bounds:Rect,viewport:Rect,at time:Double,available:Bool=true,reducedMotion:Bool=false,coarse:Bool=false) {
@@ -32,8 +37,9 @@ extension UIAvatarCropper {
         let readable=preparedBounds.clipped(to:viewport);advance(at:time,visible:available && readable.width>0 && readable.height>0,reducedMotion:reducedMotion)
     }
     mutating func rebuildPreview() {
-        guard let descriptor=cropDescriptor,let rect=descriptor.imageRect(in:Rect(0,0,96,96)) else{previewCommands=[];contentRevision=0;return}
-        previewCommands=[.clipRounded(Rect(0,0,96,96),48),.fill(Rect(0,0,96,96),.raised),.preparedImage(rect,descriptor.imageKey,1),.unclip]
+        let side=Double(Self.previewRasterPixels),frame=Rect(0,0,side,side)
+        guard let descriptor=cropDescriptor,let rect=descriptor.imageRect(in:frame) else{previewCommands=[];contentRevision=0;return}
+        previewCommands=[.clipRounded(frame,side/2),.fill(frame,.raised),.preparedImage(rect,descriptor.imageKey,1),.unclip]
         var fingerprint=UIContentFingerprint("OneShotUI.AvatarCropper.preview.v1")
         fingerprint.append(descriptor.imageKey);fingerprint.append(UInt64(descriptor.naturalWidth));fingerprint.append(UInt64(descriptor.naturalHeight))
         fingerprint.append(descriptor.sourceRect.x.bitPattern);fingerprint.append(descriptor.sourceRect.y.bitPattern);fingerprint.append(descriptor.sourceRect.width.bitPattern)

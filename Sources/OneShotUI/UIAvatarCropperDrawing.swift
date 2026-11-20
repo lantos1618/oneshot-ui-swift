@@ -14,7 +14,7 @@ extension UIAvatarCropper {
         UIFeedbackDrawing.append(box,scale:presentationScale,anchor:.init(g.cropBox.x+80,g.cropBox.y+80),clip:viewport,into:&list)
         for (index,rect) in g.previews.enumerated() {
             if previewCommands.isEmpty {list.commands.append(.ellipse(rect,.raised))}
-            else {list.commands.append(.layer(.init(id:id+".preview",revision:contentRevision,width:96,height:96,in:rect,commands:previewCommands)))}
+            else {list.commands.append(.layer(.init(id:id+".preview",revision:contentRevision,width:Double(Self.previewRasterPixels),height:Double(Self.previewRasterPixels),in:rect,commands:previewCommands)))}
             let preview=ControlRegion<L.Action>(rect,.choose,id+".preview.\(index)",accessibility:.init(label:"\(Int(rect.width)) px preview",role:.staticText,only:true));list.hits.append(preview)
         }
         list.text("Zoom",g.zoomLabel.x,g.zoomLabel.y,g.zoomLabel.width,size:13,ink:.muted)
