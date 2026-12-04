@@ -186,10 +186,8 @@ public enum UIBoxViolinChart {
         }
         for i in 0...4 {
             let value = mix(snapshot.domain.lowerBound, snapshot.domain.upperBound, Double(i) / 4)
-            let py = y(value, domain: snapshot.domain, plot: plot)
-            list.commands.append(.line(plot.x, py, plot.x + plot.width, py, 0.5, .line))
-            list.commands.append(
-                .rightText(Rect(rect.x, py - 6, max(0, plot.x - rect.x - 6), 14), number(value), 9, .muted, false))
+            list.drawLeadingGridLine(
+                at: y(value, domain: snapshot.domain, plot: plot), label: number(value), plot: plot, bounds: rect)
         }
         for (i, group) in snapshot.groups.enumerated() {
             let cx = plot.x + slot * (Double(i) + 0.5)

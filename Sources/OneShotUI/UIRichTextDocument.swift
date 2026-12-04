@@ -340,49 +340,31 @@ public struct UIRichTextDocument: Equatable, Sendable {
         }
         originalHTML = nil
     }
+    private func selectedBlockIndices(in proposed: UIRichTextRange) -> [Int] {
+        let range = proposed.clamped(in: plainText)
+        let ranges = blockRanges()
+        return ranges.indices.filter { index in
+            let block = ranges[index]
+            return range.location <= block.location + block.length
+                && (range.length == 0
+                    ? range.location >= block.location : range.location + range.length > block.location)
+        }
+    }
     public mutating func transformBlocks(
         in proposed: UIRichTextRange, _ transform: (inout UIRichTextBlock.Kind) -> Void
     ) {
-        let range = proposed.clamped(in: plainText)
-        let ranges = blockRanges()
-        for index in blocks.indices {
-            let block = ranges[index]
-            if range.location <= block.location + block.length
-                && (range.length == 0
-                    ? range.location >= block.location : range.location + range.length > block.location)
-            {
-                transform(&blocks[index].kind)
-            }
-        }
-        originalHTML = nil
+        transformStructure(in: proposed) { transform(&$0.kind) }
     }
     public mutating func transformStructure(in proposed: UIRichTextRange, _ transform: (inout UIRichTextBlock) -> Void)
     {
-        let range = proposed.clamped(in: plainText)
-        let ranges = blockRanges()
-        for index in blocks.indices {
-            let block = ranges[index]
-            if range.location <= block.location + block.length
-                && (range.length == 0
-                    ? range.location >= block.location : range.location + range.length > block.location)
-            {
-                transform(&blocks[index])
-            }
-        }
+        for index in selectedBlockIndices(in: proposed) { transform(&blocks[index]) }
         originalHTML = nil
     }
     /// Block format changes preserve unrelated container and paragraph formats.
     /// Existing list-type changes and quote removal operate on the containing
     /// container, including its descendants; paragraph styles remain per block.
     public mutating func format(_ kind: UIRichTextBlock.Kind, in proposed: UIRichTextRange, toggleOff: Bool = false) {
-        let range = proposed.clamped(in: plainText)
-        let ranges = blockRanges()
-        let selected = blocks.indices.filter { index in
-            let block = ranges[index]
-            return range.location <= block.location + block.length
-                && (range.length == 0
-                    ? range.location >= block.location : range.location + range.length > block.location)
-        }
+        let selected = selectedBlockIndices(in: proposed)
         let quote = UIRichTextContainer(.blockquote)
         let list = UIRichTextContainer(kind == .orderedListItem ? .ol : .ul)
         var handled: Set<String> = []

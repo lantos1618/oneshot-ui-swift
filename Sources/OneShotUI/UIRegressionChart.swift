@@ -257,11 +257,7 @@ public enum UIRegressionChart {
         func x(_ value: Double) -> Double { plot.x + fraction(value, in: snapshot.xDomain) * plot.width }
         func y(_ value: Double) -> Double { plot.y + (1 - fraction(value, in: snapshot.yDomain)) * plot.height }
         for tick in ticks(snapshot.yDomain) {
-            let py = y(tick)
-            list.commands.append(.line(plot.x, py, plot.x + plot.width, py, 0.5, .line))
-            list.commands.append(
-                .rightText(
-                    Rect(rect.x, py - 6, max(0, plot.x - rect.x - 6), 14), number(tick, digits: 0), 9, .muted, false))
+            list.drawLeadingGridLine(at: y(tick), label: number(tick, digits: 0), plot: plot, bounds: rect)
         }
         for tick in ticks(snapshot.xDomain) {
             let width = min(38, rect.width)

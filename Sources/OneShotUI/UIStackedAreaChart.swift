@@ -232,11 +232,7 @@ public enum UIStackedAreaChart {
         if plot.width > 0, plot.height > 0, !rows.isEmpty, !series.isEmpty {
             for tick in domain.ticks {
                 let py = plot.y + (1 - domain.fraction(tick)) * plot.height
-                list.commands.append(.line(plot.x, py, plot.x + plot.width, py, 0.5, .line))
-                list.commands.append(
-                    .rightText(
-                        Rect(rect.x, py - 6, max(0, plot.x - rect.x - 6), 14), number(tick * normalization), 9, .muted,
-                        false))
+                list.drawLeadingGridLine(at: py, label: number(tick * normalization), plot: plot, bounds: rect)
             }
             let steps = min(64, max(8, Int(ceil(plot.width / Double(max(1, rows.count - 1)) / 3))))
             for band in samples(rows, series: series, perSegment: steps) {

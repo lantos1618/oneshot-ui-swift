@@ -108,12 +108,16 @@ public enum UIErrorBarChart {
         let ticks = to.ticks.filter { $0 >= lower && $0 <= upper }
         return Snapshot(groups: to.groups, mode: to.mode, lower: lower, upper: upper, ticks: ticks, visuals: visuals)
     }
-    public static func layout(_ snapshot: Snapshot, in rect: Rect) -> Layout {
+    private static func plot(_ snapshot: Snapshot, in rect: Rect) -> Rect {
         let widest = snapshot.ticks.map { number($0).count }.max() ?? 3
         let left = min(65, max(32, Double(widest) * 5.5 + 8))
-        let plot = Rect(
+        return Rect(
             rect.x + min(left, max(0, rect.width)), rect.y + min(22, max(0, rect.height)),
             max(0, rect.width - left - 10), max(0, rect.height - 50))
+    }
+    public static func layout(_ snapshot: Snapshot, in rect: Rect) -> Layout {
+        let plot = plot(snapshot, in: rect)
+        let bands = UIPlotBands(plot: plot, count: snapshot.groups.count)
         let slot = plot.width / Double(max(1, snapshot.groups.count))
         let bar = max(0, slot * 0.45 - 1)
         let magnitude = max(abs(snapshot.lower), abs(snapshot.upper))
@@ -128,22 +132,13 @@ public enum UIErrorBarChart {
             let x = plot.x + Double(i) * slot + slot * 0.275
             return Mark(
                 index: i, body: Rect(x, min(base, py), bar, abs(base - py)),
-                hitRect: Rect(plot.x + Double(i) * slot, plot.y, slot, plot.height), centerX: x + bar / 2, meanY: py,
+                hitRect: bands.rect(at: i), centerX: x + bar / 2, meanY: py,
                 lowY: shown.low.map(y), highY: shown.high.map(y))
         }
         return Layout(plot: plot, marks: marks)
     }
     public static func index(x: Double, y: Double, snapshot: Snapshot, in rect: Rect) -> Int? {
-        let p = layout(snapshot, in: rect).plot
-        let n = snapshot.groups.count
-        guard x.isFinite, y.isFinite, n > 0, p.width > 0, p.height > 0, p.contains(x, y) else { return nil }
-        var low = 0
-        var high = n
-        while low < high {
-            let middle = (low + high) / 2
-            if x < p.x + p.width * Double(middle + 1) / Double(n) { high = middle } else { low = middle + 1 }
-        }
-        return min(n - 1, low)
+        UIPlotBands(plot: plot(snapshot, in: rect), count: snapshot.groups.count).index(x: x, y: y)
     }
     public static func summary(_ snapshot: Snapshot, selectedIndex: Int? = nil) -> String {
         func describe(_ group: Estimate) -> String {
@@ -184,10 +179,7 @@ public enum UIErrorBarChart {
         let span = max(Double.leastNormalMagnitude, snapshot.upper / scale - lower)
         func y(_ value: Double) -> Double { plot.y + (1 - (value / scale - lower) / span) * plot.height }
         for tick in snapshot.ticks {
-            let py = y(tick)
-            list.commands.append(.line(plot.x, py, plot.x + plot.width, py, 0.5, .line))
-            list.commands.append(
-                .rightText(Rect(rect.x, py - 6, max(0, plot.x - rect.x - 6), 14), number(tick), 9, .muted, false))
+            list.drawLeadingGridLine(at: y(tick), label: number(tick), plot: plot, bounds: rect)
         }
         if snapshot.groups.isEmpty {
             list.commands.append(.centerText(plot, "No finite observations", 11, .muted, false))

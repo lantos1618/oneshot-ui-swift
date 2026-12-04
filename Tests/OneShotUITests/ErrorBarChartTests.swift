@@ -79,6 +79,22 @@ struct ErrorBarChartTests {
                 })
         }
     }
+    @Test func fractionalBandEdgesMatchDrawnHitRegions() {
+        let snapshot = UIErrorBarChart.snapshot(groups + [.init("Variant D", values: [30, 40, 50])])
+        let rect = Rect(0.125, 20.25, 294.1, 190)
+        var list = DrawingList<ControlAction>(width: 300, height: 220)
+        UIErrorBarChart.draw(snapshot, id: "errors", in: rect, into: &list)
+        let bands = list.hits.dropFirst().map(\.rect)
+        #expect(bands.count == snapshot.groups.count)
+        for (index, band) in bands.enumerated() {
+            #expect(UIErrorBarChart.index(x: band.x, y: band.y, snapshot: snapshot, in: rect) == index)
+            if index > 0 {
+                #expect(UIErrorBarChart.index(x: band.x.nextDown, y: band.y, snapshot: snapshot, in: rect) == index - 1)
+            }
+        }
+        let plot = UIErrorBarChart.layout(snapshot, in: rect).plot
+        #expect(UIErrorBarChart.index(x: plot.x + plot.width, y: plot.y, snapshot: snapshot, in: rect) == bands.count - 1)
+    }
     @Test func emptySingletonAndConstantGroupsRemainInspectableWithoutInventedIntervals() {
         let snapshot = UIErrorBarChart.snapshot([
             .init("Empty", values: [.nan]), .init("One", values: [40]), .init("Constant", values: [40, 40, 40]),

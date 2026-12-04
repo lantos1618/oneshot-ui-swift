@@ -49,21 +49,10 @@ public enum UIHistogramChart {
         guard count > 0, (0..<count).contains(index), plot.width > 0, plot.height > 0 else {
             return Rect(plot.x, plot.y, 0, 0)
         }
-        let left = plot.x + plot.width * Double(index) / Double(count)
-        let right = plot.x + plot.width * Double(index + 1) / Double(count)
-        return Rect(left, plot.y, max(0, right - left), plot.height)
+        return UIPlotBands(plot: plot, count: count).rect(at: index)
     }
     public static func index(x: Double, y: Double, bins: [UIHistogramBin], in rect: Rect) -> Int? {
-        let p = plot(in: rect, bins: bins)
-        guard x.isFinite, y.isFinite, !bins.isEmpty, p.width > 0, p.height > 0, p.contains(x, y) else { return nil }
-        var low = 0
-        var high = bins.count
-        while low < high {
-            let middle = (low + high) / 2
-            let right = p.x + p.width * Double(middle + 1) / Double(bins.count)
-            if x < right { high = middle } else { low = middle + 1 }
-        }
-        return min(bins.count - 1, low)
+        UIPlotBands(plot: plot(in: rect, bins: bins), count: bins.count).index(x: x, y: y)
     }
     public static func axisIndices(_ bins: [UIHistogramBin], width: Double) -> [Int] {
         guard !bins.isEmpty, width.isFinite, width > 0 else { return [] }

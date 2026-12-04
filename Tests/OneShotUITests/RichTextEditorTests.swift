@@ -284,6 +284,29 @@ import Testing
         #expect(decoded.html == document.html)
         #expect(decoded.marks(at: 0).href == "/docs" && decoded.marks(at: 0).code)
     }
+    @Test func blockEditsAgreeAtCaretsAndExclusiveSelectionEnds() {
+        let source = UIRichTextDocument(html: "<p>A😀</p><p></p><p>B</p>")
+        #expect(source.plainText == "A😀\n\nB")
+        let cases: [(UIRichTextRange, [Int])] = [
+            (.init(2), [0]), (.init(3), [0]), (.init(4), [1]), (.init(0, 4), [0]), (.init(3, 2), [0, 1]),
+            (.init(3, 3), [0, 1, 2]),
+        ]
+        for (range, expected) in cases {
+            var kinds = source
+            kinds.transformBlocks(in: range) { $0 = .h3 }
+            var structure = source
+            structure.transformStructure(in: range) {
+                $0.paragraphStyle = .h3
+                $0.runs = [.init("Changed text length")]
+            }
+            var formatting = source
+            formatting.format(.h3, in: range)
+            for edited in [kinds, structure, formatting] {
+                #expect(edited.blocks.indices.filter { edited.blocks[$0].paragraphStyle == .h3 } == expected)
+                #expect(edited.html.contains("<h3>"))
+            }
+        }
+    }
     @Test func headingAndListCommandsRetainTheOtherStructuralDimensions() {
         var model = UIRichTextEditor(defaultValue: source)
         model.select(.init(11, 5))
