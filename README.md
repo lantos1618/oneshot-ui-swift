@@ -2,7 +2,7 @@
 
 Native Swift components for charts, data grids, editors, navigation, and agent workflows. OneShotUI supplies component state, drawing commands, and hit regions. Your app controls presentation and input.
 
-![12-second OneShotUI demo showing the Agent Ops transit map, rotating Earth, and a Kanban card moving into Review.](media/components-in-motion.gif)
+![12-second OneShotUI demo showing the Agent Ops transit map, rotating Earth, and a Kanban card moving into Review.](media/components-in-motion-light.gif)
 
 ## Install
 
