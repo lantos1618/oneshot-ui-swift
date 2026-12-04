@@ -2,9 +2,33 @@
 
 OneShotUI is a dependency-free Swift package for building custom UIs on macOS and iOS. It provides interactive charts, workflow views, and developer tools with component state and drawing commands your app presents.
 
-[Install](#install) · [Agent Ops](#agent-ops) · [Earth](#earth) · [Kanban](#kanban) · [More demos](#more-demos)
+[Trace replay](#trace-replay) · [Binary inspector](#binary-inspector) · [Panes and windows](#panes-and-windows) · [Agent Ops](#agent-ops) · [Earth](#earth) · [Kanban](#kanban) · [Install](#install)
 
 ## Demos
+
+### Trace replay
+
+Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
+
+![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
+
+### Binary inspector
+
+Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
+
+![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
+
+### Panes and windows
+
+#### Split panes
+
+Drag the dividers to resize nested panes and snap to a half-width or half-height split. Double-click a divider to reset it. [Split pane source](Sources/OneShotUI/UISplitPane.swift)
+
+![Explorer, editor, and terminal panes resize on two axes, snap to half, and reset.](media/split-panes.gif)
+
+#### Window integration
+
+Your app owns window creation, docking, and moving tabs between windows. `OneShotUIAppKit` can observe when an `NSWindow` closes. [Window-close observer source](Sources/OneShotUIAppKit/WindowCloseObservation.swift)
 
 ### Agent Ops
 
@@ -42,7 +66,7 @@ Add the package and select the products your target uses in `Package.swift`:
 | --- | --- |
 | `OneShotUI` | Shared component state, layout, drawing, and motion |
 | `OneShotUIMetal` | Rendering drawing commands with Metal on macOS |
-| `OneShotUIAppKit` | Native text editing and window adapters on macOS |
+| `OneShotUIAppKit` | Native text editing, context menus, and window-close observation on macOS |
 
 On iOS, use the shared core with your own renderer.
 
@@ -62,20 +86,6 @@ UICandlestickChart.draw(
 ```
 
 The result contains `drawing.commands` for the renderer and `drawing.hits` for the host to route input. To change the highlighted candle, update `selectedIndex` and draw again.
-
-## More demos
-
-### Trace replay
-
-Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
-
-![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
-
-### Binary inspector
-
-Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
-
-![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
 
 ## Package and host boundary
 
