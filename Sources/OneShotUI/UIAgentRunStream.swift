@@ -4,25 +4,33 @@ import Foundation
 /// The owner cancels its underlying reader when `ended` becomes true or the consumer leaves.
 public struct UIAgentRunStreamParser: Sendable {
     public enum Mode: Sendable, Equatable { case ndjson, sse }
-    public private(set) var mode: Mode?, ended = false
-    private var line = "", lineLength = 0, dropping = false, data: [String] = [], dataLength = 0, droppingEvent = false
+    public var mode: Mode? {
+        switch framing.mode {
+        case .ndjson: return .ndjson
+        case .sse: return .sse
+        case nil: return nil
+        }
+    }
+    public private(set) var ended = false
+    private var framing = UIStreamFraming(maxChars: UIAgentRun.Limits.lineChars, policy: .agentRun)
+    private var line = "", lineLength = 0, dropping = false
     private var pendingBytes: [UInt8] = [], decodedBytesStarted = false
     public init() {}
     public mutating func append(_ text: String) -> [UIAgentRunJSON] {
         guard !ended else { return [] }
         var out: [UIAgentRunJSON] = []
+        let maxChars = framing.maxChars
         // Iterating Unicode scalars preserves CRLF and counts JS-compatible UTF-16 units.
         for scalar in text.unicodeScalars {
             if ended { break }
             if scalar.value == 10 {
-                if !dropping { out += consumeLine(line) } else { if mode == .sse { droppingEvent = true } }
+                if dropping { framing.discardEvent() } else { out += decode(framing.consume(line)) }
                 line = ""
                 lineLength = 0
                 dropping = false
             } else if !dropping {
                 lineLength += scalar.value > 0xFFFF ? 2 : 1
-                if lineLength > UIAgentRun.Limits.lineChars
-                    && !(scalar.value == 13 && lineLength == UIAgentRun.Limits.lineChars + 1)
+                if lineLength > maxChars && !(scalar.value == 13 && lineLength == maxChars + 1)
                 {
                     line = ""
                     dropping = true
@@ -59,10 +67,10 @@ public struct UIAgentRunStreamParser: Sendable {
         guard !ended else { return [] }
         var out = append(String(decoding: pendingBytes, as: UTF8.self))
         pendingBytes.removeAll()
-        if !dropping && !line.isEmpty { out += consumeLine(line) }
+        if !dropping && !line.isEmpty { out += decode(framing.consume(line)) }
         line = ""
         lineLength = 0
-        if mode == .sse && !ended { out += consumeLine("") }
+        if !ended { out += decode(framing.finish()) }
         ended = true
         return out
     }
@@ -70,48 +78,15 @@ public struct UIAgentRunStreamParser: Sendable {
         ended = true
         pendingBytes.removeAll()
         line = ""
-        data.removeAll()
-        dataLength = 0
+        framing.discardEvent()
     }
-    private mutating func consumeLine(_ raw: String) -> [UIAgentRunJSON] {
-        let l = raw.hasSuffix("\r") ? String(raw.dropLast()) : raw
-        if mode == nil {
-            guard !l.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
-            mode = ["data:", "event:", "id:", "retry:", ":"].contains(where: l.hasPrefix) ? .sse : .ndjson
+    private mutating func decode(_ frame: UIStreamFraming.Frame?) -> [UIAgentRunJSON] {
+        guard case .payload(let text) = frame else { return [] }
+        if framing.mode == .sse, text.trimmingCharacters(in: .whitespacesAndNewlines) == "[DONE]" {
+            ended = true
+            return []
         }
-        if mode == .ndjson {
-            guard l.utf16.count <= UIAgentRun.Limits.lineChars, let j = try? UIAgentRunJSON(text: l) else { return [] }
-            return [j]
-        }
-        if l.isEmpty {
-            let s = data.joined(separator: "\n")
-            data.removeAll(keepingCapacity: true)
-            dataLength = 0
-            if droppingEvent {
-                droppingEvent = false
-                return []
-            }
-            guard !s.isEmpty else { return [] }
-            if s.trimmingCharacters(in: .whitespacesAndNewlines) == "[DONE]" {
-                ended = true
-                return []
-            }
-            return (try? UIAgentRunJSON(text: s)).map { [$0] } ?? []
-        }
-        if l.hasPrefix("data:"), !droppingEvent {
-            var value = String(l.dropFirst(5))
-            if value.hasPrefix(" ") { value.removeFirst() }
-            let count = value.utf16.count + (data.isEmpty ? 0 : 1)
-            if dataLength + count > UIAgentRun.Limits.lineChars {
-                droppingEvent = true
-                data.removeAll()
-                dataLength = 0
-            } else {
-                data.append(value)
-                dataLength += count
-            }
-        }
-        return []
+        return (try? UIAgentRunJSON(text: text)).map { [$0] } ?? []
     }
 }
 

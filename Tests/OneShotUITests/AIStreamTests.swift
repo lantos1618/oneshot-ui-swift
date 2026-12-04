@@ -89,6 +89,26 @@ import Testing
         let last = sse.feed(Data("data: \"delta\":\"multi\"}\n\n".utf8))
         #expect(first.isEmpty && last == [.textDelta("multi")])
     }
+    @Test func chatAndRunFramingKeepTheirLimitsDiagnosticsAndEndMarkers() {
+        var chat = UIAIStreamParser(format: .sse, maxChars: 6)
+        let sse = "event custom\r\nunknown: x\r\ndata: \"kept\"\r\ndata: \r\n\r\ndata:\n\ndata: [DONE]\n\n"
+        #expect(chat.feed(Data(sse.utf8)) == [.textDelta("kept")])
+        #expect(chat.terminated && chat.malformedLines == ["unknown: x", ""])
+
+        let limit = UIAgentRun.Limits.lineChars
+        let padding = String(repeating: " ", count: limit - 25)
+        var run = UIAgentRunStreamParser()
+        for byte in "\u{FEFF}".utf8 { #expect(run.append(bytes: [byte]).isEmpty) }
+        let input = "data: [1,                    \ndata: \(padding)2]\n\ndata: 9\n\n"
+        #expect(run.append(input) == [.number(9)] && run.mode == .sse && !run.ended)
+
+        run = UIAgentRunStreamParser()
+        #expect(run.append("1\n[DONE]\n2\n") == [.number(1), .number(2)] && !run.ended)
+        chat = UIAIStreamParser(format: .ndjson, maxChars: .max)
+        let ndjson = "\"kept\"\n[DONE]\n\"ignored\"\n"
+        #expect(chat.feed(Data(ndjson.utf8)) == [.textDelta("kept")])
+        #expect(chat.terminated && chat.malformed == 0)
+    }
     @Test func boundedPartsMessagesAndErrors() {
         var messages: [UIAIMessage] = []
         for i in 0..<(UIAIStream.partsLimit + 10) {

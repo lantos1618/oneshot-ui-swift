@@ -75,12 +75,12 @@ public struct UIAIStreamParser: Sendable {
         public var unreadable: Bool { !terminated && chunks == 0 }
     }
     public private(set) var malformedLines: [String] = [], chunks = 0, malformed = 0, terminated = false
-    private var format: Format, buffer = Data(), event: [String] = [], eventChars = 0, eventOver = false,
-        dropping = false
-    private let maxChars: Int
+    private var framing: UIStreamFraming, buffer = Data(), dropping = false
+    private let maxBytes: Int
     public init(format: Format = .auto, maxChars: Int = UIAIStream.lineChars) {
-        self.format = format
-        self.maxChars = max(1, maxChars)
+        let mode: UIStreamFraming.Mode? = format == .auto ? nil : format == .sse ? .sse : .ndjson
+        framing = .init(mode: mode, maxChars: maxChars, policy: .chat)
+        maxBytes = framing.maxChars > Int.max / 4 ? Int.max : framing.maxChars * 4
     }
     private mutating func bad(_ text: String) {
         malformed += 1
@@ -102,48 +102,12 @@ public struct UIAIStreamParser: Sendable {
         if case .error = chunk { terminated = true }
         return [chunk]
     }
-    private mutating func line(_ raw: String) -> [UIAIChunk] {
-        let line = raw.hasSuffix("\r") ? String(raw.dropLast()) : raw
-        if format == .auto {
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { return [] }
-            format =
-                (line.hasPrefix(":") || ["data:", "event:", "id:", "retry:"].contains(where: line.hasPrefix))
-                ? .sse : .ndjson
+    private mutating func decode(_ frame: UIStreamFraming.Frame?) -> [UIAIChunk] {
+        switch frame {
+        case .payload(let text): return decode(text)
+        case .malformed(let text): bad(text)
+        case nil: break
         }
-        if format == .ndjson {
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { return [] }
-            guard line.utf16.count <= maxChars else {
-                bad(line)
-                return []
-            }
-            return decode(line)
-        }
-        if line.isEmpty {
-            defer {
-                event = []
-                eventChars = 0
-                eventOver = false
-            }
-            return event.isEmpty || eventOver ? [] : decode(event.joined(separator: "\n"))
-        }
-        if line.hasPrefix(":") { return [] }
-        guard line.hasPrefix("data:") else {
-            if !["event:", "event", "id:", "id", "retry:", "retry"].contains(where: {
-                line == $0 || line.hasPrefix($0 + " ") || ($0.hasSuffix(":") && line.hasPrefix($0))
-            }) {
-                bad(line)
-            }
-            return []
-        }
-        var data = String(line.dropFirst(5))
-        if data.hasPrefix(" ") { data.removeFirst() }
-        eventChars += data.utf16.count
-        if eventChars > maxChars {
-            if !eventOver { bad(data) }
-            eventOver = true
-            return []
-        }
-        event.append(data)
         return []
     }
     public mutating func feed(_ data: Data) -> [UIAIChunk] {
@@ -155,17 +119,17 @@ public struct UIAIStreamParser: Sendable {
                     dropping = false
                     buffer.removeAll(keepingCapacity: true)
                 } else {
-                    out += line(String(decoding: buffer, as: UTF8.self))
+                    out += decode(framing.consume(String(decoding: buffer, as: UTF8.self)))
                     buffer.removeAll(keepingCapacity: true)
                 }
                 if terminated { break }
             } else if !dropping {
                 buffer.append(byte)
-                if buffer.count > maxChars * 4 {
+                if buffer.count > maxBytes {
                     bad(String(decoding: buffer.prefix(804), as: UTF8.self))
                     buffer.removeAll(keepingCapacity: true)
                     dropping = true
-                    if format == .sse { eventOver = true }
+                    framing.discardEvent()
                 }
             }
         }
@@ -175,10 +139,10 @@ public struct UIAIStreamParser: Sendable {
         var out: [UIAIChunk] = []
         if !terminated {
             if !buffer.isEmpty, !dropping {
-                out += line(String(decoding: buffer, as: UTF8.self))
+                out += decode(framing.consume(String(decoding: buffer, as: UTF8.self)))
                 buffer.removeAll()
             }
-            if format == .sse, !terminated { out += line("") }
+            if !terminated { out += decode(framing.finish()) }
         }
         return (out, .init(terminated: terminated, chunks: chunks, malformed: malformed))
     }

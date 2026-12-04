@@ -386,6 +386,36 @@ private actor AIApprovalLifecycleProbe {
         await execution.unmount()
     }
 
+    @Test func coordinatorResumesAfterApprovalInTheCompletedStreamsGeneration() async throws {
+        let coordinator = UIAIChatCoordinator(
+            send: { messages in
+                AsyncThrowingStream { continuation in
+                    if messages.last?.role == .assistant {
+                        continuation.yield(.textDelta("Resumed"))
+                    } else {
+                        continuation.yield(.toolStart(id: "tool", name: "lookup", approval: .init()))
+                    }
+                    continuation.yield(.finish)
+                    continuation.finish()
+                }
+            }, approval: { _, _ in .bool(true) })
+        let submitted = await coordinator.submit("Lookup")
+        #expect(submitted)
+        for _ in 0..<200 {
+            if await coordinator.snapshot().status == .ready { break }
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        await coordinator.decideTool("tool", approved: true)
+        for _ in 0..<200 {
+            if await coordinator.snapshot().messages.last?.text == "Resumed" { break }
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        let state = await coordinator.snapshot()
+        #expect(state.messages.last?.text == "Resumed")
+        #expect(await coordinator.pendingApprovalCount == 0)
+        await coordinator.unmount()
+    }
+
     @Test func coordinatorCancelsObsoleteApprovalAndPreservesReplacementLease() async throws {
         let probe = AIApprovalLifecycleProbe()
         let coordinator = UIAIChatCoordinator(
