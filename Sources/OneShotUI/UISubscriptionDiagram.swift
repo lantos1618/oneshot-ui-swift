@@ -110,7 +110,7 @@ public enum UISubscriptionDiagram {
     ]
 
     public static func layout(in rect: Rect, horizontal: Double = 0) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return Layout(viewport: Rect(0, 0, 0, 0), content: Rect(0, 0, 0, 0), horizontal: 0, maximumHorizontal: 0)
         }
         let maximum = max(0, canvas.width - rect.width)

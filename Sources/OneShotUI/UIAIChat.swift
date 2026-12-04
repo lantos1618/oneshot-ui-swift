@@ -172,8 +172,7 @@ public struct UIAIChatState: Sendable {
         deciding = []
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
 }
 

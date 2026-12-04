@@ -111,8 +111,7 @@ public struct UIDateCalendar: Sendable {
             }
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     private mutating func requestFocus(_ control: Control) {
         controlFocus = control

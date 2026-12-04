@@ -180,6 +180,46 @@ struct AgentRunModelTests {
         #expect(ignored.isEmpty)
     }
 
+    @Test func aiSDKResultWithNoStepsKeepsExplicitEndTime() {
+        let start = 1_800_000_000_000.0
+        let end = start + 400
+        let result: UIAgentRunJSON = .object(["steps": .array([])])
+        let run = UIAgentRunAdapters.fromAISDKResult(
+            result, options: .init(startedAt: .number(start), endedAt: .number(end)))
+        #expect(run.startedAt == start && run.endedAt == end)
+        #expect(run.spans.first?.endMs == end && run.totals().durationMs == 400)
+
+        let earlier = UIAgentRunAdapters.fromAISDKResult(
+            result, options: .init(startedAt: .number(start), endedAt: .number(start - 1)))
+        #expect(earlier.endedAt == start)
+    }
+
+    @Test func langGraphResolvesSiblingApprovalsByRunID() throws {
+        let events = try [
+            #"{"event":"on_chain_start","run_id":"root","name":"LangGraph"}"#,
+            #"{"event":"on_custom_event","run_id":"first","name":"approval_requested","parent_ids":["root"]}"#,
+            #"{"event":"on_custom_event","run_id":"second","name":"approval_requested","parent_ids":["root"]}"#,
+            #"{"event":"on_custom_event","run_id":"first","name":"approval_granted","parent_ids":["root"]}"#,
+            #"{"event":"on_custom_event","run_id":"first","name":"approval_granted","parent_ids":["root"]}"#,
+        ].map { try json($0) }
+        var mapper = UIAgentRunLangGraphMapper()
+        var reducer = UIAgentRunReducer()
+        for (index, event) in events.enumerated() {
+            let time = Double(index)
+            reducer.apply(mapper.map(event, nowMs: time), nowMs: time)
+        }
+        let approvals = try #require(reducer.run).spans.filter { $0.kind == .human }
+        #expect(approvals.map(\.id) == ["first:approval_requested", "second:approval_requested"])
+        #expect(approvals.map(\.status) == [.ok, .running])
+        #expect(approvals.map(\.endMs) == [3, nil])
+
+        let rejection = try json(
+            #"{"event":"on_custom_event","run_id":"second","name":"approval_rejected","parent_ids":["root"]}"#)
+        reducer.apply(mapper.map(rejection, nowMs: 5), nowMs: 5)
+        #expect(reducer.run?.spans.last?.status == .cancelled)
+        #expect(reducer.run?.spans.last?.endMs == 5)
+    }
+
     @Test func langGraphSkipsInternalRunnablesFindsNearestParentAndClosesOrphanedToolWithMessageError() throws {
         let texts = [
             #"{"event":"on_chain_start","run_id":"g","name":"LangGraph","parent_ids":[],"metadata":{"thread_id":"thread"}}"#,
@@ -245,6 +285,13 @@ struct AgentRunModelTests {
         keepOpen.receive([.runStart(at: 1)], source: token, nowMs: 1)
         keepOpen.finish(source: token, nowMs: 2)
         #expect(keepOpen.closedEarly && keepOpen.status == .error && keepOpen.run?.status == .running)
+        let replacement = keepOpen.begin()
+        _ = keepOpen.takeEffects()
+        keepOpen.committed()
+        keepOpen.show(terminal)
+        keepOpen.receive([.runStart(at: 10000)], source: replacement, nowMs: 10000)
+        #expect(keepOpen.status == .done && keepOpen.run == terminal && !keepOpen.closedEarly)
+        #expect(keepOpen.takeEffects() == [.cancelSource(replacement), .requestCommit])
     }
 
     @Test func pollingRetriesThreeTimesAndReplayUsesCallerClockAndCanCancel() throws {

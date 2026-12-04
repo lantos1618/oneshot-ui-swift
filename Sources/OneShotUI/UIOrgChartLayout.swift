@@ -151,7 +151,7 @@ extension UIOrgChart {
     }
     public func layout(in bounds: Rect) -> Layout? {
         guard let p = prepared, bounds.width == p.width,
-            [bounds.x, bounds.y, bounds.width, bounds.height].allSatisfy(\.isFinite), bounds.width >= 0,
+            bounds.isFinite, bounds.width >= 0,
             bounds.height >= 0
         else { return nil }
         let controls = Rect(bounds.x, bounds.y, bounds.width, p.controlHeight)

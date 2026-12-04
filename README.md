@@ -6,11 +6,13 @@ OneShotUI is a dependency-free Swift package for building custom UIs on macOS an
 
 ## Demos
 
+[Download demo media](https://github.com/lantos1618/oneshot-ui-swift/releases/tag/demo-media)
+
 ### Kanban
 
 Move a card into Review and watch the board reflow.
 
-![A Kanban card lifts from Backlog and settles into Review.](media/kanban.gif)
+![A Kanban card lifts from Backlog and settles into Review.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/kanban.gif)
 
 ### Panes and windows
 
@@ -18,7 +20,7 @@ Move a card into Review and watch the board reflow.
 
 Drag the dividers to resize nested panes and snap to a half-width or half-height split. Double-click a divider to reset it. [Split pane source](Sources/OneShotUI/UISplitPane.swift)
 
-![Explorer, editor, and terminal panes resize on two axes, snap to half, and reset.](media/split-panes.gif)
+![Explorer, editor, and terminal panes resize on two axes, snap to half, and reset.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/split-panes.gif)
 
 #### Window integration
 
@@ -26,31 +28,31 @@ Your app owns window creation, docking, and moving tabs between windows. `OneSho
 
 Sting host example rendered offscreen.
 
-![A pane docks below the editor, then a tab tears out into a separate window.](media/sting-docking-transparent.gif)
+![A pane docks below the editor, then a tab tears out into a separate window.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/sting-docking-transparent.gif)
 
 ### Agent Ops
 
 Trace simulated jobs across agent teams and see what happens when a human approval clears.
 
-![Agent transit map with moving jobs, queue counts, and an approval event.](media/agent-ops.gif)
+![Agent transit map with moving jobs, queue counts, and an approval event.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/agent-ops.gif)
 
 ### Trace replay
 
 Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
 
-![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
+![A trace waterfall replays a run with a failed metrics request and a successful retry.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/trace-replay.gif)
 
 ### Earth
 
 Spin the globe and highlight a route to see its path and latency.
 
-![Rotating dot globe with animated routes between cities and a latency list.](media/earth.gif)
+![Rotating dot globe with animated routes between cities and a latency list.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/earth.gif)
 
 ### Binary inspector
 
 Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
 
-![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
+![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/binary-inspector.gif)
 
 ## Supported components
 

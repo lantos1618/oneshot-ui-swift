@@ -274,7 +274,7 @@ public enum UIAgentTransitMap {
     }
     public static func height(width: Double) -> Double { recommendedHeight(width: width) }
     public static func layout(in rect: Rect, horizontalOffset: Double = 0) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return Layout(
                 mapFrame: Rect(0, 0, 0, 0), viewport: Rect(0, 0, 0, 0), legend: [], maximumHorizontalScroll: 0,
                 horizontalOffset: 0, legendHeight: 0, recommendedHeight: 0)

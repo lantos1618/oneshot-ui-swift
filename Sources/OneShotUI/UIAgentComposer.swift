@@ -267,7 +267,7 @@ public struct UIAgentComposer: Sendable {
         guard visible, !disposed, let g = layout else { return [] }
         var result = [
             FieldDescriptor(
-                id: prefix + ".input", text: draft, label: UIStrings.Accessibility.message, placeholder: placeholder,
+                id: inputID, text: draft, label: UIStrings.Accessibility.message, placeholder: placeholder,
                 frame: g.input, contentFrame: g.input, generation: generation, selection: inputSelection, opacity: 1,
                 multiline: true, fontSize: coarse ? 16 : 13, enabled: true)
         ]
@@ -303,6 +303,7 @@ public struct UIAgentComposer: Sendable {
         noteDeadline = time + 4
         effects.append(.announcement(text))
     }
+    var inputID: String { prefix + ".input" }
     mutating func requestFocus(_ id: String) { if visible { effects.append(.focus(id: id, selectAll: false)) } }
     public mutating func takeEffects() -> [Effect] {
         if !visible {
@@ -311,8 +312,7 @@ public struct UIAgentComposer: Sendable {
                 return false
             }
         }
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public mutating func updateField(
         _ id: String, text: String, isComposing: Bool = false, generation: UInt64? = nil, selection: NSRange? = nil,
@@ -320,7 +320,7 @@ public struct UIAgentComposer: Sendable {
     ) {
         guard accepts(time), generation == nil || generation == self.generation else { return }
         tick(time)
-        if id == prefix + ".input" {
+        if id == inputID {
             if draft != text {
                 draft = text
                 inputSelection = NSRange(location: text.utf16.count, length: 0)
@@ -340,10 +340,10 @@ public struct UIAgentComposer: Sendable {
     public mutating func blurField(_ id: String, at time: Double) {
         guard accepts(time) else { return }
         tick(time)
-        if id == prefix + ".input" { isComposing = false }
+        if id == inputID { isComposing = false }
     }
     @discardableResult public mutating func commitField(_ id: String, at time: Double) -> Bool {
-        guard id == prefix + ".input", !isComposing else { return false }
+        guard id == inputID, !isComposing else { return false }
         return submit(at: time)
     }
     public mutating func focus(_ id: String?, at time: Double) {
@@ -368,7 +368,7 @@ public struct UIAgentComposer: Sendable {
         guard accepts(time), !text.isEmpty else { return }
         tick(time)
         if !context.contains(text) { context.append(text) }
-        requestFocus(prefix + ".input")
+        requestFocus(inputID)
     }
     public mutating func addFiles(_ incoming: [Attachment], generation: UInt64? = nil, at time: Double) {
         guard accepts(time), generation == nil || generation == fileGeneration else { return }
@@ -388,7 +388,7 @@ public struct UIAgentComposer: Sendable {
                     + (extra.count == 1 ? "“\(extra[0].name)” wasn’t added" : "\(extra.count) weren’t added"), at: time)
         }
         files.append(contentsOf: accepted.prefix(room))
-        requestFocus(prefix + ".input")
+        requestFocus(inputID)
     }
     public mutating func requestPaste(at time: Double) {
         guard accepts(time), visible else { return }

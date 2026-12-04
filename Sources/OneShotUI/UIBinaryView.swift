@@ -539,8 +539,7 @@ public struct UIBinaryView: Sendable {
         visible = false
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public func draw<L: ControlDrawing>(
         id: String, in bounds: Rect, focused: String? = nil, hovered: String? = nil, nativeInputs: Set<String> = [],

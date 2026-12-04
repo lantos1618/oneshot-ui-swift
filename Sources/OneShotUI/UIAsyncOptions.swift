@@ -139,8 +139,7 @@ public struct UIAsyncOptions: Sendable {
                 || !checkboxFlights.isEmpty || busy && !reducedMotion)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func configure(
         disabled: Bool = false, readOnly: Bool = false, required: Bool = false, invalid: Bool = false, at now: Double

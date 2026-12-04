@@ -141,8 +141,7 @@ public struct UIProfileCard: Sendable {
         }
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     private static func parts(_ parts: [Part], width: Double) -> ([PartLayout], Double) {
         var layouts: [PartLayout] = []

@@ -464,8 +464,7 @@ public struct UIByteMap: Sendable {
         bitsText = String(format: "%.2f bits", bits(atCell: d))
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public func draw<L: ControlDrawing>(id: String, focused: String? = nil, hovered: String? = nil, into list: inout L)
     {

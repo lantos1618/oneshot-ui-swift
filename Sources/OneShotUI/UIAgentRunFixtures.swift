@@ -1,5 +1,3 @@
-import Foundation
-
 /// Recorded source payloads from OneShot UI's shared data.
 /// Prices are illustrative samples, not provider price quotes.
 public enum UIAgentRunFixtures {
@@ -30,7 +28,7 @@ public enum UIAgentRunFixtures {
                 options: .init(pricing: pricing, agentNodes: ["planner", "writer"], name: "Trip planner"))
         }
     }
-    public static let otel = try! UIAgentRunJSON(text: OneShotSharedData.otel)
-    public static let aiSDK = try! UIAgentRunJSON(text: OneShotSharedData.aiSDK)
-    public static let langGraph = try! UIAgentRunJSON(text: OneShotSharedData.langGraph)
+    public static let otel = OneShotSharedData.decode(UIAgentRunJSON.self, from: "otel")
+    public static let aiSDK = OneShotSharedData.decode(UIAgentRunJSON.self, from: "ai-sdk")
+    public static let langGraph = OneShotSharedData.decode(UIAgentRunJSON.self, from: "langgraph")
 }

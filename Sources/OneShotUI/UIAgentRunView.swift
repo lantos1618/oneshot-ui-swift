@@ -55,6 +55,12 @@ public struct UIAgentRunView: Sendable {
         public let rows: [TransitRow], marks: [UIAgentTransitMap.StationMark], tokens: [UIAgentTransitMap.Token],
             lines: Set<String>
     }
+    private static let selectionRoutes: [(String, @Sendable (String) -> Selection)] = [
+        ("waterfall.row.", Selection.span), ("waterfall.event.", Selection.event),
+        ("lanes.row.", Selection.span), ("transit.row.", Selection.span),
+        ("transit.station.", Selection.station), ("transit.line.", Selection.line),
+    ]
+    private static let transitRowHeight = 42.0, transitViewportHeight = 252.0
     public private(set) var run: UIAgentRun, mode: Mode, selection: Selection?
     public private(set) var waterfall: UITraceWaterfall?
     public private(set) var lanes: UILaneGraph<UILaneItem<UIAgentRun.Span>>
@@ -62,7 +68,7 @@ public struct UIAgentRunView: Sendable {
     private(set) var horizontal = 0.0, vertical = 0.0, tableHorizontal = 0.0
     private(set) var lastTime = 0.0, visible = false, reducedMotion = false, coarse = false
     private(set) var metricRevision = 0, modelRevision = 0
-    private(set) var preparedBounds = Rect(0, 0, 0, 0), contentBounds = Rect(0, 0, 0, 0), tableBounds = Rect(0, 0, 0, 0)
+    private(set) var preparedBounds = Rect(0, 0, 0, 0), contentBounds = Rect(0, 0, 0, 0)
     private(set) var preparedCommands: [DrawCommand] = []
     private(set) var preparedHits: [ControlRegion<ControlAction>] = []
     public var displayedTransitTokens: [UIAgentTransitMap.Token] {
@@ -78,10 +84,15 @@ public struct UIAgentRunView: Sendable {
         didSet { modelDirty = true }
     }
     private struct Glide: Sendable { var line: String, distance: Double }
-    private var glides: [String: Glide] = [:], moving = false, firstPresentation = true, wasLive = false,
-        modelDirty = false
-    private var effects: [Effect] = [], id = "agent.run", preparedViewport = Rect(0, 0, 0, 0), lastModelAt = 0.0,
-        lastLatest = 0.0
+    private var glides: [String: Glide] = [:], moving = false, firstPresentation = true, modelDirty = false
+    private var effects: [Effect] = [], id = "agent.run", lastModelAt = 0.0, lastLatest = 0.0
+    private var transitMaxScroll: Double {
+        max(0, Double(transit.rows.count) * Self.transitRowHeight - Self.transitViewportHeight)
+    }
+    private var selectedSpan: String? {
+        if case .span(let span) = selection { return span }
+        return nil
+    }
     private var hoveredSpan: String?
     private struct FrameKey: Equatable, Sendable {
         let id: String
@@ -101,9 +112,7 @@ public struct UIAgentRunView: Sendable {
         self.mode = mode
         self.id = id
         lastLatest = run.latestMs
-        wasLive = run.status == .running
-        let nodes = Self.laneItems(run)
-        lanes = UILaneGraph(layout: UILaneLayout(nodes, options: .init(order: .input, direction: .up)))
+        lanes = UILaneGraph(layout: Self.laneLayout(run))
         transit = Self.transitModel(run)
         waterfall = Self.trace(run, subtitle: subtitle)
     }
@@ -123,8 +132,7 @@ public struct UIAgentRunView: Sendable {
     }
     public mutating func takeEffects() -> [Effect] {
         _ = lanes.takeEffects()
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain(keepingCapacity: true)
     }
     /// A real run update replaces the shared model for all three views. Invalid
     /// or stale host clocks are rejected before any state changes.
@@ -138,22 +146,19 @@ public struct UIAgentRunView: Sendable {
         lastTime = time
         lastModelAt = time
         lastLatest = run.latestMs
-        wasLive = wasRunning || run.status == .running
         modelRevision += 1
         waterfall = Self.trace(run, subtitle: subtitle)
         for closed in previousClosed { _ = waterfall?.toggle(closed) }
-        if wasLive {
-            waterfall?.seek(to: max(0, (lastLatest - run.startedAt) / 1000), at: time)
-            if run.status == .running { waterfall?.resume(at: time) }
+        if wasRunning || run.status == .running {
+            seekWaterfall(to: lastLatest, at: time)
         } else {
             firstPresentation = true
         }
-        lanes.replace(
-            layout: UILaneLayout(Self.laneItems(run), options: .init(order: .input, direction: .up)), at: time)
-        let nearEnd = max(0, Double(previousRows) * 42 - 252) - vertical < 67
+        lanes.replace(layout: Self.laneLayout(run), at: time)
+        let nearEnd = transitMaxScroll - vertical < 67
         transit = Self.transitModel(run, overrides: stationOverrides, resolver: stationResolver)
         if run.status == .running, transit.rows.count > previousRows, nearEnd {
-            vertical = max(0, Double(transit.rows.count) * 42 - 252)
+            vertical = transitMaxScroll
         }
         if let previousSelection, !contains(previousSelection) {
             selection = nil
@@ -183,7 +188,7 @@ public struct UIAgentRunView: Sendable {
                 run.spans.count + (run.roots.count == 1 ? 0 : 1)) * 40 + 112
         case .transit:
             return 52 + Self.mapHeight(width) + Self.legendHeight(width: width, lines: transitModel(run).lines) + 36
-                + 252 + 112
+                + transitViewportHeight + 112
         case .lanes: return 440 + 112
         }
     }
@@ -198,7 +203,8 @@ public struct UIAgentRunView: Sendable {
         let dt = wasVisible && visible ? min(0.05, max(0, time - lastTime)) : 0
         self.id = id
         lastTime = time
-        self.visible = visible && bounds.clipped(to: viewport).height > 0
+        let clipped = bounds.clipped(to: viewport)
+        self.visible = visible && clipped.height > 0
         self.reducedMotion = reducedMotion
         self.coarse = coarse
         if modelDirty {
@@ -208,15 +214,13 @@ public struct UIAgentRunView: Sendable {
         }
         if preparedBounds.width != bounds.width || preparedBounds.height != bounds.height { metricRevision += 1 }
         preparedBounds = bounds
-        preparedViewport = viewport
         let panelHeight = max(0, bounds.height - 112)
         contentBounds = Rect(bounds.x, bounds.y, bounds.width, panelHeight)
         if firstPresentation, self.visible {
             firstPresentation = false
             lastModelAt = time
             if run.status == .running {
-                waterfall?.seek(to: max(0, (lastLatest - run.startedAt) / 1000), at: time)
-                waterfall?.resume(at: time)
+                seekWaterfall(to: lastLatest, at: time)
             } else {
                 waterfall?.replay(at: time, reducedMotion: reducedMotion)
             }
@@ -224,8 +228,7 @@ public struct UIAgentRunView: Sendable {
         waterfall?.advance(at: time, visible: self.visible && mode == .waterfall, reducedMotion: reducedMotion)
         if run.status == .running, mode == .waterfall, self.visible {
             let now = max(lastLatest, lastLatest + max(0, time - lastModelAt) * 1000)
-            waterfall?.seek(to: max(0, (now - run.startedAt) / 1000), at: time)
-            waterfall?.resume(at: time)
+            seekWaterfall(to: now, at: time)
         }
         lanes.advance(at: time, visible: self.visible && mode == .lanes, reducedMotion: reducedMotion)
         lanes.prepare(
@@ -239,7 +242,6 @@ public struct UIAgentRunView: Sendable {
         if frameKey == key { return }
         frameKey = key
         var list = DrawingList<ControlAction>(width: bounds.width, height: bounds.height)
-        let clipped = bounds.clipped(to: viewport)
         if self.visible, clipped.width > 0, clipped.height > 0 {
             list.commands.append(.clip(clipped))
             switch mode {
@@ -271,38 +273,23 @@ public struct UIAgentRunView: Sendable {
         }
     }
     @discardableResult public mutating func activate(_ value: String, at time: Double) -> Bool {
-        guard accepts(time) else { return false }
-        let trace = id + ".waterfall."
-        if value.hasPrefix(trace + "toggle.") {
-            let changed = waterfall?.toggle(String(value.dropFirst((trace + "toggle.").count))) ?? false
-            if changed {
-                lastTime = time
-                presentationRevision += 1
-                if let selected = waterfall?.selected, selection != .span(selected) {
-                    selection = .span(selected)
-                    synchronizeSelection()
-                    effects.append(.selected(selection))
-                }
+        let prefix = id + "."
+        guard accepts(time), value.hasPrefix(prefix) else { return false }
+        let action = value.dropFirst(prefix.count)
+        let toggle = "waterfall.toggle."
+        if action.hasPrefix(toggle) {
+            guard waterfall?.toggle(String(action.dropFirst(toggle.count))) == true else { return false }
+            lastTime = time
+            presentationRevision += 1
+            if let selected = waterfall?.selected, selection != .span(selected) {
+                selection = .span(selected)
+                synchronizeSelection()
+                effects.append(.selected(selection))
             }
-            return changed
+            return true
         }
-        if value.hasPrefix(trace + "row.") {
-            return select(.span(String(value.dropFirst((trace + "row.").count))), at: time)
-        }
-        if value.hasPrefix(trace + "event.") {
-            return select(.event(String(value.dropFirst((trace + "event.").count))), at: time)
-        }
-        if value.hasPrefix(id + ".lanes.row.") {
-            return select(.span(String(value.dropFirst((id + ".lanes.row.").count))), at: time)
-        }
-        if value.hasPrefix(id + ".transit.row.") {
-            return select(.span(String(value.dropFirst((id + ".transit.row.").count))), at: time)
-        }
-        if value.hasPrefix(id + ".transit.station.") {
-            return select(.station(String(value.dropFirst((id + ".transit.station.").count))), at: time)
-        }
-        if value.hasPrefix(id + ".transit.line.") {
-            return select(.line(String(value.dropFirst((id + ".transit.line.").count))), at: time)
+        for (route, makeSelection) in Self.selectionRoutes where action.hasPrefix(route) {
+            return select(makeSelection(String(action.dropFirst(route.count))), at: time)
         }
         return false
     }
@@ -380,11 +367,7 @@ public struct UIAgentRunView: Sendable {
             return handled
         }
         guard !transit.rows.isEmpty else { return false }
-        let current: Int =
-            selection.flatMap {
-                if case .span(let id) = $0 { return transit.rows.firstIndex { $0.span.id == id } }
-                return nil
-            } ?? -1
+        let current = selectedSpan.flatMap { id in transit.rows.firstIndex { $0.span.id == id } } ?? -1
         let next: Int
         switch key {
         case .home: next = 0
@@ -396,8 +379,10 @@ public struct UIAgentRunView: Sendable {
         case .activate: next = max(0, current)
         }
         vertical = min(
-            max(0, Double(transit.rows.count) * 42 - 252),
-            max(0, min(vertical, Double(next) * 42), Double(next + 1) * 42 - 252))
+            transitMaxScroll,
+            max(
+                0, min(vertical, Double(next) * Self.transitRowHeight),
+                Double(next + 1) * Self.transitRowHeight - Self.transitViewportHeight))
         return select(.span(transit.rows[next].span.id), at: time)
     }
     @discardableResult public mutating func scroll(
@@ -412,22 +397,17 @@ public struct UIAgentRunView: Sendable {
             return ScrollResult(remainderVertical: delta.isFinite ? delta : 0, remainderHorizontal: x.isFinite ? x : 0)
         }
         lastTime = time
-        let oldY = mode == .lanes ? lanes.scrollOffset : vertical
-        let oldX = mode == .lanes ? lanes.horizontalOffset : (table ? tableHorizontal : horizontal)
-        if mode == .lanes {
+        let scrollingLanes = mode == .lanes
+        let oldY = scrollingLanes ? lanes.scrollOffset : vertical
+        let oldX = scrollingLanes ? lanes.horizontalOffset : (table ? tableHorizontal : horizontal)
+        if scrollingLanes {
             _ = lanes.scroll(by: delta, horizontal: x)
-            if lanes.scrollOffset != oldY || lanes.horizontalOffset != oldX { presentationRevision += 1 }
-            return ScrollResult(
-                consumedVertical: lanes.scrollOffset - oldY, consumedHorizontal: lanes.horizontalOffset - oldX,
-                remainderVertical: delta - (lanes.scrollOffset - oldY),
-                remainderHorizontal: x - (lanes.horizontalOffset - oldX))
-        }
-        if mode == .waterfall, let waterfall {
+        } else if mode == .waterfall, let waterfall {
             let l = waterfall.layout(in: contentBounds)
             vertical = min(l.verticalMaximum, max(0, vertical + delta))
             horizontal = min(l.horizontalMaximum, max(0, horizontal + x))
         } else {
-            vertical = min(max(0, Double(transit.rows.count) * 42 - 252), max(0, vertical + delta))
+            vertical = min(transitMaxScroll, max(0, vertical + delta))
             if table {
                 tableHorizontal = min(max(0, 640 - contentBounds.width), max(0, tableHorizontal + x))
             } else {
@@ -436,8 +416,8 @@ public struct UIAgentRunView: Sendable {
                     max(0, horizontal + x))
             }
         }
-        let consumedY = vertical - oldY
-        let consumedX = (table ? tableHorizontal : horizontal) - oldX
+        let consumedY = (scrollingLanes ? lanes.scrollOffset : vertical) - oldY
+        let consumedX = (scrollingLanes ? lanes.horizontalOffset : (table ? tableHorizontal : horizontal)) - oldX
         if consumedY != 0 || consumedX != 0 { presentationRevision += 1 }
         return ScrollResult(
             consumedVertical: consumedY, consumedHorizontal: consumedX, remainderVertical: delta - consumedY,
@@ -458,8 +438,15 @@ public struct UIAgentRunView: Sendable {
         hoveredSpan = value.flatMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil }
         return value.map { $0.hasPrefix(id) } ?? false
     }
-    private static func laneItems(_ run: UIAgentRun) -> [UILaneItem<UIAgentRun.Span>] {
-        run.laneNodes().map { UILaneItem($0.id, parents: $0.parents, time: $0.time, group: $0.group, content: $0.span) }
+    private static func laneLayout(_ run: UIAgentRun) -> UILaneLayout<UILaneItem<UIAgentRun.Span>> {
+        let items = run.laneNodes().map {
+            UILaneItem($0.id, parents: $0.parents, time: $0.time, group: $0.group, content: $0.span)
+        }
+        return UILaneLayout(items, options: .init(order: .input, direction: .up))
+    }
+    private mutating func seekWaterfall(to latest: Double, at time: Double) {
+        waterfall?.seek(to: max(0, (latest - run.startedAt) / 1000), at: time)
+        if run.status == .running { waterfall?.resume(at: time) }
     }
     /// Source station dispatch: agents go to the intake/hubs, model calls to
     /// Analyst, retrieval to Recall, people to Human and tools by name.
@@ -511,13 +498,14 @@ public struct UIAgentRunView: Sendable {
         _ run: UIAgentRun, overrides: [String: StationChoice] = [:],
         resolver: (@Sendable (UIAgentRun.Span, UIAgentRun) -> StationChoice)? = nil
     ) -> Transit {
-        let agents = run.spans.enumerated().filter { $0.element.kind == .agent }.sorted {
+        let byStart: ((offset: Int, element: UIAgentRun.Span), (offset: Int, element: UIAgentRun.Span)) -> Bool = {
             $0.element.startMs == $1.element.startMs ? $0.offset < $1.offset : $0.element.startMs < $1.element.startMs
-        }.map(\.element)
+        }
+        let spans = run.spans.enumerated()
+        let agents = spans.filter { $0.element.kind == .agent }.sorted(by: byStart).map(\.element)
         var numbers: [String: Int] = [:]
-        var byID: [String: UIAgentRun.Span] = [:]
+        let byID = arSpanMap(run.spans)
         for (i, agent) in agents.enumerated() { numbers[agent.id] = i + 1 }
-        for span in run.spans { byID[span.id] = span }
         func nearestAgent(_ s: UIAgentRun.Span) -> UIAgentRun.Span? {
             var parent = s.parentId
             var seen = Set([s.id])
@@ -555,9 +543,9 @@ public struct UIAgentRunView: Sendable {
                 return UIAgentTransitMap.stationPosition(line: p.line, station: p.station) != nil ? p : defaultStop(s)
             }
         }
-        let rows = run.spans.enumerated().sorted {
-            $0.element.startMs == $1.element.startMs ? $0.offset < $1.offset : $0.element.startMs < $1.element.startMs
-        }.map { TransitRow(span: $0.element, stop: stop($0.element), agent: numbers[owner($0.element)] ?? 1) }
+        let rows = spans.sorted(by: byStart).map {
+            TransitRow(span: $0.element, stop: stop($0.element), agent: numbers[owner($0.element)] ?? 1)
+        }
         var grouped: [String: [String: [TransitRow]]] = [:]
         var lines = Set<String>()
         var order: [Stop] = []
@@ -618,7 +606,6 @@ public struct UIAgentRunView: Sendable {
         }
     }
     private static func trace(_ run: UIAgentRun, subtitle: String) -> UITraceWaterfall? {
-        guard valid(run) else { return nil }
         let latest = run.latestMs
         let live = run.status == .running
         let end = max(0.5, (latest - run.startedAt) / 1000)
@@ -671,24 +658,16 @@ public struct UIAgentRunView: Sendable {
         let seconds = String(format: "%.1f s", totals.durationMs / 1000)
         let tokenText = Self.compact(totals.tokens.input + totals.tokens.output)
         let costText = String(format: "$%.4f", totals.costUsd)
-        for i in 0..<3 {
-            switch i {
-            case 0:
-                duration.setText(seconds, at: time)
-                duration.prepare(fontSize: 12)
-            case 1:
-                tokens.setText(tokenText, at: time)
-                tokens.prepare(fontSize: 12)
-            default:
-                cost.setText(costText, at: time)
-                cost.prepare(fontSize: 12)
-            }
+        for (metric, text) in [(\Self.duration, seconds), (\Self.tokens, tokenText), (\Self.cost, costText)] {
+            self[keyPath: metric].setText(text, at: time)
+            self[keyPath: metric].prepare(fontSize: 12)
         }
         summary =
             "\(transit.rows.count) steps · \(seconds) · \(tokenText) tokens · \(costText) · \(totals.llmCalls) model calls · \(totals.toolCalls) tools · \(totals.errors) errors"
+        let latest = run.latestMs
         rowText = Dictionary(
             uniqueKeysWithValues: run.spans.map { s in
-                let elapsed = max(0, (s.endMs ?? run.latestMs) - s.startMs)
+                let elapsed = max(0, (s.endMs ?? latest) - s.startMs)
                 let dur = s.endMs == nil ? "running" : String(format: "%.1f s", elapsed / 1000)
                 let tok = s.tokens.map { Self.compact($0.input + $0.output) + " tok" } ?? "—"
                 let usd = s.costUsd.map { String(format: "%.4f", $0) } ?? "—"
@@ -816,13 +795,7 @@ public struct UIAgentRunView: Sendable {
         let mapHeight = Self.mapHeight(contentBounds.width)
         let map = Rect(contentBounds.x, contentBounds.y + 52, contentBounds.width, mapHeight)
         var lit = transit.lines
-        let activeSpan =
-            hoveredSpan
-            ?? selection.flatMap {
-                if case .span(let span) = $0 { return span }
-                return nil
-            }
-        if let selected = activeSpan {
+        if let selected = hoveredSpan ?? selectedSpan {
             lit = transit.rows.first { $0.span.id == selected }?.stop.map { Set([$0.line]) } ?? []
         }
         if case .line(let line) = selection { lit = [line] }
@@ -849,8 +822,7 @@ public struct UIAgentRunView: Sendable {
         let legend = Rect(
             map.x, map.y + map.height, map.width, Self.legendHeight(width: map.width, lines: transit.lines))
         drawLegend(in: legend, into: &list)
-        let table = Rect(legend.x, legend.y + legend.height, legend.width, 288)
-        tableBounds = table
+        let table = Rect(legend.x, legend.y + legend.height, legend.width, 36 + Self.transitViewportHeight)
         drawTransitRows(in: table, into: &list)
         let waiting = transit.marks.reduce(0) { $0 + $1.waitingCount }
         if waiting > 0 {
@@ -890,7 +862,7 @@ public struct UIAgentRunView: Sendable {
         let plotWidth = max(1, width - nameWidth - numWidth - 24)
         let latest = run.latestMs
         let range = max(1, latest - run.startedAt)
-        let viewport = Rect(bounds.x, bounds.y + 36, bounds.width, 252)
+        let viewport = Rect(bounds.x, bounds.y + 36, bounds.width, Self.transitViewportHeight)
         list.commands.append(.clip(bounds))
         list.commands.append(.line(bounds.x, bounds.y, bounds.x + bounds.width, bounds.y, 1, .line))
         list.text("0", plotX, bounds.y + 9, 24, size: 10, ink: .muted)
@@ -918,7 +890,8 @@ public struct UIAgentRunView: Sendable {
                 size: 12, ink: .muted)
         }
         for (i, row) in transit.rows.enumerated() {
-            let rect = Rect(x, viewport.y + Double(i) * 42 - vertical, width, 42)
+            let rect = Rect(
+                x, viewport.y + Double(i) * Self.transitRowHeight - vertical, width, Self.transitRowHeight)
             let visible = rect.clipped(to: viewport)
             guard visible.height > 0 else { continue }
             let span = row.span
@@ -926,7 +899,8 @@ public struct UIAgentRunView: Sendable {
             let ink =
                 span.status == .error ? Ink.danger : UIAgentTransitMap.route(row.stop?.line ?? "")?.color ?? .muted
             if selection == .span(span.id) { list.commands.append(.fill(rect, .selected)) }
-            list.commands.append(.line(rect.x, rect.y + 42, rect.x + rect.width, rect.y + 42, 0.5, .line))
+            list.commands.append(
+                .line(rect.x, rect.y + rect.height, rect.x + rect.width, rect.y + rect.height, 0.5, .line))
             let strip = Rect(plotX, rect.y + 14, plotWidth, 14)
             let start = max(0, span.startMs - run.startedAt) / range
             let end = max(0, (span.endMs ?? latest) - span.startMs) / range
@@ -945,7 +919,7 @@ public struct UIAgentRunView: Sendable {
                         Rect(x + width - numWidth + Double(j) * 76, rect.y + 12, 68, 18), value, 11, .muted, true))
             }
             list.commands.append(
-                .fill(Rect(bounds.x, rect.y, nameWidth, 42), selection == .span(span.id) ? .selected : .panel))
+                .fill(Rect(bounds.x, rect.y, nameWidth, rect.height), selection == .span(span.id) ? .selected : .panel))
             list.commands.append(.ellipse(Rect(bounds.x + 4, rect.y + 10, 20, 20), ink))
             list.commands.append(
                 .centerText(Rect(bounds.x + 4, rect.y + 10, 20, 20), String(row.agent), 10, .onPrimary, true))
@@ -1014,7 +988,7 @@ public struct UIAgentRunView: Sendable {
         return String(text.prefix(1000))
     }
     private static func valid(_ rect: Rect) -> Bool {
-        [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite) && rect.width >= 0 && rect.height >= 0
+        rect.isFinite && rect.width >= 0 && rect.height >= 0
     }
     private static func valid(_ run: UIAgentRun) -> Bool {
         guard run.startedAt.isFinite, run.latestMs.isFinite, run.spans.count <= 5000, run.events.count <= 2000 else {

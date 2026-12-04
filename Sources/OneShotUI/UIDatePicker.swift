@@ -58,8 +58,7 @@ public struct UIDatePicker: Sendable {
         return required && value == nil ? UIStrings.Validation.fillOutField : nil
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func setToday(_ today: UICalendarDate) { calendar.setToday(today) }
     public mutating func hover(_ day: UICalendarDate?) { calendar.hover(day) }

@@ -101,8 +101,7 @@ public struct UIInlineDatePicker: Sendable {
     public var toOffsetX: Double { reducedMotion ? 0 : -8 * (1 - toTravel.value) }
     public func model(_ owner: Owner) -> UIDateSegments { owner == .from ? from.segments : to.segments }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func configure(disabled: Bool = false, readOnly: Bool = false, at now: Double) {
         guard accepts(now) else { return }

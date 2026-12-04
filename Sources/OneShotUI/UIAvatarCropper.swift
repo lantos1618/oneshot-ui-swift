@@ -187,8 +187,7 @@ public struct UIAvatarCropper: Sendable {
         }
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     @discardableResult public mutating func choose(at time: Double) -> ChooseRequest? {
         guard accepts(time), visible, choiceSequence < UInt64.max else { return nil }

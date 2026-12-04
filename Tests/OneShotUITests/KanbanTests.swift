@@ -214,6 +214,26 @@ struct KanbanTests {
         let droppedEffects = m.takeEffects()
         #expect(!m.isDragging && m.ghost == nil && toasts(droppedEffects).count == 1)
     }
+    @Test func newPressFinishesPreviousLandingAndEmitsWipToastOnce() throws {
+        var m = ready(reduced: false)
+        let layout = try #require(m.layout)
+        let source = layout.columns[0].cards[0].rect
+        let target = layout.columns[1].rect
+        _ = m.pointerDown(.cardSurface("1"), x: source.x + 8, y: source.y + 8, at: 0)
+        _ = m.pointerMove(x: target.x + 20, y: target.y + 45, at: 0.1)
+        m.pointerUp(at: 0.2)
+        let pendingEffects = m.takeEffects()
+        #expect(m.ghost != nil && toasts(pendingEffects).isEmpty)
+
+        let next = try #require(m.layout?.columns[0].cards.first?.rect)
+        let pressed = m.pointerDown(.cardSurface("2"), x: next.x + 8, y: next.y + 8, at: 0.25)
+        let effects = m.takeEffects()
+        #expect(pressed && effects.contains(.capturePointer(true)))
+        #expect(m.ghost == nil && !m.isDragging)
+        #expect(toasts(effects).map(\.title) == ["WIP limit exceeded"])
+        m.advance(at: 0.4, visible: true)
+        #expect(toasts(m.takeEffects()).isEmpty)
+    }
     @Test func horizontalBoardScrollContainsItsRemainderAndVerticalBelongsToParent() throws {
         var m = ready(width: 390)
         let layout = try #require(m.layout)

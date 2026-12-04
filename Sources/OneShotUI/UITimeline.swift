@@ -130,7 +130,7 @@ enum UITimelineSupport {
         return shown + (tags.count > 5 ? ". +\(tags.count-5) more tags" : "")
     }
     static func valid(_ r: Rect) -> Bool {
-        [r.x, r.y, r.width, r.height].allSatisfy(\.isFinite) && r.width > 0 && r.height > 0
+        r.isFinite && r.width > 0 && r.height > 0
     }
     static func range(_ start: Double, _ end: Double) -> (Double, Double) {
         let s = start.isFinite ? min(8.64e12 - 0.001, max(-8.64e12, start)) : 0

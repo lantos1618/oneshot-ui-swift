@@ -113,7 +113,7 @@ extension UIKanban {
                 continue
             }
             let born = birth[card.id].map { max(0, min(1, (lastTime - $0) / 0.4)) } ?? 1
-            let p = KanbanValue.curve(born, bounce: 0.18)
+            let p = Self.cardSpring.value(born)
             var content = DrawingList<L.Action>(width: box.width, height: box.height)
             drawCard(
                 card, column: column, in: box, id: id, focused: focused, hovered: hovered, interactive: !ghost,
@@ -329,25 +329,14 @@ extension UIKanban {
                 list.hits.append(hit)
             }
             y += ch + 2
-            let progress = max(0, checkMotion[card.id]?.value ?? (openChecklists.contains(card.id) ? 1 : 0))
-            let natural =
-                checklist.reduce(0.0) {
-                    $0
-                        + max(
-                            coarse ? 36 : 25,
-                            Double(
-                                max(
-                                    1,
-                                    UIFeedbackText.lines($1.text, width: max(1, w - 25), size: coarse ? 13 : 12).count))
-                                * 17 + 8)
-                } + 6
-            let clip = Rect(x, y, w, natural * progress)
+            let progress = checklistExpansion(for: card.id)
             if progress > 0 {
+                let geometry = checklistLayout(checklist, width: w, coarse: coarse)
+                let clip = Rect(x, y, w, geometry.height * progress)
                 list.commands.append(.clip(clip))
                 var checkY = y
                 for (index, item) in checklist.enumerated() {
-                    let lines = UIFeedbackText.lines(item.text, width: max(1, w - 25), size: coarse ? 13 : 12)
-                    let h = max(coarse ? 36 : 25, Double(max(1, lines.count)) * 17 + 8)
+                    let (lines, h) = geometry.rows[index]
                     let r = Rect(x, checkY, w, h)
                     let box = Rect(x, checkY + (h - 15) / 2, 15, 15)
                     list.commands.append(.roundedStroke(box, 3, 1, item.done ? .text : .line))
@@ -376,8 +365,8 @@ extension UIKanban {
                     checkY += h
                 }
                 list.commands.append(.unclip)
+                y += clip.height
             }
-            y += natural * progress
         }
         var footerX = x
         let footerY = y

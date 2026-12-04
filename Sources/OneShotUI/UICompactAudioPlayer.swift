@@ -265,8 +265,7 @@ public struct UICompactAudioPlayer: Sendable {
         return accepted
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func takeTrackEffects() -> [UIAudioTrack.Effect] { track.takeEffects() }
     public static func clock(_ value: Double) -> String {

@@ -548,8 +548,7 @@ public struct UIWorkflowMachinesState: Sendable {
         return false
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     /// Mutate engine policy or resolve a human approval while retaining owner COW.
     public mutating func updateEngine(_ update: (UIWorkflowMachinesEngine) -> Void) {

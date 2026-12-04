@@ -165,13 +165,14 @@ public struct UIKanban: Sendable {
     var preparedWidth = -1.0, preparedViewportWidth = -1.0, preparedCoarse = false, measuredHeight = 0.0
     var bounds = Rect(0, 0, 0, 0), viewport = Rect(0, 0, 0, 0), cardMetrics: [String: CardMetrics] = [:],
         columnLayouts: [ColumnLayout] = []
-    var progressMotion: [String: KanbanValue] = [:]
+    var progressMotion: [String: UIFeedbackValue] = [:]
     var cardMotion: [String: KanbanRectMotion] = [:], columnMotion: [String: KanbanRectMotion] = [:],
-        checkMotion: [String: KanbanValue] = [:], countMotion: [String: KanbanValue] = [:],
+        checkMotion: [String: UIFeedbackValue] = [:], countMotion: [String: UIFeedbackValue] = [:],
         birth: [String: Double] = [:]
     struct Session: Sendable {
         var control: Control, kind: PointerKind, start, last: UIChartVertex, pressedAt: Double, armed, started: Bool,
             over: String?, offset: UIChartVertex, ghostSize: Rect
+        var ghostRect: Rect { Rect(last.x - offset.x, last.y - offset.y, ghostSize.width, ghostSize.height) }
     }
     struct Landing: Sendable { var control: Control, from, to: Rect, at: Double, over: String? }
     var previewCommands: [DrawCommand] = [], previewSize = Rect(0, 0, 0, 0), previewGeneration: UInt64 = 0,
@@ -217,9 +218,11 @@ public struct UIKanban: Sendable {
         visible
             && ((!reducedMotion
                 && columns.contains { $0.cards.contains { $0.pr?.checks.contains { $0.status == .running } == true } })
-                || landing != nil || session?.started == true || cardMotion.values.contains { $0.animating }
-                || columnMotion.values.contains { $0.animating } || checkMotion.values.contains { $0.animating }
-                || progressMotion.values.contains { $0.animating } || countMotion.values.contains { $0.animating }
+                || landing != nil || session?.started == true || cardMotion.values.contains(where: \.isAnimating)
+                || columnMotion.values.contains(where: \.isAnimating)
+                || checkMotion.values.contains(where: \.isAnimating)
+                || progressMotion.values.contains(where: \.isAnimating)
+                || countMotion.values.contains(where: \.isAnimating)
                 || !birth.isEmpty)
     }
     public mutating func takeEffects() -> [Effect] {
@@ -357,9 +360,9 @@ public struct UIKanban: Sendable {
         case .checklist(let id):
             let old = openChecklists.contains(id)
             if old { openChecklists.remove(id) } else { openChecklists.insert(id) }
-            if checkMotion[id] == nil { checkMotion[id] = KanbanValue(old ? 1 : 0) }
+            if checkMotion[id] == nil { checkMotion[id] = UIFeedbackValue(old ? 1 : 0) }
             checkMotion[id]?.retarget(
-                old ? 0 : 1, at: time, duration: 0.32, bounce: 0.1, snap: !visible || reducedMotion)
+                old ? 0 : 1, at: time, duration: 0.32, curve: .soft, snap: !visible || reducedMotion)
             invalidateMetrics(at: time)
             return true
         case .item(let id, let index): return toggleItem(cardID: id, index: index, at: time)

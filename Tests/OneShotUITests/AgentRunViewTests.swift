@@ -89,6 +89,22 @@ struct AgentRunViewTests {
         let trace = view.setMode(.waterfall, at: 1)
         #expect(trace && view.waterfall?.selected == next.id)
     }
+    @Test func activationPreservesCallerIDsAcrossSelectionRoutes() {
+        let span = UIAgentRun.Span(id: "step.one", kind: .llm, name: "Model", startMs: 0)
+        let event = UIAgentRun.Event(id: "note.one", kind: .note, atMs: 0, label: "Note")
+        var view = UIAgentRunView(run: UIAgentRun(spans: [span], events: [event]), id: "custom.run")
+        for mode in UIAgentRunView.Mode.allCases {
+            let activated = view.activate("custom.run.\(mode.rawValue).row.\(span.id)", at: 1)
+            #expect(activated)
+            #expect(view.selection == .span(span.id))
+        }
+        let activatedEvent = view.activate("custom.run.waterfall.event.\(event.id)", at: 1)
+        #expect(activatedEvent)
+        #expect(view.selection == .event(event.id))
+        let activatedUnknown = view.activate("custom.run.other.row.\(span.id)", at: 2)
+        #expect(!activatedUnknown)
+        #expect(view.lastTime == 1)
+    }
     @Test func tokenGlidesUseSource340UnitsPerSecondAndSettleForReducedMotion() throws {
         let agent = UIAgentRun.Span(id: "agent", kind: .agent, name: "Agent", startMs: 0)
         let step = UIAgentRun.Span(id: "tool", parentId: "agent", kind: .tool, name: "searchWeb", startMs: 1)
@@ -145,9 +161,9 @@ struct AgentRunViewTests {
             })
         #expect(first.hits.allSatisfy { bounds.contains($0.rect) })
     }
-    @Test func traceAndLaneScrollingReportOnlyConsumedDeltaAtBoundaries() {
+    @Test func allRunViewsReportOnlyConsumedDeltaAtBoundaries() {
         let run = UIAgentRunFixtures.run(.langgraph)
-        for mode in [UIAgentRunView.Mode.waterfall, .lanes] {
+        for mode in UIAgentRunView.Mode.allCases {
             var view = UIAgentRunView(run: run, mode: mode)
             let bounds = Rect(0, 0, 390, 360)
             view.prepare(in: bounds, viewport: bounds, at: 1, reducedMotion: true)

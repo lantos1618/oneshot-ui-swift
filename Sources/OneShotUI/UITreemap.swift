@@ -205,7 +205,7 @@ public enum UITreemap {
         show: Show = .value, reveal: Double = 1, reducedMotion: Bool = false, locale: Locale = .current,
         into list: inout List
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let geometry = layout(snapshot, in: rect, reveal: reveal, reducedMotion: reducedMotion)

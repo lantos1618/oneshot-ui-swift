@@ -308,7 +308,7 @@ public struct UIDiff: Sendable {
         return copyFeedback
     }
     public func layout(in rect: Rect) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             let zero = Rect(0, 0, 0, 0)
             return Layout(
                 bounds: zero, header: zero, title: zero, stats: zero, modes: zero, copy: zero, mode: .unified, panes: []

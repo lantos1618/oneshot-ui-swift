@@ -121,8 +121,7 @@ public struct UIWorldMap: Sendable {
     private(set) var geometryRevision = 0, metricRevision = 0, pulseTime = 0.0
     var effects: [Effect] = []
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     var prepared: Prepared?, entranceAt: Double?, barsAt: Double?, fills: [UIFeedbackValue], spot: [UIFeedbackValue],
         tooltipPoint = UIChartVertex(0, 0), tooltipTouch = false, tooltipMotion = UIFeedbackValue(0),

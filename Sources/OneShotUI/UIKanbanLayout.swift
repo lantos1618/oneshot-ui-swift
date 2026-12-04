@@ -1,6 +1,12 @@
 import Foundation
 
 extension UIKanban {
+    static let cardSpring = UIFeedbackCurve.sampledSpring(UISpringCurve(0.18))
+    private static let progressSpring = UIFeedbackCurve.sampledSpring(UISpringCurve(0.2))
+    struct ChecklistLayout {
+        let rows: [(lines: [String], height: Double)]
+        var height: Double { rows.reduce(0) { $0 + $1.height } + 6 }
+    }
     struct CardMetrics: Sendable {
         var height: Double, title: [String], waiting: [String], footerRows: Int, accessibilityLabel: String
     }
@@ -59,6 +65,11 @@ extension UIKanban {
             measuredHeight = 0
             return 0
         }
+        let headerHeight = coarse ? 36.0 : 30.0
+        func footerHeight(for columnID: String) -> Double {
+            if editor?.columnID == columnID { return coarse ? 70 : 62 }
+            return coarse ? 40 : 28
+        }
         var metrics: [String: CardMetrics] = [:]
         var natural: [Double] = []
         for column in columns {
@@ -69,18 +80,16 @@ extension UIKanban {
                 cardHeight += m.height
             }
             cardHeight += Double(max(0, column.cards.count - 1)) * 8
-            let footer = editor?.columnID == column.id ? (coarse ? 70.0 : 62.0) : (coarse ? 40.0 : 28.0)
-            natural.append(20 + (coarse ? 36 : 30) + 8 + max(40, cardHeight) + 8 + footer)
+            natural.append(20 + headerHeight + 8 + max(40, cardHeight) + 8 + footerHeight(for: column.id))
         }
         let height = max(320, natural.max() ?? 320)
-        let headerHeight = coarse ? 36.0 : 30.0
         var result: [ColumnLayout] = []
         for (ci, column) in columns.enumerated() {
             let x = Double(ci) * (columnWidth + 12)
             let rect = Rect(x, 0, columnWidth, height)
             let header = Rect(x + 10, 10, cardWidth, headerHeight)
-            let footerHeight = editor?.columnID == column.id ? (coarse ? 70.0 : 62.0) : (coarse ? 40.0 : 28.0)
-            let footer = Rect(x + 10, height - 10 - footerHeight, cardWidth, footerHeight)
+            let footerSize = footerHeight(for: column.id)
+            let footer = Rect(x + 10, height - 10 - footerSize, cardWidth, footerSize)
             let list = Rect(
                 x + 10, header.y + header.height + 8, cardWidth, max(40, footer.y - 8 - header.y - header.height - 8))
             var y = list.y
@@ -125,19 +134,10 @@ extension UIKanban {
         }
         if let checklist = card.checklist {
             height += (coarse ? 32 : 24) + 2
-            let open = checkMotion[card.id]?.value ?? (openChecklists.contains(card.id) ? 1 : 0)
-            let checksHeight =
-                checklist.reduce(0.0) {
-                    $0
-                        + max(
-                            coarse ? 36 : 25,
-                            Double(
-                                max(
-                                    1,
-                                    UIFeedbackText.lines($1.text, width: max(1, inside - 25), size: coarse ? 13 : 12)
-                                        .count)) * 17 + 8)
-                } + 6
-            height += checksHeight * max(0, open)
+            let expansion = checklistExpansion(for: card.id)
+            if expansion > 0 {
+                height += checklistLayout(checklist, width: inside, coarse: coarse).height * expansion
+            }
         }
         let people = card.people
         let avatarSize = coarse ? 26.0 : 22.0
@@ -189,6 +189,16 @@ extension UIKanban {
             height: height, title: title, waiting: waiting, footerRows: rows,
             accessibilityLabel: labels.joined(separator: ". "))
     }
+    func checklistExpansion(for id: String) -> Double {
+        max(0, checkMotion[id]?.value ?? (openChecklists.contains(id) ? 1 : 0))
+    }
+    func checklistLayout(_ checklist: [Check], width: Double, coarse: Bool) -> ChecklistLayout {
+        ChecklistLayout(
+            rows: checklist.map {
+                let lines = UIFeedbackText.lines($0.text, width: max(1, width - 25), size: coarse ? 13 : 12)
+                return (lines, max(coarse ? 36 : 25, Double(max(1, lines.count)) * 17 + 8))
+            })
+    }
     mutating func invalidateMetrics(at time: Double) {
         cacheRevision = -1
         if preparedWidth >= 0 {
@@ -211,9 +221,9 @@ extension UIKanban {
             let count = Double(columns.first { $0.id == column.id }?.cards.count ?? 0)
             if countTargets[column.id] != count {
                 countTargets[column.id] = count
-                countMotion[column.id] = KanbanValue(1.3)
+                countMotion[column.id] = UIFeedbackValue(1.3)
                 countMotion[column.id]?.retarget(
-                    1, at: time, duration: 0.3, bounce: 0.5, snap: !visible || reducedMotion)
+                    1, at: time, duration: 0.3, curve: .pop, snap: !visible || reducedMotion)
             }
             for card in column.cards {
                 keep.insert(card.id)
@@ -221,10 +231,11 @@ extension UIKanban {
                     let fraction =
                         checklist.isEmpty ? 0 : Double(checklist.filter(\.done).count) / Double(checklist.count)
                     if progressMotion[card.id] == nil {
-                        progressMotion[card.id] = KanbanValue(fraction)
+                        progressMotion[card.id] = UIFeedbackValue(fraction)
                     } else {
                         progressMotion[card.id]?.retarget(
-                            fraction, at: time, duration: 0.4, bounce: 0.2, snap: !visible || reducedMotion)
+                            fraction, at: time, duration: 0.4, curve: Self.progressSpring,
+                            snap: !visible || reducedMotion)
                     }
                 }
                 if var motion = cardMotion[card.id] {
@@ -327,48 +338,8 @@ extension UIKanban {
     }
 }
 
-struct KanbanValue: Sendable {
-    var value, target, from: Double, began: Double?, duration = 0.4, bounce = 0.18
-    init(_ value: Double) {
-        self.value = value
-        target = value
-        from = value
-    }
-    var animating: Bool { began != nil }
-    mutating func retarget(
-        _ target: Double, at now: Double, duration: Double = 0.4, bounce: Double = 0.18, snap: Bool = false
-    ) {
-        advance(at: now, snap: snap)
-        guard target != self.target else { return }
-        from = value
-        self.target = target
-        began = now
-        self.duration = duration
-        self.bounce = bounce
-        if snap {
-            value = target
-            began = nil
-        }
-    }
-    mutating func advance(at now: Double, snap: Bool = false) {
-        guard let began else { return }
-        let t = min(1, max(0, (now - began) / duration))
-        if snap || t >= 1 {
-            value = target
-            self.began = nil
-        } else {
-            value = from + (target - from) * Self.curve(t, bounce: bounce)
-        }
-    }
-    static let layoutCurve = UISpringCurve(0.18), progressCurve = UISpringCurve(0.2),
-        collapseCurve = UISpringCurve(0.1), countCurve = UISpringCurve(0.5)
-    static func curve(_ t: Double, bounce: Double) -> Double {
-        (bounce == 0.1 ? collapseCurve : bounce == 0.5 ? countCurve : bounce == 0.2 ? progressCurve : layoutCurve)
-            .value(t)
-    }
-}
 struct KanbanRectMotion: Sendable {
-    var x, y, width, height: KanbanValue
+    var x, y, width, height: UIFeedbackValue
     init(_ r: Rect) {
         x = .init(r.x)
         y = .init(r.y)
@@ -376,12 +347,15 @@ struct KanbanRectMotion: Sendable {
         height = .init(r.height)
     }
     var rect: Rect { Rect(x.value, y.value, max(0, width.value), max(0, height.value)) }
-    var animating: Bool { x.animating || y.animating || width.animating || height.animating }
+    var isAnimating: Bool { x.isAnimating || y.isAnimating || width.isAnimating || height.isAnimating }
     mutating func retarget(_ r: Rect, at time: Double, snap: Bool) {
-        x.retarget(r.x, at: time, snap: snap)
-        y.retarget(r.y, at: time, snap: snap)
-        width.retarget(r.width, at: time, snap: snap)
-        height.retarget(r.height, at: time, snap: snap)
+        func retarget(_ value: inout UIFeedbackValue, to target: Double) {
+            value.retarget(target, at: time, duration: 0.4, curve: UIKanban.cardSpring, snap: snap)
+        }
+        retarget(&x, to: r.x)
+        retarget(&y, to: r.y)
+        retarget(&width, to: r.width)
+        retarget(&height, to: r.height)
     }
     mutating func advance(at time: Double, snap: Bool) {
         x.advance(at: time, snap: snap)

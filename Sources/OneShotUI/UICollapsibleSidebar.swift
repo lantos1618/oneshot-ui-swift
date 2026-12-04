@@ -96,7 +96,7 @@ public struct UICollapsibleSidebar: Sendable {
     }
     func accepts(_ time: Double) -> Bool { !disposed && time.isFinite && time >= lastTime }
     static func valid(_ r: Rect) -> Bool {
-        [r.x, r.y, r.width, r.height].allSatisfy(\.isFinite) && r.width >= 0 && r.height >= 0 && r.width <= 16384
+        r.isFinite && r.width >= 0 && r.height >= 0 && r.width <= 16384
             && r.height <= 16384
     }
     public mutating func prepare(
@@ -238,8 +238,7 @@ public struct UICollapsibleSidebar: Sendable {
         updateTooltip(at: time)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func unmount(at time: Double) {
         guard accepts(time) else { return }

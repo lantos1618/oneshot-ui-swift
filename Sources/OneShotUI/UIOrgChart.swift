@@ -179,8 +179,7 @@ public struct UIOrgChart: Sendable {
     public func descendantCount(_ id: String) -> Int { index[id].map { entries[$0].descendants } ?? 0 }
     public func name(_ id: String) -> String? { index[id].map { entries[$0].node.name } }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
     public mutating func advance(at now: Double, visible: Bool, reducedMotion: Bool = false) {

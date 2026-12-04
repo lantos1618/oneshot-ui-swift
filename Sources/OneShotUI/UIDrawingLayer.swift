@@ -25,8 +25,7 @@ public struct UIDrawingLayer: Codable, Sendable {
     public struct RasterPlan: Sendable, Equatable {
         public let pixelWidth, pixelHeight, bytes: Int, opacity: Double, corners: [UIChartVertex], bounds: Rect
         public func isVisible(in clip: Rect) -> Bool {
-            guard opacity > 0, [clip.x, clip.y, clip.width, clip.height].allSatisfy(\.isFinite), clip.width > 0,
-                clip.height > 0
+            guard opacity > 0, clip.isFiniteAndNonEmpty
             else { return false }
             let overlap = bounds.clipped(to: clip)
             return overlap.width > 0 && overlap.height > 0

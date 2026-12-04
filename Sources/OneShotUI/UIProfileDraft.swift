@@ -222,8 +222,7 @@ public struct UIProfileDraft: Sendable {
         pendingFocus = nil
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func unmount(at now: Double) {
         guard accepts(now) else { return }

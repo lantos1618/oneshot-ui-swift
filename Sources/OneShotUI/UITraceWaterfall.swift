@@ -625,7 +625,7 @@ public struct UITraceWaterfall: Sendable {
         progress: [String: Double] = [:], focused: String? = nil, reducedMotion: Bool = false,
         visibleIn hostViewport: Rect? = nil, into list: inout List
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let visible = hostViewport.map { rect.clipped(to: $0) } ?? rect

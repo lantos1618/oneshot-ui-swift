@@ -8,7 +8,7 @@ public struct UIAgentRunLangGraphMapper: Sendable {
             streamed: Bool, startMs: Double
     }
     private var kept: [String: Kept] = [:], order: [String] = [], rootID: String?, ended = false,
-        human: [String: String] = [:]
+        pendingApprovals: [String: String] = [:]
     public init(options: UIAgentRunAdapters.LangGraphOptions = .init()) { self.options = options }
     public mutating func map(_ raw: UIAgentRunJSON, nowMs: Double) -> [UIAgentRun.Update] {
         guard let e = raw.object, let event = e["event"]?.string, let rawID = arPresent(e["run_id"]), !ended else {
@@ -23,36 +23,30 @@ public struct UIAgentRunLangGraphMapper: Sendable {
         var out: [UIAgentRun.Update] = []
         if event == "on_custom_event" {
             let at = parentOf(parents + [id])
-            let payload = data
             let lower = nm.lowercased()
-            let detail = payload.isEmpty ? nil : arText(.object(payload), 300)
+            let detail = data.isEmpty ? nil : arText(.object(data), 300)
+            let eventID: String
+            let kind: UIAgentRun.EventKind
             if lower.contains("approv") && ["request", "ask", "pending"].contains(where: lower.contains) {
-                let hid = id + ":" + nm
-                if human.count < UIAgentRun.Limits.spans { human[at ?? ""] = hid }
+                let hid = pendingApprovals[id] ?? id + ":" + nm
+                if pendingApprovals.count < UIAgentRun.Limits.spans { pendingApprovals[id] = hid }
                 out.append(
                     .spanStart(
                         .init(
-                            id: hid, parentId: at, kind: .human, name: payload["label"]?.string ?? "approval",
-                            startMs: t, attributes: payload)))
-                out.append(
-                    .event(.init(id: hid + ":ev", kind: .approval, atMs: t, label: nm, spanId: at, detail: detail)))
-            } else if ["approv", "reject", "denied"].contains(where: lower.contains) {
-                let denied = lower.contains("reject") || lower.contains("den")
-                if let hid = human.removeValue(forKey: at ?? "") {
+                            id: hid, parentId: at, kind: .human, name: data["label"]?.string ?? "approval",
+                            startMs: t, attributes: data)))
+                eventID = hid + ":ev"
+                kind = .approval
+            } else {
+                let approval = ["approv", "reject", "denied"].contains(where: lower.contains)
+                if approval, let hid = pendingApprovals.removeValue(forKey: id) {
+                    let denied = lower.contains("reject") || lower.contains("den")
                     out.append(.spanEnd(id: hid, endMs: t, status: denied ? .cancelled : .ok))
                 }
-                out.append(
-                    .event(
-                        .init(
-                            id: id + ":" + nm + ":" + arNumberText(t), kind: .approval, atMs: t, label: nm, spanId: at,
-                            detail: detail)))
-            } else {
-                out.append(
-                    .event(
-                        .init(
-                            id: id + ":" + nm + ":" + arNumberText(t), kind: lower.contains("retry") ? .retry : .note,
-                            atMs: t, label: nm, spanId: at, detail: detail)))
+                eventID = id + ":" + nm + ":" + arNumberText(t)
+                kind = approval ? .approval : (lower.contains("retry") ? .retry : .note)
             }
+            out.append(.event(.init(id: eventID, kind: kind, atMs: t, label: nm, spanId: at, detail: detail)))
             return out
         }
         let matched =
@@ -150,6 +144,9 @@ public struct UIAgentRunLangGraphMapper: Sendable {
             arTruthy($0) ? $0 : nil
         }
         out += closeOpen(parent: id, at: t, output: output)
+        var patch = UIAgentRun.Patch(error: err.map { arText($0) })
+        var attrs: [String: UIAgentRunJSON] = [:]
+        let toolError: String?
         if k.kind == .llm {
             let firstGen = output?["generations"]?.array?.first?.array?.first
             let message = arLCMessage(arCoalesce(firstGen?["message"], firstGen, output))
@@ -161,31 +158,26 @@ public struct UIAgentRunLangGraphMapper: Sendable {
                 $0["name"].flatMap { arTruthy($0) ? $0 : nil }
             }
             let reason = message?["response_metadata"]?["finish_reason"].flatMap { arTruthy($0) ? $0 : nil }
-            var attrs: [String: UIAgentRunJSON] = [:]
             if !calls.isEmpty { attrs["toolCalls"] = .array(calls) }
             attrs["finishReason"] = reason
-            out.append(
-                .spanEnd(
-                    id: id, endMs: t, status: err == nil ? .ok : .error,
-                    patch: .init(
-                        model: model, tokens: usage,
-                        costUsd: UIAgentRun.spanCost(model: model, tokens: usage, pricing: options.pricing),
-                        error: err.map { arText($0) }, attributes: attrs)))
+            patch.model = model
+            patch.tokens = usage
+            patch.costUsd = UIAgentRun.spanCost(model: model, tokens: usage, pricing: options.pricing)
+            toolError = nil
         } else {
             let tm = k.kind == .tool ? arLCMessage(output) : nil
-            let toolError =
+            toolError =
                 tm?["status"]?.string == "error"
                 ? arText(arCoalesce(tm?["content"], .string(UIStrings.Status.toolFailed))) : nil
-            var attrs: [String: UIAgentRunJSON] = [:]
             if k.kind == .tool, let output { attrs["output"] = arCoalesce(tm?["content"], output) }
             if k.kind == .retrieval, let documents = output?["documents"]?.array ?? output?.array {
                 attrs["documents"] = .number(Double(documents.count))
             }
-            out.append(
-                .spanEnd(
-                    id: id, endMs: t, status: err != nil || toolError?.isEmpty == false ? .error : .ok,
-                    patch: .init(error: err.map { arText($0) } ?? toolError, attributes: attrs)))
         }
+        patch.error = patch.error ?? toolError
+        patch.attributes = attrs
+        out.append(
+            .spanEnd(id: id, endMs: t, status: err != nil || toolError?.isEmpty == false ? .error : .ok, patch: patch))
         if id == rootID {
             ended = true
             out.append(.runEnd(at: t))
@@ -211,23 +203,18 @@ public struct UIAgentRunLangGraphMapper: Sendable {
                 next = kept[p]?.parent
             }
             guard under else { continue }
-            let error = messages.first {
-                $0["status"]?.string == "error" && ($0["name"] == nil || $0["name"]?.string == k.name)
-            }
+            let error =
+                messages
+                .first { $0["status"]?.string == "error" && ($0["name"] == nil || $0["name"]?.string == k.name) }
+                .map { message in
+                    let text = arText(arCoalesce(message["content"], .string(UIStrings.Status.toolFailed)))
+                    return text.split(separator: "\n", omittingEmptySubsequences: false).first?
+                        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                }
             k.open = false
             kept[id] = k
-            if let error {
-                let text =
-                    arText(arCoalesce(error["content"], .string(UIStrings.Status.toolFailed))).split(
-                        separator: "\n", omittingEmptySubsequences: false
-                    ).first.map(String.init) ?? ""
-                out.append(
-                    .spanEnd(
-                        id: id, endMs: time, status: .error,
-                        patch: .init(error: text.trimmingCharacters(in: .whitespacesAndNewlines))))
-            } else {
-                out.append(.spanEnd(id: id, endMs: time, status: .cancelled))
-            }
+            out.append(
+                .spanEnd(id: id, endMs: time, status: error == nil ? .cancelled : .error, patch: .init(error: error)))
         }
         return out
     }

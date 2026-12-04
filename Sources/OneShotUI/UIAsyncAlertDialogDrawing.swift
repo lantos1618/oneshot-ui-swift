@@ -11,7 +11,7 @@ public struct UIAsyncAlertDialogLayout: Sendable {
         viewport: Rect, title: String, description: String, error: String?, confirmLabel: String, cancelLabel: String,
         coarse: Bool = false, scroll: Double = 0, descriptionRuns: [StyledTextRun]? = nil
     ) {
-        let valid = [viewport.x, viewport.y, viewport.width, viewport.height].allSatisfy(\.isFinite)
+        let valid = viewport.isFinite
         let v = valid ? viewport : Rect(0, 0, 0, 0)
         self.viewport = v
         let width = min(420, max(0, v.width - 32))

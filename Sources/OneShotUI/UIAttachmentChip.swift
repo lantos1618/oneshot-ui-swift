@@ -51,13 +51,11 @@ public enum UIAttachmentChipDrawing {
         removeValue: String? = nil, removeVisible: Bool = true, disabled: Bool = false, available: Bool = true,
         into list: inout List
     ) {
-        guard rect.x.isFinite, rect.y.isFinite, rect.width.isFinite, rect.height.isFinite, rect.width > 0,
-            rect.height > 0
+        guard rect.isFiniteAndNonEmpty
         else { return }
         let opacity = pose.opacity.isFinite ? min(1, max(0, pose.opacity)) : 1
         let destination = transformed(rect, pose: pose)
-        guard opacity > 0, destination.x.isFinite, destination.y.isFinite, destination.width.isFinite,
-            destination.height.isFinite, destination.width > 0, destination.height > 0
+        guard opacity > 0, destination.isFiniteAndNonEmpty
         else { return }
         let local = Rect(0, 0, rect.width, rect.height)
         let thumbnail = Rect(4, 4, 40, 40)

@@ -161,7 +161,7 @@ public enum UIBoxViolinChart {
         _ snapshot: Snapshot, id: String, in rect: Rect, mode: Mode = .both, selectedIndex: Int? = nil,
         selectedOutlier: Int? = nil, focused: Bool = false, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let plot = plot(in: rect)

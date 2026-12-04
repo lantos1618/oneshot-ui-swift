@@ -417,8 +417,7 @@ public struct UIBinaryHexEditor: Sendable {
         effects = []
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     mutating func refreshLabels() {
         matchLabel =

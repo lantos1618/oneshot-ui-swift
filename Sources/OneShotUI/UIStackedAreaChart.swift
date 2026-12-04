@@ -201,7 +201,7 @@ public enum UIStackedAreaChart {
         _ rows: [UIStackedAreaRow], series: [UIStackedAreaSeries], id: String, in rect: Rect, selected: Int? = nil,
         focused: Bool = false, reveal: Double = 1, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let geometry = layout(in: rect, series: series)

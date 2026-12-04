@@ -398,13 +398,9 @@ extension UIGantt {
         let baseline = viewMotion[.baseline]?.value ?? 0
         func x(_ day: Double) -> Double { rect.x + p.gutter + day / Double(days) * p.laneWidth - horizontalScroll }
         for phase in phases {
-            let slots = phase.tasks.compactMap { schedule[$0.id] }
-            let s = slots.map(\.start).min() ?? 0
-            let e = slots.map(\.end).max() ?? s
-            let phasePos = phasePositions[phase.id]
+            let slot = phasePositions[phase.id]?.slot ?? phaseSlot(for: phase)
             let phaseRect = Rect(
-                x(phasePos?.start.value ?? s), y + 14,
-                max(0.5, phasePos?.duration.value ?? e - s) / Double(days) * p.laneWidth, 10)
+                x(slot.start), y + 14, max(0.5, slot.duration) / Double(days) * p.laneWidth, 10)
             rows.append(row(.phase(phase.id), y, Rect(rect.x, y, rect.width, Metrics.rowHeight), bar: phaseRect))
             y += Metrics.rowHeight
             let expansion = max(0, phaseOpen[phase.id]?.value ?? 1)

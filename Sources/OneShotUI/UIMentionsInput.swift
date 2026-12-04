@@ -172,8 +172,7 @@ public struct UIMentionsInput: Sendable {
         effects.append(.documentChanged(generation: generation))
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public static func trim(_ text: String) -> String { UICommandPalette.sourceTrim(text) }
 }

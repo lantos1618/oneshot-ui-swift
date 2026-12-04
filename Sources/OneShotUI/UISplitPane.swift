@@ -40,7 +40,16 @@ public struct UISplitPane: Sendable {
         return [announcement?.at, isAnimating ? lastTime + 1 / (coarse ? 30 : 60) : nil].compactMap { $0 }.min()
     }
     public var stops: [Double] { UIMagnet.stops(magnets, options: .init(range: 0...100)) }
-    private struct Motion: Sendable { let from, to, at, duration, bounce: Double }
+    private struct Motion: Sendable {
+        let from, to, at, duration: Double
+        let curve: UIFeedbackCurve
+
+        func sample(at time: Double, snap: Bool) -> Double? {
+            let progress = Swift.min(1, Swift.max(0, (time - at) / duration))
+            guard !snap, progress < 1 else { return nil }
+            return from + (to - from) * curve.value(progress)
+        }
+    }
     private struct Pointer: Sendable { let id: Int, touch: Bool, coarse: Bool }
     private var pointer: Pointer?, magnetState = UIMagnet.State(), lastZoneIndex: Int?, motion: Motion?,
         effects: [Effect] = []
@@ -75,25 +84,29 @@ public struct UISplitPane: Sendable {
     }
     private func accepts(_ time: Double) -> Bool { !disposed && time.isFinite && time >= lastTime }
     private static func valid(_ r: Rect) -> Bool {
-        [r.x, r.y, r.width, r.height].allSatisfy(\.isFinite) && r.width >= 0 && r.height >= 0 && r.width <= 16384
-            && r.height <= 16384
+        r.isFinite && r.width >= 0 && r.height >= 0 && r.width <= 16384 && r.height <= 16384
     }
     private static func percent(_ n: Double) -> String { "\(Int(n.rounded()))%" }
+    private mutating func clearMotion() {
+        motion = nil
+        shownSize = size
+        bubbleMotion = nil
+        bubbleProgress = 0
+        bubbleText = nil
+        announcement = nil
+    }
     private mutating func sample(at time: Double) {
-        if let m = motion {
-            let p = Swift.min(1, Swift.max(0, (time - m.at) / m.duration))
-            shownSize = m.from + (m.to - m.from) * Self.easing(p, bounce: m.bounce)
-            if p >= 1 || reduced || !visible {
-                shownSize = size
-                motion = nil
-            }
+        let snap = reduced || !visible
+        if let motion {
+            let value = motion.sample(at: time, snap: snap)
+            shownSize = value ?? size
+            if value == nil { self.motion = nil }
         }
-        if let m = bubbleMotion {
-            let p = Swift.min(1, Swift.max(0, (time - m.at) / m.duration))
-            bubbleProgress = m.from + (m.to - m.from) * Self.easing(p, bounce: 0.25)
-            if p >= 1 || reduced || !visible {
-                bubbleProgress = m.to
-                bubbleMotion = nil
+        if let bubbleMotion {
+            let value = bubbleMotion.sample(at: time, snap: snap)
+            bubbleProgress = value ?? bubbleMotion.to
+            if value == nil {
+                self.bubbleMotion = nil
                 if !bubbleShowing { bubbleText = nil }
             }
         }
@@ -103,8 +116,6 @@ public struct UISplitPane: Sendable {
         }
         lastTime = time
     }
-    /// The exact 32-segment, three-decimal springEasing curve in helpers.tsx.
-    static func easing(_ p: Double, bounce: Double) -> Double { UISpringCurve(bounce).value(p) }
     public mutating func prepare(
         in rect: Rect, viewport: Rect, at time: Double, available: Bool = true, reducedMotion: Bool = false,
         coarse: Bool = false, id: String = "layout.split"
@@ -121,12 +132,7 @@ public struct UISplitPane: Sendable {
         sample(at: time)
         if !visible {
             endPointer(at: time)
-            motion = nil
-            shownSize = size
-            bubbleMotion = nil
-            bubbleProgress = 0
-            bubbleText = nil
-            announcement = nil
+            clearMotion()
         }
         rebuild()
     }
@@ -138,7 +144,7 @@ public struct UISplitPane: Sendable {
         if let animated, visible, !reduced, shownSize != next {
             motion = Motion(
                 from: shownSize, to: next, at: time, duration: animated == "reset" ? 0.4 : 0.25,
-                bounce: animated == "reset" ? 0.1 : 0.25)
+                curve: animated == "reset" ? .soft : .spring)
         } else {
             motion = nil
             shownSize = next
@@ -226,14 +232,9 @@ public struct UISplitPane: Sendable {
     ) -> Bool {
         guard accepts(time), let p = pointer, p.id == id, x.isFinite, y.isFinite, let g = layout else { return false }
         sample(at: time)
-        // usePointerDrag treats a zero-buttons move as release without applying it.
-        if buttons == 0 {
-            endPointer(at: time)
-            rebuild()
-            return true
-        }
         let length = g.horizontal ? bounds.width : bounds.height
-        guard length > 0 else {
+        // A zero-buttons move releases capture without applying the move.
+        guard buttons != 0, length > 0 else {
             endPointer(at: time)
             rebuild()
             return true
@@ -308,11 +309,7 @@ public struct UISplitPane: Sendable {
             if case .capturePointer(_, false) = $0 { return false }
             return true
         }
-        announcement = nil
-        motion = nil
-        bubbleMotion = nil
-        bubbleText = nil
-        shownSize = size
+        clearMotion()
         visible = false
         available = false
         disposed = true
@@ -340,7 +337,7 @@ public struct UISplitPane: Sendable {
             if !show { bubbleText = nil }
         } else {
             bubbleMotion = Motion(
-                from: bubbleProgress, to: show ? 1 : 0, at: time, duration: show ? 0.25 : 0.1, bounce: 0.25)
+                from: bubbleProgress, to: show ? 1 : 0, at: time, duration: show ? 0.25 : 0.1, curve: .spring)
         }
     }
 }
@@ -350,22 +347,18 @@ extension UISplitPane {
         guard !disposed else { return }
         let horizontal = direction == .horizontal && !(bounds.width > 0 && bounds.width < stackBelow)
         let extent = horizontal ? bounds.width : bounds.height
+        let origin = horizontal ? bounds.x : bounds.y
+        func strip(at start: Double, length: Double) -> Rect {
+            horizontal ? Rect(start, bounds.y, length, bounds.height) : Rect(bounds.x, start, bounds.width, length)
+        }
         let firstExtent = Swift.min(extent, Swift.max(0, extent * shownSize / 100))
-        let start = (horizontal ? bounds.x : bounds.y) + firstExtent
+        let start = origin + firstExtent
         let net = coarse ? 0.0 : -1.0
         let hitWidth = coarse ? 32.0 : 7.0
         let margin = coarse ? 16.0 : 4.0
-        let first =
-            horizontal
-            ? Rect(bounds.x, bounds.y, firstExtent, bounds.height) : Rect(bounds.x, bounds.y, bounds.width, firstExtent)
-        let second =
-            horizontal
-            ? Rect(start + net, bounds.y, Swift.max(0, bounds.width - firstExtent - net), bounds.height)
-            : Rect(bounds.x, start + net, bounds.width, Swift.max(0, bounds.height - firstExtent - net))
-        let divider =
-            horizontal
-            ? Rect(start - margin, bounds.y, hitWidth, bounds.height)
-            : Rect(bounds.x, start - margin, bounds.width, hitWidth)
+        let first = strip(at: origin, length: firstExtent)
+        let second = strip(at: start + net, length: Swift.max(0, extent - firstExtent - net))
+        let divider = strip(at: start - margin, length: hitWidth)
         let hit = divider.clipped(to: bounds).clipped(to: viewport)
         let labelAt = UIMagnet.at(size, marks: magnets, options: .init(range: 0...100)).label
         let valueText = magnets.isEmpty ? nil : Self.percent(size) + (labelAt.map { ", " + $0 } ?? "")
@@ -377,12 +370,8 @@ extension UISplitPane {
             accessibility: accessibility)
         let normalStart = start - (coarse ? 0.5 : 1)
         let activeStart = start - (coarse ? 0.5 : 2)
-        let normal =
-            horizontal ? Rect(normalStart, bounds.y, 1, bounds.height) : Rect(bounds.x, normalStart, bounds.width, 1)
-        let thick =
-            horizontal ? Rect(activeStart, bounds.y, 3, bounds.height) : Rect(bounds.x, activeStart, bounds.width, 3)
-        normalCommands = [.clip(bounds), .fill(normal, .line)]
-        activeCommands = [.clip(bounds), .fill(thick, .accent)]
+        normalCommands = [.clip(bounds), .fill(strip(at: normalStart, length: 1), .line)]
+        activeCommands = [.clip(bounds), .fill(strip(at: activeStart, length: 3), .accent)]
         if coarse {
             let grip =
                 horizontal
@@ -397,10 +386,7 @@ extension UISplitPane {
         if pointer != nil, !magnets.isEmpty {
             guideCommands.append(.clip(bounds))
             for v in stops where v > 0 && v <= maximum {
-                let r =
-                    horizontal
-                    ? Rect(bounds.x + bounds.width * v / 100 - 1, bounds.y, 1, bounds.height)
-                    : Rect(bounds.x, bounds.y + bounds.height * v / 100 - 1, bounds.width, 1)
+                let r = strip(at: origin + extent * v / 100 - 1, length: 1)
                 guideCommands.append(.fill(r, .accent.opacity(abs(v - size) < 1e-6 ? 1 : 0.35)))
             }
             guideCommands.append(.unclip)

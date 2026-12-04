@@ -214,7 +214,7 @@ public struct UITerminal: Sendable {
         eventAt = time + (playbackReduced ? 0 : delay)
     }
     public func layout(in rect: Rect) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             let z = Rect(0, 0, 0, 0)
             return .init(bounds: z, header: z, replay: z, body: z)
         }

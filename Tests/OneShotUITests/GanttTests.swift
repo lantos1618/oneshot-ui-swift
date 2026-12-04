@@ -90,6 +90,8 @@ struct GanttTests {
         #expect(m.dateLabel(0) == "19 Oct" && m.dateLabel(38) == "26 Nov")
         #expect(m.dateLabel(-0.5) == "18 Oct" && m.dateLabel(-19.5) == "30 Sep")
         #expect(m.weekend(5) && m.weekend(6) && !m.weekend(7))
+        #expect(m.weekend(-1) && m.weekend(-2) && !m.weekend(-3))
+        #expect(m.weekend(Int.min) == m.weekend(Int.min % 7))
         let extreme = m.weekend(Int.max)
         #expect(extreme == ((Int.max % 7 + start.weekdayMonday) % 7 >= 5))
         #expect(m.dateLabel(.infinity) == "—")

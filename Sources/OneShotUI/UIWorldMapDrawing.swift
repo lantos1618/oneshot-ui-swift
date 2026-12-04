@@ -59,7 +59,7 @@ extension UIWorldMap {
     }
     public func layout(in bounds: Rect) -> Layout? {
         guard let p = prepared, bounds.width == p.width,
-            [bounds.x, bounds.y, bounds.width, bounds.height].allSatisfy(\.isFinite)
+            bounds.isFinite
         else { return nil }
         let controlsWidth = min(bounds.width, p.metricWidths.reduce(0, +))
         let controls = Rect(bounds.x + bounds.width - controlsWidth, bounds.y, controlsWidth, p.controlHeight)
@@ -227,7 +227,7 @@ extension UIWorldMap {
     /// Draw after the host's card clips have ended, using its readable viewport.
     public func drawTooltip<L: ControlDrawing>(in bounds: Rect, viewport: Rect, into list: inout L) {
         guard let p = prepared, layout(in: bounds) != nil, viewport.width > 0, viewport.height > 0,
-            [viewport.x, viewport.y, viewport.width, viewport.height].allSatisfy(\.isFinite)
+            viewport.isFinite
         else { return }
         if let tooltip = lastTooltip, tooltipMotion.value > 0 {
             let title: String

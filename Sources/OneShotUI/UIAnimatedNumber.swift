@@ -132,8 +132,7 @@ public struct UIAnimatedNumber: Sendable {
     public func draw<L: ControlDrawing>(
         in rect: Rect, ink: Ink = .text, alignment: Alignment = .leading, into list: inout L
     ) {
-        guard rect.x.isFinite, rect.y.isFinite, rect.width.isFinite, rect.height.isFinite, rect.width > 0,
-            rect.height > 0
+        guard rect.isFiniteAndNonEmpty
         else { return }
         let offset: Double
         switch alignment {

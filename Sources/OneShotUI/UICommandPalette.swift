@@ -201,8 +201,7 @@ public struct UICommandPalette: Sendable {
     public var activeIndicatorY: Double { virtualized ? indicatorTarget : indicator.value }
     private static func easeIn(_ t: Double) -> Double { UIFeedbackCurve.easeIn.value(t) }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     /// Controlled requests do not mutate open. The owner acknowledges via synchronizeOpen.
     public mutating func setOpen(_ value: Bool, at now: Double) {

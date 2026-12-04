@@ -379,7 +379,7 @@ public struct UIPermissionRequest: Sendable {
     public func layout(in rect: Rect, at time: Double? = nil, compact: Bool? = nil, reducedMotion: Bool = false)
         -> Layout
     {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0 else { return Layout() }
+        guard rect.isFinite, rect.width > 0 else { return Layout() }
         let now = time ?? lastTime ?? 0
         let offset = presentation(at: now, reducedMotion: reducedMotion).offset
         let compact = compact ?? (rect.width < 640)
@@ -529,7 +529,7 @@ public struct UIPermissionRequest: Sendable {
         shownHeight: Double? = nil, alwaysPosition: Double? = nil,
         reducedMotion: Bool = false, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let geometry = layout(in: rect, at: time, reducedMotion: reducedMotion)

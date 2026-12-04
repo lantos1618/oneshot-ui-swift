@@ -70,8 +70,7 @@ public struct UILaneGraph<Node: UILaneNode>: Sendable {
     public var rowHeight: Double? { fixedRowHeight }
     public var activeID: String? { layout.rows.indices.contains(active) ? layout.rows[active].node.id : nil }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     private mutating func updateHighlight() {
         let row = hover ?? (focused ? active : nil)

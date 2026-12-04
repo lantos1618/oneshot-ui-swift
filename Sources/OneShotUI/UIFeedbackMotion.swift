@@ -5,6 +5,7 @@ import Foundation
 /// `bezier` serves any other cubic-bezier(x1,y1,x2,y2).
 enum UIFeedbackCurve: Sendable {
     case linear, ease, easeOut, easeInOut, standard, soft, spring, pop, cssEaseOut, easeIn
+    case sampledSpring(UISpringCurve)
     private static let softCurve = UISpringCurve(0.1), springCurve = UISpringCurve(0.25), popCurve = UISpringCurve(0.5)
     func value(_ input: Double) -> Double {
         switch self {
@@ -18,6 +19,7 @@ enum UIFeedbackCurve: Sendable {
         case .easeInOut: return Self.bezier(input, 0.42, 0, 0.58, 1)
         case .cssEaseOut: return Self.bezier(input, 0, 0, 0.58, 1)
         case .easeIn: return Self.bezier(input, 0.4, 0, 1, 1)
+        case .sampledSpring(let curve): return curve.value(input)
         }
     }
     /// Clamped input, exact endpoints, 24 bisection steps on x (t within 2^-25).

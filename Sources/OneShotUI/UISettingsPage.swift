@@ -163,8 +163,7 @@ public struct UISettingsPage: Sendable {
         return true
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public mutating func unmount() {
         guard mounted else { return }

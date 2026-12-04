@@ -33,7 +33,7 @@ extension UITagsOverTime {
     public func draw<L: ControlDrawing>(
         id: String, in rect: Rect, focused: String? = nil, coarse: Bool = false, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let initialHits = list.hits.count

@@ -202,8 +202,7 @@ public struct UIHoldToConfirm: Sendable {
         status: Status? = Status(), focused: Bool = false, hovered: Bool = false,
         reduceMotion: Bool = false, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite),
-            rect.width > 0, rect.height > 0
+        guard rect.isFiniteAndNonEmpty
         else { return }
         let geometry = Self.layout(in: rect, showsStatus: status != nil)
         let target = geometry.button

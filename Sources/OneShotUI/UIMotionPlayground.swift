@@ -245,7 +245,7 @@ public struct UIMotionPlayground: Sendable {
     }
     private static let presetWidths = presets.map { max(58, UIBadge.width($0.name, size: .medium)) }
     public func layout(in rect: Rect) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0 else {
+        guard rect.isFinite, rect.width > 0 else {
             let zero = Rect(0, 0, 0, 0)
             let slider = UISliderLayout(track: Rect(0, 0, 0, 0), hitRect: Rect(0, 0, 0, 0))
             return Layout(
@@ -304,7 +304,7 @@ public struct UIMotionPlayground: Sendable {
         id: String, in rect: Rect, focused: String? = nil,
         sliderAction: L.Action = .choose, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width >= 180, rect.height > 0
+        guard rect.isFinite, rect.width >= 180, rect.height > 0
         else { return }
         let geometry = layout(in: rect)
         var buffer = DrawingList<L.Action>(width: rect.width, height: rect.height)

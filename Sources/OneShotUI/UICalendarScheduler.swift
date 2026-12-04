@@ -220,8 +220,7 @@ public struct UICalendarScheduler: Sendable {
         ].compactMap { $0 }.min()
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func advance(at now: Double, visible: Bool, reducedMotion: Bool = false) {
         guard accepts(now) else { return }

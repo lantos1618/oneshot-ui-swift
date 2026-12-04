@@ -142,7 +142,7 @@ public struct UIInstallCommand: Sendable {
 
     public func layout(in rect: Rect, compact: Bool? = nil) -> Layout {
         let compact = compact ?? (rect.width < 360)
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             let empty = Rect(0, 0, 0, 0)
             return Layout(
                 bounds: empty, header: empty, tabsViewport: empty, copy: empty, code: empty,

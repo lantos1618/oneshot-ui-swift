@@ -162,8 +162,7 @@ public struct UIZonedDateTime: Sendable {
         return segments.configuration.presentation.display(text)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     private mutating func reflect(_ iso: String?, at now: Double, clearBuffer: Bool = true) {
         refreshDerived()

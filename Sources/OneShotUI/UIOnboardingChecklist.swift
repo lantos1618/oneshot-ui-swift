@@ -133,8 +133,7 @@ public struct UIOnboardingChecklist: Sendable {
         return toggle(id, at: now)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     private mutating func refresh(previous: [String], at now: Double) {
         let oldRing = ringProgress

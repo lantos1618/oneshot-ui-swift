@@ -319,7 +319,7 @@ public struct UIMagnetSlider: Sendable {
         formatted: String? = nil, into list: inout L
     ) {
         let track = layout.track
-        guard [track.x, track.y, track.width, track.height].allSatisfy(\.isFinite), track.width > 0, track.height > 0,
+        guard track.isFiniteAndNonEmpty,
             layout.hitRect.height > 0
         else { return }
         list.commands.append(.rounded(track, track.height / 2, .line))

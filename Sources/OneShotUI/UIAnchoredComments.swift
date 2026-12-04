@@ -80,8 +80,7 @@ public struct UIAnchoredComments: Sendable {
     }
     private func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public var isAnimating: Bool {
         visible

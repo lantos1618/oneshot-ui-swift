@@ -229,8 +229,7 @@ public struct UIModelComparison: Sendable {
                 return false
             }
         }
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func unmount(at time: Double) {
         guard accepts(time) else { return }

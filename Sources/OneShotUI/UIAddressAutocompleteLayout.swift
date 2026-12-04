@@ -24,7 +24,7 @@ public struct UIAddressAutocompleteLayout: Sendable {
     private var metricKey: [[UInt16]] = []
     public init() {}
     public static func valid(_ rect: Rect) -> Bool {
-        [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite) && rect.width >= 0 && rect.height >= 0
+        rect.isFinite && rect.width >= 0 && rect.height >= 0
     }
     public func labelFrame(_ field: UIAddressAutocomplete.Field) -> Rect {
         guard let descriptor = fields.first(where: { $0.field == field }) else { return Rect(0, 0, 0, 0) }

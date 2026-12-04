@@ -36,7 +36,7 @@ public enum UIPolarAreaChart {
     public static func layout(_ data: [UIChartSlice], in rect: Rect, selectedIndex: Int? = nil, reveal: Double = 1)
         -> Layout
     {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return Layout(center: UIChartVertex(0, 0), radius: 0, marks: [], legend: [])
         }
         let height = max(0, rect.height - 46)
@@ -99,7 +99,7 @@ public enum UIPolarAreaChart {
         _ data: [UIChartSlice], id: String, in rect: Rect, selectedIndex: Int? = nil, focused: Bool = false,
         reveal: Double = 1, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let chosen = selectedIndex.flatMap { data.indices.contains($0) ? $0 : nil }

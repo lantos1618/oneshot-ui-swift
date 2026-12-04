@@ -46,8 +46,7 @@ public struct UITimeZonePicker: Sendable {
     public var nextDeadline: Double? { nil }
     private func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func configure(disabled: Bool = false, readOnly: Bool = false, at now: Double) {
         guard accepts(now) else { return }

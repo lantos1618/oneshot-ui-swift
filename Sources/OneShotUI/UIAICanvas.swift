@@ -167,8 +167,7 @@ public struct UIAICanvas: Sendable {
     }
     public mutating func takeEffects() -> [Effect] {
         if !visible { discardUnavailableFocus() }
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     mutating func discardUnavailableFocus() {
         effects.removeAll { effect in
@@ -351,15 +350,18 @@ public struct UIAICanvas: Sendable {
             $0.shownUTF16 = reduced ? text.utf16.count : 0
             $0.streaming = !reduced
         }
-        if reducedMotion {
-            streamMessage = nil
-            streamTick = nil
-            busy = false
+        if reduced {
+            clearStream()
         } else {
             streamMessage = message
             streamTick = time + 0.017
         }
         changed()
+    }
+    private mutating func clearStream() {
+        streamMessage = nil
+        streamTick = nil
+        busy = false
     }
     /// Exactly one edit row boundary per frame. Extra elapsed typing characters
     /// are discarded there, matching the source useFrameLoop. Reply ticks accept
@@ -416,34 +418,29 @@ public struct UIAICanvas: Sendable {
             }
             changed()
         }
-        if let id = streamMessage, let i = messages.firstIndex(where: { $0.id == id }) {
-            if reducedMotion {
-                messages[i].shownUTF16 = messages[i].text.utf16.count
-                messages[i].streaming = false
-                streamMessage = nil
-                streamTick = nil
-                busy = false
-                messageRevision &+= 1
-                changed()
-            } else if visible, let tick = streamTick, time >= tick {
-                // At most one browser interval callback per host frame: no
-                // replay of thousands of stale ticks after visibility resumes.
-                streamTick = time + 0.017
-                if randomSample() >= 0.2 {
-                    let units = Array(messages[i].text.utf16)
-                    let from = min(units.count, messages[i].shownUTF16 + 1)
-                    messages[i].shownUTF16 = units[from...].firstIndex(of: 32) ?? units.count
-                    if messages[i].shownUTF16 >= units.count {
-                        messages[i].streaming = false
-                        streamMessage = nil
-                        streamTick = nil
-                        busy = false
-                    }
-                    messageRevision &+= 1
-                    changed()
-                }
-            }
+        guard let id = streamMessage, let i = messages.firstIndex(where: { $0.id == id }) else { return }
+        let total: Int
+        let shown: Int
+        if reducedMotion {
+            total = messages[i].text.utf16.count
+            shown = total
+        } else {
+            guard visible, let tick = streamTick, time >= tick else { return }
+            // Process one tick per host frame without replaying stale ticks.
+            streamTick = time + 0.017
+            guard randomSample() >= 0.2 else { return }
+            let units = Array(messages[i].text.utf16)
+            total = units.count
+            let from = min(total, messages[i].shownUTF16 + 1)
+            shown = units[from...].firstIndex(of: 32) ?? total
         }
+        messages[i].shownUTF16 = shown
+        if shown >= total {
+            messages[i].streaming = false
+            clearStream()
+        }
+        messageRevision &+= 1
+        changed()
     }
     public mutating func setView(_ view: View, at time: Double) {
         guard accepts(time), self.view != view else { return }
@@ -529,10 +526,8 @@ public struct UIAICanvas: Sendable {
         copySequence &+= 1
         pendingCopy = nil
         invalidatePreview()
-        streamMessage = nil
-        streamTick = nil
+        clearStream()
         edit = nil
-        busy = false
         visible = false
         disposed = true
         changed()

@@ -292,7 +292,7 @@ public enum UIAgentRunAdapters {
                     id: root, kind: .agent, name: options.name, startMs: t0,
                     attributes: result["finishReason"].map { ["finishReason": $0] } ?? [:])),
         ]
-        var at = t0
+        var at = steps.isEmpty ? max(t0, arTime(options.endedAt) ?? t0) : t0
         var failed = false
         for (i, step) in steps.enumerated() {
             let calls = arToolCalls(step)
@@ -447,9 +447,13 @@ private func otelSpans(_ input: UIAgentRunJSON) -> [(span: UIAgentRunJSON, servi
     return result
 }
 func arOtelAttrs(_ raw: UIAgentRunJSON?) -> [String: UIAgentRunJSON] {
-    if let object = raw?.object { return object }
+    raw?.object ?? arOtelPairs(raw?.array ?? [], depth: 0)
+}
+private func arOtelPairs(_ values: [UIAgentRunJSON], depth: Int) -> [String: UIAgentRunJSON] {
     var result: [String: UIAgentRunJSON] = [:]
-    for kv in raw?.array ?? [] { if let key = kv["key"]?.string { result[key] = arOtelValue(kv["value"], depth: 0) } }
+    for kv in values {
+        if let key = kv["key"]?.string { result[key] = arOtelValue(kv["value"], depth: depth) }
+    }
     return result
 }
 private func arOtelValue(_ v: UIAgentRunJSON?, depth: Int) -> UIAgentRunJSON? {
@@ -462,11 +466,7 @@ private func arOtelValue(_ v: UIAgentRunJSON?, depth: Int) -> UIAgentRunJSON? {
         return .array((a["values"]?.array ?? []).prefix(50).map { arOtelValue($0, depth: depth + 1) ?? .null })
     }
     if let a = v["kvlistValue"] {
-        var o: [String: UIAgentRunJSON] = [:]
-        for kv in a["values"]?.array ?? [] {
-            if let k = kv["key"]?.string { o[k] = arOtelValue(kv["value"], depth: depth + 1) }
-        }
-        return .object(o)
+        return .object(arOtelPairs(a["values"]?.array ?? [], depth: depth + 1))
     }
     return nil
 }

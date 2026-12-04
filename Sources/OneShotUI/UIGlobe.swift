@@ -79,8 +79,7 @@ public struct UIGlobe: Sendable {
     public var preferredFrameInterval: Double { prepared?.coarse == true ? 1.0 / 30 : 1.0 / 60 }
     public var contentSize: (width: Double, height: Double) { (prepared?.width ?? 0, prepared?.height ?? 0) }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func advance(at now: Double, visible: Bool, reducedMotion: Bool = false, inView: Bool? = nil) {
         guard accepts(now) else { return }

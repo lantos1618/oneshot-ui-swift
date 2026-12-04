@@ -138,13 +138,10 @@ private func applyPatch(_ p: UIAgentRun.Patch, to s: inout UIAgentRun.Span) {
 }
 extension UIAgentRun {
     public func sanitized() -> Self {
-        var r = Self(
+        Self(
             id: id, name: name, startedAt: startedAt, endedAt: endedAt, status: status,
             spans: spans.prefix(Limits.spans).map { $0.sanitized() },
             events: events.prefix(Limits.events).map { $0.sanitized() }, attributes: attributes)
-        r.spans = Array(r.spans.prefix(Limits.spans))
-        r.events = Array(r.events.prefix(Limits.events))
-        return r
     }
     public func applying(_ update: Update, nowMs: Double) -> Self {
         var r = UIAgentRunReducer(run: self)
@@ -202,33 +199,30 @@ public struct UIAgentRunReplay: Sendable {
     }
 }
 func arShift(_ e: UIAgentRun.Update, transform f: (Double) -> Double) -> UIAgentRun.Update {
+    func shiftSpan(_ span: UIAgentRun.Span) -> UIAgentRun.Span {
+        var span = span
+        span.startMs = f(span.startMs)
+        span.endMs = span.endMs.map(f)
+        return span
+    }
+    func shiftEvent(_ event: UIAgentRun.Event) -> UIAgentRun.Event {
+        var event = event
+        event.atMs = f(event.atMs)
+        return event
+    }
     switch e {
     case .runStart(let t, let id, let name, let attrs):
         return .runStart(at: f(t), id: id, name: name, attributes: attrs)
     case .runEnd(let t, let s): return .runEnd(at: f(t), status: s)
-    case .spanStart(var s, let fields):
-        s.startMs = f(s.startMs)
-        s.endMs = s.endMs.map(f)
-        return .spanStart(s, fields: fields)
+    case .spanStart(let span, let fields): return .spanStart(shiftSpan(span), fields: fields)
     case .spanEnd(let id, let t, let status, let patch):
         return .spanEnd(id: id, endMs: f(t), status: status, patch: patch)
-    case .event(var event):
-        event.atMs = f(event.atMs)
-        return .event(event)
+    case .event(let event): return .event(shiftEvent(event))
     case .snapshot(var r):
         r.startedAt = f(r.startedAt)
         r.endedAt = r.endedAt.map(f)
-        r.spans = r.spans.map {
-            var s = $0
-            s.startMs = f(s.startMs)
-            s.endMs = s.endMs.map(f)
-            return s
-        }
-        r.events = r.events.map {
-            var e = $0
-            e.atMs = f(e.atMs)
-            return e
-        }
+        r.spans = r.spans.map(shiftSpan)
+        r.events = r.events.map(shiftEvent)
         return .snapshot(r)
     case .spanUpdate: return e
     }

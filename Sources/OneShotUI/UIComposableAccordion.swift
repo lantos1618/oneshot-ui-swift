@@ -517,8 +517,7 @@ public struct UIComposableAccordion<Panel: UIComposableAccordionPanel>: Sendable
         refresh()
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func unmount(at time: Double) {
         guard accepts(time) else { return }

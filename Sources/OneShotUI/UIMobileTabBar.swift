@@ -248,7 +248,7 @@ public struct UIMobileTabBar: Sendable {
     private static func easeOut(_ input: Double) -> Double { UIFeedbackCurve.cssEaseOut.value(input) }
     public func layout(in rect: Rect) -> Layout {
         guard !disposed, prepared, rect.width == width,
-            [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0
+            rect.isFiniteAndNonEmpty
         else { return Layout(bounds: Rect(0, 0, 0, 0), tabs: [], action: nil, indicator: nil) }
         let bounds = Rect(rect.x, rect.y, rect.width, min(rect.height, preferredHeight))
         let n = items.count + (hasAction ? 1 : 0)

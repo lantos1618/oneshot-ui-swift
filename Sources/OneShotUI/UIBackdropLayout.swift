@@ -23,7 +23,7 @@ public struct UIBackdropLayout: Sendable, Equatable {
         guard
             [rect.x, rect.y, rect.width, rect.height, logicalWidth, logicalHeight].allSatisfy({ abs($0) <= floatLimit })
         else { return nil }
-        if let clip, ![clip.x, clip.y, clip.width, clip.height].allSatisfy(\.isFinite) { return nil }
+        if let clip, !clip.isFinite { return nil }
         let visible = rect.clipped(to: viewport).clipped(to: clip ?? viewport)
         guard visible.width > 0, visible.height > 0 else { return nil }
         let sx = Double(pixelWidth) / logicalWidth

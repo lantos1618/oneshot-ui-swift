@@ -125,7 +125,7 @@ public enum UILinearGradient {
         return clamp((value / scale - a) / (b - a))
     }
     private static func valid(_ rect: Rect) -> Bool {
-        [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite) && rect.width > 0 && rect.height > 0
+        rect.isFinite && rect.width > 0 && rect.height > 0
     }
     private static func clipped(_ points: [Point], at threshold: Double, lower: Bool) -> [Point] {
         guard var previous = points.last else { return [] }

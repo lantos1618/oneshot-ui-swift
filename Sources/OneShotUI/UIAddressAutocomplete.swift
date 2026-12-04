@@ -110,8 +110,7 @@ public struct UIAddressAutocomplete: Sendable {
         return (e, reducedMotion ? 0 : -3 * (1 - e))
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public mutating func setAddresses(_ addresses: [Record], at now: Double) {
         guard accepts(now) else { return }

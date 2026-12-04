@@ -43,6 +43,24 @@ public struct UIGantt: Sendable {
         }
         public var end: Double { start + duration }
     }
+    struct SlotMotion: Sendable {
+        var start, duration: UIFeedbackValue
+        var slot: Slot { Slot(start: start.value, duration: duration.value) }
+        var isAnimating: Bool { start.isAnimating || duration.isAnimating }
+
+        init(_ slot: Slot) {
+            start = UIFeedbackValue(slot.start)
+            duration = UIFeedbackValue(slot.duration)
+        }
+        mutating func retarget(_ slot: Slot, at now: Double, snap: Bool) {
+            start.retarget(slot.start, at: now, duration: 0.25, curve: .easeOut, snap: snap)
+            duration.retarget(slot.duration, at: now, duration: 0.25, curve: .easeOut, snap: snap)
+        }
+        mutating func advance(at now: Double, snap: Bool) {
+            start.advance(at: now, snap: snap)
+            duration.advance(at: now, snap: snap)
+        }
+    }
     public struct Magnets: Sendable, Equatable {
         public var tasks, today: Bool
         public init(tasks: Bool = true, today: Bool = true) {
@@ -89,12 +107,12 @@ public struct UIGantt: Sendable {
     var horizontalScroll = 0.0, layoutRevision = 0, metricRevision = 0
     private(set) var revision = 0
     var slackMotion: [String: UIFeedbackValue] = [:]
-    var phasePositions: [String: (start: UIFeedbackValue, duration: UIFeedbackValue)] = [:]
+    var phasePositions: [String: SlotMotion] = [:]
     var tasks: [Task] = [], byID: [String: Task] = [:], phaseFor: [String: String] = [:],
         predecessors: [String: [String]] = [:], successors: [String: [String]] = [:], topological: [String] = []
     var critical = Set<String>(), slacks: [String: Double] = [:], finalID: String?
     var effects: [Effect] = [], phaseOpen: [String: UIFeedbackValue] = [:],
-        positions: [String: (start: UIFeedbackValue, duration: UIFeedbackValue)] = [:],
+        positions: [String: SlotMotion] = [:],
         viewMotion: [Overlay: UIFeedbackValue] = [:], edgeAlpha: [Int: UIFeedbackValue] = [:],
         spawnAlpha: [String: UIFeedbackValue] = [:]
     var taskBirth: [String: Double] = [:], connections: [String: ConnectionFlight] = [:]
@@ -126,16 +144,12 @@ public struct UIGantt: Sendable {
         self.milestone = milestone
         self.magnets = magnets
         rebuildData()
-        for p in self.phases {
-            phaseOpen[p.id] = UIFeedbackValue(1)
-            let slots = p.tasks.compactMap { schedule[$0.id] }
-            let s = slots.map(\.start).min() ?? 0
-            let e = slots.map(\.end).max() ?? s
-            phasePositions[p.id] = (UIFeedbackValue(s), UIFeedbackValue(e - s))
+        for phase in self.phases {
+            phaseOpen[phase.id] = UIFeedbackValue(1)
+            phasePositions[phase.id] = SlotMotion(phaseSlot(for: phase))
         }
         for t in tasks {
-            let s = schedule[t.id]!
-            positions[t.id] = (UIFeedbackValue(s.start), UIFeedbackValue(s.duration))
+            positions[t.id] = SlotMotion(schedule[t.id]!)
             spawnAlpha[t.id] = UIFeedbackValue(0)
             slackMotion[t.id] = UIFeedbackValue(slacks[t.id] ?? 0)
         }
@@ -156,8 +170,8 @@ public struct UIGantt: Sendable {
             && (entranceAt != nil || !taskBirth.isEmpty || connections.values.contains(where: { $0.isAnimating })
                 || workloadAt != nil || tooltipMotion.isAnimating || slackMotion.values.contains(where: \.isAnimating)
                 || phaseOpen.values.contains(where: \.isAnimating)
-                || phasePositions.values.contains { $0.start.isAnimating || $0.duration.isAnimating }
-                || positions.values.contains { $0.start.isAnimating || $0.duration.isAnimating }
+                || phasePositions.values.contains(where: \.isAnimating)
+                || positions.values.contains(where: \.isAnimating)
                 || viewMotion.values.contains(where: \.isAnimating) || edgeAlpha.values.contains(where: \.isAnimating)
                 || spawnAlpha.values.contains(where: \.isAnimating))
     }
@@ -178,7 +192,7 @@ public struct UIGantt: Sendable {
         else { return "—" }
         return "\(date.day) " + Self.months[date.month - 1]
     }
-    public func weekend(_ day: Int) -> Bool { (day % 7 + start.weekdayMonday) % 7 >= 5 }
+    public func weekend(_ day: Int) -> Bool { (day % 7 + start.weekdayMonday + 7) % 7 >= 5 }
     public mutating func takeEffects() -> [Effect] {
         defer { effects.removeAll(keepingCapacity: true) }
         return effects
@@ -309,9 +323,8 @@ public struct UIGantt: Sendable {
         }
         positions = positions.filter { byID[$0.key] != nil }
         for t in tasks {
-            let s = schedule[t.id]!
             if positions[t.id] == nil {
-                positions[t.id] = (UIFeedbackValue(s.start), UIFeedbackValue(s.duration))
+                positions[t.id] = SlotMotion(schedule[t.id]!)
                 if entered && visible && !reducedMotion { taskBirth[t.id] = now }
             }
             spawnAlpha[t.id] = spawnAlpha[t.id] ?? UIFeedbackValue(0)
@@ -326,21 +339,21 @@ public struct UIGantt: Sendable {
         retargetPositions(at: now)
         retargetLinks(at: now)
     }
+    func phaseSlot(for phase: Phase) -> Slot {
+        let slots = phase.tasks.compactMap { schedule[$0.id] }
+        let start = slots.map(\.start).min() ?? 0
+        return Slot(start: start, duration: (slots.map(\.end).max() ?? start) - start)
+    }
     private mutating func retargetPositions(at now: Double) {
         for phase in phases {
-            let slots = phase.tasks.compactMap { schedule[$0.id] }
-            let s = slots.map(\.start).min() ?? 0
-            let e = slots.map(\.end).max() ?? s
-            var p = phasePositions[phase.id] ?? (UIFeedbackValue(s), UIFeedbackValue(e - s))
-            p.start.retarget(s, at: now, duration: 0.25, curve: .easeOut, snap: !visible)
-            p.duration.retarget(e - s, at: now, duration: 0.25, curve: .easeOut, snap: !visible)
+            let slot = phaseSlot(for: phase)
+            var p = phasePositions[phase.id] ?? SlotMotion(slot)
+            p.retarget(slot, at: now, snap: !visible)
             phasePositions[phase.id] = p
         }
         for t in tasks {
             guard let s = schedule[t.id], var p = positions[t.id] else { continue }
-            p.start.retarget(s.start, at: now, duration: 0.25, curve: .easeOut, snap: !visible || draggingID == t.id)
-            p.duration.retarget(
-                s.duration, at: now, duration: 0.25, curve: .easeOut, snap: !visible || draggingID == t.id)
+            p.retarget(s, at: now, snap: !visible || draggingID == t.id)
             positions[t.id] = p
             var slack = slackMotion[t.id] ?? UIFeedbackValue(slacks[t.id] ?? 0)
             slack.retarget(slacks[t.id] ?? 0, at: now, duration: 0.25, curve: .easeOut, snap: !visible)
@@ -488,26 +501,21 @@ public struct UIGantt: Sendable {
             entered = true
             entranceAt = reducedMotion ? nil : now
         }
-        if let at = entranceAt, snap || now - at >= 0.45 + Double(max(0, tasks.count - 1)) * 0.05 { entranceAt = nil }
+        let entranceDuration = 0.45 + Double(max(0, tasks.count - 1)) * 0.05
+        if let at = entranceAt, snap || now - at >= entranceDuration { entranceAt = nil }
         if let at = workloadAt, snap || now - at >= 0.75 { workloadAt = nil }
         if snap {
             taskBirth.removeAll()
         } else {
             taskBirth = taskBirth.filter {
-                byID[$0.key] != nil && now - $0.value < 0.45 + Double(max(0, tasks.count - 1)) * 0.05
+                byID[$0.key] != nil && now - $0.value < entranceDuration
             }
         }
         for id in connections.keys { connections[id]?.advance(at: now, snap: snap) }
         for id in slackMotion.keys { slackMotion[id]?.advance(at: now, snap: !visible) }
-        for id in phasePositions.keys {
-            phasePositions[id]?.start.advance(at: now, snap: !visible)
-            phasePositions[id]?.duration.advance(at: now, snap: !visible)
-        }
+        for id in phasePositions.keys { phasePositions[id]?.advance(at: now, snap: !visible) }
         for id in phaseOpen.keys { phaseOpen[id]?.advance(at: now, snap: !visible) }
-        for id in positions.keys {
-            positions[id]?.start.advance(at: now, snap: !visible)
-            positions[id]?.duration.advance(at: now, snap: !visible)
-        }
+        for id in positions.keys { positions[id]?.advance(at: now, snap: !visible) }
         for key in viewMotion.keys { viewMotion[key]?.advance(at: now, snap: !visible) }
         for i in edgeAlpha.keys { edgeAlpha[i]?.advance(at: now, snap: snap) }
         for id in spawnAlpha.keys { spawnAlpha[id]?.advance(at: now, snap: !visible) }
@@ -583,8 +591,7 @@ extension UIGantt {
         drag = g
         draggingID = id
         guide = nil
-        positions[id]?.start.reset(slot.start)
-        positions[id]?.duration.reset(slot.duration)
+        if positions[id] != nil { positions[id] = SlotMotion(slot) }
         effects.append(.capturePointer(true))
         hideTooltip(at: now)
     }
@@ -625,24 +632,20 @@ extension UIGantt {
         guard accepts(now), x.isFinite, y.isFinite else { return }
         advance(at: now, visible: visible, reducedMotion: reducedMotion)
         if let press, !press.moved, drag == nil { hover(press.id, x: x, y: y, touch: true, at: now) }
-        press = nil
-        if drag != nil {
-            drag = nil
-            draggingID = nil
-            guide = nil
-            effects.append(.capturePointer(false))
-        }
+        endPointer()
     }
     public mutating func cancelPointer(at now: Double) {
         guard accepts(now) else { return }
         if now > lastTime { advance(at: now, visible: visible, reducedMotion: reducedMotion) }
         lastTime = now
+        endPointer()
+    }
+    private mutating func endPointer() {
         press = nil
-        if drag != nil {
-            drag = nil
-            draggingID = nil
-            guide = nil
-            effects.append(.capturePointer(false))
-        }
+        guard drag != nil else { return }
+        drag = nil
+        draggingID = nil
+        guide = nil
+        effects.append(.capturePointer(false))
     }
 }

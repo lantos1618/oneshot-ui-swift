@@ -47,7 +47,7 @@ public struct UISignaturePad: Sendable {
     public func height(width: Double) -> Double { canvasHeight + 12 + (width >= 216 ? 32 : 72) }
     private func accepts(_ time: Double) -> Bool { time.isFinite && (lastTime.map { time >= $0 } ?? true) }
     public func layout(in rect: Rect) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             let zero = Rect(0, 0, 0, 0)
             return Layout(bounds: zero, pad: zero, undo: zero, clear: zero, confirm: zero)
         }
@@ -136,8 +136,7 @@ public struct UISignaturePad: Sendable {
     /// Source touch-none: a press inside the pad captures immediately in every
     /// direction; there is no sideways-intent threshold for handwriting.
     @discardableResult public mutating func beginPointer(x: Double, y: Double, in pad: Rect, at time: Double) -> Bool {
-        guard accepts(time), x.isFinite, y.isFinite, [pad.x, pad.y, pad.width, pad.height].allSatisfy(\.isFinite),
-            pad.width > 0, pad.height > 0, pad.contains(x, y)
+        guard accepts(time), x.isFinite, y.isFinite, pad.isFiniteAndNonEmpty, pad.contains(x, y)
         else { return false }
         prepare(width: pad.width, height: pad.height)
         let localX = x - pad.x
@@ -159,8 +158,7 @@ public struct UISignaturePad: Sendable {
         kind: PointerKind = .mouse, pressure: Double = 0
     ) -> Bool {
         guard accepts(time), isDrawing, x.isFinite, y.isFinite,
-            [pad.x, pad.y, pad.width, pad.height].allSatisfy(\.isFinite),
-            pad.width > 0, pad.height > 0, let previous = strokes.last?.points.last
+            pad.isFiniteAndNonEmpty, let previous = strokes.last?.points.last
         else { return false }
         let localX = x - pad.x
         let localY = y - pad.y

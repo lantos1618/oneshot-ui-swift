@@ -113,8 +113,7 @@ public struct UIChatInbox: Sendable {
     public var threadOpacity: Double { min(1, max(0, threadMotion.value)) }
     public var threadX: Double { 12 * Double(direction) * (1 - threadMotion.value) }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
     mutating func propose(_ next: [UIInboxConversation]) {

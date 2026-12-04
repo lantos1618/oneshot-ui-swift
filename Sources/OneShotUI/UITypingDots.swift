@@ -36,8 +36,7 @@ public enum UITypingDotsDrawing {
         in rect: Rect, id: String = "typing", label: String = "Assistant is typing", time: Double = 0,
         reducedMotion: Bool = false, into list: inout List
     ) {
-        guard rect.x.isFinite, rect.y.isFinite, rect.width.isFinite, rect.height.isFinite, rect.width > 0,
-            rect.height > 0
+        guard rect.isFiniteAndNonEmpty
         else { return }
         list.commands.append(.clip(rect))
         for (index, sample) in UITypingDots.samples(at: time, reducedMotion: reducedMotion).enumerated() {

@@ -46,7 +46,7 @@ extension UIGlobe {
     }
     public func layout(in bounds: Rect) -> Layout? {
         guard let p = prepared, bounds.width == p.width,
-            [bounds.x, bounds.y, bounds.width, bounds.height].allSatisfy(\.isFinite)
+            bounds.isFinite
         else { return nil }
         let bodyY = bounds.y + p.controlHeight + 12
         let bodyHeight = p.stacked ? p.globeHeight : max(p.globeHeight, p.listHeight)

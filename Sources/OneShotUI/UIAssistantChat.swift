@@ -291,8 +291,7 @@ public struct UIAssistantChat: Sendable {
         UITypingDots.samples(at: typingTime, reducedMotion: reducedMotion).map(\.opacity)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public mutating func unmount(at now: Double) {
         guard accepts(now) else { return }

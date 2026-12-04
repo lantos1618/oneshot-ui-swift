@@ -47,7 +47,7 @@ public struct UIAgentPlan: Sendable {
     }
 
     public func layout(in rect: Rect) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0 else {
+        guard rect.isFinite, rect.width > 0 else {
             let empty = Rect(0, 0, 0, 0)
             return Layout(bounds: empty, heading: empty, progress: empty, rows: [])
         }
@@ -76,7 +76,7 @@ public struct UIAgentPlan: Sendable {
         displayedProgress: Double? = nil, reducedMotion: Bool = false,
         into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let geometry = layout(in: rect)

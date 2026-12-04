@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { validateGeography } from './validate-geography.mjs'
@@ -13,7 +13,7 @@ if (!reactRepo || rest.length || (mode !== '--write' && mode !== '--check')) {
 
 const revision = readFileSync(new URL('./shared-data-source.txt', import.meta.url), 'utf8').trim()
 assert.match(revision, /^[a-f0-9]{40}$/, 'Expected a full React commit SHA')
-const output = new URL('../Sources/OneShotUI/OneShotSharedData.generated.swift', import.meta.url)
+const output = new URL('../Sources/OneShotUI/', import.meta.url)
 
 function loadSource(path, imports = []) {
   const source = execFileSync('git', ['-C', reactRepo, 'show', revision + ':' + path], { encoding: 'utf8' })
@@ -47,14 +47,6 @@ function json(value) {
       ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]]))
       : entry
   })
-}
-
-function rawJSON(name, data) {
-  const body = json(data)
-  assert(body, 'Missing source export for ' + name)
-  let hashes = '#'
-  while (body.includes('"""' + hashes) || body.includes('\\' + hashes)) hashes += '#'
-  return '    static let ' + name + ' = ' + hashes + '"""\n        ' + body + '\n        """' + hashes + '\n'
 }
 
 // Matches swift format's GroupNumericLiterals: integers of 7+ digits group every 3 digits.
@@ -91,15 +83,29 @@ const generated = [
   '    static let pricing: UIAgentRun.Pricing = [',
   ...prices.map(swiftPrice),
   '    ]',
-  rawJSON('world', WORLD_MAP) + rawJSON('land', GLOBE_LAND) +
-    rawJSON('otel', runs.OTEL_TRACE_SAMPLE) + rawJSON('aiSDK', runs.AI_SDK_RESULT_SAMPLE) +
-    rawJSON('langGraph', runs.LANGGRAPH_EVENTS_SAMPLE) + '}',
+  '}',
   '',
 ].join('\n')
 
-if (mode === '--write') {
-  writeFileSync(output, generated)
-} else if (readFileSync(output, 'utf8') !== generated) {
-  console.error('Shared data is stale. Re-run Scripts/sync-shared-data.mjs with --write and commit the result.')
-  process.exitCode = 1
+const files = [['OneShotSharedData.generated.swift', generated]]
+for (const [name, data] of [
+  ['world', WORLD_MAP],
+  ['land', GLOBE_LAND],
+  ['otel', runs.OTEL_TRACE_SAMPLE],
+  ['ai-sdk', runs.AI_SDK_RESULT_SAMPLE],
+  ['langgraph', runs.LANGGRAPH_EVENTS_SAMPLE],
+]) {
+  const body = json(data)
+  assert(body, 'Missing source export for ' + name)
+  files.push(['Resources/shared-' + name + '.json', body + '\n'])
+}
+
+for (const [name, contents] of files) {
+  const file = new URL(name, output)
+  if (mode === '--write') {
+    writeFileSync(file, contents)
+  } else if (!existsSync(file) || readFileSync(file, 'utf8') !== contents) {
+    console.error(name + ' is stale. Re-run Scripts/sync-shared-data.mjs with --write and commit the result.')
+    process.exitCode = 1
+  }
 }

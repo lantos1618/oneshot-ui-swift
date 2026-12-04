@@ -132,6 +132,21 @@ struct SplitPaneTests {
         let backwards = split.key("End", at: -1)
         #expect(!invalid && !backwards && split.size == 50)
     }
+    @Test func hidingPaneReleasesCaptureAndDiscardsPendingSnapAnnouncement() {
+        var split = UISplitPane(defaultSize: 26, min: 14, magnets: .standard)
+        split.prepare(in: box, viewport: viewport, at: 0)
+        let pressed = split.pointerDown(id: 9, x: 270, y: 50, at: 1)
+        let moved = split.pointerMove(id: 9, x: 510, y: 50, at: 2)
+        #expect(pressed && moved && split.isCapturing && split.isAnimating)
+        _ = split.takeEffects()
+
+        split.prepare(in: box, viewport: viewport, at: 2.1, available: false)
+        let effects = split.takeEffects()
+        #expect(!split.isCapturing && !split.isAnimating && split.nextDeadline == nil)
+        #expect(split.shownSize == split.size && effects == [.capturePointer(9, false)])
+        split.prepare(in: box, viewport: viewport, at: 2.5)
+        #expect(split.takeEffects().isEmpty)
+    }
     @Test func insideZoneAnnouncesOnEntryWithoutPostponingOrRepeatingDuringMovement() {
         var split = UISplitPane(
             defaultSize: 40, magnets: .custom([.zone(from: 40, to: 60, label: "Recommended", pull: .inside)]))

@@ -21,8 +21,7 @@ extension UIAgentComposer {
             return true
         }
         switch part {
-        case "input": requestFocus(prefix + ".input")
-        case "connectorSearch": requestFocus(value)
+        case "input", "connectorSearch": requestFocus(value)
         case "send": if stopAvailable { cancel(at: time) } else { return submit(at: time) }
         case "workspace": workspaceOpen.toggle()
         case "addSelection":
@@ -74,11 +73,11 @@ extension UIAgentComposer {
             case "removeContext":
                 guard context.indices.contains(index) else { return false }
                 context.remove(at: index)
-                requestFocus(prefix + ".input")
+                requestFocus(inputID)
             case "file":
                 guard files.indices.contains(index) else { return false }
                 files.remove(at: index)
-                requestFocus(prefix + ".input")
+                requestFocus(inputID)
             case "queue":
                 guard queue.indices.contains(index) else { return false }
                 queue.remove(at: index)
@@ -92,7 +91,7 @@ extension UIAgentComposer {
                 modeID = modes[index].id
                 modeStarted = reducedMotion ? nil : time
                 closePanel(at: time, restoreFocus: false)
-                requestFocus(prefix + ".input")
+                requestFocus(inputID)
             case "connector":
                 guard panel == .connectors, connectors.indices.contains(index),
                     shownConnectors.contains(where: { $0.name == connectors[index].name })
@@ -144,21 +143,18 @@ extension UIAgentComposer {
         guard accepts(time), visible, panel == .settings, value.isFinite else { return false }
         tick(time)
         let valueID = id.hasPrefix("slider:") ? String(id.dropFirst(7)) : id
-        if valueID == prefix + ".temperature", advanced {
+        switch valueID {
+        case prefix + ".temperature" where advanced:
             settings.temp = UISliderValue(value, range: 0...1, step: 0.1).value
-            return true
-        }
-        if valueID == prefix + ".speed" {
+        case prefix + ".speed":
             let index = Int(UISliderValue(value, range: 0...Double(model.speeds.count - 1)).value)
             settings.speed = model.speeds[index]
-            return true
-        }
-        if valueID == prefix + ".effort" {
+        case prefix + ".effort":
             let index = Int(UISliderValue(value, range: 0...Double(model.efforts.count - 1)).value)
             settings.effort = model.efforts[index]
-            return true
+        default: return false
         }
-        return false
+        return true
     }
     @discardableResult public mutating func key(
         _ key: String, focused: String?, at time: Double, modifiers: UICompositeModifiers = [], isEditing: Bool = false,
@@ -180,26 +176,26 @@ extension UIAgentComposer {
             }
             return false
         }
-        if focused == prefix + ".input" {
+        if focused == inputID {
             if enter, !modifiers.contains(.shift), !modifiers.contains(.option) {
-                return commitField(prefix + ".input", at: time)
+                return commitField(inputID, at: time)
             }
             return false
         }
         if let focused, focused.hasPrefix("slider:" + prefix + "."), !modifiers.reservesNavigation {
             let valueID = String(focused.dropFirst(7))
             let current: UISliderValue
-            if valueID == prefix + ".temperature" {
+            switch valueID {
+            case prefix + ".temperature":
                 current = .init(settings.temp, range: 0...1, step: 0.1)
-            } else if valueID == prefix + ".speed" {
+            case prefix + ".speed":
                 current = .init(
                     Double(model.speeds.firstIndex(of: settings.speed) ?? 0), range: 0...Double(model.speeds.count - 1))
-            } else if valueID == prefix + ".effort" {
+            case prefix + ".effort":
                 current = .init(
                     Double(model.efforts.firstIndex(of: settings.effort) ?? 0),
                     range: 0...Double(model.efforts.count - 1))
-            } else {
-                return false
+            default: return false
             }
             let next: Double
             switch key {

@@ -136,8 +136,7 @@ public struct UIMasonryGallery: Sendable {
     public var height: Double { filtersHeight + 12 + heightMotion.value + (loadMoreEnabled ? 48 : 0) }
     public mutating func takeEffects() -> [Effect] {
         collectLightbox()
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public func id(for control: Control, id: String = "masonry") -> String {
         switch control {

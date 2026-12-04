@@ -120,8 +120,7 @@ public struct UIImageLightbox: Sendable {
     }
     func accepts(_ time: Double) -> Bool { time.isFinite && time >= lastTime }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     public func id(for control: Control, id: String = "lightbox") -> String {
         switch control {

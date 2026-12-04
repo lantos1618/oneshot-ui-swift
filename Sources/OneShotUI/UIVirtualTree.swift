@@ -156,12 +156,11 @@ public struct UIVirtualTree: Sendable {
     }
     public func accepts(_ now: Double) -> Bool { !isDisposed && now.isFinite && now >= lastTime }
     public static func valid(_ r: Rect) -> Bool {
-        [r.x, r.y, r.width, r.height].allSatisfy(\.isFinite) && r.width >= 0 && r.height >= 0 && r.width <= 1_000_000
+        r.isFinite && r.width >= 0 && r.height >= 0 && r.width <= 1_000_000
             && r.height <= 1_000_000
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     /// Permanent native-owner disposal differs from temporarily hiding a card.
     /// Drop queued focus/open effects before any host can deliver them later.

@@ -204,8 +204,7 @@ public struct UIMediaCard: Sendable {
     }
     private static let liftCurve = UISpringCurve(0.3), popCurve = UISpringCurve(0.5)
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     @discardableResult public mutating func measure(width: Double, coarse: Bool = false) -> Double {
         guard width.isFinite, width >= 0, width <= 16384 else { return height }

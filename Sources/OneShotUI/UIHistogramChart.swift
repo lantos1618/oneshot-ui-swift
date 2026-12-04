@@ -127,7 +127,7 @@ public enum UIHistogramChart {
         _ bins: [UIHistogramBin], id: String, in rect: Rect, selectedIndex: Int? = nil, focused: Bool = false,
         reveal: Double = 1, color: Ink = .syntaxNumber, seriesLabel: String = "Requests", into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let chosen = selectedIndex.flatMap { bins.indices.contains($0) ? $0 : nil }

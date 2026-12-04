@@ -2,6 +2,8 @@ import Foundation
 
 public struct Rect: Codable, Equatable, Sendable {
     public var x, y, width, height: Double
+    var isFinite: Bool { x.isFinite && y.isFinite && width.isFinite && height.isFinite }
+    var isFiniteAndNonEmpty: Bool { isFinite && width > 0 && height > 0 }
     public init(_ x: Double, _ y: Double, _ width: Double, _ height: Double) {
         self.x = x
         self.y = y

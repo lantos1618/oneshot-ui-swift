@@ -551,7 +551,7 @@ extension UIOverlayParts {
         }
         /// Rectangles use the caller's natural content coordinates.
         @discardableResult public mutating func reveal(rect: Rect) -> Bool {
-            guard open, available, [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite) else {
+            guard open, available, rect.isFinite else {
                 return false
             }
             let target =
@@ -593,8 +593,7 @@ extension UIOverlayParts {
             effects = []
         }
         public mutating func takeEffects() -> [Effect] {
-            defer { effects = [] }
-            return effects
+            return effects.drain(keepingCapacity: false)
         }
         public func draw<L: ControlDrawing>(nativeTextRects: [Rect] = [], into list: inout L) {
             guard available, mounted, panel.width > 0, panel.height > 0 else { return }

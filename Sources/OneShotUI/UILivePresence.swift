@@ -161,8 +161,7 @@ public struct UILivePresence: Sendable {
         effects.append(.cursorMoved(nil))
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public func draw<L: ControlDrawing>(id: String, in rect: Rect, actionWidth: Double = 0, into list: inout L) {
         guard rect.width == width else { return }

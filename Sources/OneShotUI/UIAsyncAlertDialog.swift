@@ -270,8 +270,7 @@ public struct UIAsyncAlertDialog: Sendable {
         effects.append(.restoreFocus)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public var errorProgress: Double {
         guard let at = errorAt, !reducedMotion else { return 1 }

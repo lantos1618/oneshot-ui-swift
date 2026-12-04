@@ -304,8 +304,7 @@ public struct UICodeTabs: Sendable {
         feedbackAt = nil
     }
     public mutating func drainEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public mutating func advance(at now: Double, visible: Bool = true, reducedMotion: Bool = false) {
         guard accepts(now) else { return }
@@ -332,8 +331,7 @@ public struct UICodeTabs: Sendable {
         }
     }
     public func layout(in rect: Rect) -> Layout {
-        guard !tabs.isEmpty, [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0,
-            rect.height > 0
+        guard !tabs.isEmpty, rect.isFiniteAndNonEmpty
         else {
             let z = Rect(0, 0, 0, 0)
             return .init(

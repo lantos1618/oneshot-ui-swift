@@ -46,8 +46,7 @@ public struct UIOnboardingTour: Sendable {
     }
     private func accepts(_ now: Double) -> Bool { now.isFinite && now >= lastTime }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        return effects.drain()
     }
     /// Controlled input is accepted verbatim. Only navigation normalizes invalid
     /// indices to -1, matching the source's `go` rather than clamping to an end.

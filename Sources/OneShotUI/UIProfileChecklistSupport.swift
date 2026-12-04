@@ -36,6 +36,6 @@ enum UIProfileChecklistMetrics {
     }
     static func sample(_ values: [Double], _ p: Double) -> Double { UISpringCurve.sample(values, p) }
     static func valid(_ r: Rect) -> Bool {
-        [r.x, r.y, r.width, r.height].allSatisfy(\.isFinite) && r.width >= 0 && r.height >= 0
+        r.isFinite && r.width >= 0 && r.height >= 0
     }
 }

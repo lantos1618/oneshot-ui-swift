@@ -46,11 +46,19 @@ extension UIGantt {
     /// The task slider remains discoverable when scrolled out of the lane.
     /// Hosts use these actual IDs for Tab/AX entry, focus(), then reveal().
     public func navigationOrder(prefix: String = "diagrams.gantt") -> [String] {
-        Overlay.allCases.map { id(for: .overlay($0), prefix: prefix) } + [id(for: .reset, prefix: prefix)]
-            + phases.flatMap { phase in
-                [id(for: .phase(phase.id), prefix: prefix)]
-                    + (closed.contains(phase.id) ? [] : phase.tasks.map { id(for: .task($0.id), prefix: prefix) })
+        orderedControls(includeResize: false).map { id(for: $0, prefix: prefix) }
+    }
+    private func orderedControls(includeResize: Bool) -> [Control] {
+        var controls = Overlay.allCases.map(Control.overlay) + [.reset]
+        for phase in phases {
+            controls.append(.phase(phase.id))
+            if closed.contains(phase.id) { continue }
+            for task in phase.tasks {
+                controls.append(.task(task.id))
+                if includeResize, task.duration > 0 { controls.append(.resize(task.id)) }
             }
+        }
+        return controls
     }
     public func navigationCandidates<Action: UIControlAction>(
         _ hits: [ControlRegion<Action>], prefix: String = "diagrams.gantt"
@@ -427,18 +435,10 @@ extension UIGantt {
                 accessibility: .init(label: problems.joined(separator: ". "), role: .staticText, only: true))
             list.hits.append(status)
         }
-        let controls =
-            Overlay.allCases.map { Control.overlay($0) } + [.reset]
-            + phases.flatMap { phase in
-                [Control.phase(phase.id)]
-                    + (closed.contains(phase.id)
-                        ? []
-                        : phase.tasks.flatMap { task in
-                            task.duration == 0 ? [Control.task(task.id)] : [Control.task(task.id), .resize(task.id)]
-                        })
-            }
         let order = Dictionary(
-            uniqueKeysWithValues: controls.enumerated().map { (id(for: $0.element, prefix: prefix), $0.offset) })
+            uniqueKeysWithValues: orderedControls(includeResize: true).enumerated().map {
+                (id(for: $0.element, prefix: prefix), $0.offset)
+            })
         let produced = Array(list.hits.dropFirst(firstHit)).enumerated().sorted { a, b in
             let x = order[a.element.value] ?? Int.max
             let y = order[b.element.value] ?? Int.max
@@ -510,21 +510,9 @@ extension UIGantt {
         var points: [(Double, Double)] = [(a, b)]
         if d - a >= 14 {
             points.append((a + 6, b))
-            for i in 1...4 {
-                let t = Double(i) / 4
-                let u = 1 - t
-                let px = u * u * (a + 6) + 2 * u * t * (a + 10) + t * t * (a + 10)
-                let py = u * u * b + 2 * u * t * b + t * t * (b + sign * 4)
-                points.append((px, py))
-            }
+            points += corner(from: (a + 6, b), through: (a + 10, b), to: (a + 10, b + sign * 4))
             points.append((a + 10, e - sign * 4))
-            for i in 1...4 {
-                let t = Double(i) / 4
-                let u = 1 - t
-                let px = u * u * (a + 10) + 2 * u * t * (a + 10) + t * t * (a + 14)
-                let py = u * u * (e - sign * 4) + 2 * u * t * e + t * t * e
-                points.append((px, py))
-            }
+            points += corner(from: (a + 10, e - sign * 4), through: (a + 10, e), to: (a + 14, e))
             points.append((d - 2, e))
         } else {
             points += [(a + 8, b), (a + 8, (b + e) / 2), (d - 10, (b + e) / 2), (d - 10, e), (d - 2, e)]
@@ -535,6 +523,20 @@ extension UIGantt {
         list.commands.append(.line(d - 7, e - 3, d - 2, e, width, ink))
         list.commands.append(.line(d - 7, e + 3, d - 2, e, width, ink))
     }
+    private static func corner(
+        from: (Double, Double), through: (Double, Double), to: (Double, Double)
+    ) -> [(Double, Double)] {
+        (1...4).map { step in
+            let t = Double(step) / 4
+            let u = 1 - t
+            let start = u * u
+            let control = 2 * u * t
+            let end = t * t
+            return (
+                start * from.0 + control * through.0 + end * to.0, start * from.1 + control * through.1 + end * to.1
+            )
+        }
+    }
     fileprivate static func spawn<L: ControlDrawing>(
         _ c: ConnectionFlight, x: Double, y: Double, ink: Ink, into list: inout L
     ) {
@@ -544,10 +546,7 @@ extension UIGantt {
         let e = y + c.y2.value
         list.commands.append(.line(a, b, a, e - 4, 1, ink))
         var previous = (a, e - 4)
-        for i in 1...4 {
-            let t = Double(i) / 4
-            let u = 1 - t
-            let point = (u * u * a + 2 * u * t * a + t * t * (a + 4), u * u * (e - 4) + 2 * u * t * e + t * t * e)
+        for point in corner(from: previous, through: (a, e), to: (a + 4, e)) {
             list.commands.append(.line(previous.0, previous.1, point.0, point.1, 1, ink))
             previous = point
         }

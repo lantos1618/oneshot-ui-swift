@@ -196,7 +196,7 @@ public struct UICitation: Sendable {
     public func drawTrigger<L: ControlDrawing>(
         id: String, in rect: Rect, focused: Bool = false, hovered: Bool = false, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let emphasized = isOpen || hovered

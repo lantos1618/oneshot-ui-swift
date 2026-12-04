@@ -48,8 +48,7 @@ public enum UISparkChart {
         let line = variant == .line || variant == .area
         let pad = line ? min(4, max(0, rect.height / 2)) : 0
         let base = rect.y + rect.height - pad
-        guard snapshot.shown.count >= 2, [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite),
-            rect.width > 0, rect.height > 0
+        guard snapshot.shown.count >= 2, rect.isFiniteAndNonEmpty
         else { return Layout(points: [], bars: [], baseline: base, targetY: nil, minimumIndex: nil, maximumIndex: nil) }
         let target = target.flatMap { $0.isFinite ? $0 : nil }
         let lo = min(snapshot.lower, target ?? snapshot.lower)
@@ -120,7 +119,7 @@ public enum UISparkChart {
         curve: Curve = .linear, endDot: Bool = false, minMax: Bool = false, target: Double? = nil, reveal: Double = 1,
         focused: Bool = false, accessible: Bool = true, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         if let id {

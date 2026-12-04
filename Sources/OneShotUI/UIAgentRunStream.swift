@@ -139,15 +139,8 @@ public struct UIAgentRunStreamState: Sendable {
         self.endOnClose = endOnClose
     }
     @discardableResult public mutating func begin(initial: UIAgentRun? = nil) -> UInt64 {
-        if active { effects.append(.cancelSource(generation)) }
-        generation &+= 1
-        active = true
         pollMisses = 0
-        status = .connecting
-        error = nil
-        closedEarly = false
-        reducer.reset(initial)
-        requestCommit()
+        replaceSource(with: initial, status: .connecting)
         return generation
     }
     @discardableResult public mutating func beginPolling(initial: UIAgentRun? = nil, nowMs: Double) -> UInt64 {
@@ -156,11 +149,14 @@ public struct UIAgentRunStreamState: Sendable {
         return source
     }
     public mutating func show(_ run: UIAgentRun?) {
+        replaceSource(with: run, status: run.map { $0.status == .running ? .live : .done } ?? .idle)
+    }
+    private mutating func replaceSource(with run: UIAgentRun?, status: Status) {
         if active { effects.append(.cancelSource(generation)) }
-        active = false
+        active = status == .connecting
         generation &+= 1
         reducer.reset(run)
-        status = run.map { $0.status == .running ? .live : .done } ?? .idle
+        self.status = status
         error = nil
         closedEarly = false
         requestCommit()
@@ -174,36 +170,34 @@ public struct UIAgentRunStreamState: Sendable {
         requestCommit()
     }
     public mutating func receive(_ events: [UIAgentRun.Update], source: UInt64, nowMs: Double) {
-        guard active, source == generation, !events.isEmpty else { return }
-        reducer.apply(events, nowMs: nowMs)
+        guard accepts(source), !events.isEmpty else { return }
         status = .live
-        requestCommit()
+        push(events, nowMs: nowMs)
     }
     public mutating func receive(_ item: UIAgentRunJSON, source: UInt64, nowMs: Double) {
         receive(UIAgentRunWire.mapItem(item), source: source, nowMs: nowMs)
     }
     public mutating func finish(source: UInt64, nowMs: Double) {
-        guard active, source == generation else { return }
-        active = false
-        if let run, run.status == .running {
-            if endOnClose { reducer.apply(.runEnd(at: run.latestMs, status: .cancelled), nowMs: nowMs) }
-            closedEarly = true
-            let failure = Failure.closedEarly(reducer.run ?? run)
-            status = .error
-            error = failure
-            effects.append(.reportError(failure))
-        } else {
-            status = .done
+        guard accepts(source) else { return }
+        guard let run, run.status == .running else {
+            completeSource()
+            return
         }
-        requestCommit()
+        if endOnClose { reducer.apply(.runEnd(at: run.latestMs, status: .cancelled), nowMs: nowMs) }
+        closedEarly = true
+        completeSource(.closedEarly(reducer.run ?? run))
     }
     public mutating func fail(_ message: String, source: UInt64) {
-        guard active, source == generation else { return }
+        guard accepts(source) else { return }
+        completeSource(.source(arCap(message, UIAgentRun.Limits.textChars)))
+    }
+    private mutating func completeSource(_ failure: Failure? = nil) {
         active = false
-        let failure = Failure.source(arCap(message, UIAgentRun.Limits.textChars))
-        status = .error
-        error = failure
-        effects.append(.reportError(failure))
+        status = failure == nil ? .done : .error
+        if let failure {
+            error = failure
+            effects.append(.reportError(failure))
+        }
         requestCommit()
     }
     public mutating func cancel() {
@@ -214,7 +208,7 @@ public struct UIAgentRunStreamState: Sendable {
     }
     /// Nil poll results count as a successful request and keep polling. Three consecutive failures end it.
     public mutating func pollResult(_ result: UIAgentRun?, source: UInt64, nowMs: Double, intervalMs: Double = 1000) {
-        guard active, source == generation else { return }
+        guard accepts(source) else { return }
         pollMisses = 0
         if let result {
             reducer.reset(result.sanitized())
@@ -228,7 +222,7 @@ public struct UIAgentRunStreamState: Sendable {
         schedulePoll(source: source, nowMs: nowMs, intervalMs: intervalMs)
     }
     public mutating func pollFailure(_ message: String, source: UInt64, nowMs: Double, intervalMs: Double = 1000) {
-        guard active, source == generation else { return }
+        guard accepts(source) else { return }
         pollMisses += 1
         if pollMisses >= 3 {
             fail(message, source: source)
@@ -238,9 +232,9 @@ public struct UIAgentRunStreamState: Sendable {
     }
     public mutating func committed() { commitPending = false }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects.removeAll(keepingCapacity: true) }
-        return effects
+        effects.drain(keepingCapacity: true)
     }
+    private func accepts(_ source: UInt64) -> Bool { active && source == generation }
     private mutating func requestCommit() {
         guard !commitPending else { return }
         commitPending = true
@@ -271,11 +265,12 @@ public enum UIAgentRunWire {
             attributes: raw["attributes"]?.object ?? [:])
     }
     public static func update(_ raw: UIAgentRunJSON) -> UIAgentRun.Update? {
-        switch raw["type"]?.string {
+        let type = raw["type"]?.string
+        switch type {
         case "run-start":
             return .runStart(
                 at: raw["at"]?.number ?? .nan, id: arPresent(raw["id"]).map(arString),
-                name: arPresent(raw["name"]).map { arText($0, UIAgentRun.Limits.nameChars) },
+                name: text(raw["name"], limit: UIAgentRun.Limits.nameChars),
                 attributes: raw["attributes"]?.object ?? [:])
         case "span-start":
             guard let s = raw["span"], let span = span(s) else { return nil }
@@ -285,13 +280,11 @@ public enum UIAgentRunWire {
             if s["startMs"]?.number != nil { fields.insert(.startMs) }
             if status(s["status"]) != nil { fields.insert(.status) }
             return .spanStart(span, fields: fields)
-        case "span-update":
-            guard let id = raw["id"] else { return nil }
-            return .spanUpdate(id: arString(id), patch: patch(raw))
-        case "span-end":
-            guard let id = raw["id"] else { return nil }
-            return .spanEnd(
-                id: arString(id), endMs: raw["endMs"]?.number ?? .nan, status: status(raw["status"]), patch: patch(raw))
+        case "span-update", "span-end":
+            guard let id = raw["id"].map(arString) else { return nil }
+            let fields = patch(raw)
+            if type == "span-update" { return .spanUpdate(id: id, patch: fields) }
+            return .spanEnd(id: id, endMs: raw["endMs"]?.number ?? .nan, status: status(raw["status"]), patch: fields)
         case "event": return raw["event"].flatMap(event).map(UIAgentRun.Update.event)
         case "run-end": return .runEnd(at: raw["at"]?.number ?? .nan, status: status(raw["status"]))
         case "snapshot": return raw["run"].flatMap(run).map(UIAgentRun.Update.snapshot)
@@ -315,13 +308,9 @@ public enum UIAgentRunWire {
             if !fields.contains(.status) { v.removeValue(forKey: "status") }
             o["span"] = .object(v)
         case .spanUpdate(let id, let p):
-            o = patchJSON(p)
-            o["type"] = .string("span-update")
-            o["id"] = .string(id)
+            o = patchJSON(p, type: "span-update", id: id)
         case .spanEnd(let id, let t, let status, let p):
-            o = patchJSON(p)
-            o["type"] = .string("span-end")
-            o["id"] = .string(id)
+            o = patchJSON(p, type: "span-end", id: id)
             o["endMs"] = .number(t)
             o["status"] = status.map { .string($0.rawValue) }
         case .event(let e): o = ["type": .string("event"), "event": encoded(e)]
@@ -345,6 +334,9 @@ public enum UIAgentRunWire {
     private static func status(_ value: UIAgentRunJSON?) -> UIAgentRun.Status? {
         value?.string.flatMap(UIAgentRun.Status.init(rawValue:))
     }
+    private static func text(_ value: UIAgentRunJSON?, limit: Int = UIAgentRun.Limits.textChars) -> String? {
+        arPresent(value).map { arText($0, limit) }
+    }
     private static func tokens(_ raw: UIAgentRunJSON?) -> UIAgentRun.Tokens? {
         guard let raw, raw.object != nil else { return nil }
         let cached = raw["cached"]?.number
@@ -358,24 +350,24 @@ public enum UIAgentRunWire {
             name: arText(arCoalesce(raw["name"], id), UIAgentRun.Limits.nameChars), model: raw["model"]?.string,
             startMs: raw["startMs"]?.number ?? 0, endMs: raw["endMs"]?.number,
             status: status(raw["status"]) ?? .running, tokens: tokens(raw["tokens"]), costUsd: raw["costUsd"]?.number,
-            error: arPresent(raw["error"]).map { arText($0) }, attributes: raw["attributes"]?.object ?? [:])
+            error: text(raw["error"]), attributes: raw["attributes"]?.object ?? [:])
     }
     private static func event(_ raw: UIAgentRunJSON) -> UIAgentRun.Event? {
         guard let id = raw["id"], id != .null else { return nil }
         return .init(
             id: arString(id), kind: raw["kind"]?.string.flatMap(UIAgentRun.EventKind.init(rawValue:)) ?? .note,
             atMs: raw["atMs"]?.number ?? 0, label: arText(arCoalesce(raw["label"], raw["kind"], .string("")), 300),
-            spanId: arPresent(raw["spanId"]).map(arString), detail: arPresent(raw["detail"]).map { arText($0) },
+            spanId: arPresent(raw["spanId"]).map(arString), detail: text(raw["detail"]),
             attributes: raw["attributes"]?.object ?? [:])
     }
     private static func patch(_ raw: UIAgentRunJSON) -> UIAgentRun.Patch {
         .init(
-            kind: kind(raw["kind"]), name: arPresent(raw["name"]).map { arText($0, UIAgentRun.Limits.nameChars) },
+            kind: kind(raw["kind"]), name: text(raw["name"], limit: UIAgentRun.Limits.nameChars),
             model: raw["model"]?.string, tokens: tokens(raw["tokens"]), costUsd: raw["costUsd"]?.number,
-            error: arPresent(raw["error"]).map { arText($0) }, attributes: raw["attributes"]?.object)
+            error: text(raw["error"]), attributes: raw["attributes"]?.object)
     }
-    private static func patchJSON(_ p: UIAgentRun.Patch) -> [String: UIAgentRunJSON] {
-        var o: [String: UIAgentRunJSON] = [:]
+    private static func patchJSON(_ p: UIAgentRun.Patch, type: String, id: String) -> [String: UIAgentRunJSON] {
+        var o: [String: UIAgentRunJSON] = ["type": .string(type), "id": .string(id)]
         o["kind"] = p.kind.map { .string($0.rawValue) }
         o["name"] = p.name.map(UIAgentRunJSON.string)
         o["model"] = p.model.map(UIAgentRunJSON.string)

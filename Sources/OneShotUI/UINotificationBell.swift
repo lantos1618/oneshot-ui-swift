@@ -275,8 +275,7 @@ public struct UINotificationBell: Sendable {
         }
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public func focusOrder(id: String) -> [String] {
         [id + ".trigger"] + (isOpen ? (unread > 0 ? [id + ".all"] : []) + shown.map { id + ".item." + $0.id } : [])

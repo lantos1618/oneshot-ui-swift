@@ -4,8 +4,7 @@ extension UIKanban {
     public var ghost: Ghost? {
         if let s = session, s.started {
             return Ghost(
-                control: s.control,
-                rect: Rect(s.last.x - s.offset.x, s.last.y - s.offset.y, s.ghostSize.width, s.ghostSize.height),
+                control: s.control, rect: s.ghostRect,
                 scale: reducedMotion ? 1 : 1.03, rotationRadians: reducedMotion ? 0 : 1.5 * Double.pi / 180,
                 opacity: 0.97)
         }
@@ -141,9 +140,8 @@ extension UIKanban {
         nextEdgeAt = nil
         effects.append(.capturePointer(false))
         guard s.started else { return }
-        let from = Rect(s.last.x - s.offset.x, s.last.y - s.offset.y, s.ghostSize.width, s.ghostSize.height)
         if !cancelled, visible, !reducedMotion, let target = targetRect(s.control) {
-            landing = Landing(control: s.control, from: from, to: target, at: time, over: s.over)
+            landing = Landing(control: s.control, from: s.ghostRect, to: target, at: time, over: s.over)
         } else {
             dropCompleted(s.control, over: s.over)
         }
@@ -160,7 +158,7 @@ extension UIKanban {
     public mutating func cancelPointer(at time: Double) {
         guard accepts(time) else { return }
         pointerUp(at: time, cancelled: true)
-        if landing != nil { finishLanding() }
+        finishLanding()
         nextEdgeAt = nil
     }
     /// Source long-press capture swallows just the following click for 700 ms.

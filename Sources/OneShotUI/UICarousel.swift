@@ -249,7 +249,7 @@ public struct UICarousel: Sendable {
         _ = endPointer(at: time, reducedMotion: reducedMotion)
     }
     public func layout(in rect: Rect, coarse: Bool = false, compact: Bool? = nil) -> Layout {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             let empty = Rect(0, 0, 0, 0)
             return Layout(
                 bounds: empty, track: empty, previous: empty, next: empty, dotsViewport: empty, dots: [], pitch: 0)

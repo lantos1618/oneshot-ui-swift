@@ -209,7 +209,7 @@ extension UIMegaMenu {
         return result
     }
     public static func valid(_ rect: Rect) -> Bool {
-        [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite) && rect.width >= 0 && rect.height >= 0
+        rect.isFinite && rect.width >= 0 && rect.height >= 0
     }
     public mutating func revealTop(_ index: Int) {
         guard topRects.indices.contains(index) else { return }

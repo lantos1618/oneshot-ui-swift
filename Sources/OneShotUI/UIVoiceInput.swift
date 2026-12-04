@@ -140,8 +140,7 @@ public struct UIVoiceInput: Sendable {
         preparedLines = TextTypography.chunks(text, width: max(1, width), size: size, mono: false).map(\.text)
     }
     public mutating func takeEffects() -> [Effect] {
-        defer { effects = [] }
-        return effects
+        return effects.drain(keepingCapacity: false)
     }
     public mutating func unmount(at now: Double) {
         guard accepts(now) else { return }

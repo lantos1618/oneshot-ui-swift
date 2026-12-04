@@ -76,7 +76,7 @@ public enum UITickerTable {
         _ snapshot: Snapshot, id: String, in rect: Rect, selectedIndex: Int? = nil, focused: Bool = false,
         reveal: Double = 1, accessible: Bool = true, into list: inout L
     ) {
-        guard [rect.x, rect.y, rect.width, rect.height].allSatisfy(\.isFinite), rect.width > 0, rect.height > 0 else {
+        guard rect.isFiniteAndNonEmpty else {
             return
         }
         let group = ControlRegion<L.Action>(
