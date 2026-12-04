@@ -55,7 +55,7 @@ public struct UICollapsibleSidebar: Sendable {
     public var current: Item? { items.first { $0.value == value } ?? items.first }
     public var isAnimating: Bool {
         visible
-            && (widthMotion.active || labelMotion.active || indicatorMotion.active || shieldMotion.active
+            && (widthMotion.isAnimating || labelMotion.isAnimating || indicatorMotion.isAnimating || shieldMotion.isAnimating
                 || tooltipMotion != nil || panelPhase != .stable)
     }
     public var nextDeadline: Double? {
@@ -68,7 +68,9 @@ public struct UICollapsibleSidebar: Sendable {
     let hasDefaultCollapsed: Bool
     var disposed = false, measured = false, narrow = false, prefix = "nav.sidebar", bounds = Rect(0, 0, 0, 0),
         viewport = Rect(0, 0, 0, 0)
-    var widthMotion = Scalar(220), labelMotion = Scalar(1), indicatorMotion = Scalar(0), shieldMotion = Scalar(0)
+    private static let indicatorCurve = UIFeedbackCurve.sampledSpring(UISpringCurve(0.2))
+    var widthMotion = UIFeedbackValue(220), labelMotion = UIFeedbackValue(1),
+        indicatorMotion = UIFeedbackValue(0), shieldMotion = UIFeedbackValue(0)
     var effects: [Effect] = [], hoveredID: String?, tooltipOwner: String?, tooltipDue: Double?
     var tooltipMotion: TooltipMotion?
     var presented: Item?, pending: Item?, panelAt = 0.0, panelOpacity = 1.0, panelOffset = 0.0, hasIndicator = false
@@ -90,8 +92,8 @@ public struct UICollapsibleSidebar: Sendable {
         let selected = value ?? defaultValue ?? navItems.first?.value
         self.value = selected
         self.collapsed = collapsed ?? defaultCollapsed ?? false
-        widthMotion = Scalar(self.collapsed ? 60 : 220)
-        labelMotion = Scalar(self.collapsed ? 0 : 1)
+        widthMotion = UIFeedbackValue(self.collapsed ? 60 : 220)
+        labelMotion = UIFeedbackValue(self.collapsed ? 0 : 1)
         presented = navItems.first { $0.value == selected } ?? navItems.first
     }
     func accepts(_ time: Double) -> Bool { !disposed && time.isFinite && time >= lastTime }
@@ -255,25 +257,25 @@ public struct UICollapsibleSidebar: Sendable {
         focusedID = nil
         hoveredID = nil
         effects = []
-        widthMotion.snap()
-        labelMotion.snap()
-        indicatorMotion.snap()
-        shieldMotion.snap()
+        widthMotion.settle()
+        labelMotion.settle()
+        indicatorMotion.settle()
+        shieldMotion.settle()
         panelPhase = .stable
     }
     mutating func retarget(at time: Double) {
         let snap = !visible || reducedMotion
-        widthMotion.target(collapsed ? 60 : 220, at: time, duration: 0.4, spring: true, snap: snap)
-        labelMotion.target(collapsed ? 0 : 1, at: time, duration: 0.15, snap: snap)
-        shieldMotion.target(narrow && !collapsed ? 1 : 0, at: time, duration: 0.2, snap: snap)
+        widthMotion.retarget(collapsed ? 60 : 220, at: time, duration: 0.4, curve: .soft, snap: snap)
+        labelMotion.retarget(collapsed ? 0 : 1, at: time, duration: 0.15, curve: .standard, snap: snap)
+        shieldMotion.retarget(narrow && !collapsed ? 1 : 0, at: time, duration: 0.2, curve: .linear, snap: snap)
         var y = 58.0
         for entry in entries {
             switch entry {
             case .heading: y += 29
             case .item(let item):
                 if item.value == value {
-                    indicatorMotion.target(
-                        y, at: time, duration: 0.45, spring: true, bounce: 0.2, snap: snap || !hasIndicator)
+                    indicatorMotion.retarget(
+                        y, at: time, duration: 0.45, curve: Self.indicatorCurve, snap: snap || !hasIndicator)
                     hasIndicator = true
                 }
                 y += (coarse ? 36 : 32) + 2
@@ -283,10 +285,10 @@ public struct UICollapsibleSidebar: Sendable {
     mutating func sample(at time: Double) {
         lastTime = time
         let snap = !visible || reducedMotion
-        widthMotion.sample(at: time, snap: snap)
-        labelMotion.sample(at: time, snap: snap)
-        indicatorMotion.sample(at: time, snap: snap)
-        shieldMotion.sample(at: time, snap: snap)
+        widthMotion.advance(at: time, snap: snap)
+        labelMotion.advance(at: time, snap: snap)
+        indicatorMotion.advance(at: time, snap: snap)
+        shieldMotion.advance(at: time, snap: snap)
         if panelPhase != .stable {
             if !visible {
                 presented = pending
@@ -321,46 +323,5 @@ public struct UICollapsibleSidebar: Sendable {
             sampleTooltip(at: time)
         }
     }
-    struct Scalar: Sendable {
-        var value: Double, to: Double, from: Double, began: Double?, duration = 0.0, spring = false, bounce = 0.1
-        init(_ value: Double) {
-            self.value = value
-            to = value
-            from = value
-        }
-        var active: Bool { began != nil }
-        mutating func snap() {
-            value = to
-            began = nil
-        }
-        mutating func target(
-            _ target: Double, at time: Double, duration: Double, spring: Bool = false, bounce: Double = 0.1,
-            snap: Bool = false
-        ) {
-            sample(at: time, snap: snap)
-            guard target != to else { return }
-            from = value
-            to = target
-            began = time
-            self.duration = duration
-            self.spring = spring
-            self.bounce = bounce
-            if snap { self.snap() }
-        }
-        mutating func sample(at time: Double, snap: Bool) {
-            guard let began else { return }
-            let p = min(1, max(0, (time - began) / duration))
-            if snap || p >= 1 {
-                self.snap()
-                return
-            }
-            value =
-                from + (to - from)
-                * (spring
-                    ? UICollapsibleSidebar.softSpring(p, bounce: bounce)
-                    : (duration == 0.15 ? UICollapsibleSidebar.bezier(p, x1: 0.4, x2: 0.2) : p))
-        }
-    }
     static func bezier(_ p: Double, x1: Double, x2: Double) -> Double { UIFeedbackCurve.bezier(p, x1, 0, x2, 1) }
-    static func softSpring(_ p: Double, bounce: Double = 0.1) -> Double { UISpringCurve(bounce).value(p) }
 }

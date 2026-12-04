@@ -62,33 +62,14 @@ public struct UIOrgChart: Sendable {
             fitWidth, expandWidth: Double, coarse: Bool
         let placements: [Placement], connectors: [Connector], labels: [Label], dots: [UIBatchMark]
     }
-    struct Scalar: Sendable {
-        var value, target, from: Double, started: Double?
-        init(_ value: Double) {
-            self.value = value
-            target = value
-            from = value
-        }
-        mutating func sample(at now: Double, snap: Bool) {
-            guard let start = started else { return }
-            let t = (now - start) / 0.45
-            if snap || t >= 1 {
-                value = target
-                started = nil
-            } else {
-                value = from + (target - from) * UIOrgChart.spring(t)
-            }
-        }
-        mutating func set(_ next: Double, at now: Double, snap: Bool) {
-            sample(at: now, snap: snap)
-            guard next != target else { return }
-            from = value
-            target = next
-            started = snap ? nil : now
-            if snap { value = next }
+    struct Pose: Sendable {
+        var x, y, opacity: UIFeedbackValue
+        init(x: Double, y: Double, shown: Bool) {
+            self.x = UIFeedbackValue(x)
+            self.y = UIFeedbackValue(y)
+            opacity = UIFeedbackValue(shown ? 1 : 0)
         }
     }
-    struct Pose: Sendable { var x, y, opacity: Scalar }
     struct Pan: Sendable { let x, y, startX, startY: Double }
     public static let maximumNodes = 4096, maximumDepth = 64, nodeWidth = 170.0, nodeHeight = 54.0, gapX = 22.0,
         gapY = 56.0
@@ -101,7 +82,7 @@ public struct UIOrgChart: Sendable {
     public let height: Double
     var contentSeed: UInt64 = 0
     var entries: [Entry] = [], index: [String: Int] = [:], prepared: Prepared?, poses: [Pose] = [],
-        scaleMotion = Scalar(1), targetsPending = false, edgeStarted: Double?, panState: Pan?, effects: [Effect] = [],
+        scaleMotion = UIFeedbackValue(1), targetsPending = false, edgeStarted: Double?, panState: Pan?, effects: [Effect] = [],
         didCenter = false, centerPending = false
     // Names/roles are shaped only once per root, badge metrics once per mode/fold.
     var labelCache: [String: String] = [:], widthCache: [String: Double] = [:], leftFade = UIFeedbackValue(0),
@@ -168,8 +149,8 @@ public struct UIOrgChart: Sendable {
     public var nextDeadline: Double? { nil }
     public var isAnimating: Bool {
         visible
-            && (edgeStarted != nil || leftFade.isAnimating || rightFade.isAnimating || scaleMotion.started != nil
-                || poses.contains { $0.x.started != nil || $0.y.started != nil || $0.opacity.started != nil })
+            && (edgeStarted != nil || leftFade.isAnimating || rightFade.isAnimating || scaleMotion.isAnimating
+                || poses.contains { $0.x.isAnimating || $0.y.isAnimating || $0.opacity.isAnimating })
     }
     public var connectorProgress: Double {
         guard let start = edgeStarted else { return hasPresented ? 1 : 0 }
@@ -199,11 +180,11 @@ public struct UIOrgChart: Sendable {
         if let start = edgeStarted, now - start >= 0.6 { edgeStarted = nil }
         leftFade.advance(at: now, snap: !visible || reducedMotion)
         rightFade.advance(at: now, snap: !visible || reducedMotion)
-        scaleMotion.sample(at: now, snap: !visible || reducedMotion)
+        scaleMotion.advance(at: now, snap: !visible || reducedMotion)
         for i in poses.indices {
-            poses[i].x.sample(at: now, snap: !visible || reducedMotion)
-            poses[i].y.sample(at: now, snap: !visible || reducedMotion)
-            poses[i].opacity.sample(at: now, snap: !visible || reducedMotion)
+            poses[i].x.advance(at: now, snap: !visible || reducedMotion)
+            poses[i].y.advance(at: now, snap: !visible || reducedMotion)
+            poses[i].opacity.advance(at: now, snap: !visible || reducedMotion)
         }
         if !visible, panState != nil {
             panState = nil
@@ -212,18 +193,18 @@ public struct UIOrgChart: Sendable {
     }
     private mutating func retarget(at now: Double, snap: Bool) {
         guard let p = prepared else { return }
-        scaleMotion.set(p.scale, at: now, snap: snap)
+        let duration = 0.45
+        let curve = Self.positionCurve
+        scaleMotion.retarget(p.scale, at: now, duration: duration, curve: curve, snap: snap)
         if poses.count != entries.count {
-            poses = p.placements.map {
-                Pose(x: Scalar($0.x + p.offset), y: Scalar($0.y), opacity: Scalar($0.shown ? 1 : 0))
-            }
+            poses = p.placements.map { Pose(x: $0.x + p.offset, y: $0.y, shown: $0.shown) }
             return
         }
         for i in poses.indices {
             let t = p.placements[i]
-            poses[i].x.set(t.x + p.offset, at: now, snap: snap)
-            poses[i].y.set(t.y, at: now, snap: snap)
-            poses[i].opacity.set(t.shown ? 1 : 0, at: now, snap: snap)
+            poses[i].x.retarget(t.x + p.offset, at: now, duration: duration, curve: curve, snap: snap)
+            poses[i].y.retarget(t.y, at: now, duration: duration, curve: curve, snap: snap)
+            poses[i].opacity.retarget(t.shown ? 1 : 0, at: now, duration: duration, curve: curve, snap: snap)
         }
     }
     @discardableResult public mutating func toggle(_ id: String, at now: Double) -> Bool {
@@ -400,16 +381,13 @@ public struct UIOrgChart: Sendable {
         leftFade.reset(scrollX > 2 ? 1 : 0)
         rightFade.reset(scrollX < p.maxX - 2 ? 1 : 0)
         if !hasPresented {
-            scaleMotion = Scalar(p.scale)
-            poses = p.placements.map {
-                Pose(x: Scalar($0.x + p.offset), y: Scalar($0.y), opacity: Scalar($0.shown ? 1 : 0))
-            }
+            scaleMotion = UIFeedbackValue(p.scale)
+            poses = p.placements.map { Pose(x: $0.x + p.offset, y: $0.y, shown: $0.shown) }
             targetsPending = false
         } else {
             targetsPending = true
         }
     }
-    private static let springCurve = UISpringCurve(0.15)
-    static func spring(_ value: Double) -> Double { springCurve.value(value) }
+    private static let positionCurve = UIFeedbackCurve.sampledSpring(UISpringCurve(0.15))
     static func edgeEase(_ value: Double) -> Double { UIFeedbackCurve.cssEaseOut.value(value) }
 }

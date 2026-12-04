@@ -171,9 +171,7 @@ extension UIOrgChart {
         var badges: [String: Rect] = [:]
         for i in entries.indices {
             let t = p.placements[i]
-            let pose =
-                poses.indices.contains(i)
-                ? poses[i] : Pose(x: Scalar(t.x + p.offset), y: Scalar(t.y), opacity: Scalar(t.shown ? 1 : 0))
+            let pose = poses.indices.contains(i) ? poses[i] : Pose(x: t.x + p.offset, y: t.y, shown: t.shown)
             let rect = Rect(origin.x + pose.x.value * s, origin.y + pose.y.value * s, 170 * s, 54 * s)
             nodes[entries[i].node.id] = rect
             if !entries[i].children.isEmpty {

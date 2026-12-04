@@ -104,57 +104,19 @@ public struct UIDiff: Sendable {
             ids[key] = id
             return id
         }
-        let a = before.map(identity)
-        let b = after.map(identity)
-        var lo = 0
-        var hiA = a.count
-        var hiB = b.count
         var result: [Row] = []
-        func equal(_ i: Int, _ j: Int) -> Row { Row(text: after[j], kind: .equal, beforeLine: i + 1, afterLine: j + 1) }
-        func removed(_ i: Int) -> Row { Row(text: before[i], kind: .removed, beforeLine: i + 1, afterLine: nil) }
-        func added(_ j: Int) -> Row { Row(text: after[j], kind: .added, beforeLine: nil, afterLine: j + 1) }
-        while lo < hiA && lo < hiB && a[lo] == b[lo] { lo += 1 }
-        while hiA > lo && hiB > lo && a[hiA - 1] == b[hiB - 1] {
-            hiA -= 1
-            hiB -= 1
-        }
-        for i in 0..<lo { result.append(equal(i, i)) }
-        let m = hiA - lo
-        let n = hiB - lo
-        let width = n + 1
-        let cap = max(0, maxCells)
-        if m + 1 > cap / width {
-            for i in lo..<hiA { result.append(removed(i)) }
-            for j in lo..<hiB { result.append(added(j)) }
-        } else {
-            var table = [Int32](repeating: 0, count: (m + 1) * width)
-            if m > 0, n > 0 {
-                for i in stride(from: m - 1, through: 0, by: -1) {
-                    for j in stride(from: n - 1, through: 0, by: -1) {
-                        table[i * width + j] =
-                            a[lo + i] == b[lo + j]
-                            ? table[(i + 1) * width + j + 1] + 1
-                            : max(table[(i + 1) * width + j], table[i * width + j + 1])
-                    }
-                }
-            }
-            var i = 0
-            var j = 0
-            while i < m || j < n {
-                if i < m, j < n, a[lo + i] == b[lo + j] {
-                    result.append(equal(lo + i, lo + j))
-                    i += 1
-                    j += 1
-                } else if j >= n || (i < m && table[(i + 1) * width + j] >= table[i * width + j + 1]) {
-                    result.append(removed(lo + i))
-                    i += 1
-                } else {
-                    result.append(added(lo + j))
-                    j += 1
-                }
+        UISequenceDiff.forEachEdit(
+            before: before.map(identity), after: after.map(identity), maxCells: maxCells, order: .removalsFirst
+        ) {
+            switch $0 {
+            case .equal(let i, let j):
+                result.append(.init(text: after[j], kind: .equal, beforeLine: i + 1, afterLine: j + 1))
+            case .remove(let i):
+                result.append(.init(text: before[i], kind: .removed, beforeLine: i + 1, afterLine: nil))
+            case .add(let j):
+                result.append(.init(text: after[j], kind: .added, beforeLine: nil, afterLine: j + 1))
             }
         }
-        for k in 0..<(a.count - hiA) { result.append(equal(hiA + k, hiB + k)) }
         return result
     }
 

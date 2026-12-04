@@ -205,51 +205,14 @@ public struct UISuggestedEdit: Sendable {
         let b = tokens(after)
         let normA = a.map { Array(trim($0).lowercased().utf16) }
         let normB = b.map { Array(trim($0).lowercased().utf16) }
-        var lo = 0
-        var hiA = a.count
-        var hiB = b.count
-        while lo < hiA && lo < hiB && normA[lo] == normB[lo] { lo += 1 }
-        while hiA > lo && hiB > lo && normA[hiA - 1] == normB[hiB - 1] {
-            hiA -= 1
-            hiB -= 1
-        }
         var raw: [Segment] = []
-        for index in 0..<lo { raw.append(.init(.equal, b[index])) }
-        let m = hiA - lo
-        let n = hiB - lo
-        let width = n + 1
-        if m + 1 > max(0, maxCells) / width {
-            for index in lo..<hiB { raw.append(.init(.added, b[index])) }
-            for index in lo..<hiA { raw.append(.init(.removed, a[index])) }
-        } else {
-            var table = [Int32](repeating: 0, count: (m + 1) * width)
-            if m > 0, n > 0 {
-                for i in stride(from: m - 1, through: 0, by: -1) {
-                    for j in stride(from: n - 1, through: 0, by: -1) {
-                        table[i * width + j] =
-                            normA[lo + i] == normB[lo + j]
-                            ? table[(i + 1) * width + j + 1] + 1
-                            : max(table[(i + 1) * width + j], table[i * width + j + 1])
-                    }
-                }
-            }
-            var i = 0
-            var j = 0
-            while i < m || j < n {
-                if i < m, j < n, normA[lo + i] == normB[lo + j] {
-                    raw.append(.init(.equal, b[lo + j]))
-                    i += 1
-                    j += 1
-                } else if j >= n || (i < m && table[(i + 1) * width + j] > table[i * width + j + 1]) {
-                    raw.append(.init(.removed, a[lo + i]))
-                    i += 1
-                } else {
-                    raw.append(.init(.added, b[lo + j]))
-                    j += 1
-                }
+        UISequenceDiff.forEachEdit(before: normA, after: normB, maxCells: maxCells, order: .additionsFirst) {
+            switch $0 {
+            case .equal(_, let j): raw.append(.init(.equal, b[j]))
+            case .remove(let i): raw.append(.init(.removed, a[i]))
+            case .add(let j): raw.append(.init(.added, b[j]))
             }
         }
-        for index in hiB..<b.count { raw.append(.init(.equal, b[index])) }
         var grouped: [Segment] = []
         for segment in raw {
             if let last = grouped.last, last.kind == segment.kind {

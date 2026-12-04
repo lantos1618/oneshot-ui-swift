@@ -72,13 +72,13 @@ extension UIOnboardingTour {
         guard open else { return }
         if !tooltipPresent {
             tooltipPresent = true
-            tooltipAlpha = Scalar(0)
-            contentAlpha = Scalar(0)
+            tooltipAlpha = UIFeedbackValue(0)
+            contentAlpha = UIFeedbackValue(0)
             tooltipAlpha.retarget(
                 1, at: now, duration: reducedMotion ? 0.15 : 0.35, curve: reducedMotion ? .linear : .spring,
                 snap: !available)
             contentAlpha.retarget(
-                1, at: now, duration: reducedMotion ? 0.15 : 0.2, curve: reducedMotion ? .linear : .easeOut,
+                1, at: now, duration: reducedMotion ? 0.15 : 0.2, curve: reducedMotion ? .linear : .cssEaseOut,
                 snap: !available)
         }
         measure(width: bounds.width, coarse: coarse)
@@ -124,7 +124,7 @@ extension UIOnboardingTour {
         }
         if !wasReady, ready {
             exiting = false
-            spotlightAlpha = Scalar(0)
+            spotlightAlpha = UIFeedbackValue(0)
             spotlightAlpha.retarget(1, at: now, duration: reducedMotion ? 0.15 : 0.25, curve: .linear, snap: !available)
             effects.append(.focusNext)
         }

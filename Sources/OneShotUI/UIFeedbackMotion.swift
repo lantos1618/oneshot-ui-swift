@@ -76,6 +76,7 @@ struct UIFeedbackValue: Sendable {
     var value: Double, target: Double, from: Double
     private var began: Double?, duration = 0.0, curve: UIFeedbackCurve = .ease
     var isAnimating: Bool { began != nil }
+    var deadline: Double? { began.map { $0 + duration } }
     init(_ value: Double) {
         self.value = value
         target = value
@@ -86,24 +87,27 @@ struct UIFeedbackValue: Sendable {
     ) {
         advance(at: now, snap: snap)
         guard target != self.target else { return }
-        from = value
         self.target = target
+        retime(at: now, duration: duration, curve: curve)
+        if snap || duration <= 0 { settle() }
+    }
+    mutating func retime(at now: Double, duration: Double, curve: UIFeedbackCurve) {
+        from = value
         self.duration = max(0, duration)
         self.curve = curve
         began = now
-        if snap || duration <= 0 {
-            value = target
-            began = nil
-        }
     }
     mutating func advance(at now: Double, snap: Bool = false) {
         guard let began else { return }
         if snap || now - began >= duration {
-            value = target
-            self.began = nil
+            settle()
             return
         }
         value = from + (target - from) * curve.value((now - began) / duration)
+    }
+    mutating func settle() {
+        value = target
+        began = nil
     }
     mutating func reset(_ value: Double) { self = Self(value) }
 }

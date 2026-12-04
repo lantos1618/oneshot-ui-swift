@@ -24,38 +24,7 @@ public struct UIWorkflowMachinesMotion: Sendable {
     public struct Row: Sendable {
         public let item: UIWorkflowMachinesState.Log, pose: Pose, exiting: Bool
     }
-    private struct Scalar: Sendable {
-        var from: Double, to: Double, began: Double?, duration: Double
-        init(_ value: Double) {
-            from = value
-            to = value
-            began = nil
-            duration = 0
-        }
-        func sample(_ time: Double) -> Double {
-            guard let began else { return to }
-            let p = min(1, max(0, (time - began) / duration))
-            let eased = UIWorkflowMachinesMotion.bezier(p, x1: 0.4, y1: 0, x2: 0.2, y2: 1)
-            return from + (to - from) * eased
-        }
-        mutating func target(_ value: Double, at time: Double, snap: Bool) {
-            if snap {
-                from = value
-                to = value
-                began = nil
-                return
-            }
-            guard value != to else {
-                if let began, time >= began + duration { self.began = nil }
-                return
-            }
-            from = sample(time)
-            to = value
-            began = time
-            duration = 0.25
-        }
-    }
-    private struct Node: Sendable { var entered = false, began: Double?, active = Scalar(0), count = 0, index = 0 }
+    private struct Node: Sendable { var entered = false, began: Double?, active = UIFeedbackValue(0), count = 0, index = 0 }
     private struct QueueBadge: Sendable {
         let began: Double
         var settled: Bool
@@ -86,7 +55,7 @@ public struct UIWorkflowMachinesMotion: Sendable {
         } else {
             opacity = node.entered ? 1 : 0
         }
-        return .init(opacity: opacity, activeLevel: node.active.sample(time), count: node.count)
+        return .init(opacity: opacity, activeLevel: node.active.value, count: node.count)
     }
     public func queue(_ id: Int) -> Pose {
         guard let badge = badges[id], !badge.settled else { return .init() }
@@ -108,7 +77,7 @@ public struct UIWorkflowMachinesMotion: Sendable {
                 let end = began + Double(node.index) * 0.03 + 0.35
                 if end > time { deadlines.append(end) }
             }
-            if let began = node.active.began, began + 0.25 > time { deadlines.append(began + 0.25) }
+            if let end = node.active.deadline, end > time { deadlines.append(end) }
         }
         for badge in badges.values where !badge.settled && badge.began + 0.3 > time {
             deadlines.append(badge.began + 0.3)
@@ -133,7 +102,7 @@ public struct UIWorkflowMachinesMotion: Sendable {
             var node = nodes[value.id] ?? Node()
             node.index = index
             node.count = value.count
-            node.active.target(value.count > 0 ? 1 : 0, at: time, snap: snap || isNew)
+            node.active.retarget(value.count > 0 ? 1 : 0, at: time, duration: 0.25, curve: .standard, snap: snap || isNew)
             if snap {
                 if node.entered || reducedMotion && value.inView {
                     node.entered = true

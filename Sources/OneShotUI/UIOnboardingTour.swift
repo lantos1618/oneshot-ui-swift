@@ -36,7 +36,7 @@ public struct UIOnboardingTour: Sendable {
     }
     var geometry: Geometry?, retained: Geometry?, displayedStep: Step?, displayedIndex = 0, displayedCount = 0
     var metrics: Metrics?, metricKey: MetricKey?, spotlightMotion = BoxMotion(), tooltipMotion = BoxMotion()
-    var spotlightAlpha = Scalar(0), tooltipAlpha = Scalar(0), contentAlpha = Scalar(1), exiting = false,
+    var spotlightAlpha = UIFeedbackValue(0), tooltipAlpha = UIFeedbackValue(0), contentAlpha = UIFeedbackValue(1), exiting = false,
         tooltipPresent = false
     var effects: [Effect] = []
     public init(steps: [Step], step: Int? = nil, defaultStep: Int = -1) {
@@ -107,9 +107,9 @@ public struct UIOnboardingTour: Sendable {
         if wasOpen && !open {
             close(at: now)
         } else if open {
-            contentAlpha = Scalar(0)
+            contentAlpha = UIFeedbackValue(0)
             contentAlpha.retarget(
-                1, at: now, duration: reducedMotion ? 0.15 : 0.2, curve: reducedMotion ? .linear : .easeOut,
+                1, at: now, duration: reducedMotion ? 0.15 : 0.2, curve: reducedMotion ? .linear : .cssEaseOut,
                 snap: !visible)
         }
     }
@@ -150,55 +150,6 @@ public struct UIOnboardingTour: Sendable {
 }
 
 extension UIOnboardingTour {
-    enum Curve: Sendable {
-        case linear, spring, easeIn, easeOut
-        func value(_ p: Double) -> Double {
-            switch self {
-            case .linear: return min(1, max(0, p))
-            case .spring: return UIFeedbackCurve.spring.value(p)
-            case .easeIn: return UIFeedbackCurve.easeIn.value(p)
-            case .easeOut: return UIFeedbackCurve.cssEaseOut.value(p)
-            }
-        }
-    }
-    struct Scalar: Sendable {
-        var value: Double, target: Double, from: Double, began: Double?, duration = 0.0, curve: Curve = .linear
-        init(_ value: Double) {
-            self.value = value
-            target = value
-            from = value
-        }
-        var isAnimating: Bool { began != nil }
-        var deadline: Double? { began.map { $0 + duration } }
-        mutating func retarget(_ target: Double, at now: Double, duration: Double, curve: Curve, snap: Bool = false) {
-            advance(at: now, snap: snap)
-            guard target != self.target else { return }
-            from = value
-            self.target = target
-            began = now
-            self.duration = duration
-            self.curve = curve
-            if snap || duration <= 0 {
-                value = target
-                began = nil
-            }
-        }
-        mutating func retime(at now: Double, duration: Double, curve: Curve) {
-            from = value
-            began = now
-            self.duration = duration
-            self.curve = curve
-        }
-        mutating func advance(at now: Double, snap: Bool = false) {
-            guard let began else { return }
-            if snap || now - began >= duration {
-                value = target
-                self.began = nil
-                return
-            }
-            value = from + (target - from) * curve.value((now - began) / duration)
-        }
-    }
     struct BoxMotion: Sendable {
         var value = Rect(0, 0, 0, 0), target = Rect(0, 0, 0, 0), from = Rect(0, 0, 0, 0), began: Double?, duration = 0.0
         var isAnimating: Bool { began != nil }
