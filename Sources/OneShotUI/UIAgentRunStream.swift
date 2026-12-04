@@ -30,8 +30,7 @@ public struct UIAgentRunStreamParser: Sendable {
                 dropping = false
             } else if !dropping {
                 lineLength += scalar.value > 0xFFFF ? 2 : 1
-                if lineLength > maxChars && !(scalar.value == 13 && lineLength == maxChars + 1)
-                {
+                if lineLength > maxChars && !(scalar.value == 13 && lineLength == maxChars + 1) {
                     line = ""
                     dropping = true
                 } else {

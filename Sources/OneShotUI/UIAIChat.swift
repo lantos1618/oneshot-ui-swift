@@ -296,7 +296,10 @@ public actor UIAIChatExecution {
 }
 
 private struct UIAIChatTasks {
-    enum Key: Hashable, Sendable { case stream, approval(String) }
+    enum Key: Hashable, Sendable {
+        case stream
+        case approval(String)
+    }
     typealias Event = UIAIChatExecution.Event
     /// A nil event releases a cancelled job without notifying the owner.
     typealias Report = @Sendable (Key, UInt64, Event?) async -> Bool
@@ -343,14 +346,19 @@ private struct UIAIChatTasks {
             } catch is CancellationError {
                 event = nil
             } catch {
-                event = Task.isCancelled ? nil : .end(
-                    generation: generation, error: (error as? UIAIChatError) ?? .provider(error.localizedDescription))
+                event =
+                    Task.isCancelled
+                    ? nil
+                    : .end(
+                        generation: generation,
+                        error: (error as? UIAIChatError) ?? .provider(error.localizedDescription))
             }
             _ = await report(.stream, lease, event)
         }
     }
     mutating func executeApproval(
-        _ request: UIAIChatState.ApprovalRequest, handler: @escaping UIAIChatCoordinator.Approval, report: @escaping Report
+        _ request: UIAIChatState.ApprovalRequest, handler: @escaping UIAIChatCoordinator.Approval,
+        report: @escaping Report
     ) {
         guard eligible(request.generation) else { return }
         let key = Key.approval(request.tool.id)

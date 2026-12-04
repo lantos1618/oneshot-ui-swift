@@ -24,7 +24,9 @@ public struct UIWorkflowMachinesMotion: Sendable {
     public struct Row: Sendable {
         public let item: UIWorkflowMachinesState.Log, pose: Pose, exiting: Bool
     }
-    private struct Node: Sendable { var entered = false, began: Double?, active = UIFeedbackValue(0), count = 0, index = 0 }
+    private struct Node: Sendable {
+        var entered = false, began: Double?, active = UIFeedbackValue(0), count = 0, index = 0
+    }
     private struct QueueBadge: Sendable {
         let began: Double
         var settled: Bool
@@ -102,7 +104,8 @@ public struct UIWorkflowMachinesMotion: Sendable {
             var node = nodes[value.id] ?? Node()
             node.index = index
             node.count = value.count
-            node.active.retarget(value.count > 0 ? 1 : 0, at: time, duration: 0.25, curve: .standard, snap: snap || isNew)
+            node.active.retarget(
+                value.count > 0 ? 1 : 0, at: time, duration: 0.25, curve: .standard, snap: snap || isNew)
             if snap {
                 if node.entered || reducedMotion && value.inView {
                     node.entered = true

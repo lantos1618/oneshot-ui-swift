@@ -3,7 +3,10 @@ import Foundation
 struct UIStreamFraming: Sendable {
     enum Mode: Sendable { case ndjson, sse }
     enum Policy: Sendable { case chat, agentRun }
-    enum Frame { case payload(String), malformed(String) }
+    enum Frame {
+        case payload(String)
+        case malformed(String)
+    }
 
     private(set) var mode: Mode?
     let maxChars: Int

@@ -93,7 +93,8 @@ struct ErrorBarChartTests {
             }
         }
         let plot = UIErrorBarChart.layout(snapshot, in: rect).plot
-        #expect(UIErrorBarChart.index(x: plot.x + plot.width, y: plot.y, snapshot: snapshot, in: rect) == bands.count - 1)
+        #expect(
+            UIErrorBarChart.index(x: plot.x + plot.width, y: plot.y, snapshot: snapshot, in: rect) == bands.count - 1)
     }
     @Test func emptySingletonAndConstantGroupsRemainInspectableWithoutInventedIntervals() {
         let snapshot = UIErrorBarChart.snapshot([

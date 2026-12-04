@@ -55,7 +55,8 @@ public struct UICollapsibleSidebar: Sendable {
     public var current: Item? { items.first { $0.value == value } ?? items.first }
     public var isAnimating: Bool {
         visible
-            && (widthMotion.isAnimating || labelMotion.isAnimating || indicatorMotion.isAnimating || shieldMotion.isAnimating
+            && (widthMotion.isAnimating || labelMotion.isAnimating || indicatorMotion.isAnimating
+                || shieldMotion.isAnimating
                 || tooltipMotion != nil || panelPhase != .stable)
     }
     public var nextDeadline: Double? {

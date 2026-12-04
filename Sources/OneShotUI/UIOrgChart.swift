@@ -82,7 +82,8 @@ public struct UIOrgChart: Sendable {
     public let height: Double
     var contentSeed: UInt64 = 0
     var entries: [Entry] = [], index: [String: Int] = [:], prepared: Prepared?, poses: [Pose] = [],
-        scaleMotion = UIFeedbackValue(1), targetsPending = false, edgeStarted: Double?, panState: Pan?, effects: [Effect] = [],
+        scaleMotion = UIFeedbackValue(1), targetsPending = false, edgeStarted: Double?, panState: Pan?,
+        effects: [Effect] = [],
         didCenter = false, centerPending = false
     // Names/roles are shaped only once per root, badge metrics once per mode/fold.
     var labelCache: [String: String] = [:], widthCache: [String: Double] = [:], leftFade = UIFeedbackValue(0),

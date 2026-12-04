@@ -36,7 +36,8 @@ public struct UIOnboardingTour: Sendable {
     }
     var geometry: Geometry?, retained: Geometry?, displayedStep: Step?, displayedIndex = 0, displayedCount = 0
     var metrics: Metrics?, metricKey: MetricKey?, spotlightMotion = BoxMotion(), tooltipMotion = BoxMotion()
-    var spotlightAlpha = UIFeedbackValue(0), tooltipAlpha = UIFeedbackValue(0), contentAlpha = UIFeedbackValue(1), exiting = false,
+    var spotlightAlpha = UIFeedbackValue(0), tooltipAlpha = UIFeedbackValue(0), contentAlpha = UIFeedbackValue(1),
+        exiting = false,
         tooltipPresent = false
     var effects: [Effect] = []
     public init(steps: [Step], step: Int? = nil, defaultStep: Int = -1) {
