@@ -1,8 +1,8 @@
 # OneShotUI for Swift
 
-Native Swift components for charts, data grids, editors, navigation, and agent workflows. OneShotUI supplies component state, drawing commands, and hit regions. Your app controls presentation and input.
+OneShotUI is a dependency-free Swift package for building custom UIs on macOS and iOS. It provides interactive charts, workflow views, and developer tools with component state and drawing commands your app presents.
 
-[Install](#install) · [Agent Ops](#agent-ops) · [Earth](#earth) · [Kanban](#kanban)
+[Install](#install) · [Agent Ops](#agent-ops) · [Earth](#earth) · [Kanban](#kanban) · [More demos](#more-demos)
 
 ## Demos
 
@@ -26,7 +26,7 @@ Move a card into Review and watch the board reflow.
 
 ## Install
 
-Requires Swift 6.2, macOS 14+ or iOS 17+. OneShotUI has no external package dependencies.
+Requires Swift 6.2, macOS 14+ or iOS 17+.
 
 Add the package and select the products your target uses in `Package.swift`:
 
@@ -62,6 +62,20 @@ UICandlestickChart.draw(
 ```
 
 The result contains `drawing.commands` for the renderer and `drawing.hits` for the host to route input. To change the highlighted candle, update `selectedIndex` and draw again.
+
+## More demos
+
+### Trace replay
+
+Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
+
+![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
+
+### Binary inspector
+
+Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
+
+![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
 
 ## Package and host boundary
 
