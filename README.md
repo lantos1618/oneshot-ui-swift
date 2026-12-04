@@ -2,21 +2,15 @@
 
 OneShotUI is a dependency-free Swift package for building custom UIs on macOS and iOS. It provides interactive charts, workflow views, and developer tools with component state and drawing commands your app presents.
 
-[Trace replay](#trace-replay) · [Binary inspector](#binary-inspector) · [Panes and windows](#panes-and-windows) · [Agent Ops](#agent-ops) · [Earth](#earth) · [Kanban](#kanban) · [Install](#install)
+[Kanban](#kanban) · [Panes and windows](#panes-and-windows) · [Agent Ops](#agent-ops) · [Trace replay](#trace-replay) · [Earth](#earth) · [Binary inspector](#binary-inspector) · [Components](#supported-components) · [Install](#install)
 
 ## Demos
 
-### Trace replay
+### Kanban
 
-Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
+Move a card into Review and watch the board reflow.
 
-![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
-
-### Binary inspector
-
-Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
-
-![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
+![A Kanban card lifts from Backlog and settles into Review.](media/kanban.gif)
 
 ### Panes and windows
 
@@ -36,17 +30,36 @@ Trace simulated jobs across agent teams and see what happens when a human approv
 
 ![Agent transit map with moving jobs, queue counts, and an approval event.](media/agent-ops.gif)
 
+### Trace replay
+
+Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
+
+![A trace waterfall replays a run with a failed metrics request and a successful retry.](media/trace-replay.gif)
+
 ### Earth
 
 Spin the globe and highlight a route to see its path and latency.
 
 ![Rotating dot globe with animated routes between cities and a latency list.](media/earth.gif)
 
-### Kanban
+### Binary inspector
 
-Move a card into Review and watch the board reflow.
+Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
 
-![A Kanban card lifts from Backlog and settles into Review.](media/kanban.gif)
+![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](media/binary-inspector.gif)
+
+## Supported components
+
+| Area | Components | Swift source |
+| --- | --- | --- |
+| Layout and navigation | Split panes, tabs, sidebars, virtual trees, menus, and toolbars | [Split pane](Sources/OneShotUI/UISplitPane.swift) · [Tabs](Sources/OneShotUI/UITabs.swift) |
+| Boards and scheduling | Kanban, Gantt, calendar scheduler, timelines, and swimlanes | [Kanban](Sources/OneShotUI/UIKanban.swift) · [Scheduler](Sources/OneShotUI/UICalendarScheduler.swift) |
+| Forms and feedback | Date, time, and time-zone fields, autocomplete, sliders, signatures, alerts, and notifications | [Date picker](Sources/OneShotUI/UIDatePicker.swift) · [Form](Sources/OneShotUI/UIForm.swift) |
+| Data and visualization | Data grids, Cartesian and candlestick charts, Sankey diagrams, treemaps, world maps, and globes | [Data grid](Sources/OneShotUI/UIDataGridView.swift) · [Charts](Sources/OneShotUI/UICartesianChart.swift) |
+| AI and workflows | Chat, agent composer, agent-run views, trace waterfall, permission requests, and workflow models | [Agent run](Sources/OneShotUI/UIAgentRunView.swift) · [Composer](Sources/OneShotUI/UIAgentComposer.swift) |
+| Editing and inspection | Rich text, code tabs, diffs, byte and entropy maps, hex editing, and a terminal view | [Rich text editor](Sources/OneShotUI/UIRichTextEditor.swift) · [Binary view](Sources/OneShotUI/UIBinaryView.swift) |
+| Media and collaboration | Image comparison, lightbox, carousel, audio controls, anchored comments, and live presence | [Image compare](Sources/OneShotUI/UIImageCompare.swift) · [Comments](Sources/OneShotUI/UIAnchoredComments.swift) |
+| macOS adapters | Native rich-text and formatted input, context menus, hover intent, and window-close observation | [AppKit adapters](Sources/OneShotUIAppKit) |
 
 ## Install
 
