@@ -89,8 +89,6 @@ extension UIAICanvas {
             drawCode(id: id, in: g.documentBody, focused: focused, into: &list)
         } else {
             list.fill(g.documentBody, .background)
-            // The genuine native HTML/CSS provider occupies exactly this pane.
-            // Headless drawing never claims to have rendered that provider.
             if !previewReady {
                 list.commands.append(
                     .centerText(

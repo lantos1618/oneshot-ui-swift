@@ -93,13 +93,13 @@ public struct UIAICanvas: Sendable {
         canRespond && !busy ? suggestions.first { !sentUnits.contains(Array($0.utf16)) } : nil
     }
     public var isAnimating: Bool {
-        visible && !reducedMotion && (edit != nil || streamMessage != nil || (busy && pending != nil))
+        visible && !reducedMotion && (edit != nil || streamingReplyID != nil || (busy && pending != nil))
     }
     public var nextDeadline: Double? {
         guard visible else { return nil }
         let frame =
             (edit != nil || busy && pending != nil) && !reducedMotion ? lastTime + 1.0 / (coarse ? 30 : 60) : nil
-        return [frame, streamMessage == nil ? nil : streamTick, copyDeadline].compactMap { $0 }.min()
+        return [frame, streamingReplyID == nil ? nil : nextReplyTick, copyDeadline].compactMap { $0 }.min()
     }
     public var previewDescriptor: UIAICanvasPreview.Document? {
         guard view == .preview, !shownCode.isEmpty, let g = layout, visible, var document = cachedPreview else {
@@ -115,7 +115,7 @@ public struct UIAICanvas: Sendable {
     var diffRuns: [[StyledTextRun]] = [], diffWidths: [Double] = [], diffAllIndices: [Int] = [],
         diffKeptIndices: [Int] = [], diffRemovedPrefix: [Int] = [], diffMaxWidth = 0.0, effects: [Effect] = [],
         replyAfterEdit = "", answerMessage: UInt64?
-    var streamMessage: UInt64?, streamTick: Double?, copyDeadline: Double?, asked: (text: String, line: Int)?,
+    var streamingReplyID: UInt64?, nextReplyTick: Double?, copyDeadline: Double?, asked: (text: String, line: Int)?,
         lastAdvanced: Double = 0
     var previewTheme = UIAICanvasPreview.Theme(), logRows: [LogRow] = [], logContentHeight = 0.0, logWidth = -1.0,
         logCoarse: Bool?, logRevision: UInt64 = UInt64.max, messageRevision: UInt64 = 0
@@ -265,7 +265,7 @@ public struct UIAICanvas: Sendable {
             if let g = layout, g.narrow { effects.append(.reveal(g.document)) }
             if reducedMotion { commitEdit(at: time) }
         } else {
-            startStream(text, message: message, at: time)
+            startReplyStream(text, message: message, at: time)
         }
         changed()
         return true
@@ -337,12 +337,12 @@ public struct UIAICanvas: Sendable {
         diffRemovedPrefix = []
         diffMaxWidth = 0
         invalidatePreview()
-        startStream(replyAfterEdit, message: message, at: time)
+        startReplyStream(replyAfterEdit, message: message, at: time)
         replyAfterEdit = ""
         activeLine = min(activeLine, max(0, lines.count - 1))
         changed()
     }
-    mutating func startStream(_ text: String, message: UInt64, at time: Double) {
+    mutating func startReplyStream(_ text: String, message: UInt64, at time: Double) {
         let reduced = reducedMotion
         patch(message) {
             $0.dots = false
@@ -351,21 +351,20 @@ public struct UIAICanvas: Sendable {
             $0.streaming = !reduced
         }
         if reduced {
-            clearStream()
+            clearReplyStream()
         } else {
-            streamMessage = message
-            streamTick = time + 0.017
+            streamingReplyID = message
+            nextReplyTick = time + 0.017
         }
         changed()
     }
-    private mutating func clearStream() {
-        streamMessage = nil
-        streamTick = nil
+    private mutating func clearReplyStream() {
+        streamingReplyID = nil
+        nextReplyTick = nil
         busy = false
     }
-    /// Exactly one edit row boundary per frame. Extra elapsed typing characters
-    /// are discarded there, matching the source useFrameLoop. Reply ticks accept
-    /// an injected uniform[0,1] sample, avoiding random drawing or hidden timers.
+    /// Advance at most one edit row per frame and discard excess typing time.
+    /// A uniform sample in 0...1 drives reply playback.
     public mutating func advance(
         at time: Double, visible: Bool = true, reducedMotion: Bool = false, coarse: Bool = false,
         randomSample: () -> Double = { 0.5 }
@@ -418,16 +417,15 @@ public struct UIAICanvas: Sendable {
             }
             changed()
         }
-        guard let id = streamMessage, let i = messages.firstIndex(where: { $0.id == id }) else { return }
+        guard let id = streamingReplyID, let i = messages.firstIndex(where: { $0.id == id }) else { return }
         let total: Int
         let shown: Int
         if reducedMotion {
             total = messages[i].text.utf16.count
             shown = total
         } else {
-            guard visible, let tick = streamTick, time >= tick else { return }
-            // Process one tick per host frame without replaying stale ticks.
-            streamTick = time + 0.017
+            guard visible, let tick = nextReplyTick, time >= tick else { return }
+            nextReplyTick = time + 0.017
             guard randomSample() >= 0.2 else { return }
             let units = Array(messages[i].text.utf16)
             total = units.count
@@ -437,7 +435,7 @@ public struct UIAICanvas: Sendable {
         messages[i].shownUTF16 = shown
         if shown >= total {
             messages[i].streaming = false
-            clearStream()
+            clearReplyStream()
         }
         messageRevision &+= 1
         changed()
@@ -526,7 +524,7 @@ public struct UIAICanvas: Sendable {
         copySequence &+= 1
         pendingCopy = nil
         invalidatePreview()
-        clearStream()
+        clearReplyStream()
         edit = nil
         visible = false
         disposed = true

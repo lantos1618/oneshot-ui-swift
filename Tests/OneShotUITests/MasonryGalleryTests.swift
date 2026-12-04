@@ -76,7 +76,7 @@ struct MasonryGalleryTests {
             !effects.contains {
                 if case .toast = $0 { return true }
                 return false
-            })  // successful unsave is silent
+            })
     }
     @Test func saveBusyFailureAndUnmountRejectDuplicateOrStaleCompletion() throws {
         var m = ready()

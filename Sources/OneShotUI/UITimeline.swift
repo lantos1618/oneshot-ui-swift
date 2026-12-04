@@ -91,7 +91,6 @@ public struct UITimelineLink: Sendable {
     }
 }
 
-// Small shared implementation details, with no fixture or chart dependency.
 enum UITimelineSupport {
     static func sorted(_ tags: [UITimeTag]) -> [UITimeTag] {
         tags.enumerated().filter {

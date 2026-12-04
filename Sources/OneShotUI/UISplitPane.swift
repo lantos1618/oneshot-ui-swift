@@ -131,7 +131,7 @@ public struct UISplitPane: Sendable {
         visible = available && clipped.width > 0 && clipped.height > 0
         sample(at: time)
         if !visible {
-            endPointer(at: time)
+            finishDividerDrag(at: time)
             clearMotion()
         }
         rebuild()
@@ -215,7 +215,7 @@ public struct UISplitPane: Sendable {
             return false
         }
         sample(at: time)
-        endPointer(at: time)
+        finishDividerDrag(at: time)
         magnetState = UIMagnet.State()
         lastZoneIndex = nil
         snapLabel = nil
@@ -233,9 +233,8 @@ public struct UISplitPane: Sendable {
         guard accepts(time), let p = pointer, p.id == id, x.isFinite, y.isFinite, let g = layout else { return false }
         sample(at: time)
         let length = g.horizontal ? bounds.width : bounds.height
-        // A zero-buttons move releases capture without applying the move.
         guard buttons != 0, length > 0 else {
-            endPointer(at: time)
+            finishDividerDrag(at: time)
             rebuild()
             return true
         }
@@ -267,18 +266,17 @@ public struct UISplitPane: Sendable {
         }
         return true
     }
+    /// Releases capture at the last applied size. A size below the minimum collapses.
     @discardableResult public mutating func pointerUp(
         id: Int = 0, x: Double, y: Double, cancelled: Bool = false, at time: Double
     ) -> Bool {
         guard accepts(time), pointer?.id == id, x.isFinite, y.isFinite else { return false }
         sample(at: time)
-        endPointer(at: time)
+        finishDividerDrag(at: time)
         rebuild()
         return true
     }
-    /// Pointercancel, lost capture and ordinary release share source onEnd:
-    /// preserve the last move, then close if it is strictly below the minimum.
-    private mutating func endPointer(at time: Double) {
+    private mutating func finishDividerDrag(at time: Double) {
         guard let p = pointer else { return }
         pointer = nil
         effects.append(.capturePointer(p.id, false))
@@ -292,7 +290,7 @@ public struct UISplitPane: Sendable {
     public mutating func cancel(at time: Double) {
         guard accepts(time) else { return }
         sample(at: time)
-        endPointer(at: time)
+        finishDividerDrag(at: time)
         rebuild()
     }
     public mutating func focus(_ id: String?, at time: Double) {
@@ -304,7 +302,7 @@ public struct UISplitPane: Sendable {
     public mutating func unmount(at time: Double) {
         guard accepts(time) else { return }
         sample(at: time)
-        endPointer(at: time)
+        finishDividerDrag(at: time)
         effects.removeAll {
             if case .capturePointer(_, false) = $0 { return false }
             return true

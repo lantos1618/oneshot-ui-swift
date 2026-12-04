@@ -171,7 +171,7 @@ extension UIOverlayParts {
             switch kind {
             case .dialog, .alertDialog:
                 return Pose(opacity: 0, scale: entering ? 0.94 : 0.96, y: entering ? 8 : 0, scrim: 0)
-            case .sheet: return Pose(travel: 1, scrim: 0)  // --ui-o:1 on Sheet.Content
+            case .sheet: return Pose(travel: 1, scrim: 0)
             case .popover, .hoverCard: return Pose(opacity: 0, scale: 0.97, y: resolvedSide == .top ? 4 : -4, scrim: 0)
             case .tooltip:
                 switch resolvedSide {

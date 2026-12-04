@@ -362,7 +362,6 @@ public struct UIWorldMap: Sendable {
     }
 }
 
-// Keep revision mutation with the model while drawing/layout lives separately.
 extension UIWorldMap {
     mutating func recordGeometryPreparation() { geometryRevision += 1 }
 }

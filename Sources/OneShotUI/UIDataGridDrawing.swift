@@ -177,7 +177,6 @@ public enum UIDataGridDrawing {
                 label.rect.width, size: label.size, ink: label.ink, mono: label.mono)
         }
         if let selection = view.selectionRect { list.commands.append(.rounded(selection, 6, .text)) }
-        // Selection foreground labels must sit above their primary surface.
         if let selection = view.selectionRect {
             for label in view.labels where selection.contains(label.rect) {
                 list.text(label.text, label.rect.x, label.rect.y, label.rect.width, size: label.size, ink: .onPrimary)

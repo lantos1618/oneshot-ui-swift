@@ -448,7 +448,6 @@ public struct UIDiff: Sendable {
                     ink = .muted
                 case .equal: ink = .muted
                 }
-                // Source numbers scroll with their code rather than floating over it.
                 let number =
                     geometry.pane == .before ? row.beforeLine : (geometry.pane == .after ? row.afterLine : row.number)
                 if let number {

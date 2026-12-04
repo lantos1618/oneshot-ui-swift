@@ -84,7 +84,6 @@ extension UIPricingTable {
                 let rect = translated(feature.rect, dy: dy)
                 let ink: Ink = feature.included ? .text : .muted
                 if feature.included {
-                    // The check uses the source's 14px size and 2.6 stroke.
                     list.commands.append(.line(rect.x - 20, rect.y + 8, rect.x - 16.5, rect.y + 11.5, 2.6, .success))
                     list.commands.append(.line(rect.x - 16.5, rect.y + 11.5, rect.x - 10, rect.y + 4.5, 2.6, .success))
                 } else {

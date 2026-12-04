@@ -452,8 +452,7 @@ public struct UIAsyncOptions: Sendable {
         let query = self.query.lowercased()
         let oldCount = list.count
         let remote = hasLoader ? (status == .idle && query.isEmpty ? defaultOptions : self.remote) : []
-        // JavaScript includes("") matches every label. Keep that source contract
-        // explicitly instead of depending on Foundation's empty-string search.
+        // An empty query must match every label, as in JavaScript includes.
         func matches(_ option: UIChoice) -> Bool { query.isEmpty || option.title.lowercased().contains(query) }
         var seen = Set<String>()
         var next = (remote + options.filter(matches) + created.filter(matches)).filter {

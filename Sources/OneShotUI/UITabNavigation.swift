@@ -248,6 +248,5 @@ public struct UITabNavigation: Sendable {
     }
     private static func easeOut(_ input: Double) -> Double { UIFeedbackCurve.cssEaseOut.value(input) }
     private static func indicatorEase(_ input: Double) -> Double { indicatorCurve.value(input) }
-    // helpers.tsx springEasing(.2,.45): rounded linear() data, prepared once.
     private static let indicatorCurve = UISpringCurve(0.2)
 }

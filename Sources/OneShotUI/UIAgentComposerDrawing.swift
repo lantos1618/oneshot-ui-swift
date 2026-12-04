@@ -137,7 +137,6 @@ extension UIAgentComposer {
             icon: stopAvailable ? .stop : (busy && canSend ? .clock : .send), action: .choose, value: id + ".send",
             accessibilityLabel: stopAvailable
                 ? UIStrings.Action.stop : busy && canSend ? "Queue follow-up" : UIStrings.Action.send, into: &list)
-        // The status slot yields to the bar controls at small widths.
         if !status.isEmpty {
             let width = min(150, max(0, g.bar.width - g.send.width - g.tools.values.reduce(0) { $0 + $1.width } - 8))
             if width > 12 {

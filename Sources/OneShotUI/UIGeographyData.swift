@@ -1,4 +1,3 @@
-/// Country outlines and land samples from OneShot UI's shared data.
 public enum UIGeographyData {
     public static let world: UIWorldMap.WorldData = {
         struct Raw: Decodable {

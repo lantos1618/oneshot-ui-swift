@@ -562,7 +562,6 @@ public struct UIProcessFlow: Sendable {
                 }
             } ?? log
         list.text(detail, rect.x + 2, rect.y + rect.height - 20, rect.width - 4, size: 10, ink: .muted)
-        // Keep the whole component's chrome inside the supplied card.
         for index in first..<list.hits.count { list.hits[index].rect = list.hits[index].rect.clipped(to: rect) }
     }
 }

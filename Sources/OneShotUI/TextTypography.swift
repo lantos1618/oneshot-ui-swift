@@ -3,7 +3,6 @@ import Foundation
 #if canImport(CoreText)
     import CoreText
 
-    /// Shared by layout, GPU text generation and native selection hit testing.
     public enum TextTypography {
         private struct FontKey: Hashable {
             let size: Double
@@ -26,8 +25,6 @@ import Foundation
             } else if style?.math == true {
                 base = CTFontCreateWithName("TimesNewRomanPSMT" as CFString, size, nil)
             } else {
-                // Resolve the platform UI face at the actual rendering size, shared
-                // by measurement, wrapping, selection and GPU rasterization.
                 base =
                     CTFontCreateUIFontForLanguage(.system, size, nil)
                     ?? CTFontCreateWithName("HelveticaNeue" as CFString, size, nil)

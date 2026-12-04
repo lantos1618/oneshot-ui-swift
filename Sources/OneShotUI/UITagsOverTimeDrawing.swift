@@ -41,7 +41,6 @@ extension UITagsOverTime {
         let columns = max(1, Int(rect.width / 94))
         let tabW = rect.width / Double(columns)
         let tabRows = ceil(Double(View.allCases.count) / Double(columns))
-        // The caller's actual viewport clips inactive/tiny content as well as hit regions.
         list.commands.append(.clip(rect))
         UIControls.toggle(
             "Lanes", on: lanes, in: Rect(rect.x, rect.y, min(110, rect.width), 36),

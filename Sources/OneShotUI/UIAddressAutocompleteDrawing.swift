@@ -80,8 +80,6 @@ public enum UIAddressAutocompleteDrawing {
             if visible.width > 0, visible.height > 0 {
                 var rendered = DrawingList<L.Action>(width: viewport.width, height: viewport.height)
                 if index == model.presentedActive { rendered.commands.append(.rounded(row, 6, .raised)) }
-                // The label and city/country hint share one truncated line, as
-                // in OptionList; a second hint row would change source geometry.
                 rendered.commands.append(.icon(Rect(row.x + 8, row.y + (row.height - 15) / 2, 15, 15), .mapPin, .muted))
                 let x = row.x + 31
                 let y = row.y + (row.height - 20.8) / 2

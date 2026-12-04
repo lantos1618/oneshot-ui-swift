@@ -220,10 +220,9 @@ public struct UIEntropyMap: Sendable {
                         palette.bad))
             }
         }
-        // Dashed threshold, same semantic cross-axis fraction as the source.
-        let axis = vertical ? p.height : p.width
-        for i in stride(from: 0.0, to: axis, by: 6) {
-            let end = min(axis, i + 3)
+        let thresholdLineLength = vertical ? p.height : p.width
+        for i in stride(from: 0.0, to: thresholdLineLength, by: 6) {
+            let end = min(thresholdLineLength, i + 3)
             commands.append(
                 vertical
                     ? .line(p.x + p.width * threshold / 8, p.y + i, p.x + p.width * threshold / 8, p.y + end, 1, .muted)

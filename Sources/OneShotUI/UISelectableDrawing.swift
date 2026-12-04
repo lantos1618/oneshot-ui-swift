@@ -5,7 +5,6 @@ public protocol UISelectableDrawing: ControlDrawing {
     var textDocuments: [UISelectableDocument] { get set }
 }
 
-/// Standalone selectable drawing storage with the caller's action vocabulary.
 public struct UISelectableDrawingList<Action: UIControlAction>: UISelectableDrawing, Codable, Sendable {
     public var width, height: Double
     public var commands: [DrawCommand] = []

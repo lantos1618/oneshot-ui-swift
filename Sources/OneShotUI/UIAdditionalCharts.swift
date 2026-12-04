@@ -80,7 +80,6 @@ public enum UIBubbleChart {
         public let color: Ink
     }
     private static let left = 36.0, top = 16.0, right = 12.0, bottom = 50.0
-    /// Marks, hit targets, gridlines and axis labels all map through this area.
     private static func plotArea(in rect: Rect) -> Rect {
         Rect(rect.x + left, rect.y + top, max(0, rect.width - left - right), max(0, rect.height - top - bottom))
     }

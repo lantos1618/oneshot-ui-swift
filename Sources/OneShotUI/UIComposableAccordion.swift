@@ -382,9 +382,7 @@ public struct UIComposableAccordion<Panel: UIComposableAccordionPanel>: Sendable
         _ = measure(width: bounds.width, at: lastTime, coarse: coarse)
         var y = bounds.y
         var rows: [Row] = []
-        // DrawCommand is Codable rather than structurally Equatable. Encoding at
-        // preparation time is a generic fallback: O(command bytes), one retained
-        // snapshot per mounted panel, and no hashing collisions or warm-draw work.
+        // Encode at preparation time to compare command bytes without hashing collisions or warm-draw work.
         let rasterEncoder = JSONEncoder()
         rasterEncoder.outputFormatting = [.sortedKeys]
         for i in items.indices {

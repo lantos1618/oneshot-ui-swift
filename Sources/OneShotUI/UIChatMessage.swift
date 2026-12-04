@@ -1,6 +1,5 @@
 import Foundation
 
-/// Composable message, reasoning, tool, source, error and action layout primitives.
 public enum UIChatMessage {
     /// Assistant name and the space reserved for host-rendered avatar content.
     /// Dimensions are points, clamped to 0...256; nonfinite values use the 8pt default.
@@ -203,11 +202,8 @@ public struct UIChatReasoning: Sendable, Equatable {
     }
 }
 public enum UIChatMessageDrawing {
-    /// Hosts may supply their production Markdown renderer without changing message semantics.
-    /// Header defaults to the layout's configuration. Pass matching geometry when
-    /// overriding it; avatarRenderer receives the reserved, vertically centered bounds.
-    /// Its commands and newly appended hits are clipped to those avatar bounds.
-    /// The callback emits native drawing commands and performs no implicit resource loading.
+    /// When overriding the header, supply geometry that matches the layout.
+    /// Avatar commands and hits clip to the supplied avatar bounds.
     public static func draw<List: ControlDrawing>(
         _ message: UIAIMessage, layout: UIChatMessage.Layout, id: String = "chat", expanded: Set<String> = [],
         actions: UIChatMessageActions = .init(), busy: Bool = false, allowRetry: Bool = true, available: Bool = true,

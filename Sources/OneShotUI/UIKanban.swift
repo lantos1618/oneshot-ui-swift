@@ -160,7 +160,7 @@ public struct UIKanban: Sendable {
     var horizontalScroll = 0.0, lastTime = 0.0, visible = false, reducedMotion = false, coarse = false, revision = 0,
         geometryRevision = 0, metricRevision = 0
     public var newCard: (@Sendable (String) -> Card)?
-    var reference: [Column], inner: [Column], effects: [Effect] = [], editorGeneration: UInt64 = 0
+    var workingColumns: [Column], inner: [Column], effects: [Effect] = [], editorGeneration: UInt64 = 0
     var cacheRevision = -1, countTargets: [String: Double] = [:]
     var preparedWidth = -1.0, preparedViewportWidth = -1.0, preparedCoarse = false, measuredHeight = 0.0
     var bounds = Rect(0, 0, 0, 0), viewport = Rect(0, 0, 0, 0), cardMetrics: [String: CardMetrics] = [:],
@@ -185,7 +185,7 @@ public struct UIKanban: Sendable {
         let defaults = Self.unique(defaultValue)
         inner = defaults
         columns = Self.unique(value ?? defaults)
-        reference = columns
+        workingColumns = columns
         controlled = value != nil
         self.doneColumn = doneColumn
         self.newCard = newCard
@@ -263,7 +263,7 @@ public struct UIKanban: Sendable {
         lastTime = time
         controlled = value != nil
         columns = Self.unique(value ?? inner)
-        reference = columns
+        workingColumns = columns
         let ids = Set(columns.flatMap { $0.cards.map(\.id) })
         openChecklists.formIntersection(ids)
         if let editor, !columns.contains(where: { $0.id == editor.columnID }) {
@@ -286,7 +286,7 @@ public struct UIKanban: Sendable {
         }
     }
     mutating func publish(_ proposed: [Column], at time: Double) {
-        reference = proposed
+        workingColumns = proposed
         effects.append(.change(proposed))
         revision += 1
         if !controlled {
@@ -298,11 +298,11 @@ public struct UIKanban: Sendable {
     @discardableResult public mutating func moveCard(_ id: String, to columnID: String, index: Int, at time: Double)
         -> Bool
     {
-        guard accepts(time), let from = reference.firstIndex(where: { $0.cards.contains { $0.id == id } }),
-            reference.contains(where: { $0.id == columnID }),
-            let card = reference[from].cards.first(where: { $0.id == id })
+        guard accepts(time), let from = workingColumns.firstIndex(where: { $0.cards.contains { $0.id == id } }),
+            workingColumns.contains(where: { $0.id == columnID }),
+            let card = workingColumns[from].cards.first(where: { $0.id == id })
         else { return false }
-        var next = reference
+        var next = workingColumns
         next[from].cards.removeAll { $0.id == id }
         let to = next.firstIndex { $0.id == columnID }!
         let at = min(max(0, index), next[to].cards.count)
@@ -314,8 +314,8 @@ public struct UIKanban: Sendable {
         return true
     }
     @discardableResult public mutating func moveColumn(_ id: String, index: Int, at time: Double) -> Bool {
-        guard accepts(time), let from = reference.firstIndex(where: { $0.id == id }) else { return false }
-        var next = reference
+        guard accepts(time), let from = workingColumns.firstIndex(where: { $0.id == id }) else { return false }
+        var next = workingColumns
         let col = next.remove(at: from)
         next.insert(col, at: min(max(0, index), next.count))
         lastTime = time
@@ -323,7 +323,7 @@ public struct UIKanban: Sendable {
         return true
     }
     mutating func checkLimit(_ id: String) {
-        guard let c = reference.first(where: { $0.id == id }), c.overLimit, let limit = c.limit else { return }
+        guard let c = workingColumns.first(where: { $0.id == id }), c.overLimit, let limit = c.limit else { return }
         effects.append(
             .toast(
                 .init(
@@ -331,12 +331,12 @@ public struct UIKanban: Sendable {
                     description: "\(c.title) has more than \(limit) " + (limit == 1 ? "card" : "cards"), tone: .bad)))
     }
     @discardableResult public mutating func toggleItem(cardID: String, index: Int, at time: Double) -> Bool {
-        guard accepts(time), let ci = reference.firstIndex(where: { $0.cards.contains { $0.id == cardID } }),
-            let ri = reference[ci].cards.firstIndex(where: { $0.id == cardID }),
-            var checks = reference[ci].cards[ri].checklist, checks.indices.contains(index)
+        guard accepts(time), let ci = workingColumns.firstIndex(where: { $0.cards.contains { $0.id == cardID } }),
+            let ri = workingColumns[ci].cards.firstIndex(where: { $0.id == cardID }),
+            var checks = workingColumns[ci].cards[ri].checklist, checks.indices.contains(index)
         else { return false }
         checks[index].done.toggle()
-        var next = reference
+        var next = workingColumns
         next[ci].cards[ri].checklist = checks
         if checks.allSatisfy(\.done) {
             effects.append(.toast(.init(title: "Checklist complete", description: next[ci].cards[ri].title, tone: .ok)))
@@ -384,13 +384,13 @@ public struct UIKanban: Sendable {
             cancelEditor(generation: generation, at: time)
             return true
         }
-        guard !id.isEmpty, !reference.contains(where: { $0.cards.contains { $0.id == id } }),
-            let ci = reference.firstIndex(where: { $0.id == editor.columnID })
+        guard !id.isEmpty, !workingColumns.contains(where: { $0.cards.contains { $0.id == id } }),
+            let ci = workingColumns.firstIndex(where: { $0.id == editor.columnID })
         else { return false }
         var card = newCard?(title) ?? Card(id: id, title: title)
         card.id = id
         card.title = title
-        var next = reference
+        var next = workingColumns
         next[ci].cards.append(card)
         publish(next, at: time)
         checkLimit(editor.columnID)

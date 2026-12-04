@@ -52,7 +52,7 @@ struct KanbanTests {
         let target = m.moveCard("1", to: "missing", index: 0, at: 3)
         #expect(!missing && !target && m.columns == before)
         let movedEffects = m.takeEffects()
-        #expect(toasts(movedEffects).isEmpty)  // Live slot moves do not spam WIP warnings.
+        #expect(toasts(movedEffects).isEmpty)
     }
     @Test func columnMovesUseClampedPostRemovalIndexAndDefaultDoneTracksLastColumn() {
         var m = ready()

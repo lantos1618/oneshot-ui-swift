@@ -153,7 +153,6 @@ extension UIOnboardingTour {
     enum Curve: Sendable {
         case linear, spring, easeIn, easeOut
         func value(_ p: Double) -> Double {
-            // CSS `ease-out` (not the library's custom --ui-ease-out), and theme's --ui-ease-in.
             switch self {
             case .linear: return min(1, max(0, p))
             case .spring: return UIFeedbackCurve.spring.value(p)

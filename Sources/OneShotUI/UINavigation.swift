@@ -5,7 +5,6 @@ import Foundation
 #endif
 
 private enum Metrics {
-    /// `UIPagination` cells.
     static let pageCellHeight = 32.0, pageCellGap = 3.0
 }
 

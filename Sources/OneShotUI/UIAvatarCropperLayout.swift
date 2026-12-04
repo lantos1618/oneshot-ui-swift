@@ -1,6 +1,5 @@
 import Foundation
 
-/// The controls column sits this far right of the crop box when the cropper is wide, and this far below it when stacked.
 private enum Metrics {
     static let controlsX = UIAvatarCropper.cropBoxSize + 16
 }

@@ -86,9 +86,7 @@ public enum UIControls {
                         fontSize, foreground, false))
             }
         } else {
-            // Small text and symbol buttons need a readable label box: fixed
-            // twelve-point insets consumed the entire24–36pt control width.
-            // Keep normal button padding while yielding space for compact ones.
+            // Reduce the inset on compact buttons so the label still has room.
             let textInset = min(12, max(0, (rect.width - 32) / 2))
             list.commands.append(
                 .centerText(

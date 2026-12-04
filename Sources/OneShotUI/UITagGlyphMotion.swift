@@ -38,7 +38,6 @@ public struct UITagGlyphMotion: Sendable {
     private var entries: [String: Flight] = [:]
     public var isAnimating: Bool { entries.values.contains { $0.moving } }
     public init() {}
-    /// `ease` is CSS's default cubicBezier(.25,.1,.25,1).
     private static func ease(_ x: Double) -> Double { UIFeedbackCurve.ease.value(x) }
     public mutating func prepare(_ targets: [String: Frame], at now: Double, snap: Bool) {
         var next: [String: Flight] = [:]

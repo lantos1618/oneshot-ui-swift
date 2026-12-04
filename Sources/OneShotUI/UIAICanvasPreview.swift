@@ -78,10 +78,7 @@ public enum UIAICanvasPreview {
         }
     }
     public struct Sanitized: Sendable, Equatable { public let html: String, diagnostics: [String] }
-    /// Linear token scan; quoted > characters are not tag boundaries. Active
-    /// elements, event attributes and encoded javascript URL attributes are
-    /// removed. Real browser parsing remains confined by script-src none and a
-    /// platform JS-disabled configuration even for malformed HTML/SVG content.
+    /// Removes active markup. The platform provider must still disable scripts, even for malformed HTML or SVG.
     public static func sanitize(_ html: String) -> Sanitized {
         let bytes = Array(html.utf8)
         var out: [UInt8] = []

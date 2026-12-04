@@ -82,7 +82,6 @@ struct BinaryMapsTests {
         var map = UIEntropyMap(entropy: [0, 8, 4, 8], length: 2048, size: 2)
         map.prepare(id: "e", in: Rect(0, 0, 300, 500), viewport: viewport, at: 0)
         #expect(map.buckets.count == 2 && map.buckets[0].mean == 4 && map.buckets[0].maximum == 8)
-        // A second geometry large enough to express a deliberate mouse drag.
         map.setSize(200, at: 0)
         map.prepare(id: "e", in: Rect(0, 0, 300, 500), viewport: viewport, at: 0)
         let g = try #require(map.layout)

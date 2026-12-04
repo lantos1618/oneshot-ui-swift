@@ -99,7 +99,7 @@ struct OnboardingTourTests {
                 && observed19.isEmpty)
         tour.prepare(in: bounds, targets: targets, at: 4)
         let observed20 = tour.takeEffects()
-        #expect(observed20.isEmpty)  // [ready] did not change.
+        #expect(observed20.isEmpty)
         tour.go(-1, at: 5)
         tour.prepare(in: bounds, targets: [:], at: 5.21)
         #expect(!tour.ready && tour.layout(in: bounds) == nil)

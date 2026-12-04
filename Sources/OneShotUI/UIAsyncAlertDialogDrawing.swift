@@ -94,7 +94,6 @@ public struct UIAsyncAlertDialogLayout: Sendable {
         return result
     }
     private static func textWidth(_ text: String) -> Double {
-        // Same font metric path used by shared control labels.
         UIFeedbackText.width(text, size: UIControls.fontSize)
     }
 }

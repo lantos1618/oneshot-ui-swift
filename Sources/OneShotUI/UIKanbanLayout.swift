@@ -259,7 +259,7 @@ extension UIKanban {
             [rect.x, rect.y, rect.width, rect.height, viewport.x, viewport.y, viewport.width, viewport.height]
                 .allSatisfy(\.isFinite), rect.width >= 0, rect.height >= 0, viewport.width >= 0, viewport.height >= 0
         else { return }
-        if controlled { reference = columns }  // React render refreshes the source ref from controlled props.
+        if controlled { workingColumns = columns }
         let shiftX = rect.x - bounds.x
         let shiftY = rect.y - bounds.y
         if bounds.width == rect.width { translateMotion(dx: shiftX, dy: shiftY) }

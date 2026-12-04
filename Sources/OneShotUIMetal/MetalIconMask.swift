@@ -19,8 +19,7 @@ import OneShotUI
             let data = context.data
         else { return nil }
         if id == .spinner {
-            // A clean, round-capped loading arc with a quiet track. Rasterized
-            // once per size/scale; animation only rotates the cached texture.
+            // Cache the loading arc raster by size and scale. Animate its rotation.
             context.saveGState()
             context.scaleBy(x: Double(pixels) / 24, y: Double(pixels) / 24)
             context.setLineWidth(2.4)
@@ -66,7 +65,6 @@ import OneShotUI
         }
         return context
     }
-    /// Small self-contained outline, avoiding a dependency for one endpoint icon.
     private static func drawRocket(into context: CGContext, size: Double) {
         context.saveGState()
         context.scaleBy(x: size / 24, y: size / 24)

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Conservative pixel bounds for a logical clip. The shader retains the exact
-/// logical boundary; the hardware scissor must not remove its edge pixels.
+/// logical boundary; the hardware scissor must not remove its clampedPixelEdge pixels.
 public struct PixelScissor: Equatable, Sendable {
     public let x, y, width, height: Int
 
@@ -17,15 +17,14 @@ public struct PixelScissor: Equatable, Sendable {
             height = 0
             return
         }
-        // Clamp before conversion so even a very large offscreen clip is safe.
-        func edge(_ value: Double, limit: Int, roundUp: Bool) -> Int {
+        func clampedPixelEdge(_ value: Double, limit: Int, roundUp: Bool) -> Int {
             let bounded = min(Double(limit), max(0, value * scale))
             return Int(roundUp ? ceil(bounded) : floor(bounded))
         }
-        x = edge(rect.x, limit: limitX, roundUp: false)
-        y = edge(rect.y, limit: limitY, roundUp: false)
-        let right = edge(rect.x + max(0, rect.width), limit: limitX, roundUp: true)
-        let bottom = edge(rect.y + max(0, rect.height), limit: limitY, roundUp: true)
+        x = clampedPixelEdge(rect.x, limit: limitX, roundUp: false)
+        y = clampedPixelEdge(rect.y, limit: limitY, roundUp: false)
+        let right = clampedPixelEdge(rect.x + max(0, rect.width), limit: limitX, roundUp: true)
+        let bottom = clampedPixelEdge(rect.y + max(0, rect.height), limit: limitY, roundUp: true)
         width = rect.width > 0 ? max(0, right - x) : 0
         height = rect.height > 0 ? max(0, bottom - y) : 0
     }

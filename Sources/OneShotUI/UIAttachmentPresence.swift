@@ -153,7 +153,6 @@ public struct UIAttachmentPresence: Sendable {
         entry.alpha = alpha
         entry.progressAt = !snap && value != nil && current.value != nil ? time : nil
     }
-    // Pinned helpers.tsx springEasing(.4): the exact rounded linear() samples.
     private static let springCurve = UISpringCurve(0.4)
     static func spring(_ input: Double) -> Double { springCurve.value(input) }
 }

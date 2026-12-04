@@ -190,17 +190,19 @@ public struct UIMonthYearPicker: Sendable {
     }
     public mutating func close() { isOpen = false }
 
-    private static func adding(_ value: Int, _ delta: Int) -> Int {
+    private static func clampedAdd(_ value: Int, _ delta: Int) -> Int {
         let result = value.addingReportingOverflow(delta)
         return result.overflow ? (delta < 0 ? Int.min : Int.max) : result.partialValue
     }
-    private static func constructorYear(_ year: Int) -> Int { (0...99).contains(year) ? year + 1900 : year }
+    private static func javaScriptDateYear(_ year: Int) -> Int {
+        (0...99).contains(year) ? year + 1900 : year
+    }
     private static func pageStart(containing year: Int) -> Int {
         let remainder = (year % 12 + 12) % 12
         let result = year.subtractingReportingOverflow(remainder)
         return result.overflow ? Int.min : result.partialValue
     }
-    public var pageEnd: Int { Self.adding(yearPageStart, 11) }
+    public var pageEnd: Int { Self.clampedAdd(yearPageStart, 11) }
     public var focusedTile: Int {
         view == .months ? activeMonth : ((yearPageStart...pageEnd).contains(activeYear) ? activeYear : yearPageStart)
     }
@@ -258,10 +260,10 @@ public struct UIMonthYearPicker: Sendable {
             let earlier = control == .previous
             guard earlier ? canPrevious : canNext else { return .ignored }
             if view == .months {
-                shownYear = Self.adding(shownYear, earlier ? -1 : 1)
+                shownYear = Self.clampedAdd(shownYear, earlier ? -1 : 1)
                 showMonths()
             } else {
-                yearPageStart = Self.adding(yearPageStart, earlier ? -12 : 12)
+                yearPageStart = Self.clampedAdd(yearPageStart, earlier ? -12 : 12)
                 focus = control
                 rebuildTiles()
             }
@@ -277,9 +279,7 @@ public struct UIMonthYearPicker: Sendable {
             }
             let selection: Selection
             if view == .months {
-                // JavaScript's new Date(year, month, 1), used by the reference,
-                // maps numeric years 0…99 into 1900…1999 when committing.
-                let year = Self.constructorYear(shownYear)
+                let year = Self.javaScriptDateYear(shownYear)
                 selection = .month(UIYearMonth(year: year, month: number)!)
             } else {
                 selection = .year(number)
@@ -315,10 +315,10 @@ public struct UIMonthYearPicker: Sendable {
             // The reference disables header arrows at constraints but allows
             // keyboard paging into grids of unavailable, still-focusable tiles.
             if view == .months {
-                shownYear = Self.adding(shownYear, direction)
+                shownYear = Self.clampedAdd(shownYear, direction)
                 showMonths()
             } else {
-                moveYearFocus(to: Self.adding(activeYear, direction * 12))
+                moveYearFocus(to: Self.clampedAdd(activeYear, direction * 12))
             }
             return .changed
         }
@@ -326,10 +326,10 @@ public struct UIMonthYearPicker: Sendable {
         let current = focusedTile
         let target: Int
         switch key {
-        case .left: target = Self.adding(current, -1)
-        case .right: target = Self.adding(current, 1)
-        case .up: target = Self.adding(current, -3)
-        case .down: target = Self.adding(current, 3)
+        case .left: target = Self.clampedAdd(current, -1)
+        case .right: target = Self.clampedAdd(current, 1)
+        case .up: target = Self.clampedAdd(current, -3)
+        case .down: target = Self.clampedAdd(current, 3)
         case .home: target = view == .months ? 1 : yearPageStart
         case .end: target = view == .months ? 12 : pageEnd
         default: return .ignored
@@ -359,15 +359,10 @@ public struct UIMonthYearPicker: Sendable {
         }
     }
     private func monthTitle(_ month: UIYearMonth) -> String {
-        // The reference creates a Date in datesMonthTitle, including its
-        // legacy 0…99 constructor normalization. Use Gregorian, not the user's
-        // locale calendar (which could otherwise display Buddhist/Islamic years).
-        // datesMonthTitle reconstructs datesMonthIndex using JS's signed `%`.
-        // For a negative year and non-January month its negative remainder
-        // moves Date construction back one additional year. Preserve that
-        // source behavior without multiplying the year (which may overflow).
-        let shifted = month.year < 0 && month.month > 1 ? Self.adding(month.year, -1) : month.year
-        let year = Self.constructorYear(shifted)
+        // A signed month remainder shifts negative years back for February through December.
+        let yearBeforeDateConstruction =
+            month.year < 0 && month.month > 1 ? Self.clampedAdd(month.year, -1) : month.year
+        let year = Self.javaScriptDateYear(yearBeforeDateConstruction)
         guard (-271821...275760).contains(year) else { return monthNames[month.month - 1] + " " + String(year) }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -406,11 +401,11 @@ public struct UIMonthYearPicker: Sendable {
             let accessibilityLabel: String
             if view == .months {
                 let month = UIYearMonth(year: shownYear, month: number)!
-                // DatesMonthGrid.off constructs its candidate dates, so years
-                // 0…99 compare as 1900…1999 even though the header, selected
-                // state and accessible tile labels retain their raw year.
-                let candidate = UIYearMonth(year: Self.constructorYear(shownYear), month: number)!
-                unavailable = (minimum.map { candidate < $0 } ?? false) || (maximum.map { candidate > $0 } ?? false)
+                let monthForBoundsCheck = UIYearMonth(
+                    year: Self.javaScriptDateYear(shownYear), month: number)!
+                unavailable =
+                    (minimum.map { monthForBoundsCheck < $0 } ?? false)
+                    || (maximum.map { monthForBoundsCheck > $0 } ?? false)
                 selected = selectedMonth == month
                 accessibilityLabel = monthNames[number - 1] + " \(shownYear)"
             } else {

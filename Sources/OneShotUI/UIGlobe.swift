@@ -241,7 +241,6 @@ public struct UIGlobe: Sendable {
     }
 }
 
-// Keep revision mutation with the model while drawing/layout lives separately.
 extension UIGlobe {
     mutating func recordGeometryPreparation() { geometryRevision += 1 }
 }

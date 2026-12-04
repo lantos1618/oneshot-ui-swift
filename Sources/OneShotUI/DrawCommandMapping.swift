@@ -1,5 +1,4 @@
-/// Exhaustive copies of a command with one aspect changed. These switches have
-/// no `default`, so a new case must decide here how it is painted and placed.
+/// Exhaustive mappings make new drawing commands choose how they transform.
 extension DrawCommand {
     /// `alpha` rewrites the non-ink alpha channels (backdrop strength and
     /// prepared-image opacity). A layer's cached commands are keyed by its

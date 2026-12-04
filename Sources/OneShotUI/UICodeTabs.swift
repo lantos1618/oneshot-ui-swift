@@ -249,7 +249,6 @@ public struct UICodeTabs: Sendable {
         let offset = navigation.scrollOffset
         let length = navigation.viewportLength
         let target = r.x < offset ? r.x - 8 : (r.x + r.width > offset + length ? r.x + r.width - length + 8 : offset)
-        // CodeHeaderTabs assigns scrollLeft directly with an 8px inset.
         _ = navigation.scroll(by: target - offset, at: now)
     }
     private mutating func retargetHeight(at now: Double) {

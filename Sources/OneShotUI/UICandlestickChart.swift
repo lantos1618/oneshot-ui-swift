@@ -192,7 +192,6 @@ public enum UICandlestickChart {
             list.commands.append(
                 .line(chosen.centerX, plot.y, chosen.centerX, plot.y + plot.height, 0.75, .muted.opacity(0.5)))
         }
-        // Wicks precede bodies, with room above and below the plot for stroke ends.
         for mark in geometry.marks where p > 0 {
             list.commands.append(
                 .line(

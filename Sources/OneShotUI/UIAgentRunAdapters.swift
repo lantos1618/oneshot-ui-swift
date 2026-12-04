@@ -1,6 +1,5 @@
 import Foundation
 
-/// Pure adapters for the pinned OTLP, AI SDK and LangGraph contracts.
 public enum UIAgentRunAdapters {
     public enum OtelInclude: Sendable, Equatable { case genai, all }
     public enum Classification: Sendable {

@@ -1,6 +1,5 @@
 import Foundation
 
-/// Semantic icons. Renderers resolve them to platform glyphs.
 public enum IconName: String, Codable, CaseIterable, Sendable {
     case workspace
     case project

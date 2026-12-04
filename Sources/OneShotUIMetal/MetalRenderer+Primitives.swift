@@ -1,7 +1,6 @@
 import Metal
 import OneShotUI
 
-/// Draws for individual commands on the current encoder.
 extension MetalRenderer {
     private struct Vertex {
         var position: SIMD2<Float>

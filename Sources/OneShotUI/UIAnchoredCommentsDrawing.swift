@@ -90,8 +90,6 @@ extension UIAnchoredComments {
                 UIAvatar.draw(
                     .init(message.author), id: groupID + ".message." + message.id + ".author", in: message.avatar,
                     into: &row)
-                // Bold author and trailing metadata share the source header line.
-                // The measured header's second row is used when they cannot fit.
                 let headerText = message.author + (message.time.isEmpty ? "" : "  " + message.time)
                 if message.header.height > 18 {
                     row.commands.append(
@@ -227,7 +225,7 @@ extension UIAnchoredComments {
             let q = UIFeedbackCurve.spring.value(p)
             return (0, -8 * (1 - q), 0.98 + 0.02 * q, record.opacity(at: lastTime, reducedMotion: reducedMotion))
         }
-        // Source ui-out: 150ms cubic-bezier(.4,0,1,1), scale1, x24.
+        // Exit motion matches the source's ui-out timing.
         return (24 * MessageRecord.exitProgress(p), 0, 1, record.opacity(at: lastTime, reducedMotion: reducedMotion))
     }
 }

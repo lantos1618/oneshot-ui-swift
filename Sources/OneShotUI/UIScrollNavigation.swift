@@ -1,6 +1,5 @@
 import Foundation
 
-/// A destination in a scroll-linked, grouped navigation list.
 public struct UIScrollNavigationItem: Sendable, Equatable {
     public let id: String
     public var label: String

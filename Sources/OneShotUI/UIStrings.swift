@@ -3,7 +3,6 @@ import Foundation
 /// Component chrome strings, grouped by role and localizable through `Localizable.xcstrings`.
 /// Adding a translation for a key to that catalog localizes every component that uses it. Fixture and sample content is data and stays in place.
 public enum UIStrings {
-    /// Button and control titles.
     public enum Action {
         public static let back = String(localized: "Back", bundle: .module, comment: "Return to the previous step")
         public static let cancel = String(localized: "Cancel", bundle: .module, comment: "Dismiss without confirming")
@@ -33,7 +32,6 @@ public enum UIStrings {
         public static let zoomIn = String(localized: "Zoom in", bundle: .module, comment: "Increase magnification")
         public static let zoomOut = String(localized: "Zoom out", bundle: .module, comment: "Decrease magnification")
     }
-    /// Progress, outcome and empty-state text.
     public enum Status {
         public static let approved = String(localized: "Approved", bundle: .module, comment: "An approval was granted")
         public static let cancelled = String(
@@ -70,7 +68,6 @@ public enum UIStrings {
         public static let toolFailed = String(
             localized: "Tool failed", bundle: .module, comment: "Fallback for an empty tool error")
     }
-    /// Form validation messages.
     public enum Validation {
         public static let dateUnavailable = String(
             localized: "That date isn’t available", bundle: .module, comment: "The chosen date is disabled")
@@ -91,7 +88,6 @@ public enum UIStrings {
                 comment: "A value is after the maximum; %@ is the maximum")
         }
     }
-    /// Labels and hints read by assistive technology.
     public enum Accessibility {
         public static let assistant = String(
             localized: "Assistant", bundle: .module, comment: "Name for the assistant participant")

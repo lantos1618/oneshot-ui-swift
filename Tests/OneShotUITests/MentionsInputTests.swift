@@ -33,7 +33,7 @@ import Testing
         _ = model.update(
             document: .init("/o"), selection: NSRange(location: 2, length: 0), isComposing: false,
             generation: model.generation)
-        #expect(!model.open)  // Commands use prefix, never substring matching.
+        #expect(!model.open)
     }
     @Test func popupKeysStopAtEdgesAndImeOwnsEnterAndTab() {
         var model = UIMentionsFixtures.make()

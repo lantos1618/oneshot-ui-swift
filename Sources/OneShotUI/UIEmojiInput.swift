@@ -325,8 +325,7 @@ public struct UIEmojiInput: Sendable {
         layoutRevision += 1
         updatePresentationExtent()
     }
-    /// A clipped native gallery must reserve the old row while a popped exit
-    /// or FLIP still occupies it. This updates bounds only, without remeasurement.
+    /// Keep exiting and moving content inside the native clip until it settles.
     private mutating func updatePresentationExtent() {
         guard let g = cached else { return }
         var height = targetHeight

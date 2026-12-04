@@ -238,7 +238,6 @@ public struct UIOfflineIndicator: Sendable {
         if offlineOpacity > 0.001 {
             let ink = Ink.warning.opacity(offlineOpacity)
             let icon = l.icon
-            // Native wifi-off mark; no new app-owned SF Symbol mapping is necessary.
             list.commands.append(.arc(Rect(icon.x, icon.y + 2, 14, 14), Double.pi * 1.2, Double.pi * 1.8, 1.3, ink))
             list.commands.append(.arc(Rect(icon.x + 3, icon.y + 6, 8, 8), Double.pi * 1.2, Double.pi * 1.8, 1.3, ink))
             list.commands.append(.ellipse(Rect(icon.x + 6, icon.y + 11, 2, 2), ink))

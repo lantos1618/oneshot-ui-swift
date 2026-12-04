@@ -1,8 +1,8 @@
 import Foundation
 
 extension UIAgentComposer {
-    /// Genuine stream delivery; rendering never starts a provider. A host may
-    /// execute .live effects with UIAIChatExecution or its own transport.
+    /// Run `.live` effects through `UIAIChatExecution` or your own transport.
+    /// Deliver each chunk with its request generation.
     @discardableResult public mutating func receive(_ chunk: UIAIChunk, generation: UInt64, at time: Double) -> Bool {
         guard accepts(time), live != nil else { return false }
         tick(time)
@@ -75,7 +75,6 @@ extension UIAgentComposer {
             if liveExpanded.contains(key) { liveExpanded.remove(key) } else { liveExpanded.insert(key) }
             return true
         }
-        // AcLiveMessage exposes Copy and Retry, but hides feedback controls.
         if part.hasPrefix("copy.") {
             let id = String(part.dropFirst(5))
             guard let message = live?.messages.first(where: { $0.id == id }) else { return false }

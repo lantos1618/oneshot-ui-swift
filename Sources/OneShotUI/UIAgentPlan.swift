@@ -41,7 +41,6 @@ public struct UIAgentPlan: Sendable {
         return rows.isEmpty ? progress : progress + " " + rows + "."
     }
 
-    /// Intrinsic height includes every wrapped label, with no truncation.
     public func height(width: Double) -> Double {
         layout(in: Rect(0, 0, width, 0)).bounds.height
     }

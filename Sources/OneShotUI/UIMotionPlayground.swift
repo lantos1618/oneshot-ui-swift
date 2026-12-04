@@ -186,11 +186,7 @@ public struct UIMotionPlayground: Sendable {
         return success
     }
 
-    /// This small flight interpolator uses the pinned library helper's own
-    /// springEasing equations. ControlSpring's shared damping clamp would flatten
-    /// Bounce0.65...0.8; keeping the specimen's full range requires this local
-    /// sampler. It is not a second app-wide motion system. Native spring timing
-    /// follows helper springEasing, rather than claiming Motion runtime identity.
+    /// Use helpers.tsx springEasing here. ControlSpring clamps away the larger bounce presets.
     private struct Flight: Sendable {
         let from, to, velocity, start, duration, frequency, damping: Double
         let type: TransitionType

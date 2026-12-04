@@ -22,9 +22,8 @@ extension UIModelComparison {
             value: id + ".run", into: &list)
         list.commands.append(.clipRounded(g.answers, 10))
         list.fill(g.answers, .panel)
-        // The winner paints last, matching its source relative z-index.
-        let order = g.columns.filter { $0.index != winner } + g.columns.filter { $0.index == winner }
-        for column in order {
+        let paintOrder = g.columns.filter { $0.index != winner } + g.columns.filter { $0.index == winner }
+        for column in paintOrder {
             let i = column.index
             let m = models[i]
             let s = streams[i]
@@ -65,7 +64,7 @@ extension UIModelComparison {
                 list.hits[index].accessibility.pressed = winner == i
                 list.hits[index].keyboardID = voteID
             }
-            Self.thumb(
+            Self.drawThumbsUp(
                 in: Rect(
                     vote.x + (vote.width - 16 * scale) / 2, vote.y + (vote.height - 16 * scale) / 2, 16 * scale,
                     16 * scale), ink: winner == i ? .success : .muted, into: &list)
@@ -118,8 +117,7 @@ extension UIModelComparison {
         return t < 0.5 ? 1 + 0.02 * eased : 1.02 - 0.02 * eased
     }
     static func easeOut(_ x: Double) -> Double { UIFeedbackCurve.easeOut.value(x) }
-    /// Outline thumbs-up, kept in the SDK's existing drawing vocabulary.
-    static func thumb<L: ControlDrawing>(in r: Rect, ink: Ink, into list: inout L) {
+    static func drawThumbsUp<L: ControlDrawing>(in r: Rect, ink: Ink, into list: inout L) {
         func p(_ x: Double, _ y: Double) -> (Double, Double) { (r.x + x * r.width / 24, r.y + y * r.height / 24) }
         let path: [(Double, Double)] = [
             (7, 21), (7, 10), (11, 3), (13, 3), (14, 5), (13, 10), (20, 10), (21, 12), (19, 20), (17, 21), (7, 21),

@@ -15,12 +15,11 @@ extension UICheckout {
     }
     public func shakeOffset(_ field: String) -> Double {
         guard field == shakeField, let at = shakeAt, !reducedMotion, visible else { return 0 }
-        let p = min(1, max(0, (lastTime - at) / 0.35))
-        // CSS ease-out timing over six evenly spaced WAAPI keyframes.
-        let f = UIFeedbackCurve.cssEaseOut.value(p) * 5
-        let index = min(4, Int(f))
-        let values = [0.0, -5, 5, -2.5, 2.5, 0]
-        return values[index] + (values[index + 1] - values[index]) * (f - Double(index))
+        let progress = min(1, max(0, (lastTime - at) / 0.35))
+        let keyframePosition = UIFeedbackCurve.cssEaseOut.value(progress) * 5
+        let index = min(4, Int(keyframePosition))
+        let offsets = [0.0, -5, 5, -2.5, 2.5, 0]
+        return offsets[index] + (offsets[index + 1] - offsets[index]) * (keyframePosition - Double(index))
     }
     public func draw<L: ControlDrawing>(
         id: String = "pages.checkout", in bounds: Rect, viewport: Rect? = nil, nativeInputs: Set<String> = [],

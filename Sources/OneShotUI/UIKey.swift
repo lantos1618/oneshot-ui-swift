@@ -1,8 +1,5 @@
-/// Names of the non-character keys that component `key(_:)` handlers recognise, spelled as hosts deliver them (DOM `KeyboardEvent.key` values).
-/// Handlers keep taking `String` because printable keys such as `"a"` or `"+"` arrive the same way; compare against a case instead of re-typing its name:
-///
-///     switch key { case .home: …; case .enter,.space: …; default: … }
-///     if key == .escape { … }
+/// Hosts deliver DOM-style key strings, including printable characters.
+/// Use these cases in String comparisons and switches.
 public enum UIKey: String, Sendable, CaseIterable {
     case enter = "Enter"
     case escape = "Escape"

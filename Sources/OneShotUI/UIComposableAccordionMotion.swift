@@ -10,7 +10,6 @@ enum UIComposableAccordionMotion {
         case .springSoft: return springSoft.value(progress)
         case .easeOut: return UIFeedbackCurve.easeOut.value(progress)
         case .ease: return UIFeedbackCurve.ease.value(progress)
-        // Tailwind transition-transform uses its default timing token.
         case .standardTransition: return UIFeedbackCurve.standard.value(progress)
         }
     }

@@ -195,7 +195,6 @@ extension UIModelComparison {
                     false))
             list.text(m.tier, 32, 30, max(0, columnWidth - 144), size: 11, ink: .muted)
             list.commands.append(.rightText(Rect(max(12, columnWidth - 108), 12, 60, 28), s.status, 11, .muted, false))
-            // Fixed tabular metric cells: labels do not move when values arrive.
             let latency = started ? Self.number(m.firstToken) + "s" : "–"
             let tps = s.phase == .done ? Self.number(m.tps) : "–"
             let cost = s.phase == .done ? m.cost : "–"

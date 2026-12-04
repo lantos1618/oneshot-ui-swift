@@ -6,9 +6,8 @@ extension DrawCommand {
 extension UIDrawingLayer {
     fileprivate func resolvingColors(with theme: UIColorTheme) -> UIDrawingLayer {
         guard UIDrawingLayer.inspect([.layer(self)]) != nil else { return self }
-        // This adapter bakes semantic inks before an identity GPU resolver.
-        // Include the palette in the immutable snapshot's cache generation.
-        // Keep the legacy namespace so moving this API does not change revisions.
+        // Include the palette in the cache revision because the GPU receives resolved inks.
+        // Keep the legacy cache namespace.
         var themedRevision = revision
         for byte in ("StingRender.ColorTheme." + theme.rawValue).utf8 {
             themedRevision = (themedRevision ^ UInt64(byte)) &* 1_099_511_628_211

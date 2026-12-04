@@ -682,12 +682,11 @@ extension UIWorkflowMachinesState {
             list.commands.append(.rounded(r, 10 * scale, .panel.opacity(opacity)))
             if level > 0 { list.commands.append(.rounded(r, 10 * scale, .selected.opacity(opacity * level))) }
             if state.orch {
-                // Dashed station outline, sampled in native line commands.
-                let inks: [(Ink, Double)] = [
+                let dashedOutlineStrokes: [(Ink, Double)] = [
                     (.line.opacity(opacity * (1 - level)), 1.5 * scale),
                     (.accent.opacity(opacity * level), (1.5 + 0.7 * level) * scale),
                 ]
-                for (ink, width) in inks where ink.a > 0 {
+                for (ink, width) in dashedOutlineStrokes where ink.a > 0 {
                     for x in stride(from: r.x + 5, to: r.x + r.width - 3, by: 7 * scale) {
                         let end = min(r.x + r.width - 3, x + 4 * scale)
                         list.commands.append(.line(x, r.y, end, r.y, width, ink))

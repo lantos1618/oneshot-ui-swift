@@ -23,15 +23,12 @@ import OneShotUI
     func plainTextTexture(_ text: String, size: Double, mono: Bool, scale: Double, maxWidth: Double, ink: Ink) -> (
         texture: any MTLTexture, ink: Ink
     )? {
-        // A white glyph mask can be tinted cheaply for ordinary text, but
-        // multiplying an intrinsic-color emoji texture by black destroys its
-        // color. Bake the resolved text RGB into emoji-containing runs instead,
-        // then apply only opacity to the whole texture. Alpha remains outside
-        // the cache key so fades never rasterize a new texture on every frame.
-        let containsColorGlyph = text.unicodeScalars.contains {
+        // Bake RGB for emoji runs to preserve intrinsic glyph colors.
+        // Apply opacity at draw time so fades reuse the texture.
+        let hasIntrinsicColorGlyphs = text.unicodeScalars.contains {
             $0.properties.isEmojiPresentation || $0.value == 0xFE0F || $0.value == 0x20E3
         }
-        guard containsColorGlyph else {
+        guard hasIntrinsicColorGlyphs else {
             guard let texture = textTexture(text, size: size, mono: mono, scale: scale, maxWidth: maxWidth) else {
                 return nil
             }
@@ -60,9 +57,7 @@ import OneShotUI
         if let cached = cachedText(key) { return cached }
         let attributed = NSMutableAttributedString(string: "")
         for (run, color) in zip(runs, colors) {
-            // Shape at the same logical size used by layout and selection.
-            // Recreating system fonts at the pixel size changes optical sizing
-            // and advances, moving glyphs away from inline code backgrounds.
+            // Shape at logical size to preserve optical sizing and align with layout.
             let font =
                 fontName.map { CTFontCreateWithName($0 as CFString, size, nil) }
                 ?? TextTypography.font(style: run.style, size: size, mono: mono)

@@ -90,7 +90,7 @@ struct AvatarCropperTests {
         #expect(abs(m.offset.x - 170) < 1e-10 && abs(m.visibleOffset.x - 170) < 1e-10)
         _ = m.setZoom(1, at: 4)
         _ = m.key(.left, at: 5)
-        #expect(m.offset.x == 4 && m.visibleOffset.x == 4)  // physical keyboard starts from clamped o.
+        #expect(m.offset.x == 4 && m.visibleOffset.x == 4)
     }
     @Test func keyboardSliderWheelAndHalfUpMultiplierRetainDistinctSourceSteps() throws {
         var m = ready()
