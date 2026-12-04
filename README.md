@@ -24,6 +24,10 @@ Drag the dividers to resize nested panes and snap to a half-width or half-height
 
 Your app owns window creation, docking, and moving tabs between windows. `OneShotUIAppKit` can observe when an `NSWindow` closes. [Window-close observer source](Sources/OneShotUIAppKit/WindowCloseObservation.swift)
 
+Sting host example rendered offscreen.
+
+![A pane docks below the editor, then a tab tears out into a separate window.](media/sting-docking-transparent.gif)
+
 ### Agent Ops
 
 Trace simulated jobs across agent teams and see what happens when a human approval clears.
