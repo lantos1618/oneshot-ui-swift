@@ -21,9 +21,10 @@ public struct ControlSpring: Sendable {
     private let style: Style
     public var isAnimating: Bool { abs(value - target) > 0.0001 || abs(velocity) > 0.001 }
 
-    public init(_ value: Double, time: Double = 0, style: Style = .selection) {
+    public init(_ value: Double, velocity: Double = 0, time: Double = 0, style: Style = .selection) {
         self.value = value.isFinite ? value : 0
         target = self.value
+        self.velocity = velocity.isFinite ? velocity : 0
         self.time = time.isFinite ? time : 0
         self.style = style
     }

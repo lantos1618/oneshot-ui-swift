@@ -162,7 +162,7 @@ public struct UIMenuPanelLayout: Sendable {
     public let rows: [Rect]
     public init(
         items: [UIMenuItem], selected: Int, at point: Rect, viewport: Rect, width: Double = 236, submenu: Bool = false,
-        rightToLeft: Bool = false, minimumRowHeight: Double = 32
+        rightToLeft: Bool = false, minimumRowHeight: Double = 32, scrollOffset: Double? = nil
     ) {
         let rowHeight: (UIMenuItem) -> Double = { item in
             item.navigable ? max(item.height, minimumRowHeight) : item.height
@@ -191,7 +191,7 @@ public struct UIMenuPanelLayout: Sendable {
         y = min(max(area.y, y), area.y + area.height - h)
         rect = Rect(x, y, w, h)
         let selectedBottom = items.prefix(max(0, selected + 1)).reduce(4) { $0 + rowHeight($1) }
-        let offset = max(0, min(total - h, selectedBottom + 4 - h))
+        let offset = max(0, min(total - h, scrollOffset ?? (selectedBottom + 4 - h)))
         var top = y + 4 - offset
         rows = items.map { item in
             defer { top += rowHeight(item) }

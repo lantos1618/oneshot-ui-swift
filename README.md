@@ -86,6 +86,7 @@ Add the package and select the products your target uses in `Package.swift`:
 | `OneShotUI` | Shared component state, layout, drawing, and motion |
 | `OneShotUIMetal` | Rendering drawing commands with Metal on macOS |
 | `OneShotUIAppKit` | Native text editing, context menus, and window-close observation on macOS |
+| `OneShotUIUIKit` | Hosting a draggable floating sheet on iOS |
 
 On iOS, use the shared core with your own renderer.
 
@@ -105,6 +106,29 @@ UICandlestickChart.draw(
 ```
 
 The result contains `drawing.commands` for the renderer and `drawing.hits` for the host to route input. To change the highlighted candle, update `selectedIndex` and draw again.
+
+## Floating sheets on iOS
+
+`UIFloatingSheetView` hosts a cached editor or Metal surface at minimized, half-height, and expanded stops. Add the `OneShotUIUIKit` product to your iOS target.
+
+```swift
+import OneShotUI
+import OneShotUIUIKit
+
+let sheet = UIFloatingSheetView()
+parentView.addSubview(sheet)
+sheet.contentView.addSubview(editorSurface)
+sheet.configure(
+    layout: UIFloatingSheetLayout(safe: usableBounds),
+    width: usableBounds.width - 16,
+    detent: .minimized
+)
+sheet.setDetent(.expanded)
+```
+
+Lay out content in its expanded bounds. The host moves and clips it while dragging. Controls in `accessoryView` follow the sheet and fade as it approaches the middle stop. Use `onSettled` to synchronize the selected detent. Reduce Motion makes the transition immediate.
+
+Touch menus can request 44-point rows and pass a `scrollOffset` to `UIMenuPanelLayout`. Omitting the offset keeps the selected row visible.
 
 ## Package and host boundary
 
