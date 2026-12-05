@@ -1,51 +1,96 @@
 # OneShotUI for Swift
 
-Native Swift component models, drawing commands, motion, Metal rendering, and AppKit adapters. The package has no external package dependencies and does not depend on Sting.
+OneShotUI is a dependency-free Swift package for building custom UIs on macOS and iOS. It provides interactive charts, workflow views, and developer tools with component state and drawing commands your app presents.
 
-The shared package can be consumed independently. The complete **112-card gallery**, its window, and its app-specific input, accessibility, and rendering integration still live in Sting. This repository includes a standalone native editing check; it does not yet include that full gallery application.
+[Kanban](#kanban) · [Panes and windows](#panes-and-windows) · [Agent Ops](#agent-ops) · [Trace replay](#trace-replay) · [Earth](#earth) · [Binary inspector](#binary-inspector) · [Components](#supported-components) · [Install](#install)
 
-## Requirements and products
+## Demos
 
-Swift **6.2**. The package declares **macOS 14+** and **iOS 17+**.
+[Download demo media](https://github.com/lantos1618/oneshot-ui-swift/releases/tag/demo-media)
 
-| Product / import | Includes | Platform |
+### Kanban
+
+Move a card into Review and watch the board reflow.
+
+![A Kanban card lifts from Backlog and settles into Review.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/kanban.gif)
+
+### Panes and windows
+
+#### Split panes
+
+Drag the dividers to resize nested panes and snap to a half-width or half-height split. Double-click a divider to reset it. [Split pane source](Sources/OneShotUI/UISplitPane.swift)
+
+![Explorer, editor, and terminal panes resize on two axes, snap to half, and reset.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/split-panes.gif)
+
+#### Window integration
+
+Your app owns window creation, docking, and moving tabs between windows. `OneShotUIAppKit` can observe when an `NSWindow` closes. [Window-close observer source](Sources/OneShotUIAppKit/WindowCloseObservation.swift)
+
+Sting host example rendered offscreen.
+
+![A pane docks below the editor, then a tab tears out into a separate window.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/sting-docking-transparent.gif)
+
+### Agent Ops
+
+Trace simulated jobs across agent teams and see what happens when a human approval clears.
+
+![Agent transit map with moving jobs, queue counts, and an approval event.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/agent-ops.gif)
+
+### Trace replay
+
+Replay nested agent and tool calls, then inspect a failed span and its retry. [Trace waterfall source](Sources/OneShotUI/UITraceWaterfall.swift)
+
+![A trace waterfall replays a run with a failed metrics request and a successful retry.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/trace-replay.gif)
+
+### Earth
+
+Spin the globe and highlight a route to see its path and latency.
+
+![Rotating dot globe with animated routes between cities and a latency list.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/earth.gif)
+
+### Binary inspector
+
+Click a region of the byte map to jump to its hex offset and inspect decoded values. [Byte map source](Sources/OneShotUI/UIByteMap.swift) · [Hex editor source](Sources/OneShotUI/UIBinaryHexEditor.swift)
+
+![A click on the entropy map updates the selected bytes and the decoded values in the inspector.](https://github.com/lantos1618/oneshot-ui-swift/releases/download/demo-media/binary-inspector.gif)
+
+## Supported components
+
+| Area | Components | Swift source |
 | --- | --- | --- |
-| `OneShotUI` | Core geometry, state, motion, drawing commands, hit targets, typography, controls, charts, navigation, hierarchy, and workflow models | Shared Apple-platform core |
-| `OneShotUIMetal` | Metal renderer with host-supplied color resolution | macOS |
-| `OneShotUIAppKit` | Native formatted text editing, hover deadlines, context-menu windows, and window-close observation | macOS |
-| `OneShotUIEditingCheck` | Executable consumer of the public editing API | macOS desktop session |
+| Layout and navigation | Split panes, tabs, sidebars, virtual trees, menus, and toolbars | [Split pane](Sources/OneShotUI/UISplitPane.swift) · [Tabs](Sources/OneShotUI/UITabs.swift) |
+| Boards and scheduling | Kanban, Gantt, calendar scheduler, timelines, and swimlanes | [Kanban](Sources/OneShotUI/UIKanban.swift) · [Scheduler](Sources/OneShotUI/UICalendarScheduler.swift) |
+| Forms and feedback | Date, time, and time-zone fields, autocomplete, sliders, signatures, alerts, and notifications | [Date picker](Sources/OneShotUI/UIDatePicker.swift) · [Form](Sources/OneShotUI/UIForm.swift) |
+| Data and visualization | Data grids, Cartesian and candlestick charts, Sankey diagrams, treemaps, world maps, and globes | [Data grid](Sources/OneShotUI/UIDataGridView.swift) · [Charts](Sources/OneShotUI/UICartesianChart.swift) |
+| AI and workflows | Chat, agent composer, agent-run views, trace waterfall, permission requests, and workflow models | [Agent run](Sources/OneShotUI/UIAgentRunView.swift) · [Composer](Sources/OneShotUI/UIAgentComposer.swift) |
+| Editing and inspection | Rich text, code tabs, diffs, byte and entropy maps, hex editing, and a terminal view | [Rich text editor](Sources/OneShotUI/UIRichTextEditor.swift) · [Binary view](Sources/OneShotUI/UIBinaryView.swift) |
+| Media and collaboration | Image comparison, lightbox, carousel, audio controls, anchored comments, and live presence | [Image compare](Sources/OneShotUI/UIImageCompare.swift) · [Comments](Sources/OneShotUI/UIAnchoredComments.swift) |
+| macOS adapters | Native rich-text and formatted input, context menus, hover intent, and window-close observation | [AppKit adapters](Sources/OneShotUIAppKit) |
 
-The core is separated from AppKit and accepts generic drawing buffers. Some typography and measurement use CoreText; Linux support and iOS renderer/editor adapters are not included.
+## Install
 
-## Install with Swift Package Manager
+Requires Swift 6.2, macOS 14+ or iOS 17+.
 
-Add the repository dependency to your `Package.swift`:
-
-```swift
-dependencies: [
-    .package(
-        url: "https://github.com/lantos1618/oneshot-ui-swift.git",
-        branch: "main"
-    )
-]
-```
-
-Then add the products your target uses:
+Add the package and select the products your target uses in `Package.swift`:
 
 ```swift
-.target(
-    name: "MyApp",
-    dependencies: [
-        .product(name: "OneShotUI", package: "oneshot-ui-swift"),
-        .product(name: "OneShotUIMetal", package: "oneshot-ui-swift"),
-        .product(name: "OneShotUIAppKit", package: "oneshot-ui-swift")
-    ]
-)
+// In the package's dependencies array
+.package(url: "https://github.com/lantos1618/oneshot-ui-swift.git", branch: "main")
+
+// In your target's dependencies array
+.product(name: "OneShotUI", package: "oneshot-ui-swift")
 ```
 
-The example above is for a macOS target. A core-only consumer needs only `OneShotUI`. Access to this private repository requires your usual GitHub authentication. The `main` branch tracks development; no versioned release is assumed here.
+| Product | Use it for |
+| --- | --- |
+| `OneShotUI` | Shared component state, layout, drawing, and motion |
+| `OneShotUIMetal` | Rendering drawing commands with Metal on macOS |
+| `OneShotUIAppKit` | Native text editing, context menus, and window-close observation on macOS |
+| `OneShotUIUIKit` | Hosting a draggable floating sheet on iOS |
 
-## Draw a shared component
+On iOS, use the shared core with your own renderer.
+
+## Draw a chart
 
 ```swift
 import OneShotUI
@@ -60,62 +105,18 @@ UICandlestickChart.draw(
 )
 ```
 
-The buffer contains drawing commands and hit regions. The host presents those commands, dispatches input, and updates selection. Native editing belongs to the main actor. Components that animate accept host-supplied time, reveal values, or snapshots; the host owns frame scheduling, reduced-motion settings, layout, theme, and accessibility integration.
-
-Shared behavior includes selection controls, reaction animations, sheets and drawers, tooltips, menus, lists, status indicators, scroll-linked navigation, data cards, ordered JSON trees, financial and statistical charts, squarified treemaps, forecast bands, dual-axis combo charts, standalone sparklines and ticker tables, guarded statecharts, process/network canvases, queued workflows, and phone/currency input state.
-
-The package also includes `UIAgentTransitMap` and `UITransitSimulation` for a synthetic map/train with queues, approvals and six authored workflow fixtures; `UITraceWaterfall` for nested spans, annotations and replay; and `UISubscriptionDiagram` for a guarded subscription lifecycle with history. Hosts provide time, input, visibility and accessibility presentation. These models do not connect to an agent provider or ingest telemetry. Arbitrary workflow-machine definitions remain outside the fixed simulation fixtures.
-
-## Run the checks
-
-The Sankey chart includes proportional cubic ribbons, source/destination inspection, precise ribbon hit testing, host-controlled reveal and selection, and one batched Metal strip per ribbon. Trace waterfall drawing can be limited to a host viewport when embedded in an outer scroll view.
-
-UIConfidenceField flags values below a configurable confidence threshold. Hosts present its correction options and receive the selected value from resolve(_:). Confirmed fields render their corrected value and checkmark.
-
-UIThinkingSteps supports controlled statuses and visibility-paused autoplay with typed details, source chips, elapsed times, disclosure and replay. UIHoldToConfirm uses host pointer or keyboard down/up events and reports completion exactly once. UIInstallCommand prepares package-manager commands, exposes exact clipboard text and reports copy success or failure.
-
-UIAgentPlan renders controlled step status and progress; its demo uses visibility-scoped logical deadlines. UIInlineEdit exposes controlled values, draft/IME handling, commit/cancel outcomes and saved feedback for a native editor host. UIImageCompare provides an aspect-fitted image comparison, bounded pointer/keyboard/slider input and a finite entrance animation.
-
-UICitation supplies numbered inline triggers, metadata previews, delayed hover/focus intent, pinning and dismissal. UIPermissionRequest captures an editable draft and separates approval from host-confirmed completion, with progress, decline, undo and stale-callback guards; the component performs no I/O. UIDiff prepares cached line differences, syntax runs, unified/split layouts and accessible text, with bounded LCS work, horizontal overflow and exact new-version copy feedback.
-
-UISourcesPanel links inline references to independently expandable source cards, with cached bidirectional glyph layout and host-requested nearest scrolling. UIMotionPlayground exposes the authored spring/ease controls, full bounce range, presets and finite caller-clocked previews. UICarousel supports wrapping arrows/dots, horizontal snapping, keyboard navigation, controlled native content and visibility-aware finite motion; it does not autoplay.
-
-From this repository's root:
-
-```sh
-swift test --jobs 2 --no-parallel
-```
-
-The default tests are headless: they exercise public models, geometry, statistics, chart selection, motion, workflow behavior and editing state without opening windows, moving the cursor or changing focus. In Sting, `bash scripts/checks/check-ui-library.sh` also tests the catalog drawing code headlessly.
-
-The separate native editing executable requires an explicit interactive-testing request, preferably on an isolated test machine. It refuses before creating an application or window unless passed `--allow-desktop`. That flag alone is not authorization to run it on the user's Mac. OS focus and native IME integration are separate from the headless checks.
-
-## Remaining work
-
-The native port does not yet match every contract in the original library. Remaining work includes extracting the full gallery host; additional calendar constraints and asynchronous form/selection flows; large or server-backed data-grid behavior; richer text editing and collaboration; and additional maps, diagrams, chart variants, and page-level examples. Component presence alone does not imply complete behavioral or visual parity. The reference library's wider variants, formatter/locale behavior, table/export features and chart annotations still require separate verification.
-
-Source provenance is recorded in [NOTICE.md](NOTICE.md) and individual source comments. A license file is not yet included with this package.
-
-Month/year fields now include native month and twelve-year grids, constrained keyboard navigation and signed-year serialization. Magnetic sliders provide point/zone capture, Option bypass, finite snap/bubble motion and rolling readouts. Signature pads retain normalized strokes, pressure/speed widths, Undo/Clear, validation motion and transparent PNG export through CoreGraphics/ImageIO. These components perform no file, clipboard or network side effects; their host owns input, presentation and export destinations.
-
-UIGhostTextInput supplies prefix/suffix completion, composition-aware acceptance, finite feedback and debounced announcements for a host-owned native editor. UISuggestedEdit supplies bounded word differences, cancellable request generations, review/accept/reject/Undo and visibility-aware effects. UITagsOverTime translates eight authored timeline views, lanes, state ribbons and a linked journal with cached annotation geometry, selection and deletion/Undo. Native text editing and asynchronous rewrite providers remain host-owned.
+The result contains `drawing.commands` for the renderer and `drawing.hits` for the host to route input. To change the highlighted candle, update `selectedIndex` and draw again.
 
 ## Floating sheets on iOS
 
-`OneShotUIUIKit` adds `UIFloatingSheetView`, a non-modal container for a cached
-native or Metal surface. `UIFloatingSheetLayout` and `UIFloatingSheetMotion` live
-in the core product and can also drive another host.
-
-The default layout has a small 92-point composer pill, a half-height stop, and a
-full-height stop. It keeps a 12-point gap above the bottom safe area. The
-`accessoryView` stays immediately above the tray and fades before the half-height
-stop. Put stationary workspace controls in the parent view instead.
+`UIFloatingSheetView` hosts a cached editor or Metal surface at minimized, half-height, and expanded stops. Add the `OneShotUIUIKit` product to your iOS target.
 
 ```swift
 import OneShotUI
 import OneShotUIUIKit
 
 let sheet = UIFloatingSheetView()
+parentView.addSubview(sheet)
 sheet.contentView.addSubview(editorSurface)
 sheet.configure(
     layout: UIFloatingSheetLayout(safe: usableBounds),
@@ -125,14 +126,18 @@ sheet.configure(
 sheet.setDetent(.expanded)
 ```
 
-Populate `contentView` in its fixed expanded bounds. The host supplies background,
-border and grabber colors. While `isInteracting` is true, defer expensive content
-rebuilding; the container changes only the cached surface's transform, clipping
-bounds, header offset, and accessory opacity. Release motion uses an analytic
-spring sampled by a display link at the screen's supported refresh rate.
-`onSettled` synchronizes model state; `onSample` is an optional timing hook.
-Reduce Motion skips settling animation. Removing the view stops its display link.
+Lay out content in its expanded bounds. The host moves and clips it while dragging. Controls in `accessoryView` follow the sheet and fade as it approaches the middle stop. Use `onSettled` to synchronize the selected detent. Reduce Motion makes the transition immediate.
 
-Context menus also accept `minimumRowHeight` and an optional `scrollOffset` in
-`UIMenuPanelLayout`. Defaults preserve desktop sizing; touch hosts can request
-44-point rows without duplicating menu drawing or selection semantics.
+Touch menus can request 44-point rows and pass a `scrollOffset` to `UIMenuPanelLayout`. Omitting the offset keeps the selected row visible.
+
+## Package and host boundary
+
+Your app chooses a renderer and supplies its theme, animation clock, native input, and accessibility integration. Use `ControlRegion.acceptsInput` for pointer and keyboard routing, and retain the full hit list for accessibility.
+
+The interactive catalog and offscreen renderer live in the Sting checkout under `impl/swift/Examples`. To run the package's headless tests from the package root:
+
+```sh
+swift test --jobs 2 --no-parallel
+```
+
+See [NOTICE.md](NOTICE.md) for source attribution. This package includes no license file.

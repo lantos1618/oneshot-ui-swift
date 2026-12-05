@@ -2,6 +2,10 @@
 .build/
 .swiftpm/
 dist/
+Scripts/node_modules/
+
+# README demos are published as release assets.
+/media/
 
 # Local editor and macOS state
 .DS_Store

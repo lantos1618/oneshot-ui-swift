@@ -1,0 +1,7 @@
+{
+  "name": "oneshot-shared-data-tools",
+  "private": true,
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
