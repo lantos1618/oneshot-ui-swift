@@ -7,9 +7,9 @@ public enum UIEditorStatus: Equatable, Sendable {
         switch self {
         case .clean: "Editing"
         case .modified: "Unsaved changes"
-        case .saving: "Saving…"
-        case .saved: "Saved"
-        case .failure: "Couldn’t save"
+        case .saving: UIStrings.Status.saving
+        case .saved: UIStrings.Status.saved
+        case .failure: UIStrings.Status.saveFailed
         }
     }
     public var error: String? {
@@ -93,7 +93,7 @@ public enum UIEditorChrome {
         if rect.width >= 88, rect.height >= 40 {
             let enabled = dirty && status != .saving
             UIControls.button(
-                layout.save.width > 32 ? (status.error == nil ? "Save" : "Retry") : "",
+                layout.save.width > 32 ? (status.error == nil ? "Save" : UIStrings.Action.retry) : "",
                 in: layout.save,
                 state: enabled ? (focused == saveAction ? .focused : .normal) : .disabled,
                 icon: layout.save.width <= 32 ? .check : nil,
@@ -104,7 +104,7 @@ public enum UIEditorChrome {
                 accessibilityLabel: status.error == nil ? "Save document" : "Retry saving document",
                 into: &list)
             UIControls.button(
-                layout.done.width > 32 ? (closing ? "Keep open" : "Done") : "", in: layout.done,
+                layout.done.width > 32 ? (closing ? "Keep open" : UIStrings.Action.done) : "", in: layout.done,
                 variant: .ghost,
                 state: focused == doneAction ? .focused : .normal,
                 icon: layout.done.width <= 32 ? .close : nil,

@@ -349,8 +349,8 @@ public enum UICalendar {
             List.statusRegion(
                 layout.help, help, accessibilityLabel: "Date selection status"))
         for (control, title, x) in [
-            (UICalendarControl.today, "Today", rect.x),
-            (UICalendarControl.clear, "Clear", rect.x + rect.width - 76),
+            (UICalendarControl.today, UIStrings.Action.today, rect.x),
+            (UICalendarControl.clear, UIStrings.Action.clear, rect.x + rect.width - 76),
         ] {
             let key = control.id
             UIControls.button(
