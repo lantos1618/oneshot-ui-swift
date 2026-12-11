@@ -17,6 +17,7 @@ public struct TextStyle: Codable, Sendable, Equatable {
 public enum ColorRole: String, Codable, CaseIterable, Sendable {
     case background, panel, raised, line, text, muted, accent, selected, syntaxString, syntaxNumber, success, warning,
         danger, onPrimary, opaquePanel
+    case keyword, string, function, number, type, comment, punctuation
 }
 public struct Ink: Codable, Equatable, Sendable {
     public var r, g, b, a: Double

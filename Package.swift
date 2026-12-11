@@ -19,6 +19,7 @@ var targets: [Target] = [
     targets += [
         .target(name: "OneShotUIAppKit", dependencies: ["OneShotUI", "OneShotUIMetal"]),
         .target(name: "OneShotUIMetal", dependencies: ["OneShotUI"]),
+        .testTarget(name: "OneShotUIAppKitTests", dependencies: ["OneShotUI", "OneShotUIAppKit"]),
         .executableTarget(
             name: "OneShotUIEditingCheck", dependencies: ["OneShotUI", "OneShotUIAppKit"], path: "Examples/EditingCheck"
         ),

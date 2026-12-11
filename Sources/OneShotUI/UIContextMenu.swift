@@ -160,9 +160,12 @@ public struct UIMenuState: Sendable {
 public struct UIMenuPanelLayout: Sendable {
     public let rect: Rect
     public let rows: [Rect]
+    public let scrollOffset: Double
+    public let maximumScrollOffset: Double
     public init(
         items: [UIMenuItem], selected: Int, at point: Rect, viewport: Rect, width: Double = 236, submenu: Bool = false,
-        rightToLeft: Bool = false, minimumRowHeight: Double = 32, scrollOffset: Double? = nil
+        rightToLeft: Bool = false, minimumRowHeight: Double = 32, scrollOffset: Double? = nil,
+        revealSelection: Bool = false
     ) {
         let rowHeight: (UIMenuItem) -> Double = { item in
             item.navigable ? max(item.height, minimumRowHeight) : item.height
@@ -190,9 +193,20 @@ public struct UIMenuPanelLayout: Sendable {
         x = min(max(area.x, x), area.x + area.width - w)
         y = min(max(area.y, y), area.y + area.height - h)
         rect = Rect(x, y, w, h)
-        let selectedBottom = items.prefix(max(0, selected + 1)).reduce(4) { $0 + rowHeight($1) }
-        let offset = max(0, min(total - h, scrollOffset ?? (selectedBottom + 4 - h)))
-        var top = y + 4 - offset
+        maximumScrollOffset = max(0, total - h)
+        let requested = scrollOffset ?? 0
+        var offset = min(maximumScrollOffset, max(0, requested.isFinite ? requested : 0))
+        if scrollOffset == nil || revealSelection, items.indices.contains(selected) {
+            let selectedTop = items.prefix(selected).reduce(4) { $0 + rowHeight($1) }
+            let selectedBottom = selectedTop + rowHeight(items[selected])
+            if selectedTop < offset + 4 {
+                offset = selectedTop - 4
+            } else if selectedBottom > offset + h - 4 {
+                offset = selectedBottom + 4 - h
+            }
+        }
+        self.scrollOffset = min(maximumScrollOffset, max(0, offset))
+        var top = y + 4 - self.scrollOffset
         rows = items.map { item in
             defer { top += rowHeight(item) }
             return Rect(x + 4, top, w - 8, rowHeight(item))

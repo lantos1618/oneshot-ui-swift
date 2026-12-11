@@ -3,6 +3,7 @@ import Foundation
 /// Native design tokens shared by the app and its component test gallery.
 /// Geometry, drawing and hit regions stay together so polish cannot shrink a target.
 public enum UIControls {
+    @TaskLocal public static var showsFocusOutlines = true
     public static let radius = 8.0
     public static let height = 36.0
     public static let gap = 8.0
@@ -135,7 +136,9 @@ public enum UIControls {
     }
 
     public static func focus<List: ControlDrawing>(_ rect: Rect, state: State, into list: inout List) {
-        if state == .focused { list.commands.append(.roundedStroke(rect.inset(-3), radius + 3, 2, .accent)) }
+        if showsFocusOutlines, state == .focused {
+            list.commands.append(.roundedStroke(rect.inset(-3), radius + 3, 2, .accent))
+        }
     }
 
     /// The full row is the target. The knob can animate without changing input geometry.
@@ -180,7 +183,7 @@ public enum UIControls {
         list.commands.append(.roundedStroke(pill, radius - 2, 0.75, .line.opacity(0.65)))
         for (i, label) in labels.enumerated() {
             let cell = Rect(rect.x + 4 + Double(i) * width, rect.y + 4, width, rect.height - 8)
-            if i == focused { list.commands.append(.roundedStroke(cell, radius - 2, 2, .accent)) }
+            if showsFocusOutlines, i == focused { list.commands.append(.roundedStroke(cell, radius - 2, 2, .accent)) }
             list.commands.append(.centerText(cell, label, fontSize, i == selected ? .text : .muted, false))
             list.hits.append(
                 ControlRegion(

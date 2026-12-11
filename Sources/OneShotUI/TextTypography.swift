@@ -53,6 +53,9 @@ import Foundation
             }
             return result
         }
+        public static func wrap(_ text: String, width: Double, size: Double) -> [String] {
+            chunks(text, width: width, size: size, mono: false).map(\.text)
+        }
         public static func chunks(_ text: String, width: Double, size: Double, mono: Bool, cancellable: Bool = false)
             -> [(text: String, start: Int)]
         {

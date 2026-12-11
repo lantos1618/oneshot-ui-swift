@@ -3,7 +3,7 @@ import OneShotUI
 import Testing
 
 struct AppearanceValuesTests {
-    @Test func palettesRetainEverySemanticRoleAndBecomeLiteral() {
+    @Test func palettesRetainEverySemanticRoleAndBecomeLiteral() throws {
         let fixtures: [(UIColorTheme, [Int])] = [
             (
                 .light,
@@ -37,8 +37,12 @@ struct AppearanceValuesTests {
             let base = fixtures.first(where: { $0.0 == theme })?.1.map(Ink.hex) ?? sting
             let statuses = (theme.isLight ? [0x166534, 0x92400e, 0xb91c1c] : [0x4ade80, 0xfbbf24, 0xfca5a5]).map(
                 Ink.hex)
-            let expected = base + statuses + [base[1], base[1]]
-            #expect(theme.colors == expected && expected.count == ColorRole.allCases.count)
+            let syntax =
+                (theme.isLight
+                ? [0xa3228f, 0x0f7a3d, 0x2457c5, 0xb45309, 0x0e7490, 0x8a8d99, 0x5b5e6b]
+                : [0xff7ad9, 0x8be0a4, 0x7fb0ff, 0xffb86b, 0x67e8f9, 0x6b6f82, 0xabb2bf]).map(Ink.hex)
+            let expected = base + statuses + [base[1], base[1]] + syntax
+            try #require(theme.colors == expected && expected.count == ColorRole.allCases.count)
             for (index, role) in ColorRole.allCases.enumerated() {
                 let resolved = theme.resolve(Ink(0, 0, 0, 0.4, role: role))
                 var literal = expected[index]
@@ -57,6 +61,16 @@ struct AppearanceValuesTests {
             UIColorTheme.allCases.map(\.title) == [
                 "Sting", "Gruvbox", "Ayu Mirage", "Atom Dark", "Light", "Paper", "Glass",
             ])
+    }
+
+    @Test func syntaxOverridesAreLimitedToOneTokenAndMode() throws {
+        let data = Data(##"{"syntaxColors":{"dark":{"keyword":"#123456"}}}"##.utf8)
+        var value = try JSONDecoder().decode(UIAppearanceValues.self, from: data)
+        value.theme = .atomDark
+        #expect(value.resolve(.source(.keyword), reduceTransparency: false) == Ink.hex(0x123456))
+        #expect(value.resolve(.source(.string), reduceTransparency: false) == Ink.hex(0x8be0a4))
+        value.theme = .paper
+        #expect(value.resolve(.source(.keyword), reduceTransparency: false) == Ink.hex(0xa3228f))
     }
 
     @Test func materialAlphaOnlyAffectsSemanticSurfacesAndHonorsAccessibility() {
