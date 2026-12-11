@@ -43,7 +43,7 @@ public enum UIColorTheme: String, Codable, CaseIterable, Sendable {
         }
         return base + (isLight ? [0x166534, 0x92400e, 0xb91c1c] : [0x4ade80, 0xfbbf24, 0xfca5a5]).map(Ink.hex) + [
             base[1], base[1],
-        ]
+        ] + ColorRole.allCases.compactMap { (isLight ? UISyntaxPalette.light : .dark)[$0] }
     }
     public func resolve(_ ink: Ink) -> Ink {
         guard let role = ink.role, let index = ColorRole.allCases.firstIndex(of: role) else { return ink }
@@ -88,6 +88,7 @@ public struct UIAppearanceValues: Codable, Equatable, Sendable {
     public static let outerPaddingRange = 0.0...48.0
     public static let sidebarWidthRange = 140.0...400.0
     public static let textScaleRange = 0.75...2.0
+    public var syntaxColors: UISyntaxOverrides?
     public var theme: UIColorTheme = .sting
     public var glass = false
     public var rounded = true
@@ -153,12 +154,14 @@ public struct UIAppearanceValues: Codable, Equatable, Sendable {
     public private(set) var previousTheme: UIColorTheme?
     public init() {}
     private enum CodingKeys: String, CodingKey, CaseIterable {
-        case theme, glass, rounded, roundedPanes, paneGap, outerPadding, sidebarWidth, sidebarPlacement, textScale,
+        case theme, syntaxColors, glass, rounded, roundedPanes, paneGap, outerPadding, sidebarWidth, sidebarPlacement,
+            textScale,
             glassBlur, glassOpacity, glassBlurAmount, glassRefreshRate, glassNativeBlur, showsWindowFPS, previousTheme
     }
     public init(from decoder: Decoder) throws {
         self.init()
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        syntaxColors = try values.decodeIfPresent(UISyntaxOverrides.self, forKey: .syntaxColors)
         theme = try values.decodeIfPresent(UIColorTheme.self, forKey: .theme) ?? theme
         glass = try values.decodeIfPresent(Bool.self, forKey: .glass) ?? glass
         rounded = try values.decodeIfPresent(Bool.self, forKey: .rounded) ?? rounded
@@ -191,6 +194,11 @@ public struct UIAppearanceValues: Codable, Equatable, Sendable {
         usesGlass(reduceTransparency: reduceTransparency) ? blurRadius : 0
     }
     public func resolve(_ ink: Ink, reduceTransparency: Bool) -> Ink {
+        if let role = ink.role, let palette = theme.isLight ? syntaxColors?.light : syntaxColors?.dark,
+            let color = palette[role]
+        {
+            return color.opacity(ink.a)
+        }
         var result = theme.resolve(ink)
         if usesGlass(reduceTransparency: reduceTransparency) {
             let opacity = surfaceOpacity

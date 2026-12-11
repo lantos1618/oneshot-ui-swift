@@ -84,14 +84,13 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
         images = MetalImageTextures(device: device)
         super.init()
     }
-    public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
-    public func draw(in view: MTKView) {
-        let began = ProcessInfo.processInfo.systemUptime
-        beforeDraw?()
-        let preparationDuration = ProcessInfo.processInfo.systemUptime - began
-        // GlassHost disables automatic drawable resizing for text scaling.
-        // A composer later docked outside that host must still resize its
-        // pixel surface; otherwise scissor rectangles cut off growing rows.
+    public func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+        #if os(macOS)
+            if view.isPaused && view.enableSetNeedsDisplay { view.needsDisplay = true }
+        #endif
+    }
+    public static func updateDrawableSize(for view: MTKView) {
+        // Account for parent transforms when the host disables automatic drawable sizing.
         if let window = view.window, view.bounds.width > 0, view.bounds.height > 0 {
             let points = view.convert(view.bounds, to: nil).size
             #if os(iOS)
@@ -99,17 +98,61 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             #else
                 let backingScale = window.backingScaleFactor
             #endif
-            let pixels = CGSize(width: ceil(points.width * backingScale), height: ceil(points.height * backingScale))
+            let pixels = CGSize(
+                width: ceil(points.width * backingScale), height: ceil(points.height * backingScale)
+            )
             if view.drawableSize != pixels { view.drawableSize = pixels }
         }
+    }
+
+    public func draw(in view: MTKView) {
+        let began = ProcessInfo.processInfo.systemUptime
+        beforeDraw?()
+        let preparationDuration = ProcessInfo.processInfo.systemUptime - began
+        Self.updateDrawableSize(for: view)
         guard view.bounds.width > 0, view.bounds.height > 0,
-            let descriptor = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
-            let command = queue.makeCommandBuffer()
+            let descriptor = view.currentRenderPassDescriptor, let drawable = view.currentDrawable
         else { return }
+        submit(
+            descriptor, drawable: drawable, size: view.bounds.size,
+            preparationDuration: preparationDuration
+        ) { command in
+            command.present(drawable)
+            command.commit()
+        }
+    }
+
+    #if os(macOS)
+        /// A Metal display link already acquired this drawable. This path is
+        /// for color-only surfaces and does no drawable acquisition on the UI thread.
+        public func draw(in view: MTKView, using drawable: any CAMetalDrawable) {
+            let began = ProcessInfo.processInfo.systemUptime
+            beforeDraw?()
+            let descriptor = MTLRenderPassDescriptor()
+            let attachment = descriptor.colorAttachments[0]!
+            attachment.texture = drawable.texture
+            attachment.clearColor = view.clearColor
+            attachment.loadAction = .clear
+            attachment.storeAction = .store
+            submit(
+                descriptor, drawable: drawable, size: view.bounds.size,
+                preparationDuration: ProcessInfo.processInfo.systemUptime - began
+            ) { command in
+                command.commit()
+                drawable.present()
+            }
+        }
+    #endif
+
+    private func submit(
+        _ descriptor: MTLRenderPassDescriptor, drawable: any CAMetalDrawable, size: CGSize,
+        preparationDuration: Double, present: (any MTLCommandBuffer) -> Void
+    ) {
+        guard let command = queue.makeCommandBuffer() else { return }
         let encodingBegan = ProcessInfo.processInfo.systemUptime
         guard
             encode(
-                descriptor: descriptor, command: command, logicalSize: view.bounds.size,
+                descriptor: descriptor, command: command, logicalSize: size,
                 pixelSize: CGSize(width: drawable.texture.width, height: drawable.texture.height))
         else { return }
         // The simulator SDK omits drawable presentation handlers. Do not report
@@ -118,15 +161,16 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
             if let onFramePresented {
                 // Timestamp delivery on the same clock as other launch stages.
                 // GPU presentedTime has a different time base after system sleep.
-                drawable.addPresentedHandler { _ in onFramePresented(ProcessInfo.processInfo.systemUptime) }
+                drawable.addPresentedHandler { _ in
+                    onFramePresented(ProcessInfo.processInfo.systemUptime)
+                }
             }
             if let first = onFirstFramePresented {
                 onFirstFramePresented = nil
                 drawable.addPresentedHandler { _ in first() }
             }
         #endif
-        command.present(drawable)
-        command.commit()
+        present(command)
         let submitted = ProcessInfo.processInfo.systemUptime
         let cpuDuration = preparationDuration + submitted - encodingBegan
         frameStatistics.record(at: submitted, cpuDuration: cpuDuration)

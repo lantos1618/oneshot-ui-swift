@@ -95,7 +95,8 @@ public enum UIStrings {
             localized: "Choose a date", bundle: .module, comment: "Date picker dialog or trigger")
         public static let message = String(localized: "Message", bundle: .module, comment: "Message input field")
         public static let readOnly = String(
-            localized: "Read-only.", bundle: .module, comment: "Prefix for a read-only control’s help text")
+            localized: "control.readOnlyHelp", defaultValue: "Read-only.", bundle: .module,
+            comment: "Prefix for a read-only control’s help text")
         public static func remove(_ name: String) -> String {
             String(localized: "Remove \(name)", bundle: .module, comment: "Remove control; %@ names the item")
         }

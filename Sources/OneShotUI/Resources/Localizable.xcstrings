@@ -141,7 +141,7 @@
       "comment": "The control cannot be edited",
       "extractionState": "manual"
     },
-    "Read-only.": {
+    "control.readOnlyHelp": {
       "comment": "Prefix for a read-only control’s help text",
       "extractionState": "manual"
     },

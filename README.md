@@ -65,7 +65,9 @@ Click a region of the byte map to jump to its hex offset and inspect decoded val
 | AI and workflows | Chat, agent composer, agent-run views, trace waterfall, permission requests, and workflow models | [Agent run](Sources/OneShotUI/UIAgentRunView.swift) · [Composer](Sources/OneShotUI/UIAgentComposer.swift) |
 | Editing and inspection | Rich text, code tabs, diffs, byte and entropy maps, hex editing, and a terminal view | [Rich text editor](Sources/OneShotUI/UIRichTextEditor.swift) · [Binary view](Sources/OneShotUI/UIBinaryView.swift) |
 | Media and collaboration | Image comparison, lightbox, carousel, audio controls, anchored comments, and live presence | [Image compare](Sources/OneShotUI/UIImageCompare.swift) · [Comments](Sources/OneShotUI/UIAnchoredComments.swift) |
-| macOS adapters | Native rich-text and formatted input, context menus, hover intent, and window-close observation | [AppKit adapters](Sources/OneShotUIAppKit) |
+| Forms and controls | Single and multi-line fields, passwords, verification codes, file input, phone and currency fields, tags, sliders, steppers, calendar and color picker | [Form components](Sources/OneShotUI/UIFormComponents.swift) · [Calendar](Sources/OneShotUI/UICalendar.swift) · [Sliders](Sources/OneShotUI/UISlider.swift) |
+| Lists and layout | Accordion, sortable tables, virtual tree rows, advanced tabs, dialogs and editor chrome | [Tables](Sources/OneShotUI/UIListComponents.swift) · [Tree geometry](Sources/OneShotUI/UIVirtualTreeLayout.swift) · [Tabs](Sources/OneShotUI/UITabs+Advanced.swift) |
+| macOS adapters | Native single-line, multi-line, password, code, tag and file inputs, context menus, hover intent, and window-close observation | [AppKit adapters](Sources/OneShotUIAppKit) |
 
 ## Install
 
@@ -89,6 +91,29 @@ Add the package and select the products your target uses in `Package.swift`:
 | `OneShotUIUIKit` | Hosting a draggable floating sheet on iOS |
 
 On iOS, use the shared core with your own renderer.
+
+## Add a macOS context menu
+
+Add the `OneShotUIAppKit` product alongside `OneShotUI` in the macOS target. Keep one menu owner per view, pass a point in that view’s coordinate system, and route the selected ID to the app’s commands. Use a weak capture if the handler refers back to the view owner.
+
+```swift
+import AppKit
+import OneShotUI
+import OneShotUIAppKit
+
+@MainActor final class DocumentActions {
+    private let menu = NativeContextMenu(
+        items: [UIMenuItem("open", "Open"), UIMenuItem("rename", "Rename…")],
+        label: "Document actions", resolveInk: { $0 })
+
+    func show(at point: NSPoint, in view: NSView, handle: @escaping (String) -> Void) throws {
+        menu.onSelect = { handle($0.id) }
+        try menu.show(at: point, in: view)
+    }
+}
+```
+
+To exercise the first frame on a Metal-capable Mac without opening any windows, run `ONESHOT_TEST_OFFSCREEN_METAL=1 swift test --filter ContextMenuCanvasTests`.
 
 ## Draw a chart
 

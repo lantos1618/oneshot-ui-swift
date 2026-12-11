@@ -54,6 +54,46 @@ struct ContextMenuTests {
         let long = UIMenuPanelLayout(items: many, selected: 99, at: Rect(10, 10, 0, 0), viewport: area)
         #expect(long.rect.contains(long.rows[99]) && long.rect.height <= 284)
     }
+    @Test func scrollingKeepsCanvasAndSubmenuAnchorRowsAligned() {
+        let many = (0..<32).map { UIMenuItem("\($0)", "Row \($0)") }
+        let area = Rect(0, 0, 700, 300)
+        let root = UIMenuPanelLayout(
+            items: many, selected: 0, at: Rect(20, 10, 0, 0), viewport: area, scrollOffset: 128)
+        #expect(root.scrollOffset == 128)
+        #expect(!root.rect.contains(root.rows[0]) && root.rect.contains(root.rows[6]))
+        let canvas = UIMenuPanelLayout(
+            items: many, selected: 0, at: Rect(0, 0, 0, 0),
+            viewport: Rect(-8, -8, root.rect.width + 16, root.rect.height + 16),
+            width: root.rect.width, scrollOffset: root.scrollOffset)
+        let anchor = root.rows[6]
+        #expect(canvas.rows[6].y == anchor.y - root.rect.y)
+        let child = UIMenuPanelLayout(
+            items: [.init("action", "Action")], selected: 0, at: anchor, viewport: area, submenu: true)
+        #expect(child.rect.y == anchor.y)
+    }
+    @Test func keyboardRevealPreservesVisibleSelectionAndClampsAtBothEnds() {
+        let many = (0..<32).map { UIMenuItem("\($0)", "Row \($0)") }
+        var menu = UIMenuState([.init("more", "More", children: many)])
+        let opened = menu.openSubmenu()
+        #expect(opened)
+        func layout(_ offset: Double, reveal: Bool) -> UIMenuPanelLayout {
+            UIMenuPanelLayout(
+                items: menu.items(at: 1), selected: menu.selection[1], at: Rect(8, 8, 20, 32),
+                viewport: Rect(0, 0, 500, 300), submenu: true, scrollOffset: offset,
+                revealSelection: reveal)
+        }
+        #expect(layout(-50, reveal: false).scrollOffset == 0)
+        let end = layout(10_000, reveal: false)
+        #expect(end.scrollOffset == end.maximumScrollOffset)
+        menu.move(0, last: true)
+        let last = layout(128, reveal: true)
+        #expect(last.scrollOffset == end.maximumScrollOffset && last.rect.contains(last.rows[31]))
+        menu.move(-1)
+        #expect(layout(last.scrollOffset, reveal: true).scrollOffset == last.scrollOffset)
+        menu.move(0, last: false)
+        let first = layout(last.scrollOffset, reveal: true)
+        #expect(first.scrollOffset == 0 && first.rect.contains(first.rows[0]))
+    }
     @Test func disabledRowsHaveNoDispatchTargetsAndChecksExposeState() {
         var list = DrawingList<ControlAction>(width: 300, height: 300)
         let layout = UIMenuPanelLayout(items: items, selected: 1, at: Rect(8, 8, 0, 0), viewport: Rect(0, 0, 300, 300))

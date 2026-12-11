@@ -54,6 +54,23 @@ public struct UIChoiceMenu: Sendable {
             count: matches.count, hasDetails: hasDetails, headerHeight: headerHeight,
             maximumVisibleRows: maximumVisibleRows)
     }
+    public mutating func replaceChoices(_ choices: [UIChoice], maximumVisibleRows: Int = 6) {
+        let query = self.query
+        let row = firstVisibleRow
+        let highlight = highlighted.map { self.choices[$0].value }
+        let top = matches.indices.contains(row) ? self.choices[matches[row]].value : nil
+        var updated = UIChoiceMenu(choices, initialRow: row)
+        if !query.isEmpty { updated.filter(query) }
+        if let highlight, let index = choices.firstIndex(where: { $0.value == highlight }) {
+            updated.highlight(index)
+        }
+        let newRow =
+            top.flatMap { value in
+                updated.matches.firstIndex { choices[$0].value == value }
+            } ?? row
+        updated.seek(newRow, maximumVisibleRows: maximumVisibleRows)
+        self = updated
+    }
     public mutating func filter(_ query: String) {
         self.query = query
         let search = SearchQuery(query)
