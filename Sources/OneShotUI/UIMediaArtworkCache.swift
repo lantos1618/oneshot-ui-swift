@@ -11,7 +11,7 @@ public struct UIMediaArtworkCache: Sendable {
     }
     private var entries: [String: Entry] = [:], use: UInt64 = 0
     public let maximumBytes: Int, maximumCount: Int
-    public private(set) var preparationCount = 0, commandPreparationCount = 0
+    private(set) var preparationCount = 0, commandPreparationCount = 0
     public var cachedBytes: Int { entries.values.reduce(0) { $0 + $1.pixels.bytes.count } }
     public var cachedCount: Int { entries.count }
     public init(maximumBytes: Int = 64 * 1024 * 1024, maximumCount: Int = 64) {

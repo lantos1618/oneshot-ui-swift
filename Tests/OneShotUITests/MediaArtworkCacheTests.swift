@@ -1,6 +1,7 @@
 import Foundation
-import OneShotUI
 import Testing
+
+@testable import OneShotUI
 
 struct MediaArtworkCacheTests {
     @Test func sourceSeaHasSkyAtTopAndOceanAtBottomInPreparedImageRowOrder() throws {
