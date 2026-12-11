@@ -58,15 +58,12 @@ public struct UIDialogLayout: Sendable {
         hasFootnote: Bool = false, minimumBodyHeight: Double = 96
     ) {
         let available = max(0, width - 48)
-        let widths = labels.enumerated().map { index, title in
-            min(
-                available,
-                max(
-                    94,
-                    Double(title.count) * 6.5 + 32
-                        + (index < shortcuts.count
-                            ? shortcuts[index].map { min(88, max(22, Double($0.count) * 6 + 12)) }
-                                ?? 0 : 0)))
+        let widths = labels.enumerated().map { index, title -> Double in
+            var width = Double(title.count) * 6.5 + 32
+            if index < shortcuts.count, let shortcut = shortcuts[index] {
+                width += min(88, max(22, Double(shortcut.count) * 6 + 12))
+            }
+            return min(available, max(94, width))
         }
         stacked = widths.reduce(0, +) + Double(max(0, labels.count - 1)) * 12 > available
         let actionsHeight =

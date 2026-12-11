@@ -15,7 +15,9 @@ public enum UIColorTheme: String, Codable, CaseIterable, Sendable {
     }
     public var attentionInk: Ink { .hex(isLight ? 0x0879bf : 0x70bfff) }
     public var isLight: Bool { [.light, .paper, .glass].contains(self) }
-    public var colors: [Ink] {
+    private static let palettes = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.makeColors()) })
+    public var colors: [Ink] { Self.palettes[self]! }
+    private func makeColors() -> [Ink] {
         let base: [Ink]
         switch self {
         case .sting:
