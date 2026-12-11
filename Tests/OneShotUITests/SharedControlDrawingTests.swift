@@ -62,4 +62,22 @@ struct SharedControlDrawingTests {
         #expect(UILoadingIndicator.animate(&commands, in: bounds, at: 1))
         #expect(!UILoadingIndicator.animate(&commands, in: bounds, at: 1, reduceMotion: true))
     }
+
+    @Test func advancedTabsKeepSeparateTargetsForSharedValuesAndAccessories() throws {
+        let tabs = [UITab("a", "First", value: "same"), UITab("b", "Second", value: "same")]
+        let nav = UITabNavigation(ids: ["a", "b"], selectedID: "a", disabled: ["b"])
+        func draw(width: Double) -> [ControlRegion<ControlAction>] {
+            var list = DrawingList<ControlAction>(width: width, height: 36)
+            let layout = UITabStripLayout(in: Rect(0, 0, width, 36), count: 2)
+            UITabs.drawAdvanced(tabs, navigation: nav, layout: layout, id: "sample", label: "Tabs", into: &list)
+            return list.hits
+        }
+        let rows = draw(width: 480)
+        let a = try #require(rows.first { $0.value == "sample.tab.a" })
+        let b = try #require(rows.first { $0.value == "sample.tab.b" })
+        #expect(a.rect.x < b.rect.x && a.acceptsInput && !b.acceptsInput)
+        #expect(rows.contains { $0.value == "sample.close.a" && $0.action == .reset && $0.acceptsInput })
+        #expect(!rows.contains { $0.value == "sample.close.b" && $0.acceptsInput })
+        #expect(draw(width: 64).contains { $0.value == "sample.overflow" && $0.action == .toggle && $0.acceptsInput })
+    }
 }

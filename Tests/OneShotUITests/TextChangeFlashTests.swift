@@ -1,6 +1,7 @@
 import Foundation
-@testable import OneShotUI
 import Testing
+
+@testable import OneShotUI
 
 struct TextChangeFlashTests {
     private func highlighted(_ flash: UITextChangeFlash, at time: Double) -> [String] {

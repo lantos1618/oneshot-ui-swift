@@ -1,7 +1,8 @@
 import AppKit
 import OneShotUI
-@testable import OneShotUIAppKit
 import Testing
+
+@testable import OneShotUIAppKit
 
 struct ContextMenuCanvasTests {
     // Opt in on a Mac with Metal. Never create or order a window.

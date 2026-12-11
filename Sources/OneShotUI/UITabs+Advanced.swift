@@ -29,17 +29,28 @@ extension UITabs {
         drawStrip(
             tabs, selectedID: navigation.selectedID, layout: layout, selectionPosition: position,
             hoveredID: hoveredID, focusedID: focusedID, selectAction: .choose, closeAction: .reset,
-            overflowAction: .choose, overflowValue: "", navigation: navigation, icons: icons,
+            overflowAction: .toggle, overflowValue: id + ".overflow", navigation: navigation, icons: icons,
             into: &list)
-        let visibleTabs = list.hits[first...].filter { $0.accessibility.role == .tab }
+        var visibleTabs: [String: ControlRegion<List.Action>] = [:]
+        var accessories: [ControlRegion<List.Action>] = []
+        for var hit in list.hits[first...] {
+            if hit.accessibility.role == .tab {
+                visibleTabs[hit.value] = hit
+                continue
+            }
+            if hit.accessibility.role != .popup {
+                hit.accessibility.enabled = !navigation.disabled.contains(hit.value)
+                hit.value = id + ".close." + hit.value
+            }
+            hit.keyboardID = hit.value
+            hit.accessibility.parentID = id + ".list"
+            accessories.append(hit)
+        }
         list.hits.removeSubrange(first...)
         // Accessibility follows source order even when only a middle subset
         // of triggers is painted and participates in pointer hit testing.
         for (index, tab) in tabs.enumerated() {
-            if var hit = visibleTabs.first(where: {
-                $0.value == tab.value
-            }) {
-                if !tab.closable { hit.rect = layout.row(index).clipped(to: layout.viewport) }
+            if var hit = visibleTabs[tab.id] {
                 hit.value = id + ".tab." + tab.id
                 hit.keyboardID = hit.value
                 hit.accessibility.parentID = id + ".list"
@@ -67,6 +78,8 @@ extension UITabs {
                 list.hits.append(hit)
             }
         }
+        list.hits.append(contentsOf: accessories)
+        if layout.compact { return }
         list.commands.append(.clip(layout.viewport))
         for i in layout.visibleRange where tabs.indices.contains(i) {
             let tab = tabs[i]

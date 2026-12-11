@@ -156,7 +156,7 @@ public enum UITabs {
             if select.width > 0, select.height > 0 {
                 list.hits.append(
                     ControlRegion<List.Action>(
-                        select, selectAction, tab.value,
+                        select, selectAction, navigation == nil ? tab.value : tab.id,
                         accessibility: .init(
                             label: "Open \(tab.title), tab \(i+1) of \(tabs.count)"
                                 + (tab.preview ? ", preview" : "") + (selected ? ", selected" : ""),
@@ -172,7 +172,7 @@ public enum UITabs {
                 if target.width >= 18, target.height >= 18 {
                     list.hits.append(
                         ControlRegion<List.Action>(
-                            target, closeAction, tab.value,
+                            target, closeAction, navigation == nil ? tab.value : tab.id,
                             accessibility: .init(label: "Close view of " + tab.title)))
                 }
             }
