@@ -151,10 +151,8 @@ public struct UIBinaryView: Sendable {
     mutating func resetPanels(at time: Double) {
         let oldGeneration = hex.generation
         cancel(at: time)
-        hex.unmount(at: time)
-        hex = .init(
-            buffer: buffer, sections: sections, cursor: cursor, selection: selection, selectionControlled: true,
-            readOnly: hex.readOnly, height: hexHeight, inspector: .auto)
+        // Presentation changes must not discard sparse edits or their undo history.
+        hex.inspector = .auto
         hex.adoptGeneration(oldGeneration &+ 1, at: time)
         map =
             pristineMap

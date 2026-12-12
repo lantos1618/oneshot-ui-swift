@@ -12,11 +12,30 @@ public enum UIDataGridSearch {
         public let ignoresCase: Bool
         let regex: NSRegularExpression?
         public func matches(in text: String) -> [UIDataGrid.Match] {
-            guard let regex else { return [] }
+            boundedMatches(in: text, deadline: .now + .seconds(budgetSeconds)).matches
+        }
+        func boundedMatches(in text: String, deadline: ContinuousClock.Instant)
+            -> (matches: [UIDataGrid.Match], expired: Bool)
+        {
+            guard let regex else { return ([], false) }
+            guard ContinuousClock.now < deadline else { return ([], true) }
             let limited = String(decoding: text.utf16.prefix(maximumCellUTF16), as: UTF16.self)
-            return regex.matches(in: limited, range: NSRange(location: 0, length: limited.utf16.count)).map {
-                .init(location: $0.range.location, length: $0.range.length)
+            var matches: [UIDataGrid.Match] = []
+            var expired = false
+            // ICU progress callbacks interrupt backtracking inside a single match;
+            // checking between cells alone cannot bound pathological expressions.
+            regex.enumerateMatches(
+                in: limited, options: [.reportProgress],
+                range: NSRange(location: 0, length: limited.utf16.count)
+            ) { result, _, stop in
+                if ContinuousClock.now >= deadline {
+                    expired = true
+                    stop.pointee = true
+                } else if let result {
+                    matches.append(.init(location: result.range.location, length: result.range.length))
+                }
             }
+            return (expired ? [] : matches, expired)
         }
     }
     public static func compile(_ raw: String, flags: UIDataGrid.SearchFlags = .init()) -> Compiled {

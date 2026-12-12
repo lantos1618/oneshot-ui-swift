@@ -173,7 +173,12 @@ public struct UIAsyncOptions: Sendable {
         advance(at: now, visible: visible, reducedMotion: reducedMotion)
         self.options = options
         if let defaultOptions { self.defaultOptions = defaultOptions }
-        for o in self.defaultOptions + options where known[o.value] == nil { known[o.value] = o }
+        // Keep labels for removed selections, but refresh options still supplied by
+        // the owner. First occurrence retains the same precedence as initialization.
+        var refreshed = Set<String>()
+        for o in self.defaultOptions + options where refreshed.insert(o.value).inserted {
+            known[o.value] = o
+        }
         rebuild(at: now)
     }
     public mutating func focus(at now: Double) { setOpen(true, at: now) }

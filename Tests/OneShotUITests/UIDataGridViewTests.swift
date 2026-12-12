@@ -300,4 +300,25 @@ struct UIDataGridViewTests {
                 return false
             })
     }
+
+    @Test func measuredChromeTracksReplacedModelWithSameRevision() {
+        var options = UIDataGrid.Options()
+        options.server = true
+        let columns = [UIDataGrid.Column(key: "name", label: "Customer")]
+        var ready = UIDataGrid(columns: columns, options: options)
+        var failed = ready
+        ready.setServerStatus(loading: false, error: nil, total: 0)
+        failed.setServerStatus(
+            loading: false, error: String(repeating: "Couldn’t load customers. ", count: 6),
+            total: 0)
+        #expect(ready.revision == failed.revision)
+
+        var existing = UIDataGridView(model: ready)
+        let height = existing.measure(width: 360, viewportWidth: 400)
+        existing.model = failed
+        var fresh = UIDataGridView(model: failed)
+        let updated = existing.measure(width: 360, viewportWidth: 400)
+        #expect(updated > height)
+        #expect(updated == fresh.measure(width: 360, viewportWidth: 400))
+    }
 }

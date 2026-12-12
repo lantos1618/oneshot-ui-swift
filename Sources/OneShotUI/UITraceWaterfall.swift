@@ -66,7 +66,7 @@ public enum UITraceError: Error, Equatable {
 /// scheduling, reduced motion and native events. No timer or ingestion SDK runs here.
 public struct UITraceWaterfall: Sendable {
     public enum Status: String, Sendable { case waiting, running, complete, failed, cancelled }
-    public enum Outcome: Sendable { case complete, failed, cancelled }
+    public enum Outcome: Sendable { case complete, failed, cancelled, history }
     public struct Entry: Sendable {
         public let span: UITraceSpan
         public let parent: Int?, depth: Int
@@ -117,6 +117,8 @@ public struct UITraceWaterfall: Sendable {
         get { rate }
         set { if newValue.isFinite { rate = min(4, max(0.25, newValue)) } }
     }
+    public var showsStatistics = true
+    public var showsSelectionDetail = true
     public var finished: Bool { !isLive && clock >= endAt }
     public var isAnimating: Bool { playing && !finished }
     public var spans: [UITraceSpan] { entries.map(\.span) }
@@ -369,6 +371,10 @@ public struct UITraceWaterfall: Sendable {
     public var outcomeLabel: String {
         if !finished { return !playing && clock > 0 ? "Paused" : "Live" }
         switch endOutcome {
+        case .history:
+            let failures = statistics.errors
+            if failures == 0 { return "No failures" }
+            return failures == 1 ? "1 failed span" : "\(failures) failed spans"
         case .failed: return UIStrings.Status.failed
         case .cancelled: return UIStrings.Status.cancelled
         case .complete:
@@ -472,7 +478,8 @@ public struct UITraceWaterfall: Sendable {
     /// Height for an expanded trace hosted in an outer scroll view.
     public func expandedHeight(width: Double) -> Double {
         let events = annotations.isEmpty ? 0 : Self.annotationHeight
-        return Self.titleHeight + Self.statsHeight(width: width) + Self.axisHeight + events + Double(entries.count)
+        return Self.titleHeight + (showsStatistics ? Self.statsHeight(width: width) : 0) + Self.axisHeight + events
+            + Double(entries.count)
             * Self.rowHeight
     }
 
@@ -511,7 +518,7 @@ public struct UITraceWaterfall: Sendable {
         let width = max(0, rect.width)
         let height = max(0, rect.height)
         let titleHeight = min(Self.titleHeight, height)
-        let statsHeight = min(Self.statsHeight(width: width), max(0, height - titleHeight))
+        let statsHeight = min((showsStatistics ? Self.statsHeight(width: width) : 0), max(0, height - titleHeight))
         let axisHeight = min(Self.axisHeight, max(0, height - titleHeight - statsHeight))
         let eventHeight = min(
             annotations.isEmpty ? 0 : Self.annotationHeight, max(0, height - titleHeight - statsHeight - axisHeight))
@@ -664,7 +671,7 @@ public struct UITraceWaterfall: Sendable {
             list.commands.append(.rounded(badge, 12, outcomeInk.opacity(0.12)))
             list.commands.append(.centerText(badge, outcomeLabel, 10, outcomeInk, false))
         }
-        if isVisible(geometry.statsRect) {
+        if showsStatistics, isVisible(geometry.statsRect) {
             let values = [
                 ("Duration", Self.seconds(stats.duration)), ("Cost", Self.money(stats.cost)),
                 ("Tokens", String(stats.tokens)), ("LLM calls", String(stats.llmCalls)),
@@ -936,7 +943,7 @@ public struct UITraceWaterfall: Sendable {
         if let selectedAnnotation, let a = annotations.first(where: { $0.id == selectedAnnotation }) {
             tooltip = (a.label, "At " + Self.seconds(a.at), a.detail)
         }
-        if let tip = tooltip {
+        if showsSelectionDetail, let tip = tooltip {
             let width = min(390, max(0, rect.width - 16))
             let height = min(72, max(0, rect.height - 16))
             let box = Rect(rect.x + rect.width - width - 8, rect.y + rect.height - height - 8, width, height)

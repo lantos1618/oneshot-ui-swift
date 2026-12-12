@@ -43,8 +43,9 @@ extension UIDataGrid {
             var matched: [Row] = []
             if rg.pattern != nil {
                 let start = options.searchClock?()
+                let deadline = ContinuousClock.now + .seconds(UIDataGridSearch.budgetSeconds)
                 var searched = 0
-                for (index, row) in base.enumerated() {
+                search: for (index, row) in base.enumerated() {
                     if index > 0 && index % 8 == 0, let start, let now = options.searchClock?(), start.isFinite,
                         now.isFinite, now - start > UIDataGridSearch.budgetSeconds
                     {
@@ -53,13 +54,19 @@ extension UIDataGrid {
                     }
                     var marks: [String: [Match]] = [:]
                     for col in columns {
-                        let found = rg.matches(in: cellText(row, col))
+                        let match = rg.boundedMatches(in: cellText(row, col), deadline: deadline)
+                        if match.expired {
+                            result.truncatedAt = server ? 0 : index
+                            result.searchError = "Search exceeded its time limit; simplify the pattern"
+                            break search
+                        }
+                        let found = match.matches
                         if !found.isEmpty {
                             marks[col.key] = found
-                            result.hits += found.count
                         }
                     }
                     if !marks.isEmpty {
+                        result.hits += marks.values.reduce(0) { $0 + $1.count }
                         result.marks[row.key] = marks
                         if !server { matched.append(row) }
                     }

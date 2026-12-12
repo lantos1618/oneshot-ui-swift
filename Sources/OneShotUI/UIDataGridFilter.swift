@@ -96,7 +96,7 @@ public enum UIDataGridFilter {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .success(.init(id: rootID)) }
         guard query.utf16.count <= 65_536 else { return .failure(.init("Filter query is too long")) }
         do {
-            var p = Parser(query, columns: columns, root: rootID)
+            var p = try Parser(query, columns: columns, root: rootID)
             var tree = try p.group(depth: 0)
             if p.index < p.tokens.count { throw ParseError("Unexpected “)”") }
             tree.id = rootID
@@ -109,15 +109,25 @@ public enum UIDataGridFilter {
         var sequence = 0
         let columns: [UIDataGrid.Column]
         let root: String
-        init(_ query: String, columns: [UIDataGrid.Column], root: String) {
+        init(_ query: String, columns: [UIDataGrid.Column], root: String) throws {
             self.columns = columns
             self.root = root
             let regex = try? NSRegularExpression(pattern: #""(?:[^"\\]|\\.)*"|>=|<=|≥|≤|[<>=()]|[^\s"<>=()]+"#)
             let ns = query as NSString
-            tokens =
-                regex?.matches(in: query, range: NSRange(location: 0, length: ns.length)).map {
-                    ns.substring(with: $0.range)
-                } ?? []
+            let matches = regex?.matches(in: query, range: NSRange(location: 0, length: ns.length)) ?? []
+            var end = 0
+            tokens = []
+            for match in matches {
+                let skipped = ns.substring(with: NSRange(location: end, length: match.range.location - end))
+                guard skipped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    throw ParseError("Unterminated quoted value")
+                }
+                tokens.append(ns.substring(with: match.range))
+                end = NSMaxRange(match.range)
+            }
+            guard ns.substring(from: end).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw ParseError("Unterminated quoted value")
+            }
         }
         mutating func nextID() -> String {
             sequence += 1

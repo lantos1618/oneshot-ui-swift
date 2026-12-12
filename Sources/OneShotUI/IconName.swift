@@ -28,7 +28,7 @@ public enum IconName: String, Codable, CaseIterable, Sendable {
     case search
     case settings
     case bell
-    case information
+    case information, question
     case warning
     case refresh
     case spinner
@@ -77,6 +77,7 @@ extension IconName {
         case .settings: "gearshape"
         case .bell: "bell"
         case .information: "info.circle"
+        case .question: "questionmark"
         case .warning: "exclamationmark.triangle"
         case .refresh: "arrow.counterclockwise"
         case .eye: "eye"

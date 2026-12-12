@@ -418,4 +418,24 @@ struct DateCalendarTests {
         locked.prepare(availableWidth: 318)
         #expect(!locked.isOpen, "A read-only trigger press cannot create a later reopening request")
     }
+
+    @Test func repeatedBoundsKeepPreparedMonthsAndReplacedPredicatesInvalidateThem() {
+        var calendar = UIDateCalendar(selected: d(12), today: d(11))
+        func prepare(_ predicate: (@Sendable (UICalendarDate) -> Bool)?) {
+            calendar.constrain(minimum: d(9), maximum: d(26), isDateUnavailable: predicate)
+            calendar.prepare(width: 294)
+        }
+        prepare(nil)
+        let initial = calendar.layoutRevision
+        prepare(nil)
+        #expect(calendar.layoutRevision == initial)
+        prepare { $0.day == 12 }
+        #expect(calendar.layoutRevision > initial)
+        let withPredicate = calendar.layoutRevision
+        prepare { $0.day == 13 }
+        #expect(calendar.layoutRevision > withPredicate)
+        let replaced = calendar.layoutRevision
+        prepare(nil)
+        #expect(calendar.layoutRevision > replaced)
+    }
 }

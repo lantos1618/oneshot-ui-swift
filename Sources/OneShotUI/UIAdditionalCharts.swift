@@ -42,10 +42,15 @@ public struct UIPlotDomain: Sendable {
         }
         if lo == hi {
             let pad = max(1, abs(lo) * 0.1)
-            lo -= pad
-            hi += pad
+            let low = lo - pad
+            let high = hi + pad
+            lo = low.isFinite ? low : lo
+            hi = high.isFinite ? high : hi
         }
-        let rough = (hi - lo) / 4
+        // Scale before subtraction so finite endpoints on opposite sides of
+        // zero cannot overflow their span.
+        let scale = max(abs(lo), abs(hi), Double.leastNormalMagnitude)
+        let rough = (hi / scale - lo / scale) / 4 * scale
         guard rough.isFinite, rough > 0 else {
             lower = 0
             upper = 1
@@ -63,14 +68,21 @@ public struct UIPlotDomain: Sendable {
             return
         }
         step = s
-        lower = floor(lo / s) * s
-        upper = ceil(hi / s) * s
+        let roundedLower = floor(lo / s) * s
+        let roundedUpper = ceil(hi / s) * s
+        lower = roundedLower.isFinite ? roundedLower : lo
+        upper = roundedUpper.isFinite ? roundedUpper : hi
     }
     public var ticks: [Double] {
-        (0...min(10, max(1, Int(((upper - lower) / step).rounded())))).map { lower + Double($0) * step }
+        let count = upper / step - lower / step
+        guard count.isFinite else { return [lower, upper] }
+        let boundedCount = Int(min(10, max(1, count.rounded())))
+        return (0...boundedCount).map { min(upper, (lower / step + Double($0)) * step) }
     }
     public func fraction(_ value: Double) -> Double {
-        (value - lower) / max(Double.leastNormalMagnitude, upper - lower)
+        let scale = max(abs(lower), abs(upper), Double.leastNormalMagnitude)
+        return (value / scale - lower / scale)
+            / max(Double.leastNormalMagnitude, upper / scale - lower / scale)
     }
 }
 public enum UIBubbleChart {

@@ -161,6 +161,12 @@ public struct UIDateCalendar: Sendable {
         minimum: UICalendarDate?, maximum: UICalendarDate?,
         isDateUnavailable: (@Sendable (UICalendarDate) -> Bool)? = nil
     ) {
+        // A supplied predicate may capture changed state. Plain bounds are comparable.
+        if self.minimum == minimum, self.maximum == maximum,
+            unavailable == nil, isDateUnavailable == nil
+        {
+            return
+        }
         self.minimum = minimum
         self.maximum = maximum
         unavailable = isDateUnavailable

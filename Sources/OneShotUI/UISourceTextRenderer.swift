@@ -1,10 +1,26 @@
 import Foundation
 
+public enum UISourceTextMetrics {
+    public static let fontSize = 12.0
+    public static let rowHeight = 20.0
+    public static let inset = 12.0
+    public static let tabColumns = 4
+
+    public static func gutter(lineCount: Int, numbered: Bool) -> Double {
+        numbered ? max(44, Double(String(lineCount).count) * 8 + 24) : 4
+    }
+}
+
 /// Small lexical highlighter, deliberately independent of parsers or a particular UI host.
 public struct UISourceHighlighter: Sendable {
     private var blockComment = false
-    private let enabled: Bool
+    public let isEnabled: Bool
     private let hashComments: Bool
+    private static let atoms: Set<String> = ["true", "false", "nil", "null", "None", "True", "False", "undefined"]
+    private static let types: Set<String> = [
+        "int", "void", "char", "bool", "float", "double", "long", "short", "unsigned", "signed", "str", "string",
+        "number", "boolean", "usize", "isize", "u8", "i8", "u16", "i16", "u32", "i32", "u64", "i64", "f32", "f64",
+    ]
     private static let keywords = Set(
         "FROM AS RUN COPY ADD WORKDIR CMD ENTRYPOINT ENV ARG EXPOSE USER VOLUME LABEL SHELL HEALTHCHECK ONBUILD STOPSIGNAL let var func return if else guard switch case default break continue for while in import public private internal static struct class enum actor protocol extension init throws throw try await async defer do catch true false nil null const function export type interface package main go map chan select range def lambda from as class elif except finally with pass yield None True False async await print echo then fi done esac function include services image ports volumes build command version"
             .split(separator: " ").map(String.init))
@@ -13,15 +29,38 @@ public struct UISourceHighlighter: Sendable {
         let file = path.map { URL(fileURLWithPath: $0).lastPathComponent.lowercased() } ?? ""
         let ext = path.map { URL(fileURLWithPath: $0).pathExtension.lowercased() } ?? ""
         let script = ["py", "rb", "sh", "bash", "zsh", "yaml", "yml", "toml", "dockerfile"]
-        enabled =
+        isEnabled =
             file == "dockerfile" || file == "makefile" || script.contains(ext)
-            || ["swift", "go", "js", "jsx", "ts", "tsx", "json", "c", "h", "cpp", "cc", "hpp", "rs", "css"].contains(
-                ext)
+            || [
+                "swift", "go", "js", "jsx", "ts", "tsx", "json", "c", "h", "cpp", "cc", "hpp", "rs",
+                "css", "m", "mm", "cxx",
+            ].contains(ext)
         hashComments = file == "dockerfile" || file == "makefile" || script.contains(ext)
     }
 
+    private static func stringEnd(in text: [Character], from start: Int) -> Int {
+        let quote = text[start]
+        var index = start + 1
+        while index < text.count {
+            let character = text[index]
+            index += 1
+            if character == quote { break }
+            if character == "\\", index < text.count { index += 1 }
+        }
+        return index
+    }
+
+    private static func identifierInk(_ text: [Character], range: Range<Int>) -> Ink {
+        let word = String(text[range])
+        if atoms.contains(word) || types.contains(word) { return .source(.type) }
+        if keywords.contains(word) { return .source(.keyword) }
+        if text[range.lowerBound].isUppercase { return .source(.type) }
+        let next = text[range.upperBound...].first { !$0.isWhitespace }
+        return next == "(" ? .source(.function) : .text
+    }
+
     public mutating func highlight(_ line: String) -> [StyledTextRun] {
-        guard enabled else { return [StyledTextRun(line, .text)] }
+        guard isEnabled else { return [StyledTextRun(line, .text)] }
         let text = Array(line)
         var runs: [StyledTextRun] = []
         var i = 0
@@ -31,66 +70,43 @@ public struct UISourceHighlighter: Sendable {
             if runs.last?.ink == ink {
                 runs[runs.count - 1].text += value
             } else {
-                runs.append(StyledTextRun(value, ink))
+                runs.append(StyledTextRun(value, ink, style: ink.role == .comment ? TextStyle(italic: true) : nil))
             }
         }
         while i < text.count {
             let start = i
-            if blockComment {
-                while i < text.count {
-                    if text[i] == "*", i + 1 < text.count, text[i + 1] == "/" {
-                        i += 2
-                        blockComment = false
-                        break
-                    }
-                    i += 1
-                }
-                append(start, i, .muted)
+            let opensComment = text[i] == "/" && i + 1 < text.count && text[i + 1] == "*"
+            if blockComment || opensComment {
+                let body = blockComment ? i : i + 2
+                let close = (body..<text.count).first { text[$0] == "*" && $0 + 1 < text.count && text[$0 + 1] == "/" }
+                i = close.map { $0 + 2 } ?? text.count
+                blockComment = close == nil
+                append(start, i, .source(.comment))
                 continue
             }
-            if (hashComments && text[i] == "#") || (text[i] == "/" && i + 1 < text.count && text[i + 1] == "/") {
-                append(i, text.count, .muted)
+            if (hashComments && text[i] == "#")
+                || (text[i] == "/" && i + 1 < text.count && text[i + 1] == "/")
+            {
+                append(i, text.count, .source(.comment))
                 break
             }
-            if text[i] == "/", i + 1 < text.count, text[i + 1] == "*" {
-                blockComment = true
-                i += 2
-                append(start, i, .muted)
-                continue
-            }
             if text[i] == "\"" || text[i] == "'" || text[i] == "`" {
-                let quote = text[i]
-                i += 1
-                while i < text.count {
-                    if text[i] == "\\" {
-                        i = min(text.count, i + 2)
-                        continue
-                    }
-                    if text[i] == quote {
-                        i += 1
-                        break
-                    }
-                    i += 1
-                }
-                append(start, i, .syntaxString)
+                i = Self.stringEnd(in: text, from: start)
+                append(start, i, .source(.string))
                 continue
             }
             if text[i].isNumber {
-                i += 1
-                while i < text.count && (text[i].isNumber || "._xXabcdefABCDEF".contains(text[i])) { i += 1 }
-                append(start, i, .syntaxNumber)
+                i = text[(i + 1)...].firstIndex { !$0.isNumber && !"._xXabcdefABCDEF".contains($0) } ?? text.count
+                append(start, i, .source(.number))
                 continue
             }
             if text[i].isLetter || text[i] == "_" || text[i] == "$" {
-                i += 1
-                while i < text.count && (text[i].isLetter || text[i].isNumber || text[i] == "_" || text[i] == "$") {
-                    i += 1
-                }
-                append(start, i, Self.keywords.contains(String(text[start..<i])) ? .accent : .text)
+                i = text[(i + 1)...].firstIndex { !$0.isLetter && !$0.isNumber && $0 != "_" && $0 != "$" } ?? text.count
+                append(start, i, Self.identifierInk(text, range: start..<i))
                 continue
             }
             i += 1
-            append(start, i, .text)
+            append(start, i, text[start].isPunctuation || text[start].isSymbol ? .source(.punctuation) : .text)
         }
         return runs
     }
@@ -102,7 +118,7 @@ public struct UISourceTextLayout: Sendable {
     public let lines: [String]
     public let starts: [Int]
     private let padding: Double
-    public var height: Double { Double(lines.count) * 20 + padding }
+    public var height: Double { Double(lines.count) * UISourceTextMetrics.rowHeight + padding }
     public init(_ source: String, compact: Bool = false) {
         padding = compact ? 16 : 32
         text = source.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
@@ -135,13 +151,13 @@ public struct UISourceTextRenderer {
     ) {
         guard rect.width > 0, rect.height > 0 else { return }
         let lines = layout.lines
-        let lineHeight = 20.0
-        let fontSize = 12.0
+        let lineHeight = UISourceTextMetrics.rowHeight
+        let fontSize = UISourceTextMetrics.fontSize
         let offset = min(max(0, scroll), max(0, layout.height - rect.height))
         // A clipped notebook viewport can show only the trailing padding.
         let first = min(lines.count, max(0, Int(offset / lineHeight)))
         let end = min(lines.count, first + Int(ceil(rect.height / lineHeight)) + 1)
-        let gutter = lineNumbers ? max(44, Double(String(lines.count).count) * 8 + 24) : 4
+        let gutter = UISourceTextMetrics.gutter(lineCount: lines.count, numbered: lineNumbers)
         list.commands.append(.clip(rect))
         defer { list.commands.append(.unclip) }
         if lineNumbers {
@@ -180,7 +196,7 @@ public struct UISourceTextRenderer {
         for character in text {
             let length = String(character).utf16.count
             if character == "\t" {
-                let spaces = 4 - column % 4
+                let spaces = UISourceTextMetrics.tabColumns - column % UISourceTextMetrics.tabColumns
                 result += String(repeating: " ", count: spaces)
                 for index in 1...spaces { offsets.append(index == spaces ? original + length : original) }
                 column += spaces
@@ -193,7 +209,7 @@ public struct UISourceTextRenderer {
         }
         return (result, offsets)
     }
-    public static func expandTabs(_ text: String, width: Int = 4) -> String {
+    public static func expandTabs(_ text: String, width: Int = UISourceTextMetrics.tabColumns) -> String {
         var result = ""
         var column = 0
         for character in text {

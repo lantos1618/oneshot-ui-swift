@@ -50,6 +50,49 @@ public enum UIRegressionChart {
         let high = hi + pad
         return (low.isFinite ? low : lo)...(high.isFinite ? high : hi)
     }
+    /// Two-sided 95% Student-t critical value for integer residual degrees of freedom.
+    /// With t = sqrt(df) * tan(theta), the density integral is proportional
+    /// to integral(cos(theta) ** (df - 1)). The recurrence avoids special functions.
+    private static func criticalValue(degreesOfFreedom df: Int) -> Double {
+        if df > 200 {
+            // Inverse-t expansion about the normal 97.5th percentile.
+            let z = 1.959963984540054
+            let v = Double(df)
+            let z2 = z * z
+            let z3 = z * z2
+            let z5 = z3 * z2
+            let z7 = z5 * z2
+            let z9 = z7 * z2
+            return z + (z3 + z) / (4 * v)
+                + (5 * z5 + 16 * z3 + 3 * z) / (96 * v * v)
+                + (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * v * v * v)
+                + (79 * z9 + 776 * z7 + 1482 * z5 - 1920 * z3 - 945 * z)
+                / (92160 * v * v * v * v)
+        }
+        let power = df - 1
+        func integral(_ angle: Double) -> Double {
+            let sine = sin(angle)
+            let cosine = cos(angle)
+            var value = power.isMultiple(of: 2) ? angle : sine
+            let first = power.isMultiple(of: 2) ? 2 : 3
+            if first <= power {
+                for n in stride(from: first, through: power, by: 2) {
+                    value =
+                        (Double(n - 1) * value + sine * pow(cosine, Double(n - 1)))
+                        / Double(n)
+                }
+            }
+            return value
+        }
+        let target = 0.95 * integral(.pi / 2)
+        var low = 0.0
+        var high = Double.pi / 2
+        for _ in 0..<60 {
+            let middle = (low + high) / 2
+            if integral(middle) < target { low = middle } else { high = middle }
+        }
+        return sqrt(Double(df)) * tan((low + high) / 2)
+    }
     private static func fit(_ points: [UIChartVertex]) -> (Fit?, Failure?) {
         let n = points.count
         guard n >= 3 else { return (nil, .insufficientPoints) }
@@ -89,7 +132,7 @@ public enum UIRegressionChart {
         let se = sqrt(sse / Double(n - 2)) * scaleY
         let slopeSE = (se / sx) / sqrt(sxx)
         let r2 = sst > 0 ? min(1, max(0, 1 - sse / sst)) : 1
-        let t = 1.96 + 2.4 / Double(n - 2)
+        let t = criticalValue(degreesOfFreedom: n - 2)
         guard [slope, intercept, se, slopeSE, r2, t].allSatisfy(\.isFinite) else { return (nil, .unrepresentable) }
         let x0 = floor(xs.min()!)
         let x1 = ceil(xs.max()!)

@@ -51,11 +51,22 @@ public struct UICurrencyInputState: Sendable {
             message = "Use up to 27 whole digits and 2 decimal places."
             return reject()
         }
+        var input = raw
+        // Private sentinels prevent a configured separator from colliding with
+        // another replacement (for example group=",", decimal=":").
+        if !currency.decimal.isEmpty, currency.decimal != ".", currency.decimal != "," {
+            input = input.replacingOccurrences(of: currency.decimal, with: "\u{E000}")
+        }
+        if !currency.group.isEmpty, currency.group != ".", currency.group != "," {
+            input = input.replacingOccurrences(of: currency.group, with: "\u{E001}")
+        }
         var normalized = ""
-        for character in raw {
+        for character in input {
             if let digit = UIEditingText.digit(character) {
                 normalized.append(digit)
-            } else if character == "'" || character == "’" {
+            } else if character == "\u{E000}" {
+                normalized.append(";")
+            } else if character == "\u{E001}" || character == "'" || character == "’" {
                 normalized.append("’")
             } else if character == "." || character == "," {
                 normalized.append(character)
@@ -71,7 +82,9 @@ public struct UICurrencyInputState: Sendable {
         }
         let punctuation = normalized.filter { $0 == "." || $0 == "," }
         let decimal: Character?
-        if punctuation.contains("."), punctuation.contains(",") {
+        if normalized.contains(";") {
+            decimal = ";"
+        } else if punctuation.contains("."), punctuation.contains(",") {
             decimal = punctuation.last
         } else if let only = punctuation.first {
             let pieces = normalized.split(separator: only, omittingEmptySubsequences: false)
@@ -138,19 +151,30 @@ public struct UICurrencyInputState: Sendable {
             return UIFormattedEdit(display, selection: NSRange(location: display.utf16.count, length: 0))
         }
         // Decimal marks are semantic caret positions; grouping marks are not.
-        func tokens(_ text: String) -> Int { text.filter { UIEditingText.digit($0) != nil || $0 == decimal }.count }
+        func tokens(_ text: String) -> Int {
+            let digits = text.filter { UIEditingText.digit($0) != nil || $0 == decimal }.count
+            guard decimal == ";", !currency.decimal.isEmpty else { return digits }
+            return digits + text.components(separatedBy: currency.decimal).count - 1
+        }
         let tokenStart = max(0, tokens(UIEditingText.prefix(raw, at: selection.location)) - (removedBefore ? 1 : 0))
         let tokenEnd = tokenStart + tokens((raw as NSString).substring(with: selection))
         func after(_ count: Int) -> Int {
             var seen = 0
             var offset = 0
             if count == 0 { return 0 }
-            for character in display {
-                offset += String(character).utf16.count
-                if UIEditingText.digit(character) != nil || String(character) == currency.decimal {
+            var index = display.startIndex
+            while index < display.endIndex {
+                if !currency.decimal.isEmpty, display[index...].hasPrefix(currency.decimal) {
+                    index = display.index(index, offsetBy: currency.decimal.count)
+                    offset += currency.decimal.utf16.count
                     seen += 1
-                    if seen == count { return offset }
+                } else {
+                    let character = display[index]
+                    index = display.index(after: index)
+                    offset += String(character).utf16.count
+                    if UIEditingText.digit(character) != nil { seen += 1 }
                 }
+                if seen == count { return offset }
             }
             return offset
         }

@@ -34,4 +34,29 @@ import Testing
         #expect(statistics.cpuMilliseconds == 0)
     }
 
+    @Test func presentationWindowCountsFirstFrameAndExpiresIdleFrames() {
+        var samples = FrameSampleWindow()
+        for index in 0..<60 {
+            samples.record(at: 10 + Double(index) / 60, duration: 0.002)
+        }
+        let active = samples.snapshot(at: 10.99)
+        #expect(active.fps == 60)
+        #expect(abs((active.milliseconds ?? 0) - 2) < 0.001)
+        let idle = samples.snapshot(at: 12)
+        #expect(idle.fps == 0)
+        #expect(idle.milliseconds == nil)
+    }
+
+    @Test func lateCallbacksKeepTheirEventTimeAndMissingTimingIsExcluded() {
+        var samples = FrameSampleWindow()
+        samples.record(at: 11, duration: 0.004)
+        samples.record(at: 10.5)
+        samples.record(at: 10.75, duration: -1)
+        samples.record(at: 0)
+        samples.record(at: 9.9, duration: 4)
+        let active = samples.snapshot(at: 11)
+        #expect(active.fps == 3)
+        #expect(active.milliseconds == 4)
+        #expect(samples.snapshot(at: 11.5).fps == 2)
+    }
 }
