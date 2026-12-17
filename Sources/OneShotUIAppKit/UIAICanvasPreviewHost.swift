@@ -48,7 +48,7 @@ import WebKit
     }
     public func webView(
         _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
-        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
     ) {
         // Only the provider's initial loadHTMLString main-frame navigation is
         // accepted. CSS radio controls never navigate and stay interactive.

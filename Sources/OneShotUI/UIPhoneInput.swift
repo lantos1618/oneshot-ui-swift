@@ -85,9 +85,9 @@ public struct UIPhoneInputState: Sendable {
         if text.hasPrefix("+") || text.hasPrefix("00") {
             let leading = text.hasPrefix("00") ? 2 : 0
             let dialDigits = String(all.dropFirst(leading))
-            if let match = UIPhoneCountry.examples.filter({ dialDigits.hasPrefix(String($0.dial.dropFirst())) }).max(
-                by: { $0.dial.count < $1.dial.count })
-            {
+            if let match = ([country] + UIPhoneCountry.examples.filter { $0.dial != country.dial }).filter({
+                dialDigits.hasPrefix(String($0.dial.dropFirst()))
+            }).max(by: { $0.dial.count < $1.dial.count }) {
                 choose(match)
                 digits = String(dialDigits.dropFirst(match.dial.count - 1))
                 before = max(0, before - leading - (match.dial.count - 1))

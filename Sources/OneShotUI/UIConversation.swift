@@ -19,13 +19,15 @@ public struct UIConversation: Sendable {
     private(set) var measuredCount = 0
     private var sizes: [String: Measured] = [:], keys: [String] = [], prefix: [Double] = [0], bounds = Rect(0, 0, 0, 0),
         expanded: Set<String> = [], collapsed: Set<String> = []
+    private var presentation = UIChatMessage.Presentation()
     private var headers: [String: UIChatMessage.Header] = [:]
     public init() {}
     /// Header overrides are keyed by message ID and are reused by `layout`.
     /// Changed overrides invalidate only their rows; offscreen rows stay estimated.
     public mutating func synchronize(
         messages: [UIAIMessage], in bounds: Rect, expanded: Set<String> = [], collapsed: Set<String> = [],
-        headers: [String: UIChatMessage.Header] = [:], measureText: ((String, Double) -> Double)? = nil
+        headers: [String: UIChatMessage.Header] = [:], presentation: UIChatMessage.Presentation = .init(),
+        measureText: ((String, Double) -> Double)? = nil
     ) {
         guard bounds.width.isFinite, bounds.height.isFinite, bounds.width >= 0, bounds.height >= 0 else { return }
         let priorKeys = keys
@@ -34,6 +36,10 @@ public struct UIConversation: Sendable {
         self.bounds = bounds
         self.expanded = expanded
         self.collapsed = collapsed
+        if self.presentation != presentation {
+            self.presentation = presentation
+            sizes.removeAll(keepingCapacity: true)
+        }
         keys = messages.map(\.id)
         let keep = Set(keys)
         sizes = sizes.filter { keep.contains($0.key) }
@@ -74,7 +80,7 @@ public struct UIConversation: Sendable {
                 }
                 let layout = UIChatMessage.layout(
                     m, in: Rect(0, 0, bounds.width, 0), expanded: expanded, collapsed: collapsed,
-                    header: self.headers[m.id] ?? .init(), measureText: measureText)
+                    header: self.headers[m.id] ?? .init(), presentation: presentation, measureText: measureText)
                 sizes[m.id] = .init(
                     source: m, width: bounds.width, expanded: expanded, collapsed: collapsed,
                     header: self.headers[m.id] ?? .init(), height: layout.height)
@@ -123,7 +129,7 @@ public struct UIConversation: Sendable {
                 index: i, rect: rect,
                 message: UIChatMessage.layout(
                     messages[i], in: rect, expanded: expanded, collapsed: collapsed,
-                    header: headers[messages[i].id] ?? .init(), measureText: measureText))
+                    header: headers[messages[i].id] ?? .init(), presentation: presentation, measureText: measureText))
         }
         return .init(
             bounds: bounds, items: items, contentHeight: contentHeight,

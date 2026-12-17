@@ -121,6 +121,54 @@ struct TraceWaterfallTests {
         #expect(trace.entries.allSatisfy { !$0.span.open })
         #expect(trace.entries[1].span.duration == 5)
     }
+    @Test func historyCountsFailedSpansSeparatelyFromCancellations() throws {
+        for (count, label) in ["No failures", "1 failed span", "2 failed spans"].enumerated() {
+            var spans = [UITraceSpan("stop", "Stopped", start: 0, duration: 1, cancelled: true)]
+            for index in 0..<count {
+                spans.append(.init("fail\(index)", "Call", start: 0, duration: 1, error: "Failed"))
+            }
+            var trace = try UITraceWaterfall(spans: spans, outcome: .history)
+            #expect(trace.outcomeLabel == "Live")
+            trace.seek(to: 1, at: 0)
+            #expect(trace.finished && trace.outcomeLabel == label)
+        }
+    }
+    @Test func hiddenStatisticsReclaimTheirHeightOnNarrowAndWideLayouts() {
+        for width in [444.0, 1000.0] {
+            var trace = UITraceWaterfall.example()
+            let height = trace.expandedHeight(width: width)
+            let full = trace.layout(in: Rect(0, 0, width, height))
+            #expect(full.statsRect.height > 0)
+            trace.showsStatistics = false
+            let compactHeight = trace.expandedHeight(width: width)
+            let compact = trace.layout(in: Rect(0, 0, width, compactHeight))
+            #expect(compactHeight == height - full.statsRect.height)
+            #expect(compact.statsRect.height == 0 && compact.axisRect.y == full.statsRect.y)
+            #expect(compact.rowsViewport.height == full.rowsViewport.height && compact.verticalMaximum == 0)
+            #expect(compact.events.count == full.events.count && compact.rows.count == full.rows.count)
+        }
+    }
+    @Test func hidingStatisticsAndSelectionDetailPreservesSelection() throws {
+        var trace = try UITraceWaterfall(
+            spans: [.init("call", "Call", start: 0, duration: 1)],
+            annotations: [.init("event", "Event", at: 0.5, detail: "Selected event")])
+        trace.selectAnnotation("event")
+        func labels() -> [String] {
+            var list = DrawingList<ControlAction>(width: 800, height: 400)
+            trace.draw(id: "trace", in: Rect(0, 0, 800, 400), into: &list)
+            return list.commands.compactMap {
+                if case .text(_, let text, _, _, _) = $0 { return text }
+                return nil
+            }
+        }
+        let full = labels()
+        #expect(full.contains("Duration") && full.contains("Selected event"))
+        trace.showsStatistics = false
+        trace.showsSelectionDetail = false
+        let compact = labels()
+        #expect(!compact.contains("Duration") && !compact.contains("Selected event"))
+        #expect(trace.selectedAnnotation == "event" && trace.summary.contains("Selected event"))
+    }
     @Test func cancellationIsCountedApartAndRootCostOverridesOnlyAtCompletion() throws {
         var trace = try UITraceWaterfall(
             spans: [

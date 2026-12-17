@@ -137,6 +137,8 @@ public struct UIDatePicker: Sendable {
         if !preserveIntent { requestedOpen = requested }
         let open = requestedOpen && !disabled && !readOnly
         guard open != isOpen else { return }
+        // A deferred selection close belongs only to the old open session.
+        closeAt = nil
         let mount = !isPresented
         isOpen = open
         if open {

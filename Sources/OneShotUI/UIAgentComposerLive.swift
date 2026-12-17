@@ -113,7 +113,9 @@ extension UIAgentComposer {
         let measure: (String, Double) -> Double = { text, width in
             Double(Self.wrap(text, width: width).count) * 20 + (extra[text] ?? 0)
         }
-        liveConversation.synchronize(messages: live.messages, in: rect, expanded: liveExpanded, measureText: measure)
+        liveConversation.synchronize(
+            messages: live.messages, in: rect, expanded: liveExpanded,
+            presentation: .init(showsHeader: false, showsFeedback: false), measureText: measure)
         liveLayout = liveConversation.layout(messages: live.messages, in: rect, measureText: measure)
         logVertical = liveConversation.offset
         logMaximum = max(0, liveConversation.contentHeight - rect.height)

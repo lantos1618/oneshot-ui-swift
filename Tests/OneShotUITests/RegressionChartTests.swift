@@ -15,15 +15,15 @@ struct RegressionChartTests {
             fit.band.allSatisfy { abs($0.y - (2 + 3 * $0.x)) < 1e-12 && $0.confidence < 1e-10 && $0.prediction < 1e-10 }
         )
     }
-    @Test func residualSeR2SlopeSeAndSourceTCriticalMatchKnownFit() throws {
+    @Test func residualSeR2SlopeSeAndStudentTCriticalMatchKnownFit() throws {
         let fit = try #require(UIRegressionChart.snapshot(points: noisy).fit)
         #expect(abs(fit.slope - 0.9) < 1e-12 && abs(fit.intercept - 0.6) < 1e-12)
         #expect(abs(fit.residualSE - sqrt(3.1 / 3)) < 1e-12)
         #expect(abs(fit.slopeSE - sqrt(3.1 / 3) / sqrt(10)) < 1e-12)
         #expect(abs(fit.rSquared - (1 - 3.1 / 11.2)) < 1e-12)
-        #expect(abs(fit.tCritical - 2.76) < 1e-12)
+        #expect(abs(fit.tCritical - 3.18244630528426) < 1e-12)
         let center = fit.band[20]
-        let expected = 2.76 * sqrt(3.1 / 3) * sqrt(1.0 / 5)
+        let expected = 3.18244630528426 * sqrt(3.1 / 3) * sqrt(1.0 / 5)
         #expect(center.x == 2 && abs(center.y - 2.4) < 1e-12)
         #expect(abs(center.confidence - expected) < 1e-12)
         #expect(abs(center.prediction / center.confidence - sqrt(6)) < 1e-12)

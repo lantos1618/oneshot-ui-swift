@@ -1,6 +1,7 @@
 import MetalKit
 import MetalPerformanceShaders
 import OneShotUI
+import os
 
 #if os(iOS)
     import UIKit
@@ -11,7 +12,30 @@ import OneShotUI
 /// Shared GPU renderer. The host supplies drawing commands and colour resolution.
 @MainActor
 public final class MetalRenderer: NSObject, MTKViewDelegate {
-    private var frameStatistics = FrameStatistics()
+    private struct Timings: Sendable {
+        var cpu = FrameSampleWindow()
+        var gpu = FrameSampleWindow()
+        var presented = FrameSampleWindow()
+        var history: FrameIntervalHistory?
+    }
+    private var timings: OSAllocatedUnfairLock<Timings>? = OSAllocatedUnfairLock(initialState: Timings())
+    /// Enabled by default for existing frame counters. Disabling drops recorded samples and graph history.
+    public var measuresFrames: Bool {
+        get { timings != nil }
+        set {
+            guard newValue != measuresFrames else { return }
+            timings = newValue ? OSAllocatedUnfairLock(initialState: Timings()) : nil
+        }
+    }
+    public func setGraphEnabled(_ enabled: Bool) {
+        timings?.withLock {
+            guard enabled != ($0.history != nil) else { return }
+            $0.history = enabled ? FrameIntervalHistory() : nil
+        }
+    }
+    public func framePeaks(at time: Double, bins: Int) -> [Double] {
+        timings?.withLock { $0.history?.peaks(at: time, bins: bins) } ?? []
+    }
     public let device: any MTLDevice
     let queue: any MTLCommandQueue
     let pipeline: any MTLRenderPipelineState
@@ -174,15 +198,43 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
                 drawable.addPresentedHandler { _ in first() }
             }
         #endif
+        if let timings {
+            command.addCompletedHandler { buffer in
+                let start = buffer.gpuStartTime
+                let end = buffer.gpuEndTime
+                guard buffer.status == .completed, start > 0, end >= start else { return }
+                timings.withLock { $0.gpu.record(at: end, duration: end - start) }
+            }
+            #if !targetEnvironment(simulator)
+                drawable.addPresentedHandler { drawable in
+                    let time = drawable.presentedTime
+                    timings.withLock {
+                        $0.presented.record(at: time)
+                        $0.history?.record(at: time)
+                    }
+                }
+            #endif
+        }
         present(command)
         let submitted = ProcessInfo.processInfo.systemUptime
         let cpuDuration = preparationDuration + submitted - encodingBegan
-        frameStatistics.record(at: submitted, cpuDuration: cpuDuration)
+        timings?.withLock { $0.cpu.record(at: CACurrentMediaTime(), duration: cpuDuration) }
         onFrameSubmitted?(submitted, cpuDuration)
     }
-    public func counterLabel(at time: Double) -> String {
-        frameStatistics.refresh(at: time)
-        return "UI · " + frameStatistics.label
+    public func counterLabel(at time: Double, surface: String = "UI", compact: Bool = false) -> String {
+        let (fps, cpu, gpu) =
+            timings?.withLock {
+                (
+                    $0.presented.snapshot(at: time).fps, $0.cpu.snapshot(at: time).milliseconds,
+                    $0.gpu.snapshot(at: time).milliseconds
+                )
+            } ?? (0, nil, nil)
+        let rate = fps == 0 && cpu == nil && gpu == nil ? "idle" : "\(fps) FPS"
+        if compact { return "\(surface) · \(rate)" }
+        func duration(_ value: Double?) -> String {
+            value.map { String(format: "%.1f ms", $0) } ?? "–"
+        }
+        return "\(surface) · \(rate) · CPU \(duration(cpu)) · GPU \(duration(gpu))"
     }
     /// Image export uses exactly the same display list and GPU encoder as the window.
     public func image(size: CGSize, scale: Double = 2) throws -> CGImage {

@@ -67,8 +67,18 @@ public enum UIRowAst {
                 }
                 if c == 34 || c == 39 {
                     i += 1
-                    while i < source.length, source.character(at: i) != c { i += 1 }
-                    if i < source.length { i += 1 }
+                    while i < source.length, source.character(at: i) != c {
+                        if source.character(at: i) == 92 {
+                            // An escaped quote belongs to the literal. Preserve
+                            // its original spelling and UTF-16 source range.
+                            i += 1
+                        }
+                        if i < source.length { i += 1 }
+                    }
+                    guard i < source.length else {
+                        throw ParseError(message: "Unterminated string literal", offset: start)
+                    }
+                    i += 1
                     tokens.append(
                         Token(
                             kind: "str", value: source.substring(with: NSRange(location: start, length: i - start)),

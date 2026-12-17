@@ -245,7 +245,8 @@ public enum UIAIStream {
             if let index, case .tool(let old) = message.parts[index] {
                 t = old
             } else {
-                t = .init(id: cap(id, 200), name: name.map { cap($0, 200) } ?? "tool")
+                // Identity must survive every chunk unchanged; only display copy is truncated.
+                t = .init(id: id, name: name.map { cap($0, 200) } ?? "tool")
             }
             update(&t)
             if let index { message.parts[index] = .tool(t) } else { add(.tool(t)) }

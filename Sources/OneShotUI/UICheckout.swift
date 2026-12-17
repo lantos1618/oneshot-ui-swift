@@ -85,6 +85,7 @@ public struct UICheckout: Sendable {
     public private(set) var checking = false, paying = false, mounted = true
     private(set) var lastTime = 0.0, visible = false, reducedMotion = false
     public private(set) var subtotal = 0.0, discount = 0.0, tax = 0.0, total = 0.0
+    private(set) var completedOrder: UICheckoutOrder?
     private(set) var subtotalText = "", discountText = "", taxText = "", totalText = "", paidText = "", vatText = ""
     private(set) var metricRevision = 0, layoutRevision = 0
     private(set) var confettiBegan: Double?, confettiSeed: UInt64 = 0
@@ -212,7 +213,7 @@ public struct UICheckout: Sendable {
         discountText = money(-discount)
         taxText = money(tax)
         totalText = money(total)
-        paidText = totalText + " paid"
+        paidText = money(completedOrder?.total ?? total) + " paid"
         subtotalNumber.setText(subtotalText, at: now)
         discountNumber.setText(discountText, at: now)
         taxNumber.setText(taxText, at: now)
@@ -457,6 +458,8 @@ public struct UICheckout: Sendable {
         paymentRequest = nil
         switch outcome {
         case .success:
+            completedOrder = request.order
+            paidText = money(request.order.total) + " paid"
             go(.done, at: now)
             effects.append(.completed(request.order))
         case .failure(let message):
@@ -466,6 +469,7 @@ public struct UICheckout: Sendable {
         }
     }
     mutating func restart(at now: Double) {
+        completedOrder = nil
         items = initialItems
         details = blankDetails
         promo = nil

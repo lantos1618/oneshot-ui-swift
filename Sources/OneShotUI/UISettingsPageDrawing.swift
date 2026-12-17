@@ -188,6 +188,16 @@ public enum UISettingsPageDrawing {
         h.combine(layout.panel.y)
         h.combine(layout.panel.width)
         h.combine(layout.panel.height)
+        for row in layout.rows {
+            for rect in [row.rect, row.label, row.control] {
+                h.combine(rect.x)
+                h.combine(rect.y)
+                h.combine(rect.width)
+                h.combine(rect.height)
+            }
+            h.combine(row.labelLines)
+            h.combine(row.detailLines)
+        }
         h.combine(motion.panelX)
         h.combine(motion.panelY)
         h.combine(focused)

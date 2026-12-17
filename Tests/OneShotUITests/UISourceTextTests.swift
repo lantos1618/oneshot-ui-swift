@@ -23,7 +23,7 @@ struct UISourceTextTests {
         #expect(
             list.commands.contains {
                 if case .styledText(_, let runs, _, _) = $0 {
-                    runs.contains { $0.text == "42" && $0.ink == .syntaxNumber }
+                    runs.contains { $0.text == "42" && $0.ink == .source(.number) }
                 } else {
                     false
                 }
@@ -63,20 +63,37 @@ struct UISourceTextTests {
         let source = "let count = 42 // explain this"
         let runs = lexer.highlight(source)
         #expect(runs.map(\.text).joined() == source)
-        #expect(runs.contains { $0.text == "let" && $0.ink == .accent })
-        #expect(runs.contains { $0.text == "42" && $0.ink == .syntaxNumber })
-        #expect(runs.contains { $0.text == "// explain this" && $0.ink == .muted })
-        #expect(lexer.highlight("\"// literal\"").first?.ink == .syntaxString)
+        #expect(runs.contains { $0.text == "let" && $0.ink == .source(.keyword) })
+        #expect(runs.contains { $0.text == "42" && $0.ink == .source(.number) })
+        #expect(runs.contains { $0.text == "// explain this" && $0.ink == .source(.comment) })
+        #expect(lexer.highlight("\"// literal\"").first?.ink == .source(.string))
         _ = lexer.highlight("/* opening")
         let continued = lexer.highlight("still comment */ let n = 5")
-        #expect(continued.first?.text == "still comment */" && continued.first?.ink == .muted)
-        #expect(continued.contains { $0.text == "let" && $0.ink == .accent })
+        #expect(continued.first?.text == "still comment */" && continued.first?.ink == .source(.comment))
+        #expect(continued.contains { $0.text == "let" && $0.ink == .source(.keyword) })
         var shell = UISourceHighlighter(path: "script.sh")
-        #expect(shell.highlight("# comment") == [StyledTextRun("# comment", .muted)])
+        #expect(
+            shell.highlight("# comment") == [
+                StyledTextRun("# comment", .source(.comment), style: TextStyle(italic: true))
+            ])
         for path: String? in [nil, "file.unknown"] {
             var plain = UISourceHighlighter(path: path)
             #expect(plain.highlight(source) == [StyledTextRun(source, .text)])
         }
+    }
+
+    @Test func identifiesSymbolsAndKeepsLiteralContentsIntact() {
+        var lexer = UISourceHighlighter(path: "main.swift")
+        let source = #"let v: Value = make(false, 3, "call()") // done"#
+        let runs = lexer.highlight(source)
+        #expect(runs.map(\.text).joined() == source)
+        for (text, role): (String, ColorRole) in [
+            ("let", .keyword), ("Value", .type), ("make", .function), ("false", .type), ("3", .number),
+            (#""call()""#, .string), ("=", .punctuation), ("// done", .comment),
+        ] {
+            #expect(runs.contains { $0.text == text && $0.ink.role == role })
+        }
+        #expect(runs.last?.style?.italic == true)
     }
 
     @Test func clippingRetainsFullTextAndReplaysCommentStateFromHiddenLines() throws {
@@ -92,7 +109,8 @@ struct UISourceTextTests {
             list.commands.compactMap {
                 if case .styledText(_, let runs, _, _) = $0 { runs } else { nil as [StyledTextRun]? }
             }.first)
-        #expect(runs.first?.ink == .muted && runs.contains { $0.text == "let" && $0.ink == .accent })
+        #expect(
+            runs.first?.ink == .source(.comment) && runs.contains { $0.text == "let" && $0.ink == .source(.keyword) })
         if case .clip(let clipped) = list.commands.first {
             #expect(clipped == rect)
         } else {

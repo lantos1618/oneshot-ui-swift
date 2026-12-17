@@ -386,7 +386,8 @@ public final class UIWorkflowMachinesEngine: @unchecked Sendable {
         j.tokens.append(t)
         jobs.insert(j, at: 0)
         emit(.spawn, t)
-        enter(t, m.start)
+        t.next = m.start
+        arrive(t, m.start)
     }
     private func enter(_ t: UIWorkflowMachinesToken, _ state: String) {
         let s = definition(t, state)

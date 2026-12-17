@@ -353,11 +353,11 @@ public struct UIAgentComposer: Sendable {
         if let id, let index = panelRows.firstIndex(where: { $0.id == id }) { panelSelection = index }
     }
     @discardableResult public mutating func prepareFocus(id: String, at time: Double) -> Bool {
-        guard accepts(time), visible else { return false }
+        guard accepts(time), visible, id.hasPrefix(prefix + ".") else { return false }
         tick(time)
         focusedID = id
         requestFocus(id)
-        return id.hasPrefix(prefix + ".")
+        return true
     }
     public mutating func setDocumentSelection(_ text: String, at time: Double) {
         guard accepts(time), !document.isEmpty else { return }

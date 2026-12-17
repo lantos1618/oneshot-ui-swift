@@ -17,6 +17,13 @@ public enum UIChatMessage {
         }
         public var height: Double { max(17, avatarHeight) }
     }
+    public struct Presentation: Sendable, Equatable {
+        public var showsHeader: Bool, showsFeedback: Bool
+        public init(showsHeader: Bool = true, showsFeedback: Bool = true) {
+            self.showsHeader = showsHeader
+            self.showsFeedback = showsFeedback
+        }
+    }
     public struct Block: Sendable {
         public enum Kind: Sendable { case name, text, reasoning, tool, file, error, sources, actions, system, typing }
         public let kind: Kind, rect: Rect, partIndex: Int?, key: String
@@ -29,23 +36,30 @@ public enum UIChatMessage {
     }
     public struct Layout: Sendable {
         public let bounds: Rect, blocks: [Block], height: Double
-        public let header: Header
-        public init(bounds: Rect, blocks: [Block], height: Double, header: Header = .init()) {
+        public let header: Header, presentation: Presentation
+        public let sourceFrames: [Rect]
+        public init(
+            bounds: Rect, blocks: [Block], height: Double, header: Header = .init(),
+            presentation: Presentation = .init(), sourceFrames: [Rect] = []
+        ) {
             self.bounds = bounds
             self.blocks = blocks
             self.height = height
             self.header = header
+            self.presentation = presentation
+            self.sourceFrames = sourceFrames
         }
     }
     public static func layout(
         _ message: UIAIMessage, in rect: Rect, expanded: Set<String> = [], collapsed: Set<String> = [],
-        header: Header = .init(), measureText: ((String, Double) -> Double)? = nil
+        header: Header = .init(), presentation: Presentation = .init(), measureText: ((String, Double) -> Double)? = nil
     ) -> Layout {
         let user = message.role == .user
         let width = max(1, rect.width * (user ? 0.85 : 0.94))
         let x = user ? rect.x + rect.width - width : rect.x
         var y = rect.y
         var blocks: [Block] = []
+        var sourceFrames: [Rect] = []
         func add(_ kind: Block.Kind, _ height: Double, _ index: Int? = nil, _ key: String = "") {
             blocks.append(.init(kind: kind, rect: Rect(x, y, width, max(0, height)), partIndex: index, key: key))
             y += height + 8
@@ -59,7 +73,7 @@ public enum UIChatMessage {
             return .init(bounds: rect, blocks: blocks, height: max(20, y - rect.y))
         }
         if user { return userLayout(message, in: rect) }
-        if !user { add(.name, header.height) }
+        if presentation.showsHeader { add(.name, header.height) }
         let visible = message.parts.contains {
             switch $0 {
             case .source, .data: return false
@@ -111,12 +125,28 @@ public enum UIChatMessage {
             }
         }
         if !user, !message.sources.isEmpty {
-            add(.sources, 32 * ceil(Double(message.sources.count) / max(1, floor(width / 180))))
+            sourceFrames = sourceRects(message.sources, in: Rect(x, y, width, 0))
+            add(.sources, (sourceFrames.last.map { $0.y + $0.height - y + 4 }) ?? 0)
         }
         if !user, message.status != .streaming { add(.actions, 28) }
         return .init(
             bounds: Rect(rect.x, rect.y, rect.width, max(0, y - rect.y - 8)), blocks: blocks,
-            height: max(24, y - rect.y - 8), header: header)
+            height: max(24, y - rect.y - 8), header: header, presentation: presentation,
+            sourceFrames: sourceFrames)
+    }
+    static func sourceRects(_ sources: [UIAISourcePart], in rect: Rect) -> [Rect] {
+        var x = rect.x
+        var y = rect.y
+        return sources.map { source in
+            let title = source.title ?? URL(string: source.url)?.host ?? "Source"
+            let width = min(max(100, Double(title.count) * 6 + 38), min(220, rect.width))
+            if x + width > rect.x + rect.width, x > rect.x {
+                x = rect.x
+                y += 32
+            }
+            defer { x += width + 6 }
+            return Rect(x, y, width, 28)
+        }
     }
     /// Message's user branch extracts files first and joins all nonempty text
     /// parts, regardless of their order in the stream's parts array.
@@ -375,20 +405,13 @@ public enum UIChatMessageDrawing {
                     button(UIStrings.Action.retry, Rect(r.x + r.width - 76, r.y + 6, 68, 30), id + ".retry", busy)
                 }
             case .sources:
-                var x = r.x
-                var y = r.y
-                for (n, p) in message.sources.enumerated() {
-                    let w = min(
-                        max(100, Double((p.title ?? URL(string: p.url)?.host ?? "Source").count) * 6 + 38),
-                        min(220, r.width))
-                    if x + w > r.x + r.width, x > r.x {
-                        x = r.x
-                        y += 32
-                    }
+                let frames =
+                    layout.sourceFrames.count == message.sources.count
+                    ? layout.sourceFrames : UIChatMessage.sourceRects(message.sources, in: r)
+                for (n, source) in message.sources.enumerated() {
                     button(
-                        "[\(n+1)] " + (p.title ?? URL(string: p.url)?.host ?? "Source"), Rect(x, y, w, 28),
-                        id + ".source." + message.id + ".\(n)")
-                    x += w + 6
+                        "[\(n+1)] " + (source.title ?? URL(string: source.url)?.host ?? "Source"),
+                        frames[n], id + ".source." + message.id + ".\(n)")
                 }
             case .actions:
                 var x = r.x
@@ -402,7 +425,7 @@ public enum UIChatMessageDrawing {
                         id + ".copy." + message.id)
                     x += 48
                 }
-                for (label, value) in [("↑", 1), ("↓", -1)] {
+                for (label, value) in [("↑", 1), ("↓", -1)] where layout.presentation.showsFeedback {
                     button(
                         actions.rating == value ? "● " + label : label, Rect(x, r.y, 30, 28),
                         id + ".rate." + message.id + ".\(value)")
