@@ -24,6 +24,10 @@ public final class MetalRenderer: NSObject, MTKViewDelegate {
     let white: any MTLTexture
     let glyphs: MetalTextTextures
     public var textRasterizationCount: Int { glyphs.rasterizationCount }
+    /// Metal allocation bytes retained for text and icon masks, including the current frame.
+    public var textCachedTextureBytes: Int { glyphs.cachedBytes }
+    /// Drop reusable masks when the surface goes idle. Subsequent draws rebuild them on demand.
+    public func releaseTextTextures() { glyphs.removeAll() }
     /// Zero preserves the direct-rendering path. The host owns material policy.
     public var backdropBlurRadius: Double = 0 {
         didSet {

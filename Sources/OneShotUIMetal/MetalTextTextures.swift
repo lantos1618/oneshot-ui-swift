@@ -7,14 +7,16 @@ import OneShotUI
 @MainActor final class MetalTextTextures {
     private struct CachedText {
         let texture: any MTLTexture
+        let naturalWidth: Double
+        let bytes: Int
         var frame: UInt64
-        var bytes: Int { texture.width * texture.height * 4 }
     }
     private let device: any MTLDevice
     private let resolveInk: @MainActor (Ink) -> Ink
     private var textCache: [String: CachedText] = [:]
     private var frame: UInt64 = 0
     private(set) var rasterizationCount = 0
+    private(set) var cachedBytes = 0
     init(device: any MTLDevice, resolveInk: @escaping @MainActor (Ink) -> Ink) {
         self.device = device
         self.resolveInk = resolveInk
@@ -48,13 +50,20 @@ import OneShotUI
         runs: [StyledTextRun], size: Double, mono: Bool, scale: Double, maxWidth: Double? = nil,
         fontName: String? = nil, tracking: Double = 0
     ) -> (any MTLTexture)? {
+        let pixelHeight = ceil(size * scale * 1.65)
+        guard size > 0, scale > 0, (1...8192).contains(pixelHeight),
+            maxWidth.map({ $0.isFinite && $0 > 0 }) ?? true
+        else { return nil }
         let colors = runs.map { resolveInk($0.ink) }
         let key =
-            "\(size)|\(mono)|\(fontName ?? "")|\(tracking)|\(scale)|\(maxWidth ?? 0)|"
+            "text|\(size)|\(mono)|\(fontName ?? "")|\(tracking)|\(scale)|"
             + zip(runs, colors).map { run, ink in
                 "\(run.text.utf8.count):\(run.text):\(String(describing:run.style)):\(ink.r),\(ink.g),\(ink.b),\(ink.a)"
             }.joined(separator: "|")
-        if let cached = cachedText(key) { return cached }
+        // Keep one full line across resizes. Only ellipsized lines depend on the box width.
+        if let cached = cachedText(key, fitting: maxWidth) { return cached }
+        let truncatedKey = maxWidth.map { "width|\($0)|" + key }
+        if let truncatedKey, let cached = cachedText(truncatedKey) { return cached }
         let attributed = NSMutableAttributedString(string: "")
         for (run, color) in zip(runs, colors) {
             // Shape at logical size to preserve optical sizing and align with layout.
@@ -70,15 +79,19 @@ import OneShotUI
             attributed.append(NSAttributedString(string: run.text, attributes: attributes))
         }
         var line = CTLineCreateWithAttributedString(attributed)
-        if let maxWidth, CTLineGetTypographicBounds(line, nil, nil, nil) > maxWidth {
+        var ascent: CGFloat = 0
+        let naturalWidth = CTLineGetTypographicBounds(line, &ascent, nil, nil)
+        var lineWidth = naturalWidth
+        var cacheKey = key
+        if let maxWidth, let truncatedKey, naturalWidth > maxWidth {
             let token = CTLineCreateWithAttributedString(
                 NSAttributedString(string: "…", attributes: attributed.attributes(at: 0, effectiveRange: nil)))
             line = CTLineCreateTruncatedLine(line, maxWidth, .end, token) ?? token
+            lineWidth = CTLineGetTypographicBounds(line, &ascent, nil, nil)
+            cacheKey = truncatedKey
         }
-        var ascent: CGFloat = 0
-        var descent: CGFloat = 0
-        let width = min(8192, max(1, Int(ceil(CTLineGetTypographicBounds(line, &ascent, &descent, nil) * scale)) + 2))
-        let height = max(1, Int(ceil(size * scale * 1.65)))
+        let width = Int(min(8192, max(1, ceil(lineWidth * scale) + 2)))
+        let height = Int(pixelHeight)
         guard
             let context = CGContext(
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
@@ -88,28 +101,40 @@ import OneShotUI
         context.textPosition = CGPoint(x: 0, y: CGFloat(height) / scale - ascent - 2)
         CTLineDraw(line, context)
         guard let texture = device.texture(uploading: context) else { return nil }
-        cacheText(texture, key: key)
+        cacheText(texture, key: cacheKey, naturalWidth: naturalWidth)
         return texture
     }
-    private func cachedText(_ key: String) -> (any MTLTexture)? {
+    private func cachedText(_ key: String, fitting maxWidth: Double? = nil) -> (any MTLTexture)? {
         guard let entry = textCache[key] else { return nil }
+        if let maxWidth, entry.naturalWidth > maxWidth { return nil }
         textCache[key]?.frame = frame
         return entry.texture
     }
-    private func cacheText(_ texture: any MTLTexture, key: String) {
+    private func cacheText(_ texture: any MTLTexture, key: String, naturalWidth: Double = 0) {
         rasterizationCount += 1
-        textCache[key] = CachedText(texture: texture, frame: frame)
+        // Metal rounds small textures up to allocation boundaries. Charge that cost once.
+        let allocated = texture.allocatedSize
+        let bytes = allocated > 0 ? allocated : texture.width * texture.height * 4
+        let entry = CachedText(texture: texture, naturalWidth: naturalWidth, bytes: bytes, frame: frame)
+        let previous = textCache.updateValue(entry, forKey: key)
+        cachedBytes += bytes - (previous?.bytes ?? 0)
+    }
+    func removeAll() {
+        textCache.removeAll()
+        cachedBytes = 0
+    }
+    private var exceedsBudget: Bool {
+        textCache.count > 900 || cachedBytes > 32 * 1024 * 1024
     }
     func trimTextCache() {
-        var bytes = textCache.values.reduce(0) { $0 + $1.bytes }
-        guard textCache.count > 900 || bytes > 64 * 1024 * 1024 else { return }
+        guard exceedsBudget else { return }
         // Keep the visible frame warm. Clearing the whole cache at the limit
         // repeatedly rasterized all on-screen text during long chat scrolls.
         let stale = textCache.filter { $0.value.frame != frame }.sorted { $0.value.frame < $1.value.frame }
         for (key, entry) in stale {
-            guard textCache.count > 900 || bytes > 64 * 1024 * 1024 else { break }
+            guard exceedsBudget else { break }
             textCache.removeValue(forKey: key)
-            bytes -= entry.bytes
+            cachedBytes -= entry.bytes
         }
     }
     func iconTexture(_ id: IconName, size: Double, scale: Double) -> (any MTLTexture)? {
